@@ -33,8 +33,15 @@ export const supabase = createClient<Database>(
   }
 );
 
+// Custom scheme redirect for OAuth in-app browser flows (scopedin://callback)
 export const getRedirectUrl = () => {
   return Linking.createURL('callback');
+};
+
+// HTTPS universal link redirect for email-based flows (invite, magic link, signup confirmation).
+// iOS intercepts this URL and opens the app directly via associated domains.
+export const getEmailRedirectUrl = () => {
+  return 'https://scopedin.app/auth/callback';
 };
 
 export type Tables<T extends keyof Database['public']['Tables']> =

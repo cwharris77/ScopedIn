@@ -9,11 +9,12 @@ export default function AuthCallback() {
 
   useEffect(() => {
     const handleCallback = async () => {
-      // Get tokens from URL params (Supabase sends them as hash fragments)
+      // OAuth in-app browser flow sends tokens directly
       const accessToken = params.access_token as string;
       const refreshToken = params.refresh_token as string;
 
-      console.log('Callback params:', params);
+      // Universal link / email flow sends an auth code to exchange
+      const code = params.code as string;
 
       if (accessToken && refreshToken) {
         try {
@@ -24,16 +25,32 @@ export default function AuthCallback() {
 
           if (error) {
             console.error('Error setting session:', error);
-          } else {
-            console.log('Session set successfully');
-            router.replace('/(tabs)');
+            setTimeout(() => router.replace('/(auth)'), 2000);
+            return;
           }
+
+          router.replace('/(tabs)');
         } catch (err) {
           console.error('Callback error:', err);
+          setTimeout(() => router.replace('/(auth)'), 2000);
+        }
+      } else if (code) {
+        try {
+          const { error } = await supabase.auth.exchangeCodeForSession(code);
+
+          if (error) {
+            console.error('Error exchanging code:', error);
+            setTimeout(() => router.replace('/(auth)'), 2000);
+            return;
+          }
+
+          router.replace('/(tabs)');
+        } catch (err) {
+          console.error('Code exchange error:', err);
+          setTimeout(() => router.replace('/(auth)'), 2000);
         }
       } else {
-        console.log('No tokens found in callback');
-        // If no tokens, redirect back to sign in
+        console.log('No tokens or code found in callback');
         setTimeout(() => router.replace('/(auth)'), 2000);
       }
     };
