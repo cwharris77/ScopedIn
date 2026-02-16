@@ -60,7 +60,7 @@ export default function AboutPage() {
           The task manager that helps you get better at estimating how long things actually take.
         </p>
         <Link
-          href="/login"
+          href="/signup"
           className="inline-block rounded-lg bg-primary px-8 py-3 text-lg font-semibold text-white hover:bg-primary-light transition-colors">
           Get Started
         </Link>
@@ -113,7 +113,7 @@ export default function AboutPage() {
         <h2 className="text-2xl font-semibold text-white mb-4">Ready to improve your estimates?</h2>
         <p className="mb-8">Start tracking your task accuracy today — it&apos;s free.</p>
         <Link
-          href="/login"
+          href="/signup"
           className="inline-block rounded-lg bg-primary px-8 py-3 text-lg font-semibold text-white hover:bg-primary-light transition-colors">
           Sign Up Free
         </Link>
