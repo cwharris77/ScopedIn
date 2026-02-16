@@ -1,6 +1,7 @@
 'use client';
 
 import { createClient } from '@/lib/supabase/client';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { SiGithub, SiGoogle } from 'react-icons/si';
@@ -85,6 +86,13 @@ export default function LoginForm() {
             Continue with GitHub
           </button>
         </div>
+
+        <p className="mt-6 text-center text-text-muted text-sm">
+          Don&apos;t have an account?{' '}
+          <Link href="/signup" className="text-primary hover:text-primary-light transition">
+            Sign Up
+          </Link>
+        </p>
       </div>
     </div>
   );
