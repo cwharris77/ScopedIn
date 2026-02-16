@@ -1,4 +1,4 @@
-import { getRedirectUrl, supabase } from '@/lib/supabase';
+import { getEmailRedirectUrl, getRedirectUrl, supabase } from '@/lib/supabase';
 import { Session } from '@supabase/supabase-js';
 import * as QueryParams from 'expo-auth-session/build/QueryParams';
 import * as WebBrowser from 'expo-web-browser';
@@ -6,6 +6,7 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 
 WebBrowser.maybeCompleteAuthSession();
 const REDIRECT_URL = getRedirectUrl();
+const EMAIL_REDIRECT_URL = getEmailRedirectUrl();
 
 type AuthContextType = {
   session: Session | null;
@@ -87,7 +88,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       email,
       password,
       options: {
-        emailRedirectTo: REDIRECT_URL,
+        emailRedirectTo: EMAIL_REDIRECT_URL,
       },
     });
 
@@ -98,7 +99,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const { error: otpError } = await supabase.auth.signInWithOtp({
         email,
         options: {
-          emailRedirectTo: REDIRECT_URL,
+          emailRedirectTo: EMAIL_REDIRECT_URL,
         },
       });
 
@@ -142,7 +143,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const { error } = await supabase.auth.signInWithOtp({
       email,
       options: {
-        emailRedirectTo: REDIRECT_URL,
+        emailRedirectTo: EMAIL_REDIRECT_URL,
       },
     });
 
