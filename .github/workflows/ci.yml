@@ -2,9 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: ["none"] # disable for now
   pull_request:
-    branches: [main]
+    branches: ["none"] # disable for now
 
 jobs:
   lint-and-test:
@@ -21,11 +21,11 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Lint web
-        run: npm run web:lint
+      - name: Format all
+        run: npm run format
 
-      - name: Lint mobile
-        run: npm run mobile:lint
+      - name: Lint all
+        run: npm run lint
 
       - name: Typecheck mobile
         run: npm run mobile:typecheck

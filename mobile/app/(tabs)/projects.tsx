@@ -24,8 +24,7 @@ export default function ManageTab() {
         <Pressable
           onPress={() => setSegment('projects')}
           style={[styles.segmentButton, segment === 'projects' && styles.segmentButtonActive]}>
-          <Text
-            style={[styles.segmentText, segment === 'projects' && styles.segmentTextActive]}>
+          <Text style={[styles.segmentText, segment === 'projects' && styles.segmentTextActive]}>
             Projects
           </Text>
         </Pressable>
@@ -172,9 +171,7 @@ function ProjectsList() {
         contentContainerStyle={styles.listContent}
         renderItem={({ item }) => (
           <View style={styles.card}>
-            <View
-              style={[styles.colorBar, { backgroundColor: item.color ?? Colors.primary }]}
-            />
+            <View style={[styles.colorBar, { backgroundColor: item.color ?? Colors.primary }]} />
             <View style={styles.cardInfo}>
               <Text style={styles.cardName}>{item.name}</Text>
             </View>
@@ -322,9 +319,7 @@ function TagsList() {
         contentContainerStyle={styles.listContent}
         renderItem={({ item }) => (
           <View style={styles.card}>
-            <View
-              style={[styles.colorBar, { backgroundColor: item.color ?? Colors.primary }]}
-            />
+            <View style={[styles.colorBar, { backgroundColor: item.color ?? Colors.primary }]} />
             <View style={styles.cardInfo}>
               <Text style={styles.cardName}>{item.name}</Text>
             </View>
