@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/client';
 import { TASK_STATUS } from '@shared/constants';
 import { useTasks } from '@shared/hooks/useTasks';
 import { AIAnalysis, analyzeTaskPerformance } from '@shared/services/geminiService';
+import { logger } from '@shared/utils';
 import { Sparkles } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
@@ -31,6 +32,7 @@ export function AiInsights() {
         setError('Failed to generate insights. Please try again.');
       }
     } catch (err) {
+      logger.error(err instanceof Error ? err : new Error(String(err)));
       setError('An error occurred while fetching insights.');
     } finally {
       setLoading(false);
