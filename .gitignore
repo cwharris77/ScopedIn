@@ -26,3 +26,4 @@ mobile/android
 CLAUDE.md
 FOR*.md
 docs/*
+!docs/plans/
