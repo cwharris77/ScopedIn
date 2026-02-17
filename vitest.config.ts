@@ -13,6 +13,12 @@ export default defineConfig({
     ],
     setupFiles: ["tests/setup.ts"],
     css: false,
+    coverage: {
+      provider: "v8",
+      reporter: ["text", "json", "html"],
+      reportsDirectory: "./coverage/vitest",
+      exclude: ["node_modules/", "tests/"],
+    },
   },
   resolve: {
     alias: {

@@ -39,9 +39,7 @@ export function FilterBar({
 
   const hasActiveFilters = selectedProjectId !== null || selectedTagIds.size > 0;
 
-  const activeProject = selectedProjectId
-    ? projects.find((p) => p.id === selectedProjectId)
-    : null;
+  const activeProject = selectedProjectId ? projects.find((p) => p.id === selectedProjectId) : null;
 
   const activeTags = tags.filter((t) => selectedTagIds.has(t.id));
 
@@ -68,17 +66,17 @@ export function FilterBar({
             horizontal
             showsHorizontalScrollIndicator={false}
             style={styles.chipsScroll}
-            contentContainerStyle={styles.chipsContent}
-          >
+            contentContainerStyle={styles.chipsContent}>
             {activeProject && (
               <Pressable
-                style={[styles.chip, { backgroundColor: `${activeProject.color || Colors.primary}30` }]}
-                onPress={() => onProjectChange(null)}
-              >
+                style={[
+                  styles.chip,
+                  { backgroundColor: `${activeProject.color || Colors.primary}30` },
+                ]}
+                onPress={() => onProjectChange(null)}>
                 <Text
                   style={[styles.chipText, { color: activeProject.color || Colors.primary }]}
-                  numberOfLines={1}
-                >
+                  numberOfLines={1}>
                   {activeProject.name}
                 </Text>
                 <Ionicons name="close" size={12} color={activeProject.color || Colors.primary} />
@@ -90,8 +88,7 @@ export function FilterBar({
                 <Pressable
                   key={tag.id}
                   style={[styles.chip, { backgroundColor: `${color}30` }]}
-                  onPress={() => onTagToggle(tag.id)}
-                >
+                  onPress={() => onTagToggle(tag.id)}>
                   <Text style={[styles.chipText, { color }]} numberOfLines={1}>
                     {tag.name}
                   </Text>
@@ -120,8 +117,7 @@ export function FilterBar({
         visible={sheetOpen}
         transparent
         animationType="slide"
-        onRequestClose={() => setSheetOpen(false)}
-      >
+        onRequestClose={() => setSheetOpen(false)}>
         <Pressable style={styles.backdrop} onPress={() => setSheetOpen(false)}>
           <Pressable style={styles.sheet} onPress={() => {}}>
             {/* Handle bar */}
@@ -147,15 +143,9 @@ export function FilterBar({
                           isActive
                             ? { backgroundColor: color, borderColor: color }
                             : { borderColor: `${color}60` },
-                        ]}
-                      >
+                        ]}>
                         <View style={[styles.colorDot, { backgroundColor: color }]} />
-                        <Text
-                          style={[
-                            styles.sheetChipText,
-                            isActive && { color: Colors.white },
-                          ]}
-                        >
+                        <Text style={[styles.sheetChipText, isActive && { color: Colors.white }]}>
                           {project.name}
                         </Text>
                       </Pressable>
@@ -185,15 +175,9 @@ export function FilterBar({
                           isActive
                             ? { backgroundColor: color, borderColor: color }
                             : { borderColor: `${color}60` },
-                        ]}
-                      >
+                        ]}>
                         <View style={[styles.colorDot, { backgroundColor: color }]} />
-                        <Text
-                          style={[
-                            styles.sheetChipText,
-                            isActive && { color: Colors.white },
-                          ]}
-                        >
+                        <Text style={[styles.sheetChipText, isActive && { color: Colors.white }]}>
                           {tag.name}
                         </Text>
                       </Pressable>
@@ -210,8 +194,7 @@ export function FilterBar({
                 onPress={() => {
                   handleClearAll();
                   setSheetOpen(false);
-                }}
-              >
+                }}>
                 <Ionicons name="close-circle-outline" size={16} color={Colors.danger} />
                 <Text style={styles.clearButtonText}>Clear All Filters</Text>
               </Pressable>

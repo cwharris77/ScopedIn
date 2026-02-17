@@ -1,3 +1,4 @@
+import { LoggerIntegration } from '@/components/LoggerIntegration';
 import { AuthProvider } from '@/contexts/AuthContext';
 import { PostHogProvider } from '@/lib/posthog';
 import type { Metadata } from 'next';
@@ -30,6 +31,7 @@ export default function RootLayout({
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
         <Suspense fallback={null}>
           <PostHogProvider>
+            <LoggerIntegration />
             <AuthProvider>{children}</AuthProvider>
           </PostHogProvider>
         </Suspense>

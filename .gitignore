@@ -28,3 +28,6 @@ mobile/android
 # Claude Code
 CLAUDE.md
 FOR*.md
+
+# Test coverage
+coverage/

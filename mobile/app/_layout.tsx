@@ -4,6 +4,7 @@ import { TagsProvider } from '@/contexts/TagsContext';
 import { TaskTagsProvider } from '@/contexts/TaskTagsContext';
 import { TasksProvider } from '@/contexts/TasksContext';
 import { posthog } from '@/lib/posthog';
+import { logger } from '@shared/utils';
 import { Stack, usePathname, useRouter, useSegments } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { PostHogProvider } from 'posthog-react-native';
@@ -41,6 +42,13 @@ function RootLayoutNav() {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session, loading, segments, path]);
+
+  useEffect(() => {
+    if (posthog) {
+      logger.addEventReporter((name, props) => posthog!.capture(name, props));
+      logger.info('Logger integration initialized on Mobile');
+    }
+  }, []);
 
   return (
     <Stack screenOptions={{ headerShown: false }}>
