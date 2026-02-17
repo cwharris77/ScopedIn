@@ -1,6 +1,6 @@
 'use client';
 
-import { logtail } from '@/lib/logtail';
+import * as Sentry from '@sentry/nextjs';
 import { useEffect } from 'react';
 
 export default function GlobalError({
@@ -11,11 +11,7 @@ export default function GlobalError({
   reset: () => void;
 }) {
   useEffect(() => {
-    logtail?.error('Unhandled error', {
-      message: error.message,
-      digest: error.digest,
-      stack: error.stack,
-    });
+    Sentry.captureException(error);
   }, [error]);
 
   return (
