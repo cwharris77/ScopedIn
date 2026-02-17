@@ -3,8 +3,10 @@ import { ProjectsProvider } from '@/contexts/ProjectsContext';
 import { TagsProvider } from '@/contexts/TagsContext';
 import { TaskTagsProvider } from '@/contexts/TaskTagsContext';
 import { TasksProvider } from '@/contexts/TasksContext';
+import { posthog } from '@/lib/posthog';
 import { Stack, usePathname, useRouter, useSegments } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
+import { PostHogProvider } from 'posthog-react-native';
 import { useEffect } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import '../global.css';
@@ -51,7 +53,7 @@ function RootLayoutNav() {
 }
 
 export default function RootLayout() {
-  return (
+  const inner = (
     <SafeAreaProvider>
       <AuthProvider>
         <TasksProvider>
@@ -66,4 +68,10 @@ export default function RootLayout() {
       </AuthProvider>
     </SafeAreaProvider>
   );
+
+  if (posthog) {
+    return <PostHogProvider client={posthog}>{inner}</PostHogProvider>;
+  }
+
+  return inner;
 }
