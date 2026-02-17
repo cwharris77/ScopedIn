@@ -50,7 +50,7 @@ redirect_uri = "http://localhost:54321/auth/v1/callback"
 
 # --- Edge Functions ---
 [functions.analyze-tasks]
-verify_jwt = false
+verify_jwt = true
 
 [functions.delete-account]
-verify_jwt = false
+verify_jwt = true
