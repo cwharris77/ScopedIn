@@ -11,4 +11,7 @@ module.exports = {
   ],
   moduleDirectories: ["node_modules", "<rootDir>/node_modules"],
   setupFilesAfterEnv: ["<rootDir>/tests/mobile-setup.ts"],
+  collectCoverageFrom: ["mobile/**/*.{ts,tsx}", "!mobile/**/*.test.{ts,tsx}"],
+  coverageDirectory: "coverage/jest",
+  coverageReporters: ["text", "json", "html"],
 };

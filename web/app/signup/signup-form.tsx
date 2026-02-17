@@ -63,8 +63,8 @@ export default function SignupForm() {
           </h1>
           <h2 className="text-xl font-semibold text-white mt-6 mb-4">Check your email</h2>
           <p className="text-text-muted">
-            We sent a confirmation link to <strong className="text-white">{email}</strong>. Click the
-            link to activate your account.
+            We sent a confirmation link to <strong className="text-white">{email}</strong>. Click
+            the link to activate your account.
           </p>
           <Link
             href="/login"

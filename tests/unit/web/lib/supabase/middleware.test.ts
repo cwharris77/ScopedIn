@@ -1,9 +1,9 @@
-import { type NextRequest } from 'next/server';
+import { type NextRequest } from "next/server";
 
 // Mock @supabase/ssr before importing updateSession
 const mockGetUser = vi.fn();
 
-vi.mock('@supabase/ssr', () => ({
+vi.mock("@supabase/ssr", () => ({
   createServerClient: () => ({
     auth: {
       getUser: mockGetUser,
@@ -13,15 +13,15 @@ vi.mock('@supabase/ssr', () => ({
 
 // Mock next/server
 const mockRedirect = vi.fn((url: URL) => ({
-  type: 'redirect',
+  type: "redirect",
   url: url.toString(),
   cookies: { set: vi.fn() },
 }));
 
-vi.mock('next/server', () => ({
+vi.mock("next/server", () => ({
   NextResponse: {
     next: ({ request }: any) => ({
-      type: 'next',
+      type: "next",
       cookies: { set: vi.fn() },
       request,
     }),
@@ -29,7 +29,7 @@ vi.mock('next/server', () => ({
   },
 }));
 
-import { updateSession } from '@/lib/supabase/middleware';
+import { updateSession } from "@/lib/supabase/middleware";
 
 function mockRequest(pathname: string): NextRequest {
   const url = new URL(`http://localhost:3000${pathname}`);
@@ -45,11 +45,11 @@ function mockRequest(pathname: string): NextRequest {
   } as unknown as NextRequest;
 }
 
-describe('updateSession', () => {
+describe("updateSession", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    process.env.NEXT_PUBLIC_SUPABASE_URL = 'http://localhost:54321';
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = 'test-anon-key';
+    process.env.NEXT_PUBLIC_SUPABASE_URL = "http://localhost:54321";
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = "test-anon-key";
   });
 
   afterEach(() => {
@@ -57,49 +57,49 @@ describe('updateSession', () => {
     delete process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   });
 
-  it('redirects unauthenticated user on protected path to /login', async () => {
+  it("redirects unauthenticated user on protected path to /about", async () => {
     mockGetUser.mockResolvedValue({ data: { user: null } });
 
-    const result = await updateSession(mockRequest('/dashboard'));
+    const result = await updateSession(mockRequest("/dashboard"));
     expect(mockRedirect).toHaveBeenCalled();
     const redirectUrl = mockRedirect.mock.calls[0][0];
-    expect(redirectUrl.pathname).toBe('/login');
+    expect(redirectUrl.pathname).toBe("/about");
   });
 
-  it('passes through unauthenticated user on public paths', async () => {
+  it("passes through unauthenticated user on public paths", async () => {
     mockGetUser.mockResolvedValue({ data: { user: null } });
 
-    for (const path of ['/login', '/privacy', '/terms', '/delete-account']) {
+    for (const path of ["/login", "/privacy", "/terms", "/delete-account"]) {
       mockRedirect.mockClear();
       const result: any = await updateSession(mockRequest(path));
       expect(mockRedirect).not.toHaveBeenCalled();
-      expect(result.type).toBe('next');
+      expect(result.type).toBe("next");
     }
   });
 
-  it('redirects authenticated user on /login to /', async () => {
-    mockGetUser.mockResolvedValue({ data: { user: { id: 'user-1' } } });
+  it("redirects authenticated user on /login to /", async () => {
+    mockGetUser.mockResolvedValue({ data: { user: { id: "user-1" } } });
 
-    await updateSession(mockRequest('/login'));
+    await updateSession(mockRequest("/login"));
     expect(mockRedirect).toHaveBeenCalled();
     const redirectUrl = mockRedirect.mock.calls[0][0];
-    expect(redirectUrl.pathname).toBe('/');
+    expect(redirectUrl.pathname).toBe("/");
   });
 
-  it('passes through authenticated user on protected path', async () => {
-    mockGetUser.mockResolvedValue({ data: { user: { id: 'user-1' } } });
+  it("passes through authenticated user on protected path", async () => {
+    mockGetUser.mockResolvedValue({ data: { user: { id: "user-1" } } });
 
-    const result: any = await updateSession(mockRequest('/dashboard'));
+    const result: any = await updateSession(mockRequest("/dashboard"));
     expect(mockRedirect).not.toHaveBeenCalled();
-    expect(result.type).toBe('next');
+    expect(result.type).toBe("next");
   });
 
-  it('passes through when env vars are missing', async () => {
+  it("passes through when env vars are missing", async () => {
     delete process.env.NEXT_PUBLIC_SUPABASE_URL;
     delete process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
-    const result: any = await updateSession(mockRequest('/dashboard'));
+    const result: any = await updateSession(mockRequest("/dashboard"));
     expect(mockRedirect).not.toHaveBeenCalled();
-    expect(result.type).toBe('next');
+    expect(result.type).toBe("next");
   });
 });
