@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint && prettier -c \"**/*.{ts,tsx,js,jsx,json}\"",
     "lint:fix": "eslint --fix",
-    "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json}\""
+    "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json}\"",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@logtail/browser": "^0.5.6",
