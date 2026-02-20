@@ -1,0 +1,333 @@
+/**
+ * Add Task Screen - Full screen form for creating new tasks
+ * Uses native stack presentation for reliable keyboard handling (no KeyboardAvoidingView)
+ */
+
+import { PriorityPicker } from '@/components/PriorityPicker';
+import { ProjectPicker } from '@/components/ProjectPicker';
+import { TagChipPicker } from '@/components/TagChipPicker';
+import { Colors } from '@/constants/colors';
+import { TaskPriority, TaskPriorityName, TASK_STATUS } from '@/constants/tasks';
+import { useTaskTags } from '@/contexts/TaskTagsContext';
+import { useTasks } from '@/contexts/TasksContext';
+import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
+import { useState } from 'react';
+import {
+  Alert,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+export default function AddTaskScreen() {
+  const router = useRouter();
+  const { addTask } = useTasks();
+  const { setTaskTags } = useTaskTags();
+
+  const [title, setTitle] = useState('');
+  const [description, setDescription] = useState('');
+  const [selectedTagIds, setSelectedTagIds] = useState<string[]>([]);
+  const [priority, setPriority] = useState<TaskPriorityName>('medium');
+  const [expectedHours, setExpectedHours] = useState('0');
+  const [expectedMins, setExpectedMins] = useState('30');
+  const [projectId, setProjectId] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handleClose = () => {
+    router.back();
+  };
+
+  const handleSubmit = async () => {
+    if (!title.trim()) {
+      Alert.alert('Error', 'Please enter a task title');
+      return;
+    }
+
+    const hours = parseInt(expectedHours) || 0;
+    const mins = parseInt(expectedMins) || 0;
+    const totalMinutes = hours * 60 + mins;
+
+    if (totalMinutes <= 0) {
+      Alert.alert('Error', 'Please set an estimated duration');
+      return;
+    }
+
+    setIsSubmitting(true);
+    const { data, error } = await addTask({
+      name: title.trim(),
+      description: description.trim() || null,
+      priority: TaskPriority[priority],
+      estimated_minutes: totalMinutes,
+      status: TASK_STATUS.PENDING,
+      project_id: projectId,
+    });
+
+    if (error) {
+      setIsSubmitting(false);
+      Alert.alert('Error', 'Failed to create task');
+      return;
+    }
+
+    if (data && selectedTagIds.length > 0) {
+      await setTaskTags(data.id, selectedTagIds);
+    }
+
+    setIsSubmitting(false);
+    handleClose();
+  };
+
+  return (
+    <SafeAreaView style={styles.safeArea} edges={['top']}>
+      {/* Header */}
+      <View style={styles.header}>
+        <Pressable onPress={handleClose} style={styles.closeButton}>
+          <Ionicons name="chevron-back" size={24} color={Colors.text} />
+        </Pressable>
+        <Text style={styles.headerTitle}>New Task</Text>
+        <View style={styles.headerSpacer} />
+      </View>
+
+      {/* Content - ScrollView only; native keyboard handling works on full screens */}
+      <View style={styles.container}>
+        <ScrollView
+          showsVerticalScrollIndicator={false}
+          style={styles.scrollView}
+          contentContainerStyle={styles.scrollContent}
+          contentInsetAdjustmentBehavior="automatic"
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag">
+          {/* Title Input */}
+          <View style={styles.inputGroup}>
+            <Text style={styles.label}>TITLE</Text>
+            <TextInput
+              value={title}
+              onChangeText={setTitle}
+              placeholder="e.g. Design System Sync"
+              placeholderTextColor={Colors.textMuted}
+              style={styles.textInput}
+            />
+          </View>
+
+          {/* Description Input */}
+          <View style={styles.inputGroup}>
+            <Text style={styles.label}>DESCRIPTION</Text>
+            <TextInput
+              value={description}
+              onChangeText={setDescription}
+              placeholder="Add details about your task..."
+              placeholderTextColor={Colors.textMuted}
+              style={[styles.textInput, styles.textArea]}
+              multiline
+              numberOfLines={4}
+              textAlignVertical="top"
+            />
+          </View>
+
+          {/* Tags Selection */}
+          <View style={styles.inputGroup}>
+            <Text style={styles.label}>TAGS</Text>
+            <TagChipPicker value={selectedTagIds} onChange={setSelectedTagIds} />
+          </View>
+
+          {/* Project Selection */}
+          <View style={styles.inputGroup}>
+            <Text style={styles.label}>PROJECT</Text>
+            <ProjectPicker value={projectId} onChange={setProjectId} />
+          </View>
+
+          {/* Priority Selection */}
+          <View style={styles.inputGroup}>
+            <Text style={styles.label}>PRIORITY</Text>
+            <PriorityPicker value={priority} onChange={setPriority} />
+          </View>
+
+          {/* Duration Input */}
+          <View style={styles.inputGroup}>
+            <Text style={styles.label}>ESTIMATION</Text>
+            <View style={styles.durationContainer}>
+              <View style={styles.durationColumn}>
+                <TextInput
+                  value={expectedHours}
+                  onChangeText={setExpectedHours}
+                  keyboardType="number-pad"
+                  style={styles.durationInput}
+                  maxLength={2}
+                />
+                <Text style={styles.durationLabel}>HRS</Text>
+              </View>
+              <Text style={styles.durationSeparator}>:</Text>
+              <View style={styles.durationColumn}>
+                <TextInput
+                  value={expectedMins}
+                  onChangeText={(text) => {
+                    const num = parseInt(text) || 0;
+                    if (num <= 59) setExpectedMins(text);
+                  }}
+                  keyboardType="number-pad"
+                  style={styles.durationInput}
+                  maxLength={2}
+                />
+                <Text style={styles.durationLabel}>MINS</Text>
+              </View>
+            </View>
+          </View>
+
+          {/* Submit Button */}
+          <Pressable
+            onPress={handleSubmit}
+            disabled={isSubmitting}
+            style={[styles.submitButton, isSubmitting && styles.submitButtonDisabled]}>
+            <Ionicons name="checkmark-circle" size={24} color={Colors.white} />
+            <Text style={styles.submitButtonText}>
+              {isSubmitting ? 'Creating...' : 'Initialize Task'}
+            </Text>
+          </Pressable>
+        </ScrollView>
+      </View>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  safeArea: {
+    flex: 1,
+    backgroundColor: Colors.background,
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+  },
+  closeButton: {
+    width: 44,
+    height: 44,
+    backgroundColor: Colors.backgroundSecondary,
+    borderRadius: 22,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  headerTitle: {
+    fontSize: 20,
+    fontWeight: '800',
+    color: Colors.text,
+  },
+  headerSpacer: {
+    width: 44,
+  },
+  container: {
+    flex: 1,
+    backgroundColor: Colors.backgroundSecondary,
+    borderTopLeftRadius: 40,
+    borderTopRightRadius: 40,
+    marginHorizontal: 12,
+    overflow: 'hidden',
+  },
+  scrollView: {
+    flex: 1,
+  },
+  scrollContent: {
+    padding: 24,
+    paddingBottom: 40,
+  },
+  inputGroup: {
+    marginBottom: 24,
+  },
+  label: {
+    fontSize: 10,
+    fontWeight: '900',
+    color: Colors.textMuted,
+    letterSpacing: 2,
+    marginBottom: 12,
+    marginLeft: 4,
+  },
+  textInput: {
+    backgroundColor: Colors.backgroundTertiary,
+    borderRadius: 16,
+    padding: 16,
+    fontSize: 16,
+    fontWeight: '600',
+    color: Colors.text,
+    borderWidth: 1,
+    borderColor: Colors.border,
+  },
+  textArea: {
+    minHeight: 100,
+    paddingTop: 16,
+  },
+  durationContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: Colors.backgroundTertiary,
+    borderRadius: 24,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: Colors.border,
+  },
+  durationColumn: {
+    flex: 1,
+    alignItems: 'center',
+  },
+  durationInput: {
+    backgroundColor: Colors.backgroundSecondary,
+    borderRadius: 12,
+    padding: 12,
+    fontSize: 24,
+    fontWeight: '900',
+    color: Colors.primary,
+    textAlign: 'center',
+    width: '100%',
+    borderWidth: 1,
+    borderColor: Colors.border,
+  },
+  durationLabel: {
+    fontSize: 9,
+    fontWeight: '900',
+    color: Colors.textMuted,
+    marginTop: 8,
+    letterSpacing: 1,
+  },
+  durationSeparator: {
+    fontSize: 24,
+    fontWeight: '900',
+    color: Colors.textMuted,
+    marginHorizontal: 8,
+    marginBottom: 20,
+  },
+  submitButton: {
+    backgroundColor: Colors.primary,
+    borderRadius: 20,
+    paddingVertical: 18,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 12,
+    marginTop: 8,
+    ...Platform.select({
+      ios: {
+        shadowColor: Colors.primary,
+        shadowOffset: { width: 0, height: 8 },
+        shadowOpacity: 0.3,
+        shadowRadius: 16,
+      },
+      android: {
+        elevation: 8,
+      },
+    }),
+  },
+  submitButtonDisabled: {
+    backgroundColor: Colors.textMuted,
+  },
+  submitButtonText: {
+    fontSize: 16,
+    fontWeight: '800',
+    color: Colors.white,
+  },
+});

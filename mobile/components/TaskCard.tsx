@@ -105,7 +105,6 @@ export function TaskCard({
     <View
       style={[
         styles.container,
-        isRunning && styles.containerRunning,
         isCompleted && styles.containerCompleted,
       ]}>
       {/* Project color indicator */}
@@ -122,9 +121,6 @@ export function TaskCard({
           }}
         />
       )}
-
-      {/* Flowing top border for active task */}
-      {isRunning && <View style={styles.flowingBorder} />}
 
       {/* Header with status and actions */}
       <View style={styles.header}>
@@ -301,21 +297,9 @@ const styles = StyleSheet.create({
       },
     }),
   },
-  containerRunning: {
-    borderColor: Colors.primary,
-    borderWidth: 2,
-  },
   containerCompleted: {
     opacity: 0.7,
     borderColor: Colors.border,
-  },
-  flowingBorder: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    height: 3,
-    backgroundColor: Colors.primary,
   },
   header: {
     flexDirection: 'row',
