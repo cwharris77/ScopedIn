@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Task, Tag } from '@shared/types';
+import { Project, Task, Tag } from '@shared/types';
 import { TASK_STATUS, TaskPriorityValueName, type TaskPriorityValue } from '@shared/constants';
 import { secondsToDisplay, minutesToDisplay } from '@shared/utils';
 import { Play, Pause, Check, Pencil, Trash2, Clock } from 'lucide-react';
@@ -9,6 +9,7 @@ import Link from 'next/link';
 
 interface TaskCardProps {
   task: Task;
+  project?: Project | null;
   tags?: Tag[];
   onStart: (id: string) => void;
   onPause: (id: string) => void;
@@ -22,7 +23,15 @@ const priorityTextColors: Record<string, string> = {
   high: 'text-high-priority',
 };
 
-export function TaskCard({ task, tags, onStart, onPause, onComplete, onDelete }: TaskCardProps) {
+export function TaskCard({
+  task,
+  project,
+  tags,
+  onStart,
+  onPause,
+  onComplete,
+  onDelete,
+}: TaskCardProps) {
   const priorityName = TaskPriorityValueName[task.priority as TaskPriorityValue] || 'low';
   const isRunning = task.status === TASK_STATUS.RUNNING;
   const isCompleted = task.status === TASK_STATUS.COMPLETED;
@@ -45,7 +54,14 @@ export function TaskCard({ task, tags, onStart, onPause, onComplete, onDelete }:
       : task.actual_seconds || 0;
 
   return (
-    <div className="bg-background-secondary hover:bg-background-tertiary group flex items-center gap-4 rounded-xl p-4 transition">
+    <div className="bg-background-secondary hover:bg-background-tertiary group relative flex items-center gap-4 overflow-hidden rounded-xl p-4 transition">
+      {/* Project color indicator */}
+      {project && (
+        <div
+          className="absolute left-0 top-4 bottom-4 w-[3px] rounded-r"
+          style={{ backgroundColor: project.color || '#087f8c' }}
+        />
+      )}
       {/* Main info */}
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
@@ -53,7 +69,8 @@ export function TaskCard({ task, tags, onStart, onPause, onComplete, onDelete }:
             className={`truncate font-semibold ${isCompleted ? 'text-text-muted line-through' : 'text-white'}`}>
             {task.name}
           </h3>
-          {tags && tags.length > 0 &&
+          {tags &&
+            tags.length > 0 &&
             tags.slice(0, 3).map((tag) => (
               <span
                 key={tag.id}
@@ -68,13 +85,12 @@ export function TaskCard({ task, tags, onStart, onPause, onComplete, onDelete }:
           {tags && tags.length > 3 && (
             <span className="text-text-muted shrink-0 text-xs">+{tags.length - 3}</span>
           )}
-          <span
-            className={`shrink-0 text-xs font-medium capitalize ${priorityTextColors[priorityName]}`}>
-            {priorityName}
-          </span>
         </div>
-        <div className="text-text-muted mt-1 flex items-center gap-4 text-xs">
-          <span className="flex items-center gap-1">
+        <div className="text-text-muted mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
+          <span className={`shrink-0 font-medium capitalize ${priorityTextColors[priorityName]}`}>
+            Priority: {priorityName}
+          </span>
+          <span className="flex items-center gap-1 shrink-0">
             <Clock size={12} />
             Est: {minutesToDisplay(task.estimated_minutes)}
           </span>

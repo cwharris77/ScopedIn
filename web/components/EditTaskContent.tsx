@@ -185,10 +185,7 @@ export default function EditTaskContent() {
           </button>
           {projectDropdownOpen && (
             <>
-              <div
-                className="fixed inset-0 z-40"
-                onClick={() => setProjectDropdownOpen(false)}
-              />
+              <div className="fixed inset-0 z-40" onClick={() => setProjectDropdownOpen(false)} />
               <div className="border-border bg-background-secondary absolute top-full left-0 right-0 z-50 mt-1 max-h-48 overflow-auto rounded-lg border py-1 shadow-lg">
                 <button
                   type="button"
@@ -210,7 +207,9 @@ export default function EditTaskContent() {
                       setProjectDropdownOpen(false);
                     }}
                     className={`hover:bg-background-tertiary flex w-full items-center gap-2 px-3 py-2 text-left text-sm ${
-                      projectId === project.id ? 'bg-background-tertiary text-primary' : 'text-white'
+                      projectId === project.id
+                        ? 'bg-background-tertiary text-primary'
+                        : 'text-white'
                     }`}>
                     <span
                       className="h-3 w-3 shrink-0 rounded-full"
