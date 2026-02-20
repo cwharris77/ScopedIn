@@ -14,6 +14,7 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import {
   Alert,
+  Dimensions,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -23,11 +24,15 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function AddTaskModal() {
   const router = useRouter();
   const { addTask } = useTasks();
   const { setTaskTags } = useTaskTags();
+  const insets = useSafeAreaInsets();
+  const screenHeight = Dimensions.get('window').height;
+  const maxSheetHeight = screenHeight - insets.top - 20;
 
   // Form state
   const [title, setTitle] = useState('');
@@ -85,7 +90,7 @@ export default function AddTaskModal() {
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       style={styles.keyboardView}>
       <Pressable style={styles.overlay} onPress={handleClose}>
-        <Pressable style={styles.container} onPress={(e) => e.stopPropagation()}>
+        <Pressable style={[styles.container, { maxHeight: maxSheetHeight }]} onPress={(e) => e.stopPropagation()}>
           {/* Handle bar */}
           <View style={styles.handleBar} />
 
@@ -97,7 +102,10 @@ export default function AddTaskModal() {
             </Pressable>
           </View>
 
-          <ScrollView showsVerticalScrollIndicator={false} style={styles.scrollView}>
+          <ScrollView
+            showsVerticalScrollIndicator={false}
+            style={styles.scrollView}
+            contentContainerStyle={styles.scrollContent}>
             {/* Title Input */}
             <View style={styles.inputGroup}>
               <Text style={styles.label}>TITLE</Text>
@@ -224,7 +232,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   scrollView: {
-    flexGrow: 1,
+    flex: 1,
+  },
+  scrollContent: {
     paddingBottom: 20,
   },
   inputGroup: {

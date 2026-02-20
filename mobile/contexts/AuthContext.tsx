@@ -1,4 +1,5 @@
 import { getEmailRedirectUrl, getRedirectUrl, supabase } from '@/lib/supabase';
+import { logger } from '@shared/utils';
 import { Session } from '@supabase/supabase-js';
 import * as QueryParams from 'expo-auth-session/build/QueryParams';
 import * as WebBrowser from 'expo-web-browser';
@@ -61,7 +62,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     });
 
     if (error) {
-      console.error('Sign in error:', error);
       throw error;
     }
 
@@ -104,7 +104,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       });
 
       if (otpError) {
-        console.error('Magic link error:', otpError);
+        logger.error(otpError, { context: 'auth_magic_link' });
         throw otpError;
       }
 
@@ -122,7 +122,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       });
 
       if (otpError) {
-        console.error('Magic link error:', otpError);
+        logger.error(otpError, { context: 'auth_magic_link' });
         throw otpError;
       }
 
@@ -144,17 +144,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const signInWithEmail = async (email: string, password: string) => {
-    const { data, error } = await supabase.auth.signInWithPassword({
+    const { error } = await supabase.auth.signInWithPassword({
       email,
       password,
     });
 
     if (error) {
-      console.error('Sign in error:', error);
       throw error;
     }
-
-    console.log('Sign in success:', data);
   };
 
   const resendEmail = async (email: string) => {

@@ -4,11 +4,20 @@ import { FontAwesome, Ionicons } from '@expo/vector-icons';
 import { Link, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Alert, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { friendlyAuthError } from '@/utils/authErrors';
 
 export default function AuthEmail() {
   const [email, setEmail] = useState('');
   const { signInWithProvider } = useAuth();
   const router = useRouter();
+
+  const handleOAuthSignIn = async (provider: 'google' | 'github') => {
+    try {
+      await signInWithProvider(provider);
+    } catch (error: any) {
+      Alert.alert('Sign In Failed', friendlyAuthError(error));
+    }
+  };
 
   const handleContinue = async () => {
     if (!email) {
@@ -46,17 +55,12 @@ export default function AuthEmail() {
       </View>
 
       <View style={styles.oauthContainer}>
-        <TouchableOpacity style={styles.oauthButton} onPress={() => signInWithProvider('google')}>
+        <TouchableOpacity style={styles.oauthButton} onPress={() => handleOAuthSignIn('google')}>
           <Ionicons name="logo-google" size={24} color={Colors.text} />
           <Text style={styles.oauthButtonText}>Google</Text>
         </TouchableOpacity>
 
-        {/* <TouchableOpacity style={styles.oauthButton} onPress={() => signInWithProvider('apple')}>
-          <Ionicons name="logo-apple" size={24} color={Colors.text} />
-          <Text style={styles.oauthButtonText}>Apple</Text>
-        </TouchableOpacity> */}
-
-        <TouchableOpacity style={styles.oauthButton} onPress={() => signInWithProvider('github')}>
+        <TouchableOpacity style={styles.oauthButton} onPress={() => handleOAuthSignIn('github')}>
           <FontAwesome name="github" size={24} color={Colors.text} />
           <Text style={styles.oauthButtonText}>GitHub</Text>
         </TouchableOpacity>

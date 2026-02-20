@@ -1,5 +1,6 @@
 import { Colors } from '@/constants/colors';
 import { useAuth } from '@/contexts/AuthContext';
+import { friendlyAuthError } from '@/utils/authErrors';
 import { Link, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Alert, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
@@ -29,7 +30,7 @@ export default function SignUp() {
         { text: 'OK', onPress: () => router.replace('/(auth)') },
       ]);
     } catch (error: any) {
-      Alert.alert('Error', error.message);
+      Alert.alert('Sign Up Failed', friendlyAuthError(error));
     } finally {
       setLoading(false);
     }

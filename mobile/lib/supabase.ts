@@ -5,18 +5,49 @@ import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
 import 'react-native-url-polyfill/auto';
 
+// SecureStore on Android has a 2048 byte limit per value.
+// Large values (session tokens, PKCE verifier state) are split into chunks.
+const CHUNK_SIZE = 1800;
+
 const storage = {
-  getItem: async (key: string) => {
+  getItem: async (key: string): Promise<string | null> => {
     if (Platform.OS === 'web') return localStorage.getItem(key);
+    const chunkCount = await SecureStore.getItemAsync(`${key}_chunks`);
+    if (chunkCount) {
+      const chunks: string[] = [];
+      for (let i = 0; i < parseInt(chunkCount, 10); i++) {
+        const chunk = await SecureStore.getItemAsync(`${key}_chunk_${i}`);
+        if (chunk) chunks.push(chunk);
+      }
+      return chunks.join('');
+    }
     return await SecureStore.getItemAsync(key);
   },
-  setItem: async (key: string, value: string) => {
+  setItem: async (key: string, value: string): Promise<void> => {
     if (Platform.OS === 'web') return localStorage.setItem(key, value);
-    return await SecureStore.setItemAsync(key, value);
+    if (value.length > CHUNK_SIZE) {
+      const chunks: string[] = [];
+      for (let i = 0; i < value.length; i += CHUNK_SIZE) {
+        chunks.push(value.slice(i, i + CHUNK_SIZE));
+      }
+      await SecureStore.setItemAsync(`${key}_chunks`, chunks.length.toString());
+      await Promise.all(chunks.map((chunk, i) => SecureStore.setItemAsync(`${key}_chunk_${i}`, chunk)));
+    } else {
+      await SecureStore.deleteItemAsync(`${key}_chunks`);
+      await SecureStore.setItemAsync(key, value);
+    }
   },
-  removeItem: async (key: string) => {
+  removeItem: async (key: string): Promise<void> => {
     if (Platform.OS === 'web') return localStorage.removeItem(key);
-    return await SecureStore.deleteItemAsync(key);
+    const chunkCount = await SecureStore.getItemAsync(`${key}_chunks`);
+    if (chunkCount) {
+      await SecureStore.deleteItemAsync(`${key}_chunks`);
+      for (let i = 0; i < parseInt(chunkCount, 10); i++) {
+        await SecureStore.deleteItemAsync(`${key}_chunk_${i}`);
+      }
+    } else {
+      await SecureStore.deleteItemAsync(key);
+    }
   },
 };
 
@@ -29,6 +60,7 @@ export const supabase = createClient<Database>(
       autoRefreshToken: true,
       persistSession: true,
       detectSessionInUrl: false,
+      flowType: 'pkce',
     },
   }
 );
