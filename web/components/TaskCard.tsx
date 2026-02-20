@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { Project, Task, Tag } from '@shared/types';
 import { TASK_STATUS, TaskPriorityValueName, type TaskPriorityValue } from '@shared/constants';
 import { secondsToDisplay, minutesToDisplay } from '@shared/utils';
-import { Play, Pause, Check, Pencil, Trash2, Clock } from 'lucide-react';
+import { Play, Pause, Check, Trash2, Clock } from 'lucide-react';
 import Link from 'next/link';
 
 interface TaskCardProps {
@@ -54,21 +54,24 @@ export function TaskCard({
       : task.actual_seconds || 0;
 
   return (
-    <div className="bg-background-secondary hover:bg-background-tertiary group relative flex items-center gap-4 overflow-hidden rounded-xl p-4 transition">
+    <div className="bg-background-secondary hover:bg-background-tertiary group relative flex items-center gap-6 overflow-hidden rounded-xl p-5 transition">
       {/* Project color indicator */}
       {project && (
         <div
-          className="absolute left-0 top-4 bottom-4 w-[3px] rounded-r"
+          className="absolute left-0 top-5 bottom-5 w-[3px] rounded-r"
           style={{ backgroundColor: project.color || '#087f8c' }}
         />
       )}
       {/* Main info */}
       <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-2">
-          <h3
-            className={`truncate font-semibold ${isCompleted ? 'text-text-muted line-through' : 'text-white'}`}>
+        <div className="flex items-center gap-3">
+          <Link
+            href={`/tasks/${task.id}/edit`}
+            className={`truncate font-semibold transition hover:text-primary ${
+              isCompleted ? 'text-text-muted line-through hover:text-primary' : 'text-white'
+            }`}>
             {task.name}
-          </h3>
+          </Link>
           {tags &&
             tags.length > 0 &&
             tags.slice(0, 3).map((tag) => (
@@ -86,7 +89,7 @@ export function TaskCard({
             <span className="text-text-muted shrink-0 text-xs">+{tags.length - 3}</span>
           )}
         </div>
-        <div className="text-text-muted mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
+        <div className="text-text-muted mt-2 flex flex-wrap items-center gap-x-5 gap-y-1 text-xs">
           <span className={`shrink-0 font-medium capitalize ${priorityTextColors[priorityName]}`}>
             Priority: {priorityName}
           </span>
@@ -104,41 +107,39 @@ export function TaskCard({
         </div>
       </div>
 
-      {/* Actions */}
+      {/* Actions - compact horizontal row, Linear/Todoist style */}
       {!isCompleted && (
         <div className="flex shrink-0 items-center gap-1">
           {isRunning ? (
             <button
               onClick={() => onPause(task.id)}
               title="Pause"
-              className="text-text-secondary hover:text-warning rounded-lg p-2 transition hover:bg-background">
-              <Pause size={16} />
+              className="text-text-muted hover:text-warning flex items-center gap-1 rounded-md px-2 py-1 text-xs transition hover:bg-white/5">
+              <Pause size={14} />
+              Pause
             </button>
           ) : (
             <button
               onClick={() => onStart(task.id)}
               title="Start"
-              className="text-text-secondary hover:text-success rounded-lg p-2 transition hover:bg-background">
-              <Play size={16} />
+              className="text-text-muted hover:text-primary flex items-center gap-1 rounded-md px-2 py-1 text-xs transition hover:bg-white/5">
+              <Play size={14} />
+              Start
             </button>
           )}
           <button
             onClick={() => onComplete(task.id)}
             title="Complete"
-            className="text-text-secondary hover:text-success rounded-lg p-2 transition hover:bg-background">
-            <Check size={16} />
+            className="text-text-muted hover:text-success flex items-center gap-1 rounded-md px-2 py-1 text-xs transition hover:bg-white/5">
+            <Check size={14} />
+            Complete
           </button>
-          <Link
-            href={`/tasks/${task.id}/edit`}
-            title="Edit"
-            className="text-text-secondary rounded-lg p-2 transition hover:bg-background hover:text-primary">
-            <Pencil size={16} />
-          </Link>
           <button
             onClick={() => onDelete(task.id)}
             title="Delete"
-            className="text-text-secondary rounded-lg p-2 transition hover:bg-background hover:text-danger">
-            <Trash2 size={16} />
+            className="text-text-muted hover:text-danger flex items-center gap-1 rounded-md px-2 py-1 text-xs transition hover:bg-white/5 hover:text-danger">
+            <Trash2 size={14} />
+            Delete
           </button>
         </div>
       )}
@@ -148,8 +149,9 @@ export function TaskCard({
           <button
             onClick={() => onDelete(task.id)}
             title="Delete"
-            className="text-text-secondary rounded-lg p-2 transition hover:bg-background hover:text-danger">
-            <Trash2 size={16} />
+            className="text-text-muted hover:text-danger flex items-center gap-1 rounded-md px-2 py-1 text-xs transition hover:bg-white/5 hover:text-danger">
+            <Trash2 size={14} />
+            Delete
           </button>
         </div>
       )}
