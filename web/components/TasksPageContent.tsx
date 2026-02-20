@@ -133,7 +133,7 @@ export function TasksPageContent() {
             No active tasks. Add one to get started!
           </p>
         ) : (
-          <div className="space-y-2">
+          <div className="space-y-4">
             {activeTasks.map((task) => (
               <TaskCard
                 key={task.id}
@@ -156,7 +156,7 @@ export function TasksPageContent() {
           <h2 className="text-text-muted mb-3 text-sm font-semibold uppercase tracking-wider">
             Completed ({completedTasks.length})
           </h2>
-          <div className="space-y-2">
+          <div className="space-y-4">
             {completedTasks.map((task) => (
               <TaskCard
                 key={task.id}
