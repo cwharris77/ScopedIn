@@ -4,6 +4,7 @@
  */
 
 import { supabase } from '@/lib/supabase';
+import { logger } from '@shared/utils';
 
 export interface AIAnalysis {
   summary: string;
@@ -16,16 +17,13 @@ export const analyzeTaskPerformance = async (): Promise<AIAnalysis | null> => {
     const { data, error } = await supabase.functions.invoke('analyze-tasks');
 
     if (error) {
-      console.error('Edge function error:', error);
-      if (data && typeof data === 'object' && 'detail' in data) {
-        console.error('Edge function detail:', (data as { detail?: string }).detail);
-      }
+      logger.error(error, { context: 'gemini_edge_function' });
       return null;
     }
 
     return data as AIAnalysis;
-  } catch (error) {
-    console.error('Gemini Analysis Error:', error);
+  } catch (error: any) {
+    logger.error(error, { context: 'gemini_analysis' });
     return null;
   }
 };

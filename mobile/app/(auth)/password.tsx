@@ -1,5 +1,6 @@
 import { Colors } from '@/constants/colors';
 import { useAuth } from '@/contexts/AuthContext';
+import { friendlyAuthError } from '@/utils/authErrors';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Alert, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
@@ -24,7 +25,7 @@ export default function AuthPassword() {
       await signInWithEmail(email, password);
       router.replace('/(tabs)');
     } catch (error: any) {
-      Alert.alert('Error', error.message);
+      Alert.alert('Sign In Failed', friendlyAuthError(error));
     } finally {
       setLoading(false);
     }
@@ -37,7 +38,7 @@ export default function AuthPassword() {
       await resendEmail(email);
       Alert.alert('Email sent', 'Check your inbox for a sign-in link.');
     } catch (error: any) {
-      Alert.alert('Error', error.message);
+      Alert.alert('Sign In Failed', friendlyAuthError(error));
     } finally {
       setLoading(false);
     }

@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase';
+import { logger } from '@shared/utils';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
@@ -24,14 +25,14 @@ export default function AuthCallback() {
           });
 
           if (error) {
-            console.error('Error setting session:', error);
+            logger.error(error, { context: 'auth_callback_set_session' });
             setTimeout(() => router.replace('/(auth)'), 2000);
             return;
           }
 
           router.replace('/(tabs)');
-        } catch (err) {
-          console.error('Callback error:', err);
+        } catch (err: any) {
+          logger.error(err, { context: 'auth_callback' });
           setTimeout(() => router.replace('/(auth)'), 2000);
         }
       } else if (code) {
@@ -39,18 +40,18 @@ export default function AuthCallback() {
           const { error } = await supabase.auth.exchangeCodeForSession(code);
 
           if (error) {
-            console.error('Error exchanging code:', error);
+            logger.error(error, { context: 'auth_callback_exchange_code' });
             setTimeout(() => router.replace('/(auth)'), 2000);
             return;
           }
 
           router.replace('/(tabs)');
-        } catch (err) {
-          console.error('Code exchange error:', err);
+        } catch (err: any) {
+          logger.error(err, { context: 'auth_callback_exchange_code' });
           setTimeout(() => router.replace('/(auth)'), 2000);
         }
       } else {
-        console.log('No tokens or code found in callback');
+        logger.warn('No tokens or code found in callback');
         setTimeout(() => router.replace('/(auth)'), 2000);
       }
     };
