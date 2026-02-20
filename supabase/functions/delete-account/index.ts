@@ -59,6 +59,9 @@ Deno.serve(async (req) => {
     // task_tags is cleaned up automatically via ON DELETE CASCADE from tasks and tags.
     const tablesToDelete = [
       'task_analyses',
+      'goal_checkpoints',
+      'user_goals',
+      'user_milestones',
       'daily_logs',
       'templates',
       'tasks',
