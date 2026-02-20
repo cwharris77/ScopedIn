@@ -35,7 +35,7 @@ export default function AnalyticsContent() {
 
   return (
     <div className="space-y-8">
-      <h1 className="text-2xl font-bold text-white">Insights</h1>
+      <h1 className="pageheader">Insights</h1>
       <StatsCards
         completedCount={completedTasks.length}
         totalTime={secondsToDisplay(totalSeconds)}

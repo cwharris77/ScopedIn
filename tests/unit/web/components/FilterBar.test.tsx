@@ -9,38 +9,51 @@ const defaultProps = () => ({
     mockTag({ id: 'tag-1', name: 'Bug' }),
     mockTag({ id: 'tag-2', name: 'Feature' }),
   ],
+  projects: [],
   selectedTagIds: new Set<string>(),
+  selectedProjectId: null as string | null,
   onTagToggle: vi.fn(),
+  onProjectChange: vi.fn(),
   onClearFilters: vi.fn(),
   sortOption: 'newest' as const,
   onSortChange: vi.fn(),
 });
 
 describe('FilterBar', () => {
-  it('renders "All" button and all tag buttons', () => {
+  it('renders sort dropdown and filter button', () => {
     render(<FilterBar {...defaultProps()} />);
 
-    expect(screen.getByText('All')).toBeInTheDocument();
+    expect(screen.getByRole('combobox')).toBeInTheDocument();
+  });
+
+  it('opens filter panel and shows tags when filter button is clicked', async () => {
+    const user = userEvent.setup();
+    render(<FilterBar {...defaultProps()} />);
+
+    await user.click(screen.getByRole('button', { name: 'Open filters' }));
+
     expect(screen.getByText('Bug')).toBeInTheDocument();
     expect(screen.getByText('Feature')).toBeInTheDocument();
   });
 
-  it('calls onTagToggle when a tag is clicked', async () => {
+  it('calls onTagToggle when a tag is clicked in the panel', async () => {
     const user = userEvent.setup();
     const props = defaultProps();
     render(<FilterBar {...props} />);
 
+    await user.click(screen.getByRole('button', { name: 'Open filters' }));
     await user.click(screen.getByText('Bug'));
     expect(props.onTagToggle).toHaveBeenCalledWith('tag-1');
   });
 
-  it('calls onClearFilters when "All" is clicked', async () => {
+  it('calls onClearFilters when Clear All Filters is clicked', async () => {
     const user = userEvent.setup();
     const props = defaultProps();
     props.selectedTagIds = new Set(['tag-1']);
     render(<FilterBar {...props} />);
 
-    await user.click(screen.getByText('All'));
+    await user.click(screen.getByRole('button', { name: 'Open filters' }));
+    await user.click(screen.getByText('Clear All Filters'));
     expect(props.onClearFilters).toHaveBeenCalled();
   });
 

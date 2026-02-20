@@ -82,7 +82,7 @@ export default function TagsPage() {
   return (
     <div className="mx-auto max-w-4xl">
       <div className="mb-8 flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-white">Tags</h1>
+        <h1 className="pageheader">Tags</h1>
         {!showForm && (
           <button
             onClick={() => setShowForm(true)}
