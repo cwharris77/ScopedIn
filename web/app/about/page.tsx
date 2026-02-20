@@ -53,7 +53,7 @@ export default function AboutPage() {
     <div className="min-h-screen bg-background text-text-secondary">
       {/* Hero */}
       <section className="mx-auto max-w-4xl px-6 pt-20 pb-16 text-center">
-        <h1 className="text-5xl font-bold text-white mb-4">
+        <h1 className="pageheader mb-4">
           Scoped<span className="text-primary">In</span>
         </h1>
         <p className="text-xl text-text-secondary max-w-2xl mx-auto mb-8">

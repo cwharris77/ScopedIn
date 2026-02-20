@@ -73,7 +73,7 @@ export default function SignupForm() {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background">
         <div className="w-full max-w-md rounded-xl bg-background-secondary p-8 text-center">
-          <h1 className="text-3xl font-bold text-white mb-2">
+          <h1 className="pageheader mb-2">
             Scoped<span className="text-primary">In</span>
           </h1>
           <h2 className="text-xl font-semibold text-white mt-6 mb-4">Check your email</h2>
@@ -94,7 +94,7 @@ export default function SignupForm() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background">
       <div className="w-full max-w-md rounded-xl bg-background-secondary p-8">
-        <h1 className="text-3xl font-bold text-white mb-2">
+        <h1 className="pageheader mb-2">
           Scoped<span className="text-primary">In</span>
         </h1>
         <p className="text-text-muted mb-8">Create your account</p>

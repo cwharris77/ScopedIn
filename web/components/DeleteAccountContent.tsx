@@ -71,7 +71,7 @@ export default function DeleteAccountContent() {
       <div className="min-h-screen bg-background flex items-center justify-center p-6">
         <div className="max-w-md w-full text-center">
           <div className="rounded-xl bg-background-secondary p-8">
-            <h1 className="text-2xl font-bold text-white mb-4">Account Deleted</h1>
+            <h1 className="pageheader mb-4">Account Deleted</h1>
             <p className="text-text-secondary mb-6">
               Your account and all associated data have been permanently deleted.
             </p>
@@ -90,7 +90,7 @@ export default function DeleteAccountContent() {
     <div className="min-h-screen bg-background flex items-center justify-center p-6">
       <div className="max-w-md w-full">
         <div className="text-center mb-8">
-          <h1 className="text-2xl font-bold text-white mb-2">Delete Your Account</h1>
+          <h1 className="pageheader mb-2">Delete Your Account</h1>
           <p className="text-text-secondary text-sm">
             Sign in to permanently delete your ScopedIn account and all associated data. This action
             cannot be undone.

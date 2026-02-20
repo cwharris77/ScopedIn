@@ -30,6 +30,7 @@ export function TasksPageContent() {
   const projectMap = useMemo(() => new Map(projects.map((p) => [p.id, p])), [projects]);
 
   const [selectedTagIds, setSelectedTagIds] = useState<Set<string>>(new Set());
+  const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
   const [sortOption, setSortOption] = useState<SortOption>('newest');
   const [showAddModal, setShowAddModal] = useState(false);
 
@@ -38,6 +39,9 @@ export function TasksPageContent() {
   // Filter and sort logic
   const filterTasks = (taskList: Task[]) => {
     let filtered = taskList;
+    if (selectedProjectId) {
+      filtered = filtered.filter((t) => t.project_id === selectedProjectId);
+    }
     if (selectedTagIds.size > 0) {
       filtered = filtered.filter((t) => {
         const taskTags = tagsByTaskId.get(t.id) || [];
@@ -82,6 +86,11 @@ export function TasksPageContent() {
     });
   };
 
+  const handleClearFilters = () => {
+    setSelectedTagIds(new Set());
+    setSelectedProjectId(null);
+  };
+
   if (loading && tasks.length === 0) {
     return (
       <div className="flex h-64 items-center justify-center">
@@ -93,7 +102,7 @@ export function TasksPageContent() {
   return (
     <div className="mx-auto max-w-4xl">
       <div className="mb-8 flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-white">Tasks</h1>
+        <h1 className="pageheader">Tasks</h1>
         <button
           onClick={() => setShowAddModal(true)}
           className="hover:bg-primary-light flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white transition">
@@ -104,9 +113,12 @@ export function TasksPageContent() {
 
       <FilterBar
         tags={tags}
+        projects={projects}
         selectedTagIds={selectedTagIds}
+        selectedProjectId={selectedProjectId}
         onTagToggle={handleTagToggle}
-        onClearFilters={() => setSelectedTagIds(new Set())}
+        onProjectChange={setSelectedProjectId}
+        onClearFilters={handleClearFilters}
         sortOption={sortOption}
         onSortChange={setSortOption}
       />

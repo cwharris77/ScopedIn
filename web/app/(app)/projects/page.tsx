@@ -1,9 +1,9 @@
 'use client';
 
 import { createClient } from '@/lib/supabase/client';
-import { Project } from '@shared/types';
 import { PROJECT_COLORS } from '@shared/constants';
-import { Plus, Pencil, Trash2, Archive, Check, FolderOpen } from 'lucide-react';
+import { Project } from '@shared/types';
+import { Archive, Check, FolderOpen, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 
 export default function ProjectsPage() {
@@ -93,7 +93,7 @@ export default function ProjectsPage() {
   return (
     <div className="mx-auto max-w-4xl">
       <div className="mb-8 flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-white">Projects</h1>
+        <h1 className="pageheader">Projects</h1>
         {!showForm && (
           <button
             onClick={() => setShowForm(true)}

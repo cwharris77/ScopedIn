@@ -59,7 +59,7 @@ export default function SettingsContent() {
 
   return (
     <div className="space-y-8">
-      <h1 className="text-2xl font-bold text-white">Settings</h1>
+      <h1 className="pageheader">Settings</h1>
 
       <div className="rounded-xl bg-background-secondary p-6">
         <h2 className="text-lg font-semibold text-white mb-4">Account</h2>

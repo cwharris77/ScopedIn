@@ -137,7 +137,7 @@ export default function EditTaskContent() {
       </Link>
 
       <div className="bg-background-secondary space-y-8 rounded-xl p-6">
-        <h1 className="text-xl font-bold text-white">Edit Task</h1>
+        <h1 className="pageheader">Edit Task</h1>
 
         {/* Name */}
         <div>
