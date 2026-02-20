@@ -16,9 +16,10 @@ export type TaskElapsedInput = {
  */
 export function getElapsedSeconds(task: TaskElapsedInput): number {
   const base = task.actual_seconds || 0;
-  const isRunning = task.status === 'running' && task.started_at;
-  const liveDelta = isRunning
-    ? Math.max(0, Math.floor((Date.now() - new Date(task.started_at).getTime()) / 1000))
+  const startedAt = task.started_at;
+  const isRunning = task.status === 'running' && startedAt;
+  const liveDelta = isRunning && startedAt
+    ? Math.max(0, Math.floor((Date.now() - new Date(startedAt).getTime()) / 1000))
     : 0;
   return base + liveDelta;
 }

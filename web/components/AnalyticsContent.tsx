@@ -6,6 +6,8 @@ import { secondsToDisplay } from '@shared/utils';
 import { calculatePerTaskAccuracy } from '@shared/utils/accuracy';
 import { AccuracyTrend } from './AccuracyTrend';
 import { AiInsights } from './AiInsights';
+import { GoalCards } from './GoalCards';
+import { MilestoneCallouts } from './MilestoneCallouts';
 import { PerformanceChart } from './PerformanceChart';
 import { StatsCards } from './StatsCards';
 
@@ -41,6 +43,8 @@ export default function AnalyticsContent() {
         totalTime={secondsToDisplay(totalSeconds)}
         accuracy={accuracy}
       />
+      <MilestoneCallouts />
+      <GoalCards />
       <AccuracyTrend tasks={completedTasks} />
       <PerformanceChart tasks={completedTasks.slice(0, 5)} />
       <AiInsights />

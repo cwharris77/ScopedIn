@@ -1,7 +1,13 @@
 import { GoogleGenAI, Type } from 'npm:@google/genai';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { getCorsHeaders } from '../_shared/cors.ts';
-import { calculatePerTaskAccuracy } from './accuracy.ts';
+import { fetchRicherTaskData } from './data.ts';
+import {
+  fetchActiveGoals,
+  fetchRecentMilestones,
+  computeAndSaveCheckpoints,
+} from './goals.ts';
+import { buildAnalysisPrompt, loadSystemPrompt } from './prompts.ts';
 
 const TIER_LIMITS: Record<string, { cacheTtlMs: number; taskThreshold: number }> = {
   free: { cacheTtlMs: 7 * 24 * 60 * 60 * 1000, taskThreshold: 5 },
@@ -92,7 +98,6 @@ Deno.serve(async (req) => {
 
     if (cacheError) {
       console.error('[analyze-tasks] Cache lookup error:', cacheError.message, cacheError);
-      // Continue to generate fresh analysis
     }
 
     if (cached) {
@@ -107,47 +112,63 @@ Deno.serve(async (req) => {
       }
     }
 
-    // Fetch completed tasks for Gemini
-    const { data: completedTasks, error: tasksError } = await supabase
-      .from('tasks')
-      .select('name, category, estimated_minutes, actual_seconds, status')
-      .eq('user_id', user.id)
-      .eq('status', 'completed')
-      .order('completed_at', { ascending: false })
-      .limit(5);
-
-    if (tasksError) {
-      console.error('[analyze-tasks] Failed to fetch tasks:', tasksError.message, tasksError);
+    // Richer fetch: project, tags, priority, time
+    let richerData;
+    try {
+      richerData = await fetchRicherTaskData(supabase, user.id);
+    } catch (dataErr) {
+      console.error('[analyze-tasks] Failed to fetch task data:', dataErr);
       return new Response(
-        JSON.stringify({ error: 'Failed to fetch tasks', detail: tasksError.message }),
+        JSON.stringify({
+          error: 'Failed to fetch task data',
+          detail: dataErr instanceof Error ? dataErr.message : String(dataErr),
+        }),
         { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
-    if (!completedTasks || completedTasks.length === 0) {
+    if (richerData.tasks.length === 0) {
       return new Response(JSON.stringify({ error: 'No completed tasks to analyze' }), {
         status: 400,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }
 
-    const taskDataSummary = completedTasks.map((t) => ({
-      title: t.name,
-      category: t.category || 'Uncategorized',
-      expectedMin: t.estimated_minutes,
-      actualMin: Math.round((t.actual_seconds || 0) / 60),
-    }));
+    const [activeGoals, recentMilestones] = await Promise.all([
+      fetchActiveGoals(supabase, user.id),
+      fetchRecentMilestones(supabase, user.id),
+    ]);
 
-    const computedAccuracy = calculatePerTaskAccuracy(completedTasks);
+    const activeGoalsStr =
+      activeGoals.length === 0
+        ? 'None set'
+        : activeGoals
+            .map(
+              (g) =>
+                `${g.type}: ${g.target_value}${g.target_unit ?? ''} (${g.window_days}d window)`
+            )
+            .join('; ');
+    const recentMilestonesStr =
+      recentMilestones.length === 0
+        ? 'None yet'
+        : recentMilestones.map((m) => `${m.milestone_type} on ${m.achieved_at.slice(0, 10)}`).join('; ');
 
-    const prompt = `Analyze these task completion data points for a productivity user.
-  Compare their expected vs actual times.
-  Identify patterns (e.g., they are always 20% over on "Coding", but under on "Meetings").
-  Provide helpful, encouraging advice to improve their "scoping" accuracy.
+    const promptContext = {
+      overall_accuracy: richerData.overallAccuracy,
+      accuracy_by_project: JSON.stringify(richerData.accuracyByProject),
+      accuracy_by_tag: JSON.stringify(richerData.accuracyByTag),
+      trend_summary: richerData.trendSummary,
+      active_goals: activeGoalsStr,
+      recent_milestones: recentMilestonesStr,
+      task_data_json: JSON.stringify(richerData.taskDataForPrompt, null, 2),
+    };
 
-  Their current per-task scoping accuracy is ${computedAccuracy}% (average of how close each estimate was to actual; over and under both count as error). Reference this in your summary and insights where relevant.
+    const [systemPrompt, userPrompt] = await Promise.all([
+      loadSystemPrompt(),
+      buildAnalysisPrompt(promptContext),
+    ]);
 
-  Data: ${JSON.stringify(taskDataSummary)}`;
+    const fullPrompt = `${systemPrompt}\n\n---\n\n${userPrompt}`;
 
     const apiKey = Deno.env.get('GEMINI_API_KEY');
     if (!apiKey) {
@@ -160,12 +181,14 @@ Deno.serve(async (req) => {
 
     const ai = new GoogleGenAI({ apiKey });
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 50000); // 50 seconds timeout
+    const timeout = setTimeout(() => controller.abort(), 50000);
 
-    console.log(`[analyze-tasks] Generating content with ${MODEL} (5 tasks, tier=${tier})...`);
+    console.log(
+      `[analyze-tasks] Generating content with ${MODEL} (${richerData.tasks.length} tasks, tier=${tier})...`
+    );
     const response = await ai.models.generateContent({
       model: MODEL,
-      contents: prompt,
+      contents: fullPrompt,
       config: {
         abortSignal: controller.signal,
         responseMimeType: 'application/json',
@@ -211,16 +234,37 @@ Deno.serve(async (req) => {
       );
     }
 
-    // Save analysis to DB
-    const { error: insertError } = await supabase.from('task_analyses').insert({
+    // Compute checkpoints and milestones (runs after analysis to avoid blocking response)
+    let goalsSnapshot: unknown[] = [];
+    let milestonesHit: string[] = [];
+    if (activeGoals.length > 0) {
+      try {
+        const result = await computeAndSaveCheckpoints(supabase, user.id, activeGoals);
+        goalsSnapshot = result.goalsSnapshot;
+        milestonesHit = result.milestonesHit;
+      } catch (goalsErr) {
+        console.warn('[analyze-tasks] Checkpoint computation failed:', goalsErr);
+      }
+    }
+
+    const insertPayload: Record<string, unknown> = {
       user_id: user.id,
       analysis,
       completed_count: completedCount,
-    });
+    };
+    if (goalsSnapshot.length > 0) {
+      insertPayload.goals_snapshot = goalsSnapshot;
+    }
+    if (milestonesHit.length > 0) {
+      insertPayload.milestones_hit = milestonesHit;
+    }
+
+    const { error: insertError } = await supabase
+      .from('task_analyses')
+      .insert(insertPayload);
 
     if (insertError) {
       console.error('[analyze-tasks] Failed to cache analysis:', insertError.message, insertError);
-      // Still return the analysis even if caching failed
     }
 
     return new Response(JSON.stringify(analysis), {

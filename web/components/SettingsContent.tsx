@@ -3,13 +3,18 @@
 import { createClient } from '@/lib/supabase/client';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { useGoals } from '@shared/hooks/useGoals';
 
 export default function SettingsContent() {
   const supabase = createClient();
+  const { goals, addGoal, deactivateGoal, loading: goalsLoading } = useGoals();
   const router = useRouter();
   const [email, setEmail] = useState('');
   const [deleting, setDeleting] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
+  const [newGoalType, setNewGoalType] = useState<'accuracy' | 'cadence'>('accuracy');
+  const [newGoalValue, setNewGoalValue] = useState(85);
+  const [addingGoal, setAddingGoal] = useState(false);
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => {
@@ -60,6 +65,66 @@ export default function SettingsContent() {
   return (
     <div className="space-y-8">
       <h1 className="pageheader">Settings</h1>
+
+      <div className="rounded-xl bg-background-secondary p-6">
+        <h2 className="text-lg font-semibold text-white mb-4">Goals</h2>
+        <p className="text-sm text-text-muted mb-4">
+          Set scoping goals to track progress. The AI will reference them in your insights.
+        </p>
+        {!goalsLoading && (
+          <>
+            <div className="flex flex-wrap gap-3 mb-4">
+              <select
+                value={newGoalType}
+                onChange={(e) => setNewGoalType(e.target.value as 'accuracy' | 'cadence')}
+                className="rounded-lg bg-background border border-border px-3 py-2 text-sm text-white">
+                <option value="accuracy">Accuracy %</option>
+                <option value="cadence">Tasks/week</option>
+              </select>
+              <input
+                type="number"
+                min={1}
+                max={newGoalType === 'accuracy' ? 100 : 50}
+                value={newGoalValue}
+                onChange={(e) => setNewGoalValue(Number(e.target.value))}
+                className="rounded-lg bg-background border border-border px-3 py-2 text-sm text-white w-20"
+              />
+              <button
+                onClick={async () => {
+                  setAddingGoal(true);
+                  await addGoal({
+                    type: newGoalType,
+                    target_value: newGoalValue,
+                    target_unit: newGoalType === 'accuracy' ? 'percent' : 'tasks_per_week',
+                  });
+                  setAddingGoal(false);
+                }}
+                disabled={addingGoal}
+                className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary/90 disabled:opacity-50">
+                {addingGoal ? 'Adding...' : 'Add goal'}
+              </button>
+            </div>
+            {goals.length > 0 && (
+              <ul className="space-y-2">
+                {goals.map((g) => (
+                  <li
+                    key={g.id}
+                    className="flex items-center justify-between rounded-lg bg-background px-3 py-2 text-sm">
+                    <span className="text-white">
+                      {g.type === 'accuracy' ? `${g.target_value}% accuracy` : `${g.target_value} tasks/week`}
+                    </span>
+                    <button
+                      onClick={() => deactivateGoal(g.id)}
+                      className="text-text-muted hover:text-danger">
+                      Remove
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </>
+        )}
+      </div>
 
       <div className="rounded-xl bg-background-secondary p-6">
         <h2 className="text-lg font-semibold text-white mb-4">Account</h2>
