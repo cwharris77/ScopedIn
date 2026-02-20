@@ -59,7 +59,7 @@ export function FloatingTabBar({ state, navigation, insets }: BottomTabBarProps)
           onPress={() => navigation.navigate(TABS[1].route)}
         />
         {/* FAB */}
-        <AddTabButton onPress={() => router.push('/add-task')} />
+        <AddTabButton onPress={() => router.push('/(screens)/add-task')} />
         {/* Insights */}
         <TabButton
           icon={TABS[2].icon}

@@ -8,7 +8,8 @@ import { SORT_OPTIONS, SortOption } from '@/constants/tasks';
 import { Project, Tag } from '@/lib/supabase';
 import { Ionicons } from '@expo/vector-icons';
 import React, { useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Dimensions, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 interface FilterBarProps {
   tags: Tag[];
@@ -36,6 +37,8 @@ export function FilterBar({
   onProjectChange,
 }: FilterBarProps) {
   const [sheetOpen, setSheetOpen] = useState(false);
+  const insets = useSafeAreaInsets();
+  const maxSheetHeight = Dimensions.get('window').height - insets.top - 40;
 
   const hasActiveFilters = selectedProjectId !== null || selectedTagIds.size > 0;
 
@@ -102,9 +105,8 @@ export function FilterBar({
         {/* Spacer when no chips */}
         {!hasActiveFilters && <View style={{ flex: 1 }} />}
 
-        {/* Count + filter button — right */}
+        {/* Filter button — right */}
         <View style={styles.rightGroup}>
-          <Text style={styles.countText}>{itemCount}</Text>
           <Pressable style={styles.filterButton} onPress={() => setSheetOpen(true)}>
             <Ionicons name="funnel-outline" size={16} color={Colors.textSecondary} />
             {hasActiveFilters && <View style={styles.badgeDot} />}
@@ -119,7 +121,7 @@ export function FilterBar({
         animationType="slide"
         onRequestClose={() => setSheetOpen(false)}>
         <Pressable style={styles.backdrop} onPress={() => setSheetOpen(false)}>
-          <Pressable style={styles.sheet} onPress={() => {}}>
+          <Pressable style={[styles.sheet, { maxHeight: maxSheetHeight, paddingBottom: Math.max(40, insets.bottom + 16) }]} onPress={() => {}}>
             {/* Handle bar */}
             <View style={styles.handleBar} />
 
@@ -243,12 +245,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
   },
-  countText: {
-    fontSize: 10,
-    fontWeight: '900',
-    color: Colors.textMuted,
-    letterSpacing: 1,
-  },
   filterButton: {
     width: 32,
     height: 32,
@@ -278,9 +274,7 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     paddingHorizontal: 20,
-    paddingBottom: 40,
     paddingTop: 12,
-    maxHeight: '60%',
   },
   handleBar: {
     width: 36,
