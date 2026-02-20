@@ -2,6 +2,7 @@ import { Colors } from '@/constants/colors';
 import { PAGE_BOTTOM_PADDING } from '@/constants/layout';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/lib/supabase';
+import { useGoals } from '@shared/hooks/useGoals';
 import { Ionicons } from '@expo/vector-icons';
 import * as Linking from 'expo-linking';
 import { useState } from 'react';
@@ -12,13 +13,18 @@ import {
   ScrollView,
   StyleSheet,
   Text,
+  TextInput,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function SettingsTab() {
   const { session, signOut } = useAuth();
+  const { goals, addGoal, deactivateGoal, loading: goalsLoading } = useGoals();
   const [deleting, setDeleting] = useState(false);
+  const [newGoalType, setNewGoalType] = useState<'accuracy' | 'cadence'>('accuracy');
+  const [newGoalValue, setNewGoalValue] = useState('85');
+  const [addingGoal, setAddingGoal] = useState(false);
 
   const handleDeleteAccount = () => {
     Alert.alert(
@@ -82,6 +88,69 @@ export default function SettingsTab() {
       </View>
 
       <ScrollView style={styles.content} contentContainerStyle={styles.scrollContent}>
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Goals</Text>
+          <Text style={styles.goalsHint}>
+            Set scoping goals. The AI will reference them in your insights.
+          </Text>
+          {!goalsLoading && (
+            <View style={styles.goalsCard}>
+              <View style={styles.goalsRow}>
+                <Pressable
+                  style={[styles.goalTypeBtn, newGoalType === 'accuracy' && styles.goalTypeActive]}
+                  onPress={() => setNewGoalType('accuracy')}>
+                  <Text style={newGoalType === 'accuracy' ? styles.goalTypeTextActive : styles.goalTypeText}>
+                    Accuracy %
+                  </Text>
+                </Pressable>
+                <Pressable
+                  style={[styles.goalTypeBtn, newGoalType === 'cadence' && styles.goalTypeActive]}
+                  onPress={() => setNewGoalType('cadence')}>
+                  <Text style={newGoalType === 'cadence' ? styles.goalTypeTextActive : styles.goalTypeText}>
+                    Tasks/week
+                  </Text>
+                </Pressable>
+              </View>
+              <View style={styles.goalsInputRow}>
+                <TextInput
+                  value={newGoalValue}
+                  onChangeText={setNewGoalValue}
+                  keyboardType="numeric"
+                  placeholder={newGoalType === 'accuracy' ? '85' : '5'}
+                  placeholderTextColor={Colors.textMuted}
+                  style={styles.goalInput}
+                />
+                <Pressable
+                  style={[styles.addGoalBtn, addingGoal && styles.addGoalBtnDisabled]}
+                  onPress={async () => {
+                    const val = parseInt(newGoalValue, 10);
+                    if (isNaN(val) || val < 1) return;
+                    setAddingGoal(true);
+                    await addGoal({
+                      type: newGoalType,
+                      target_value: val,
+                      target_unit: newGoalType === 'accuracy' ? 'percent' : 'tasks_per_week',
+                    });
+                    setAddingGoal(false);
+                  }}
+                  disabled={addingGoal}>
+                  <Text style={styles.addGoalText}>{addingGoal ? 'Adding...' : 'Add goal'}</Text>
+                </Pressable>
+              </View>
+              {goals.map((g) => (
+                <View key={g.id} style={styles.goalItem}>
+                  <Text style={styles.goalItemText}>
+                    {g.type === 'accuracy' ? `${g.target_value}% accuracy` : `${g.target_value} tasks/week`}
+                  </Text>
+                  <Pressable onPress={() => deactivateGoal(g.id)} hitSlop={12}>
+                    <Text style={styles.removeGoalText}>Remove</Text>
+                  </Pressable>
+                </View>
+              ))}
+            </View>
+          )}
+        </View>
+
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Account</Text>
           <View style={styles.card}>
@@ -190,6 +259,87 @@ const styles = StyleSheet.create({
   },
   dangerText: {
     color: Colors.danger,
+  },
+  goalsHint: {
+    fontSize: 13,
+    color: Colors.textMuted,
+    marginBottom: 8,
+  },
+  goalsCard: {
+    backgroundColor: Colors.backgroundSecondary,
+    borderRadius: 12,
+    padding: 16,
+    gap: 12,
+  },
+  goalsRow: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  goalTypeBtn: {
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: Colors.border,
+  },
+  goalTypeActive: {
+    backgroundColor: Colors.primary + '30',
+    borderColor: Colors.primary,
+  },
+  goalTypeText: {
+    fontSize: 13,
+    color: Colors.textSecondary,
+  },
+  goalTypeTextActive: {
+    fontSize: 13,
+    color: Colors.primary,
+    fontWeight: '600',
+  },
+  goalsInputRow: {
+    flexDirection: 'row',
+    gap: 8,
+    alignItems: 'center',
+  },
+  goalInput: {
+    flex: 1,
+    backgroundColor: Colors.background,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    fontSize: 15,
+    color: Colors.text,
+  },
+  addGoalBtn: {
+    backgroundColor: Colors.primary,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderRadius: 8,
+  },
+  addGoalBtnDisabled: {
+    opacity: 0.5,
+  },
+  addGoalText: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: Colors.white,
+  },
+  goalItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: 8,
+    borderTopWidth: 1,
+    borderTopColor: Colors.border,
+  },
+  goalItemText: {
+    fontSize: 14,
+    color: Colors.text,
+  },
+  removeGoalText: {
+    fontSize: 12,
+    color: Colors.textMuted,
   },
   divider: {
     height: 1,

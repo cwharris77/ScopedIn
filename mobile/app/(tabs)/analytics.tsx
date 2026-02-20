@@ -1,4 +1,6 @@
 import { AccuracyTrendChart } from '@/components/AccuracyTrendChart';
+import { GoalCards } from '@/components/GoalCards';
+import { MilestoneCallouts } from '@/components/MilestoneCallouts';
 import { Colors } from '@/constants/colors';
 import { PAGE_BOTTOM_PADDING } from '@/constants/layout';
 import { TASK_STATUS } from '@/constants/tasks';
@@ -142,6 +144,9 @@ export default function AnalyticsScreen() {
             <Text style={styles.statLabel}>Accuracy</Text>
           </View>
         </View>
+
+        <MilestoneCallouts />
+        <GoalCards />
 
         {/* Accuracy Trend */}
         <AccuracyTrendChart tasks={completedTasks} />
