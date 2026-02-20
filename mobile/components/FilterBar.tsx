@@ -121,7 +121,12 @@ export function FilterBar({
         animationType="slide"
         onRequestClose={() => setSheetOpen(false)}>
         <Pressable style={styles.backdrop} onPress={() => setSheetOpen(false)}>
-          <Pressable style={[styles.sheet, { maxHeight: maxSheetHeight, paddingBottom: Math.max(40, insets.bottom + 16) }]} onPress={() => {}}>
+          <Pressable
+            style={[
+              styles.sheet,
+              { maxHeight: maxSheetHeight, paddingBottom: Math.max(40, insets.bottom + 16) },
+            ]}
+            onPress={() => {}}>
             {/* Handle bar */}
             <View style={styles.handleBar} />
 

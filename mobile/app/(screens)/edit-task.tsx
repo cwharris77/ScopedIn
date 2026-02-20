@@ -97,10 +97,7 @@ export default function EditTaskScreen() {
       return;
     }
 
-    const actualSeconds = hoursMinsToSeconds(
-      parseInt(actualHours) || 0,
-      parseInt(actualMins) || 0
-    );
+    const actualSeconds = hoursMinsToSeconds(parseInt(actualHours) || 0, parseInt(actualMins) || 0);
 
     const updates: Parameters<typeof updateTask>[1] = {
       name: title.trim(),

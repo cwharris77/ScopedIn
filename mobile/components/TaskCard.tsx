@@ -102,11 +102,7 @@ export function TaskCard({
   }
 
   return (
-    <View
-      style={[
-        styles.container,
-        isCompleted && styles.containerCompleted,
-      ]}>
+    <View style={[styles.container, isCompleted && styles.containerCompleted]}>
       {/* Project color indicator */}
       {project && (
         <View
