@@ -28,7 +28,7 @@ describe('TaskCard', () => {
     render(<TaskCard task={task} {...defaultHandlers} />);
 
     expect(screen.getByText('My Task')).toBeInTheDocument();
-    expect(screen.getByText('medium')).toBeInTheDocument();
+    expect(screen.getByText(/Priority: medium/)).toBeInTheDocument();
     expect(screen.getByText(/Est: 30m/)).toBeInTheDocument();
   });
 

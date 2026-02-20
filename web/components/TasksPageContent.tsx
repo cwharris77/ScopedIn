@@ -4,12 +4,13 @@ import { AddTaskModal } from '@/components/AddTaskModal';
 import { FilterBar } from '@/components/FilterBar';
 import { TaskCard } from '@/components/TaskCard';
 import { TASK_STATUS, type SortOption } from '@shared/constants';
+import { useProjects } from '@shared/hooks/useProjects';
 import { useTags } from '@shared/hooks/useTags';
 import { useTasks } from '@shared/hooks/useTasks';
 import { useTaskTags } from '@shared/hooks/useTaskTags';
 import { Task, TaskInsert } from '@shared/types';
 import { Plus } from 'lucide-react';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 
 export function TasksPageContent() {
   const {
@@ -22,8 +23,11 @@ export function TasksPageContent() {
     deleteTask,
   } = useTasks();
 
+  const { projects } = useProjects();
   const { tags, loading: tagsLoading } = useTags();
   const { tagsByTaskId, setTaskTags, loading: taskTagsLoading } = useTaskTags();
+
+  const projectMap = useMemo(() => new Map(projects.map((p) => [p.id, p])), [projects]);
 
   const [selectedTagIds, setSelectedTagIds] = useState<Set<string>>(new Set());
   const [sortOption, setSortOption] = useState<SortOption>('newest');
@@ -122,6 +126,7 @@ export function TasksPageContent() {
               <TaskCard
                 key={task.id}
                 task={task}
+                project={task.project_id ? (projectMap.get(task.project_id) ?? null) : null}
                 tags={tagsByTaskId.get(task.id)}
                 onStart={startTask}
                 onPause={pauseTask}
@@ -144,6 +149,7 @@ export function TasksPageContent() {
               <TaskCard
                 key={task.id}
                 task={task}
+                project={task.project_id ? (projectMap.get(task.project_id) ?? null) : null}
                 tags={tagsByTaskId.get(task.id)}
                 onStart={startTask}
                 onPause={pauseTask}
