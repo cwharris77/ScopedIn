@@ -28,11 +28,20 @@ export default function AnalyticsScreen() {
     try {
       const result = await analyzeTaskPerformance(supabase);
       if (result) {
-        setAnalysis(result);
+        const hasContent =
+          (typeof result.summary === 'string' && result.summary.trim().length > 0) ||
+          (Array.isArray(result.insights) && result.insights.some((s) => typeof s === 'string' && s.trim().length > 0)) ||
+          (Array.isArray(result.recommendations) &&
+            result.recommendations.some((s) => typeof s === 'string' && s.trim().length > 0));
+        if (hasContent) {
+          setAnalysis(result);
+        } else {
+          setError('Analysis returned no content. Tap to retry.');
+        }
       } else {
         setError('Failed to load insights');
       }
-    } catch (err) {
+    } catch {
       setError('An error occurred');
     } finally {
       setLoading(false);
@@ -235,36 +244,48 @@ export default function AnalyticsScreen() {
           <View style={styles.insightCard}>
             <View style={styles.insightHeader}>
               <View style={styles.insightTitleRow}>
-                <Ionicons name="sparkles" size={24} color={Colors.white} />
+                <Ionicons name="sparkles" size={24} color={Colors.primary} />
                 <Text style={styles.insightTitle}>AI Insight</Text>
               </View>
               <View style={styles.accuracyBadge}>
-                <Ionicons name="locate" size={14} color={Colors.white} />
+                <Ionicons name="locate" size={14} color={Colors.text} />
                 <Text style={styles.accuracyText}>{stats.avgAccuracy}% Accuracy</Text>
               </View>
             </View>
 
-            <Text style={styles.summaryText}>&quot;{analysis.summary}&quot;</Text>
+            <Text style={styles.summaryText}>
+              {typeof analysis.summary === 'string' && analysis.summary.trim()
+                ? `"${analysis.summary}"`
+                : 'No summary available.'}
+            </Text>
 
-            <View style={styles.insightSection}>
-              <Text style={styles.insightSectionTitle}>KEY INSIGHTS</Text>
-              {analysis.insights.map((insight, i) => (
-                <View key={i} style={styles.insightItem}>
-                  <View style={styles.insightDot} />
-                  <Text style={styles.insightItemText}>{insight}</Text>
-                </View>
-              ))}
-            </View>
+            {(analysis.insights?.length ?? 0) > 0 && (
+              <View style={styles.insightSection}>
+                <Text style={styles.insightSectionTitle}>KEY INSIGHTS</Text>
+                {(analysis.insights ?? []).map((insight, i) => (
+                  <View key={i} style={styles.insightItem}>
+                    <View style={styles.insightDot} />
+                    <Text style={styles.insightItemText}>
+                      {typeof insight === 'string' ? insight : String(insight)}
+                    </Text>
+                  </View>
+                ))}
+              </View>
+            )}
 
-            <View style={styles.insightSection}>
-              <Text style={styles.insightSectionTitle}>RECOMMENDATIONS</Text>
-              {analysis.recommendations.map((rec, i) => (
-                <View key={i} style={styles.recCard}>
-                  <Ionicons name="alert-circle" size={16} color={Colors.warning} />
-                  <Text style={styles.recText}>{rec}</Text>
-                </View>
-              ))}
-            </View>
+            {(analysis.recommendations?.length ?? 0) > 0 && (
+              <View style={styles.insightSection}>
+                <Text style={styles.insightSectionTitle}>RECOMMENDATIONS</Text>
+                {(analysis.recommendations ?? []).map((rec, i) => (
+                  <View key={i} style={styles.recCard}>
+                    <Ionicons name="alert-circle" size={16} color={Colors.warning} />
+                    <Text style={styles.recText}>
+                      {typeof rec === 'string' ? rec : String(rec)}
+                    </Text>
+                  </View>
+                ))}
+              </View>
+            )}
           </View>
         ) : null}
       </ScrollView>
@@ -420,25 +441,27 @@ const styles = StyleSheet.create({
     color: Colors.textSecondary,
   },
   loadingCard: {
-    backgroundColor: `${Colors.primary}20`,
+    backgroundColor: Colors.backgroundSecondary,
     marginHorizontal: 16,
     borderRadius: 24,
-    padding: 32,
+    padding: 24,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: `${Colors.primary}40`,
+    borderColor: Colors.border,
   },
   loadingText: {
     fontSize: 14,
     fontWeight: '600',
-    color: Colors.primary,
+    color: Colors.text,
     marginTop: 12,
   },
   insightCard: {
     marginHorizontal: 16,
     borderRadius: 24,
     padding: 20,
-    backgroundColor: Colors.primary,
+    backgroundColor: Colors.backgroundSecondary,
+    borderWidth: 1,
+    borderColor: Colors.border,
     overflow: 'hidden',
   },
   insightHeader: {
@@ -455,12 +478,12 @@ const styles = StyleSheet.create({
   insightTitle: {
     fontSize: 20,
     fontWeight: '800',
-    color: Colors.white,
+    color: Colors.text,
   },
   accuracyBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.2)',
+    backgroundColor: Colors.backgroundTertiary,
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 20,
@@ -469,12 +492,11 @@ const styles = StyleSheet.create({
   accuracyText: {
     fontSize: 12,
     fontWeight: '700',
-    color: Colors.white,
+    color: Colors.text,
   },
   summaryText: {
     fontSize: 14,
-    fontStyle: 'italic',
-    color: 'rgba(255,255,255,0.85)',
+    color: Colors.text,
     lineHeight: 22,
     marginBottom: 20,
   },
@@ -484,7 +506,7 @@ const styles = StyleSheet.create({
   insightSectionTitle: {
     fontSize: 10,
     fontWeight: '900',
-    color: 'rgba(255,255,255,0.6)',
+    color: Colors.textMuted,
     letterSpacing: 2,
     marginBottom: 10,
   },
@@ -497,29 +519,29 @@ const styles = StyleSheet.create({
     width: 4,
     height: 4,
     borderRadius: 2,
-    backgroundColor: 'rgba(255,255,255,0.5)',
+    backgroundColor: Colors.primary,
     marginTop: 7,
   },
   insightItemText: {
     flex: 1,
     fontSize: 14,
-    color: Colors.white,
+    color: Colors.text,
     lineHeight: 20,
   },
   recCard: {
     flexDirection: 'row',
-    backgroundColor: 'rgba(255,255,255,0.1)',
+    backgroundColor: Colors.backgroundTertiary,
     borderRadius: 12,
     padding: 12,
     gap: 10,
     marginBottom: 8,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.05)',
+    borderColor: Colors.border,
   },
   recText: {
     flex: 1,
     fontSize: 12,
-    color: Colors.white,
+    color: Colors.text,
   },
   emptyState: {
     flex: 1,
