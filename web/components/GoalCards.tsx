@@ -35,8 +35,8 @@ export function GoalCards() {
           <h2 className="text-lg font-semibold text-white">Goals</h2>
         </div>
         <p className="text-sm text-text-muted">
-          Add goals in Settings to track your progress. For example: &quot;85% scoping accuracy&quot;
-          or &quot;5 tasks per week&quot;.
+          Add goals in Settings to track your progress. For example: &quot;85% scoping
+          accuracy&quot; or &quot;5 tasks per week&quot;.
         </p>
       </div>
     );

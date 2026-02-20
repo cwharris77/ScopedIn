@@ -99,14 +99,20 @@ export default function SettingsTab() {
                 <Pressable
                   style={[styles.goalTypeBtn, newGoalType === 'accuracy' && styles.goalTypeActive]}
                   onPress={() => setNewGoalType('accuracy')}>
-                  <Text style={newGoalType === 'accuracy' ? styles.goalTypeTextActive : styles.goalTypeText}>
+                  <Text
+                    style={
+                      newGoalType === 'accuracy' ? styles.goalTypeTextActive : styles.goalTypeText
+                    }>
                     Accuracy %
                   </Text>
                 </Pressable>
                 <Pressable
                   style={[styles.goalTypeBtn, newGoalType === 'cadence' && styles.goalTypeActive]}
                   onPress={() => setNewGoalType('cadence')}>
-                  <Text style={newGoalType === 'cadence' ? styles.goalTypeTextActive : styles.goalTypeText}>
+                  <Text
+                    style={
+                      newGoalType === 'cadence' ? styles.goalTypeTextActive : styles.goalTypeText
+                    }>
                     Tasks/week
                   </Text>
                 </Pressable>
@@ -140,7 +146,9 @@ export default function SettingsTab() {
               {goals.map((g) => (
                 <View key={g.id} style={styles.goalItem}>
                   <Text style={styles.goalItemText}>
-                    {g.type === 'accuracy' ? `${g.target_value}% accuracy` : `${g.target_value} tasks/week`}
+                    {g.type === 'accuracy'
+                      ? `${g.target_value}% accuracy`
+                      : `${g.target_value} tasks/week`}
                   </Text>
                   <Pressable onPress={() => deactivateGoal(g.id)} hitSlop={12}>
                     <Text style={styles.removeGoalText}>Remove</Text>
