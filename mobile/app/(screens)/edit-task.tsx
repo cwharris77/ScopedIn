@@ -49,11 +49,13 @@ export default function EditTaskScreen() {
   const [priority, setPriority] = useState<TaskPriorityName>('medium');
   const [expectedHours, setExpectedHours] = useState('0');
   const [expectedMins, setExpectedMins] = useState('30');
+  const [actualHours, setActualHours] = useState('0');
+  const [actualMins, setActualMins] = useState('0');
   const [projectId, setProjectId] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
 
-  // Load task data
+  // Load task data - use same elapsed calculation as TaskCard (includes live time when running)
   useEffect(() => {
     if (task) {
       setTitle(task.name || '');
@@ -63,6 +65,16 @@ export default function EditTaskScreen() {
       const totalMins = task.estimated_minutes || 0;
       setExpectedHours(Math.floor(totalMins / 60).toString());
       setExpectedMins((totalMins % 60).toString());
+      const base = task.actual_seconds || 0;
+      const isRunning =
+        task.status === 'running' && task.started_at;
+      const liveDelta = isRunning
+        ? Math.max(0, Math.floor((Date.now() - new Date(task.started_at).getTime()) / 1000))
+        : 0;
+      const totalActualSec = base + liveDelta;
+      const totalActualMins = Math.floor(totalActualSec / 60);
+      setActualHours(Math.floor(totalActualMins / 60).toString());
+      setActualMins((totalActualMins % 60).toString());
       setProjectId(task.project_id || null);
       setIsLoading(false);
     } else if (id) {
@@ -90,14 +102,25 @@ export default function EditTaskScreen() {
       return;
     }
 
-    setIsSubmitting(true);
-    const { error } = await updateTask(id as string, {
+    const actualH = parseInt(actualHours) || 0;
+    const actualM = parseInt(actualMins) || 0;
+    const actualSeconds = (actualH * 60 + actualM) * 60;
+
+    const updates: Parameters<typeof updateTask>[1] = {
       name: title.trim(),
       description: description.trim() || null,
       priority: TaskPriority[priority],
       estimated_minutes: totalMinutes,
+      actual_seconds: actualSeconds,
       project_id: projectId,
-    });
+    };
+    // If task is running, reset started_at so the new actual_seconds becomes the timer base
+    if (task?.status === 'running' && task.started_at) {
+      updates.started_at = new Date().toISOString();
+    }
+
+    setIsSubmitting(true);
+    const { error } = await updateTask(id as string, updates);
 
     if (error) {
       setIsSubmitting(false);
@@ -216,6 +239,37 @@ export default function EditTaskScreen() {
                     onChangeText={(text) => {
                       const num = parseInt(text) || 0;
                       if (num <= 59) setExpectedMins(text);
+                    }}
+                    keyboardType="number-pad"
+                    style={styles.durationInput}
+                    maxLength={2}
+                  />
+                  <Text style={styles.durationLabel}>MINS</Text>
+                </View>
+              </View>
+            </View>
+
+            {/* Elapsed Time Input */}
+            <View style={styles.inputGroup}>
+              <Text style={styles.label}>ELAPSED TIME</Text>
+              <View style={styles.durationContainer}>
+                <View style={styles.durationColumn}>
+                  <TextInput
+                    value={actualHours}
+                    onChangeText={setActualHours}
+                    keyboardType="number-pad"
+                    style={styles.durationInput}
+                    maxLength={2}
+                  />
+                  <Text style={styles.durationLabel}>HRS</Text>
+                </View>
+                <Text style={styles.durationSeparator}>:</Text>
+                <View style={styles.durationColumn}>
+                  <TextInput
+                    value={actualMins}
+                    onChangeText={(text) => {
+                      const num = parseInt(text) || 0;
+                      if (num <= 59) setActualMins(text);
                     }}
                     keyboardType="number-pad"
                     style={styles.durationInput}
