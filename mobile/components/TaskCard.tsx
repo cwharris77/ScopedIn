@@ -153,11 +153,7 @@ export function TaskCard({
                 </View>
               )}
             </View>
-          ) : (
-            <View style={styles.categoryBadge}>
-              <Text style={styles.categoryText}>{task.category || 'Task'}</Text>
-            </View>
-          )}
+          ) : null}
           {isPaused && (
             <View style={styles.pausedBadge}>
               <Text style={styles.pausedText}>Paused</Text>
@@ -332,19 +328,6 @@ const styles = StyleSheet.create({
     fontSize: 10,
     fontWeight: '900',
     letterSpacing: 1,
-  },
-  categoryBadge: {
-    backgroundColor: `${Colors.primary}20`,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 8,
-  },
-  categoryText: {
-    color: Colors.primary,
-    fontSize: 10,
-    fontWeight: '800',
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
   },
   pausedBadge: {
     backgroundColor: `${Colors.warning}20`,
