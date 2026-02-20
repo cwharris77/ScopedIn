@@ -44,7 +44,7 @@ export function FloatingTabBar({ state, navigation, insets }: BottomTabBarProps)
   const bottomInset = insets?.bottom ?? 0;
 
   return (
-    <View style={[styles.wrapper, { paddingBottom: bottomInset }]} pointerEvents="box-none">
+    <View style={[styles.wrapper, { paddingBottom: Math.max(bottomInset, FLOATING_TAB_BAR_BOTTOM) }]} pointerEvents="box-none">
       <View style={styles.container}>
         {/* Tasks */}
         <TabButton
