@@ -47,6 +47,50 @@ export type Database = {
         }
         Relationships: []
       }
+      goal_checkpoints: {
+        Row: {
+          achieved: boolean
+          actual_value: number | null
+          created_at: string
+          goal_id: string | null
+          id: string
+          task_count: number | null
+          user_id: string
+          window_end: string
+          window_start: string
+        }
+        Insert: {
+          achieved: boolean
+          actual_value?: number | null
+          created_at?: string
+          goal_id?: string | null
+          id?: string
+          task_count?: number | null
+          user_id: string
+          window_end: string
+          window_start: string
+        }
+        Update: {
+          achieved?: boolean
+          actual_value?: number | null
+          created_at?: string
+          goal_id?: string | null
+          id?: string
+          task_count?: number | null
+          user_id?: string
+          window_end?: string
+          window_start?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "goal_checkpoints_goal_id_fkey"
+            columns: ["goal_id"]
+            isOneToOne: false
+            referencedRelation: "user_goals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       projects: {
         Row: {
           archived: boolean | null
@@ -103,21 +147,27 @@ export type Database = {
           analysis: Json
           completed_count: number
           created_at: string
+          goals_snapshot: Json | null
           id: string
+          milestones_hit: Json | null
           user_id: string
         }
         Insert: {
           analysis: Json
           completed_count: number
           created_at?: string
+          goals_snapshot?: Json | null
           id?: string
+          milestones_hit?: Json | null
           user_id: string
         }
         Update: {
           analysis?: Json
           completed_count?: number
           created_at?: string
+          goals_snapshot?: Json | null
           id?: string
+          milestones_hit?: Json | null
           user_id?: string
         }
         Relationships: []
@@ -240,6 +290,87 @@ export type Database = {
           name?: string
           priority?: number | null
           use_count?: number | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      user_goals: {
+        Row: {
+          created_at: string
+          id: string
+          is_active: boolean | null
+          project_id: string | null
+          tag_id: string | null
+          target_unit: string | null
+          target_value: number | null
+          type: string
+          user_id: string
+          window_days: number | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_active?: boolean | null
+          project_id?: string | null
+          tag_id?: string | null
+          target_unit?: string | null
+          target_value?: number | null
+          type: string
+          user_id: string
+          window_days?: number | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_active?: boolean | null
+          project_id?: string | null
+          tag_id?: string | null
+          target_unit?: string | null
+          target_value?: number | null
+          type?: string
+          user_id?: string
+          window_days?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_goals_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "user_goals_tag_id_fkey"
+            columns: ["tag_id"]
+            isOneToOne: false
+            referencedRelation: "tags"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_milestones: {
+        Row: {
+          achieved_at: string
+          created_at: string
+          id: string
+          metadata: Json | null
+          milestone_type: string
+          user_id: string
+        }
+        Insert: {
+          achieved_at?: string
+          created_at?: string
+          id?: string
+          metadata?: Json | null
+          milestone_type: string
+          user_id: string
+        }
+        Update: {
+          achieved_at?: string
+          created_at?: string
+          id?: string
+          metadata?: Json | null
+          milestone_type?: string
           user_id?: string
         }
         Relationships: []

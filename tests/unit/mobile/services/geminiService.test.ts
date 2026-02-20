@@ -4,15 +4,17 @@ jest.mock("@/lib/supabase", () => ({
   supabase: mockSupabase,
 }));
 
+jest.mock("@shared/utils", () => ({
+  logger: {
+    error: jest.fn(),
+  },
+}));
+
+import { logger } from "@shared/utils";
 import { AIAnalysis, analyzeTaskPerformance } from "@/services/geminiService";
 
 beforeEach(() => {
   jest.clearAllMocks();
-  jest.spyOn(console, "error").mockImplementation(() => {});
-});
-
-afterEach(() => {
-  jest.restoreAllMocks();
 });
 
 describe("analyzeTaskPerformance", () => {
@@ -31,44 +33,44 @@ describe("analyzeTaskPerformance", () => {
   });
 
   it("returns null and logs on edge function error", async () => {
+    const err = new Error("Function failed");
     mockInvoke.mockResolvedValue({
       data: null,
-      error: new Error("Function failed"),
+      error: err,
     });
 
     const result = await analyzeTaskPerformance();
 
     expect(result).toBeNull();
-    expect(console.error).toHaveBeenCalledWith(
-      "Edge function error:",
-      expect.any(Error),
-    );
+    expect(logger.error).toHaveBeenCalledWith(err, {
+      context: "gemini_edge_function",
+    });
   });
 
-  it("logs detail field when present in error data", async () => {
+  it("logs on error when response has error and optional detail in data", async () => {
+    const err = new Error("429");
     mockInvoke.mockResolvedValue({
       data: { detail: "Rate limit exceeded" },
-      error: new Error("429"),
+      error: err,
     });
 
     const result = await analyzeTaskPerformance();
 
     expect(result).toBeNull();
-    expect(console.error).toHaveBeenCalledWith(
-      "Edge function detail:",
-      "Rate limit exceeded",
-    );
+    expect(logger.error).toHaveBeenCalledWith(err, {
+      context: "gemini_edge_function",
+    });
   });
 
   it("returns null on network exception", async () => {
-    mockInvoke.mockRejectedValue(new Error("Network error"));
+    const err = new Error("Network error");
+    mockInvoke.mockRejectedValue(err);
 
     const result = await analyzeTaskPerformance();
 
     expect(result).toBeNull();
-    expect(console.error).toHaveBeenCalledWith(
-      "Gemini Analysis Error:",
-      expect.any(Error),
-    );
+    expect(logger.error).toHaveBeenCalledWith(err, {
+      context: "gemini_analysis",
+    });
   });
 });

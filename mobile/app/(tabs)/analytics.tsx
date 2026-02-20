@@ -32,7 +32,8 @@ export default function AnalyticsScreen() {
       if (result) {
         const hasContent =
           (typeof result.summary === 'string' && result.summary.trim().length > 0) ||
-          (Array.isArray(result.insights) && result.insights.some((s) => typeof s === 'string' && s.trim().length > 0)) ||
+          (Array.isArray(result.insights) &&
+            result.insights.some((s) => typeof s === 'string' && s.trim().length > 0)) ||
           (Array.isArray(result.recommendations) &&
             result.recommendations.some((s) => typeof s === 'string' && s.trim().length > 0));
         if (hasContent) {
