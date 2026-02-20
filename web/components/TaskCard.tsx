@@ -16,12 +16,6 @@ interface TaskCardProps {
   onDelete: (id: string) => void;
 }
 
-const priorityColors: Record<string, string> = {
-  low: 'bg-low-priority',
-  medium: 'bg-medium-priority',
-  high: 'bg-high-priority',
-};
-
 const priorityTextColors: Record<string, string> = {
   low: 'text-low-priority',
   medium: 'text-medium-priority',
@@ -52,9 +46,6 @@ export function TaskCard({ task, tags, onStart, onPause, onComplete, onDelete }:
 
   return (
     <div className="bg-background-secondary hover:bg-background-tertiary group flex items-center gap-4 rounded-xl p-4 transition">
-      {/* Priority dot */}
-      <div className={`h-3 w-3 shrink-0 rounded-full ${priorityColors[priorityName]}`} />
-
       {/* Main info */}
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
@@ -62,7 +53,7 @@ export function TaskCard({ task, tags, onStart, onPause, onComplete, onDelete }:
             className={`truncate font-semibold ${isCompleted ? 'text-text-muted line-through' : 'text-white'}`}>
             {task.name}
           </h3>
-          {tags && tags.length > 0 ? (
+          {tags && tags.length > 0 &&
             tags.slice(0, 3).map((tag) => (
               <span
                 key={tag.id}
@@ -73,12 +64,7 @@ export function TaskCard({ task, tags, onStart, onPause, onComplete, onDelete }:
                 }}>
                 {tag.name}
               </span>
-            ))
-          ) : (
-            <span className="bg-background-tertiary text-text-secondary shrink-0 rounded-full px-2.5 py-0.5 text-xs capitalize">
-              {task.category}
-            </span>
-          )}
+            ))}
           {tags && tags.length > 3 && (
             <span className="text-text-muted shrink-0 text-xs">+{tags.length - 3}</span>
           )}

@@ -16,6 +16,12 @@ interface TaskFormFieldsProps {
   onHoursChange: (hours: string) => void;
   minutesStr: string;
   onMinutesChange: (minutes: string) => void;
+  /** Elapsed time (edit only) - set showElapsedTime true to display */
+  showElapsedTime?: boolean;
+  actualHoursStr?: string;
+  actualMinutesStr?: string;
+  onActualHoursChange?: (v: string) => void;
+  onActualMinutesChange?: (v: string) => void;
 }
 
 const priorityColors: Record<TaskPriorityName, string> = {
@@ -35,6 +41,11 @@ export function TaskFormFields({
   onHoursChange,
   minutesStr,
   onMinutesChange,
+  showElapsedTime = false,
+  actualHoursStr = '0',
+  actualMinutesStr = '0',
+  onActualHoursChange = () => {},
+  onActualMinutesChange = () => {},
 }: TaskFormFieldsProps) {
   const hoursRef = useRef<HTMLInputElement>(null);
   const minutesRef = useRef<HTMLInputElement>(null);
@@ -140,6 +151,40 @@ export function TaskFormFields({
           </div>
         </div>
       </div>
+
+      {/* Elapsed Time (edit mode only) */}
+      {showElapsedTime && (
+        <div>
+          <label className="text-text-secondary mb-2 block text-sm">Elapsed Time</label>
+          <div className="flex gap-3">
+            <div className="border-border flex flex-1 flex-col items-center rounded-xl border bg-background px-3 py-2">
+              <span className="text-text-muted text-xs uppercase tracking-wide">Hours</span>
+              <input
+                type="text"
+                inputMode="numeric"
+                value={actualHoursStr}
+                onChange={(e) => onActualHoursChange(e.target.value.replace(/\D/g, ''))}
+                onBlur={() => onActualHoursChange(String(parseInt(actualHoursStr) || 0))}
+                className="w-25 bg-transparent text-center text-3xl font-bold text-white outline-none"
+              />
+            </div>
+            <div className="border-border flex flex-1 flex-col items-center rounded-xl border bg-background px-3 py-2">
+              <span className="text-text-muted text-xs uppercase tracking-wide">Minutes</span>
+              <input
+                type="text"
+                inputMode="numeric"
+                value={actualMinutesStr}
+                onChange={(e) => {
+                  const v = e.target.value.replace(/\D/g, '');
+                  if (v === '' || parseInt(v) <= 59) onActualMinutesChange(v);
+                }}
+                onBlur={() => onActualMinutesChange(String(parseInt(actualMinutesStr) || 0))}
+                className="w-25 bg-transparent text-center text-3xl font-bold text-white outline-none"
+              />
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 }
