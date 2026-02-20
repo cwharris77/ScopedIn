@@ -51,6 +51,29 @@ const steps = [
 export default function AboutPage() {
   return (
     <div className="min-h-screen bg-background text-text-secondary">
+      {/* Header - Login & Sign up */}
+      <header className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
+        <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-4 sm:px-6">
+          <Link
+            href="/about"
+            className="text-lg font-bold text-white transition-colors hover:text-primary sm:text-xl">
+            Scoped<span className="text-primary">In</span>
+          </Link>
+          <nav className="flex items-center gap-3 sm:gap-4">
+            <Link
+              href="/login"
+              className="rounded-lg px-3 py-2 text-sm font-semibold text-text-secondary transition-colors hover:bg-background-secondary hover:text-white sm:px-4 sm:py-2 sm:text-base">
+              Log in
+            </Link>
+            <Link
+              href="/signup"
+              className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-primary-light sm:px-5 sm:py-2.5 sm:text-base">
+              Sign up
+            </Link>
+          </nav>
+        </div>
+      </header>
+
       {/* Hero */}
       <section className="mx-auto max-w-4xl px-6 pt-20 pb-16 text-center">
         <h1 className="pageheader mb-4">
