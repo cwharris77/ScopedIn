@@ -1,8 +1,9 @@
 'use client';
 
 import { createClient } from '@/lib/supabase/client';
-import { Tag, Task } from '@shared/types';
-import { ArrowLeft } from 'lucide-react';
+import { Project, Tag, Task } from '@shared/types';
+import { getElapsedSeconds, hoursMinsToSeconds, secondsToHoursMins } from '@shared/utils/time';
+import { ArrowLeft, ChevronDown } from 'lucide-react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
@@ -23,6 +24,11 @@ export default function EditTaskContent() {
   const [priority, setPriority] = useState<number>(1);
   const [hoursStr, setHoursStr] = useState('0');
   const [minutesStr, setMinutesStr] = useState('30');
+  const [actualHoursStr, setActualHoursStr] = useState('0');
+  const [actualMinutesStr, setActualMinutesStr] = useState('0');
+  const [projectId, setProjectId] = useState<string | null>(null);
+  const [projects, setProjects] = useState<Project[]>([]);
+  const [projectDropdownOpen, setProjectDropdownOpen] = useState(false);
   const [allTags, setAllTags] = useState<Tag[]>([]);
   const [selectedTagIds, setSelectedTagIds] = useState<Set<string>>(new Set());
 
@@ -35,14 +41,24 @@ export default function EditTaskContent() {
       setPriority(data.priority);
       setHoursStr(String(Math.floor(data.estimated_minutes / 60)));
       setMinutesStr(String(data.estimated_minutes % 60));
+      const elapsed = getElapsedSeconds(data);
+      const { hours: ah, minutes: am } = secondsToHoursMins(elapsed);
+      setActualHoursStr(String(ah));
+      setActualMinutesStr(String(am));
+      setProjectId(data.project_id || null);
 
-      // Fetch all tags for the user
-      const { data: tagsData } = await supabase
-        .from('tags')
-        .select('*')
-        .eq('user_id', data.user_id)
-        .order('name');
-      setAllTags(tagsData || []);
+      // Fetch tags and projects
+      const [tagsRes, projectsRes] = await Promise.all([
+        supabase.from('tags').select('*').eq('user_id', data.user_id).order('name'),
+        supabase
+          .from('projects')
+          .select('*')
+          .eq('user_id', data.user_id)
+          .eq('archived', false)
+          .order('name'),
+      ]);
+      setAllTags(tagsRes.data || []);
+      setProjects(projectsRes.data || []);
 
       // Fetch current task's tags
       const { data: taskTagsData } = await supabase
@@ -63,16 +79,24 @@ export default function EditTaskContent() {
     if (!task) return;
     setSaving(true);
     const estimated_minutes = (parseInt(hoursStr) || 0) * 60 + (parseInt(minutesStr) || 0);
+    const actualSeconds = hoursMinsToSeconds(
+      parseInt(actualHoursStr) || 0,
+      parseInt(actualMinutesStr) || 0
+    );
 
-    await supabase
-      .from('tasks')
-      .update({
-        name,
-        description: description || null,
-        priority,
-        estimated_minutes,
-      })
-      .eq('id', task.id);
+    const updates: Record<string, unknown> = {
+      name,
+      description: description || null,
+      priority,
+      estimated_minutes,
+      actual_seconds: actualSeconds,
+      project_id: projectId,
+    };
+    if (task.status === 'running' && task.started_at) {
+      updates.started_at = new Date().toISOString();
+    }
+
+    await supabase.from('tasks').update(updates).eq('id', task.id);
 
     // Update tag assignments
     await supabase.from('task_tags').delete().eq('task_id', task.id);
@@ -136,6 +160,70 @@ export default function EditTaskContent() {
           />
         </div>
 
+        {/* Project */}
+        <div className="relative">
+          <label className="text-text-secondary mb-1.5 block text-sm">Project</label>
+          <button
+            type="button"
+            onClick={() => setProjectDropdownOpen((o) => !o)}
+            className="border-border placeholder-text-muted flex w-full items-center justify-between rounded-lg border bg-background px-3 py-2 text-left text-sm text-white outline-none focus:border-primary">
+            {(() => {
+              const selected = projectId ? projects.find((p) => p.id === projectId) : null;
+              return selected ? (
+                <span className="flex items-center gap-2">
+                  <span
+                    className="h-3 w-3 shrink-0 rounded-full"
+                    style={{ backgroundColor: selected.color || '#6b7280' }}
+                  />
+                  {selected.name}
+                </span>
+              ) : (
+                <span className="text-text-muted">No project</span>
+              );
+            })()}
+            <ChevronDown size={16} className="text-text-muted shrink-0" />
+          </button>
+          {projectDropdownOpen && (
+            <>
+              <div
+                className="fixed inset-0 z-40"
+                onClick={() => setProjectDropdownOpen(false)}
+              />
+              <div className="border-border bg-background-secondary absolute top-full left-0 right-0 z-50 mt-1 max-h-48 overflow-auto rounded-lg border py-1 shadow-lg">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setProjectId(null);
+                    setProjectDropdownOpen(false);
+                  }}
+                  className={`hover:bg-background-tertiary w-full px-3 py-2 text-left text-sm ${
+                    !projectId ? 'bg-background-tertiary text-primary' : 'text-white'
+                  }`}>
+                  No project
+                </button>
+                {projects.map((project) => (
+                  <button
+                    key={project.id}
+                    type="button"
+                    onClick={() => {
+                      setProjectId(project.id);
+                      setProjectDropdownOpen(false);
+                    }}
+                    className={`hover:bg-background-tertiary flex w-full items-center gap-2 px-3 py-2 text-left text-sm ${
+                      projectId === project.id ? 'bg-background-tertiary text-primary' : 'text-white'
+                    }`}>
+                    <span
+                      className="h-3 w-3 shrink-0 rounded-full"
+                      style={{ backgroundColor: project.color || '#6b7280' }}
+                    />
+                    {project.name}
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
+        </div>
+
         <TaskFormFields
           tags={allTags}
           selectedTagIds={selectedTagIds}
@@ -147,6 +235,11 @@ export default function EditTaskContent() {
           onHoursChange={setHoursStr}
           minutesStr={minutesStr}
           onMinutesChange={setMinutesStr}
+          showElapsedTime
+          actualHoursStr={actualHoursStr}
+          actualMinutesStr={actualMinutesStr}
+          onActualHoursChange={setActualHoursStr}
+          onActualMinutesChange={setActualMinutesStr}
         />
 
         {/* Actions */}

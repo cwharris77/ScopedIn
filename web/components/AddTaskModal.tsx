@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { TaskPriority } from '@shared/constants';
-import { Tag, TaskInsert } from '@shared/types';
-import { X } from 'lucide-react';
+import { Project, Tag, TaskInsert } from '@shared/types';
+import { ChevronDown, X } from 'lucide-react';
 import { TaskFormFields } from './TaskFormFields';
 
 interface AddTaskModalProps {
@@ -20,7 +20,10 @@ export function AddTaskModal({ isOpen, onClose, onAdd }: AddTaskModalProps) {
   const [hoursStr, setHoursStr] = useState('0');
   const [minutesStr, setMinutesStr] = useState('30');
   const [tags, setTags] = useState<Tag[]>([]);
+  const [projects, setProjects] = useState<Project[]>([]);
   const [selectedTagIds, setSelectedTagIds] = useState<Set<string>>(new Set());
+  const [projectId, setProjectId] = useState<string | null>(null);
+  const [projectDropdownOpen, setProjectDropdownOpen] = useState(false);
   const nameRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -33,18 +36,28 @@ export function AddTaskModal({ isOpen, onClose, onAdd }: AddTaskModalProps) {
     setHoursStr('0');
     setMinutesStr('30');
     setSelectedTagIds(new Set());
+    setProjectId(null);
     setTimeout(() => nameRef.current?.focus(), 100);
 
-    const fetchTags = async () => {
+    const fetchData = async () => {
       const supabase = createClient();
       const {
         data: { user },
       } = await supabase.auth.getUser();
       if (!user) return;
-      const { data } = await supabase.from('tags').select('*').eq('user_id', user.id).order('name');
-      setTags(data || []);
+      const [tagsRes, projectsRes] = await Promise.all([
+        supabase.from('tags').select('*').eq('user_id', user.id).order('name'),
+        supabase
+          .from('projects')
+          .select('*')
+          .eq('user_id', user.id)
+          .eq('archived', false)
+          .order('name'),
+      ]);
+      setTags(tagsRes.data || []);
+      setProjects(projectsRes.data || []);
     };
-    void fetchTags();
+    void fetchData();
   }, [isOpen]);
 
   if (!isOpen) return null;
@@ -60,10 +73,13 @@ export function AddTaskModal({ isOpen, onClose, onAdd }: AddTaskModalProps) {
         priority,
         estimated_minutes: estimatedMinutes,
         status: 'pending',
+        project_id: projectId,
       },
       Array.from(selectedTagIds)
     );
   };
+
+  const selectedProject = projectId ? projects.find((p) => p.id === projectId) : null;
 
   const handleBackdropClick = (e: React.MouseEvent) => {
     if (e.target === e.currentTarget) onClose();
@@ -73,7 +89,7 @@ export function AddTaskModal({ isOpen, onClose, onAdd }: AddTaskModalProps) {
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50"
       onClick={handleBackdropClick}>
-      <div className="bg-background-secondary w-full max-w-md rounded-2xl p-6 shadow-xl">
+      <div className="bg-background-secondary w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl p-6 shadow-xl">
         <div className="mb-6 flex items-center justify-between">
           <h2 className="text-lg font-bold text-white">Add Task</h2>
           <button
@@ -111,6 +127,67 @@ export function AddTaskModal({ isOpen, onClose, onAdd }: AddTaskModalProps) {
               rows={3}
               className="border-border placeholder-text-muted w-full resize-none rounded-lg border bg-background px-3 py-2 text-sm text-white outline-none focus:border-primary"
             />
+          </div>
+
+          {/* Project */}
+          <div className="relative">
+            <label className="text-text-secondary mb-1.5 block text-sm font-medium">Project</label>
+            <button
+              type="button"
+              onClick={() => setProjectDropdownOpen((o) => !o)}
+              className="border-border placeholder-text-muted flex w-full items-center justify-between rounded-lg border bg-background px-3 py-2 text-left text-sm text-white outline-none focus:border-primary">
+              {selectedProject ? (
+                <span className="flex items-center gap-2">
+                  <span
+                    className="h-3 w-3 shrink-0 rounded-full"
+                    style={{ backgroundColor: selectedProject.color || '#6b7280' }}
+                  />
+                  {selectedProject.name}
+                </span>
+              ) : (
+                <span className="text-text-muted">No project</span>
+              )}
+              <ChevronDown size={16} className="text-text-muted shrink-0" />
+            </button>
+            {projectDropdownOpen && (
+              <>
+                <div
+                  className="fixed inset-0 z-40"
+                  onClick={() => setProjectDropdownOpen(false)}
+                />
+                <div className="border-border bg-background-secondary absolute top-full left-0 right-0 z-50 mt-1 max-h-48 overflow-auto rounded-lg border py-1 shadow-lg">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setProjectId(null);
+                      setProjectDropdownOpen(false);
+                    }}
+                    className={`hover:bg-background-tertiary w-full px-3 py-2 text-left text-sm ${
+                      !projectId ? 'bg-background-tertiary text-primary' : 'text-white'
+                    }`}>
+                    No project
+                  </button>
+                  {projects.map((project) => (
+                    <button
+                      key={project.id}
+                      type="button"
+                      onClick={() => {
+                        setProjectId(project.id);
+                        setProjectDropdownOpen(false);
+                      }}
+                      className={`hover:bg-background-tertiary flex w-full items-center gap-2 px-3 py-2 text-left text-sm ${
+                        projectId === project.id ? 'bg-background-tertiary text-primary' : 'text-white'
+                      }`}>
+                      <span
+                        className="h-3 w-3 shrink-0 rounded-full"
+                        style={{ backgroundColor: project.color || '#6b7280' }}
+                      />
+                      {project.name}
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
           </div>
 
           <TaskFormFields

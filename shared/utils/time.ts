@@ -3,6 +3,42 @@
  */
 
 /**
+ * Task-like shape for elapsed time calculation
+ */
+export type TaskElapsedInput = {
+  actual_seconds: number | null;
+  started_at: string | null;
+  status: string | null;
+};
+
+/**
+ * Get effective elapsed seconds for a task (includes live time when running)
+ */
+export function getElapsedSeconds(task: TaskElapsedInput): number {
+  const base = task.actual_seconds || 0;
+  const isRunning = task.status === 'running' && task.started_at;
+  const liveDelta = isRunning
+    ? Math.max(0, Math.floor((Date.now() - new Date(task.started_at).getTime()) / 1000))
+    : 0;
+  return base + liveDelta;
+}
+
+/**
+ * Convert seconds to hours and minutes
+ */
+export function secondsToHoursMins(seconds: number): { hours: number; minutes: number } {
+  const totalMins = Math.floor(seconds / 60);
+  return { hours: Math.floor(totalMins / 60), minutes: totalMins % 60 };
+}
+
+/**
+ * Convert hours and minutes to seconds
+ */
+export function hoursMinsToSeconds(hours: number, minutes: number): number {
+  return (hours * 60 + minutes) * 60;
+}
+
+/**
  * Format milliseconds to human-readable string (Xh Xm Xs)
  */
 export const formatTime = (ms: number): string => {

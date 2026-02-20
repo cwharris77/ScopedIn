@@ -31,7 +31,9 @@ const storage = {
         chunks.push(value.slice(i, i + CHUNK_SIZE));
       }
       await SecureStore.setItemAsync(`${key}_chunks`, chunks.length.toString());
-      await Promise.all(chunks.map((chunk, i) => SecureStore.setItemAsync(`${key}_chunk_${i}`, chunk)));
+      await Promise.all(
+        chunks.map((chunk, i) => SecureStore.setItemAsync(`${key}_chunk_${i}`, chunk))
+      );
     } else {
       await SecureStore.deleteItemAsync(`${key}_chunks`);
       await SecureStore.setItemAsync(key, value);

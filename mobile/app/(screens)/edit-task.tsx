@@ -14,6 +14,7 @@ import {
   TaskPriorityValueName,
   TaskURLParams,
 } from '@/constants/tasks';
+import { getElapsedSeconds, hoursMinsToSeconds, secondsToHoursMins } from '@shared/utils/time';
 import { useTaskTags } from '@/contexts/TaskTagsContext';
 import { useTasks } from '@/contexts/TasksContext';
 import { Ionicons } from '@expo/vector-icons';
@@ -65,16 +66,10 @@ export default function EditTaskScreen() {
       const totalMins = task.estimated_minutes || 0;
       setExpectedHours(Math.floor(totalMins / 60).toString());
       setExpectedMins((totalMins % 60).toString());
-      const base = task.actual_seconds || 0;
-      const isRunning =
-        task.status === 'running' && task.started_at;
-      const liveDelta = isRunning
-        ? Math.max(0, Math.floor((Date.now() - new Date(task.started_at).getTime()) / 1000))
-        : 0;
-      const totalActualSec = base + liveDelta;
-      const totalActualMins = Math.floor(totalActualSec / 60);
-      setActualHours(Math.floor(totalActualMins / 60).toString());
-      setActualMins((totalActualMins % 60).toString());
+      const elapsed = getElapsedSeconds(task);
+      const { hours: ah, minutes: am } = secondsToHoursMins(elapsed);
+      setActualHours(String(ah));
+      setActualMins(String(am));
       setProjectId(task.project_id || null);
       setIsLoading(false);
     } else if (id) {
@@ -102,9 +97,10 @@ export default function EditTaskScreen() {
       return;
     }
 
-    const actualH = parseInt(actualHours) || 0;
-    const actualM = parseInt(actualMins) || 0;
-    const actualSeconds = (actualH * 60 + actualM) * 60;
+    const actualSeconds = hoursMinsToSeconds(
+      parseInt(actualHours) || 0,
+      parseInt(actualMins) || 0
+    );
 
     const updates: Parameters<typeof updateTask>[1] = {
       name: title.trim(),

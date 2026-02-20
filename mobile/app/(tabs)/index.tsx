@@ -165,7 +165,7 @@ export default function HomeScreen() {
       {tasks.length > 0 && processedTasks.length === 0 && renderFilteredEmpty()}
 
       {/* Active Section Header */}
-      {activeTasks.length > 0 && renderSectionHeader('Active Sessions', activeTasks.length, true)}
+      {activeTasks.length > 0 && renderSectionHeader('Active', activeTasks.length, true)}
     </>
   );
 
@@ -174,7 +174,7 @@ export default function HomeScreen() {
       {/* Completed Section */}
       {completedTasks.length > 0 && (
         <>
-          {renderSectionHeader('Archive', completedTasks.length, false)}
+          {renderSectionHeader('Completed', completedTasks.length, false)}
           {completedTasks.map((task, index) => (
             <React.Fragment key={task.id}>
               {index > 0 && <View style={styles.separator} />}
