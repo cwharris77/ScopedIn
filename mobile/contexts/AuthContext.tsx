@@ -111,6 +111,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       return { action: 'magic_link' as const };
     }
 
+    // Empty identities means the email is already registered (Supabase anti-enumeration).
+    // Fall back to magic link so the user actually receives an email.
+    if (data.user && data.user.identities?.length === 0) {
+      const { error: otpError } = await supabase.auth.signInWithOtp({
+        email,
+        options: {
+          emailRedirectTo: EMAIL_REDIRECT_URL,
+        },
+      });
+
+      if (otpError) {
+        console.error('Magic link error:', otpError);
+        throw otpError;
+      }
+
+      return { action: 'magic_link' as const };
+    }
+
     // Email confirmation required (expected for new users)
     if (data.user && !data.session) {
       return { action: 'confirm_email' as const };

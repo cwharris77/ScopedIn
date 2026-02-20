@@ -30,7 +30,7 @@ export default function SignupForm() {
 
     setLoading(true);
 
-    const { error } = await supabase.auth.signUp({
+    const { data, error } = await supabase.auth.signUp({
       email,
       password,
       options: {
@@ -41,10 +41,25 @@ export default function SignupForm() {
     if (error) {
       setError(error.message);
       setLoading(false);
-    } else {
-      setSuccess(true);
-      setLoading(false);
+      return;
     }
+
+    // Empty identities means the email is already registered (Supabase anti-enumeration).
+    // Fall back to magic link so the user actually receives an email.
+    if (data.user && data.user.identities?.length === 0) {
+      const { error: otpError } = await supabase.auth.signInWithOtp({
+        email,
+        options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
+      });
+      if (otpError) {
+        setError(otpError.message);
+        setLoading(false);
+        return;
+      }
+    }
+
+    setSuccess(true);
+    setLoading(false);
   };
 
   const handleOAuth = async (provider: 'google' | 'github') => {
