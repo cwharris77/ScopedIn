@@ -14,6 +14,7 @@ import {
   TaskPriorityValueName,
   TaskURLParams,
 } from '@/constants/tasks';
+import { editTaskFormSchema } from '@shared/validation/taskForm';
 import {
   getElapsedSeconds,
   hoursMinsSecondsToSeconds,
@@ -90,19 +91,32 @@ export default function EditTaskScreen() {
     router.back();
   };
 
-  const handleSave = async () => {
-    if (!title.trim()) {
-      Alert.alert('Error', 'Please enter a task title');
-      return;
-    }
+  const totalEstimatedHours =
+    (parseInt(expectedHours) || 0) +
+    (parseInt(expectedMins) || 0) / 60 +
+    (parseInt(expectedSecs) || 0) / 3600;
+  const isDurationInvalid = totalEstimatedHours > 10;
 
+  const handleSave = async () => {
     const hours = parseInt(expectedHours) || 0;
     const mins = parseInt(expectedMins) || 0;
     const secs = parseInt(expectedSecs) || 0;
     const totalMinutes = hours * 60 + mins + Math.round(secs / 60);
 
-    if (totalMinutes <= 0) {
-      Alert.alert('Error', 'Please set an estimated duration');
+    const result = editTaskFormSchema.safeParse({
+      title: title.trim(),
+      description: description.trim() || '',
+      hoursStr: expectedHours,
+      minutesStr: expectedMins,
+      secondsStr: expectedSecs,
+      actualHoursStr: actualHours,
+      actualMinutesStr: actualMins,
+      actualSecondsStr: actualSecs,
+    });
+
+    if (!result.success) {
+      const msg = result.error.errors[0]?.message ?? 'Please fix the form errors.';
+      Alert.alert('Error', msg);
       return;
     }
 
@@ -230,8 +244,13 @@ export default function EditTaskScreen() {
               <View style={styles.durationContainer}>
                 <View style={styles.durationColumn}>
                   <TextInput
-                    value={expectedHours}
-                    onChangeText={setExpectedHours}
+                    value={expectedHours === '0' ? '' : expectedHours}
+                    placeholder="0"
+                    placeholderTextColor={Colors.textMuted}
+                    onChangeText={(v) => setExpectedHours(v.replace(/\D/g, ''))}
+                    onBlur={() =>
+                      setExpectedHours(String(Math.min(10, Math.max(0, parseInt(expectedHours) || 0))))
+                    }
                     keyboardType="number-pad"
                     style={styles.durationInput}
                     maxLength={2}
@@ -241,11 +260,14 @@ export default function EditTaskScreen() {
                 <Text style={styles.durationSeparator}>:</Text>
                 <View style={styles.durationColumn}>
                   <TextInput
-                    value={expectedMins}
+                    value={expectedMins === '0' ? '' : expectedMins}
+                    placeholder="0"
+                    placeholderTextColor={Colors.textMuted}
                     onChangeText={(text) => {
-                      const num = parseInt(text) || 0;
-                      if (num <= 59) setExpectedMins(text);
+                      const v = text.replace(/\D/g, '');
+                      if (v === '' || parseInt(v) <= 59) setExpectedMins(v);
                     }}
+                    onBlur={() => setExpectedMins(String(parseInt(expectedMins) || 0))}
                     keyboardType="number-pad"
                     style={styles.durationInput}
                     maxLength={2}
@@ -255,11 +277,14 @@ export default function EditTaskScreen() {
                 <Text style={styles.durationSeparator}>:</Text>
                 <View style={styles.durationColumn}>
                   <TextInput
-                    value={expectedSecs}
+                    value={expectedSecs === '0' ? '' : expectedSecs}
+                    placeholder="0"
+                    placeholderTextColor={Colors.textMuted}
                     onChangeText={(text) => {
-                      const num = parseInt(text) || 0;
-                      if (num <= 59) setExpectedSecs(text);
+                      const v = text.replace(/\D/g, '');
+                      if (v === '' || parseInt(v) <= 59) setExpectedSecs(v);
                     }}
+                    onBlur={() => setExpectedSecs(String(parseInt(expectedSecs) || 0))}
                     keyboardType="number-pad"
                     style={styles.durationInput}
                     maxLength={2}
@@ -268,6 +293,17 @@ export default function EditTaskScreen() {
                 </View>
               </View>
             </View>
+            {(() => {
+              const h = parseInt(expectedHours) || 0;
+              const m = parseInt(expectedMins) || 0;
+              const s = parseInt(expectedSecs) || 0;
+              const totalHours = h + m / 60 + s / 3600;
+              return totalHours > 10 ? (
+                <Text style={[styles.warningText, { color: Colors.danger }]}>
+                  10 is the max value. Consider breaking this into smaller tasks.
+                </Text>
+              ) : null;
+            })()}
 
             {/* Elapsed Time Input */}
             <View style={styles.inputGroup}>
@@ -275,8 +311,13 @@ export default function EditTaskScreen() {
               <View style={styles.durationContainer}>
                 <View style={styles.durationColumn}>
                   <TextInput
-                    value={actualHours}
-                    onChangeText={setActualHours}
+                    value={actualHours === '0' ? '' : actualHours}
+                    placeholder="0"
+                    placeholderTextColor={Colors.textMuted}
+                    onChangeText={(v) => setActualHours(v.replace(/\D/g, ''))}
+                    onBlur={() =>
+                      setActualHours(String(Math.min(10, Math.max(0, parseInt(actualHours) || 0))))
+                    }
                     keyboardType="number-pad"
                     style={styles.durationInput}
                     maxLength={2}
@@ -286,11 +327,14 @@ export default function EditTaskScreen() {
                 <Text style={styles.durationSeparator}>:</Text>
                 <View style={styles.durationColumn}>
                   <TextInput
-                    value={actualMins}
+                    value={actualMins === '0' ? '' : actualMins}
+                    placeholder="0"
+                    placeholderTextColor={Colors.textMuted}
                     onChangeText={(text) => {
-                      const num = parseInt(text) || 0;
-                      if (num <= 59) setActualMins(text);
+                      const v = text.replace(/\D/g, '');
+                      if (v === '' || parseInt(v) <= 59) setActualMins(v);
                     }}
+                    onBlur={() => setActualMins(String(parseInt(actualMins) || 0))}
                     keyboardType="number-pad"
                     style={styles.durationInput}
                     maxLength={2}
@@ -300,11 +344,14 @@ export default function EditTaskScreen() {
                 <Text style={styles.durationSeparator}>:</Text>
                 <View style={styles.durationColumn}>
                   <TextInput
-                    value={actualSecs}
+                    value={actualSecs === '0' ? '' : actualSecs}
+                    placeholder="0"
+                    placeholderTextColor={Colors.textMuted}
                     onChangeText={(text) => {
-                      const num = parseInt(text) || 0;
-                      if (num <= 59) setActualSecs(text);
+                      const v = text.replace(/\D/g, '');
+                      if (v === '' || parseInt(v) <= 59) setActualSecs(v);
                     }}
+                    onBlur={() => setActualSecs(String(parseInt(actualSecs) || 0))}
                     keyboardType="number-pad"
                     style={styles.durationInput}
                     maxLength={2}
@@ -317,8 +364,8 @@ export default function EditTaskScreen() {
             {/* Save Button */}
             <Pressable
               onPress={handleSave}
-              disabled={isSubmitting}
-              style={[styles.submitButton, isSubmitting && styles.submitButtonDisabled]}>
+              disabled={isSubmitting || isDurationInvalid}
+              style={[styles.submitButton, (isSubmitting || isDurationInvalid) && styles.submitButtonDisabled]}>
               <Ionicons name="checkmark-circle" size={24} color={Colors.white} />
               <Text style={styles.submitButtonText}>
                 {isSubmitting ? 'Saving...' : 'Save Changes'}
@@ -454,6 +501,11 @@ const styles = StyleSheet.create({
     width: '100%',
     borderWidth: 1,
     borderColor: Colors.border,
+  },
+  warningText: {
+    fontSize: 12,
+    marginTop: 8,
+    marginLeft: 4,
   },
   durationLabel: {
     fontSize: 9,

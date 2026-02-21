@@ -8,6 +8,7 @@ import { ProjectPicker } from '@/components/ProjectPicker';
 import { TagChipPicker } from '@/components/TagChipPicker';
 import { Colors } from '@/constants/colors';
 import { TaskPriority, TaskPriorityName, TASK_STATUS } from '@/constants/tasks';
+import { addTaskFormSchema } from '@shared/validation/taskForm';
 import { useTaskTags } from '@/contexts/TaskTagsContext';
 import { useTasks } from '@/contexts/TasksContext';
 import { Ionicons } from '@expo/vector-icons';
@@ -45,20 +46,24 @@ export default function AddTaskScreen() {
   };
 
   const handleSubmit = async () => {
-    if (!title.trim()) {
-      Alert.alert('Error', 'Please enter a task title');
+    const result = addTaskFormSchema.safeParse({
+      title: title.trim(),
+      description: description.trim() || '',
+      hoursStr: expectedHours,
+      minutesStr: expectedMins,
+      secondsStr: expectedSecs,
+    });
+
+    if (!result.success) {
+      const msg = result.error.errors[0]?.message ?? 'Please fix the form errors.';
+      Alert.alert('Error', msg);
       return;
     }
 
     const hours = parseInt(expectedHours) || 0;
-    const mins = parseInt(expectedMins) || 0;
+    const mins = parseInt(expectedMins) || 30;
     const secs = parseInt(expectedSecs) || 0;
     const totalMinutes = hours * 60 + mins + Math.round(secs / 60);
-
-    if (totalMinutes <= 0) {
-      Alert.alert('Error', 'Please set an estimated duration');
-      return;
-    }
 
     setIsSubmitting(true);
     const { data, error } = await addTask({
@@ -155,8 +160,13 @@ export default function AddTaskScreen() {
             <View style={styles.durationContainer}>
               <View style={styles.durationColumn}>
                 <TextInput
-                  value={expectedHours}
-                  onChangeText={setExpectedHours}
+                  value={expectedHours === '0' ? '' : expectedHours}
+                  placeholder="0"
+                  placeholderTextColor={Colors.textMuted}
+                  onChangeText={(v) => setExpectedHours(v.replace(/\D/g, ''))}
+                  onBlur={() =>
+                    setExpectedHours(String(Math.min(10, Math.max(0, parseInt(expectedHours) || 0))))
+                  }
                   keyboardType="number-pad"
                   style={styles.durationInput}
                   maxLength={2}
@@ -166,11 +176,14 @@ export default function AddTaskScreen() {
               <Text style={styles.durationSeparator}>:</Text>
               <View style={styles.durationColumn}>
                 <TextInput
-                  value={expectedMins}
+                  value={expectedMins === '30' ? '' : expectedMins}
+                  placeholder="30"
+                  placeholderTextColor={Colors.textMuted}
                   onChangeText={(text) => {
-                    const num = parseInt(text) || 0;
-                    if (num <= 59) setExpectedMins(text);
+                    const v = text.replace(/\D/g, '');
+                    if (v === '' || parseInt(v) <= 59) setExpectedMins(v);
                   }}
+                  onBlur={() => setExpectedMins(String(parseInt(expectedMins) || 30))}
                   keyboardType="number-pad"
                   style={styles.durationInput}
                   maxLength={2}
@@ -180,11 +193,14 @@ export default function AddTaskScreen() {
               <Text style={styles.durationSeparator}>:</Text>
               <View style={styles.durationColumn}>
                 <TextInput
-                  value={expectedSecs}
+                  value={expectedSecs === '0' ? '' : expectedSecs}
+                  placeholder="0"
+                  placeholderTextColor={Colors.textMuted}
                   onChangeText={(text) => {
-                    const num = parseInt(text) || 0;
-                    if (num <= 59) setExpectedSecs(text);
+                    const v = text.replace(/\D/g, '');
+                    if (v === '' || parseInt(v) <= 59) setExpectedSecs(v);
                   }}
+                  onBlur={() => setExpectedSecs(String(parseInt(expectedSecs) || 0))}
                   keyboardType="number-pad"
                   style={styles.durationInput}
                   maxLength={2}
@@ -193,17 +209,37 @@ export default function AddTaskScreen() {
               </View>
             </View>
           </View>
+          {(() => {
+            const h = parseInt(expectedHours) || 0;
+            const m = parseInt(expectedMins) || 30;
+            const s = parseInt(expectedSecs) || 0;
+            const totalHours = h + m / 60 + s / 3600;
+            return totalHours > 10 ? (
+              <Text style={[styles.warningText, { color: Colors.danger }]}>
+                10 is the max value. Consider breaking this into smaller tasks.
+              </Text>
+            ) : null;
+          })()}
 
           {/* Submit Button */}
-          <Pressable
-            onPress={handleSubmit}
-            disabled={isSubmitting}
-            style={[styles.submitButton, isSubmitting && styles.submitButtonDisabled]}>
-            <Ionicons name="checkmark-circle" size={24} color={Colors.white} />
-            <Text style={styles.submitButtonText}>
-              {isSubmitting ? 'Creating...' : 'Initialize Task'}
-            </Text>
-          </Pressable>
+          {(() => {
+            const h = parseInt(expectedHours) || 0;
+            const m = parseInt(expectedMins) || 30;
+            const s = parseInt(expectedSecs) || 0;
+            const totalH = h + m / 60 + s / 3600;
+            const isDurationInvalid = totalH > 10;
+            return (
+              <Pressable
+                onPress={handleSubmit}
+                disabled={isSubmitting || isDurationInvalid}
+                style={[styles.submitButton, (isSubmitting || isDurationInvalid) && styles.submitButtonDisabled]}>
+                <Ionicons name="checkmark-circle" size={24} color={Colors.white} />
+                <Text style={styles.submitButtonText}>
+                  {isSubmitting ? 'Creating...' : 'Initialize Task'}
+                </Text>
+              </Pressable>
+            );
+          })()}
         </ScrollView>
       </View>
     </SafeAreaView>
@@ -252,6 +288,11 @@ const styles = StyleSheet.create({
   scrollContent: {
     padding: 24,
     paddingBottom: 40,
+  },
+  warningText: {
+    fontSize: 12,
+    marginTop: 8,
+    marginLeft: 4,
   },
   inputGroup: {
     marginBottom: 24,
