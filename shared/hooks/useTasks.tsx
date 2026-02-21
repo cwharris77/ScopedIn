@@ -1,7 +1,7 @@
-import { useAuth } from '@/contexts/AuthContext';
-import { supabase, Task, TaskInsert } from '@/lib/supabase';
-import { TASK_STATUS } from '@shared/constants/tasks';
-import { useCallback, useEffect, useState } from 'react';
+import { useAuth } from "@/contexts/AuthContext";
+import { supabase, Task, TaskInsert } from "@/lib/supabase";
+import { TASK_STATUS } from "@shared/constants/tasks";
+import { useCallback, useEffect, useState } from "react";
 
 /**
  * Minimal error interface to avoid direct dependency on @supabase/supabase-js
@@ -28,10 +28,10 @@ export function useTasks() {
 
     setLoading(true);
     const { data, error } = await supabase
-      .from('tasks')
-      .select('*')
-      .eq('user_id', session.user.id)
-      .order('created_at', { ascending: false });
+      .from("tasks")
+      .select("*")
+      .eq("user_id", session.user.id)
+      .order("created_at", { ascending: false });
 
     if (error) {
       setError(error);
@@ -53,7 +53,11 @@ export function useTasks() {
       }
 
       setLoading(true);
-      const { data, error } = await supabase.from('tasks').select().eq('id', id).maybeSingle();
+      const { data, error } = await supabase
+        .from("tasks")
+        .select()
+        .eq("id", id)
+        .maybeSingle();
 
       if (error) {
         setError(error);
@@ -66,11 +70,11 @@ export function useTasks() {
   );
 
   const addTask = useCallback(
-    async (taskData: Omit<TaskInsert, 'user_id'>) => {
-      if (!session?.user.id) return { data: null, error: 'No user' };
+    async (taskData: Omit<TaskInsert, "user_id">) => {
+      if (!session?.user.id) return { data: null, error: "No user" };
 
       const { data, error } = await supabase
-        .from('tasks')
+        .from("tasks")
         .insert({
           ...taskData,
           user_id: session.user.id,
@@ -90,9 +94,9 @@ export function useTasks() {
 
   const updateTask = useCallback(async (id: string, updates: Partial<Task>) => {
     const { data, error } = await supabase
-      .from('tasks')
+      .from("tasks")
       .update(updates)
-      .eq('id', id)
+      .eq("id", id)
       .select()
       .single();
 
@@ -104,7 +108,7 @@ export function useTasks() {
   }, []);
 
   const deleteTask = useCallback(async (id: string) => {
-    const { error } = await supabase.from('tasks').delete().eq('id', id);
+    const { error } = await supabase.from("tasks").delete().eq("id", id);
 
     if (!error) {
       setTasks((prev) => prev.filter((task) => task.id !== id));
@@ -120,7 +124,7 @@ export function useTasks() {
     async (id: string) => {
       // Get current task to calculate elapsed time
       const task = tasks.find((t) => t.id === id);
-      if (!task || !task.started_at) return { error: 'Task not running' };
+      if (!task || !task.started_at) return { error: "Task not running" };
 
       const start = new Date(task.started_at).getTime();
       // Prevent negative delta
@@ -142,18 +146,18 @@ export function useTasks() {
       );
 
       const { data, error } = await supabase
-        .from('tasks')
+        .from("tasks")
         .update({
           status: TASK_STATUS.PAUSED,
           started_at: null,
           actual_seconds: newActualSeconds,
         })
-        .eq('id', id)
+        .eq("id", id)
         .select()
         .single();
 
       if (error) {
-        console.error('Error pausing task:', error);
+        console.error("Error pausing task:", error);
         await fetchTasks();
       } else if (data) {
         setTasks((prev) => prev.map((t) => (t.id === id ? data : t)));
@@ -170,7 +174,9 @@ export function useTasks() {
   const startTask = useCallback(
     async (id: string) => {
       // First pause any currently running task
-      const runningTask = tasks.find((t) => t.status === TASK_STATUS.RUNNING && t.id !== id);
+      const runningTask = tasks.find(
+        (t) => t.status === TASK_STATUS.RUNNING && t.id !== id
+      );
       if (runningTask) {
         await pauseTask(runningTask.id);
       }
@@ -180,24 +186,26 @@ export function useTasks() {
       // Optimistic update
       setTasks((prev) =>
         prev.map((task) =>
-          task.id === id ? { ...task, status: TASK_STATUS.RUNNING, started_at: now } : task
+          task.id === id
+            ? { ...task, status: TASK_STATUS.RUNNING, started_at: now }
+            : task
         )
       );
 
       // Start this task
       const { data, error } = await supabase
-        .from('tasks')
+        .from("tasks")
         .update({
           status: TASK_STATUS.RUNNING,
           started_at: now,
         })
-        .eq('id', id)
+        .eq("id", id)
         .select()
         .single();
 
       if (error) {
         // Revert on error (could be improved by refetching)
-        console.error('Error starting task:', error);
+        console.error("Error starting task:", error);
         await fetchTasks();
       } else if (data) {
         setTasks((prev) => prev.map((task) => (task.id === id ? data : task)));
@@ -212,10 +220,10 @@ export function useTasks() {
    * Complete a task
    */
   const completeTask = useCallback(
-    async (id: string) => {
+    async (id: string, options?: { completion_notes?: string }) => {
       // Get current task to calculate final elapsed time
       const task = tasks.find((t) => t.id === id);
-      if (!task) return { error: 'Task not found' };
+      if (!task) return { error: "Task not found" };
 
       let finalActualSeconds = task.actual_seconds || 0;
 
@@ -227,6 +235,21 @@ export function useTasks() {
       }
 
       const now = new Date().toISOString();
+      const completionNotes =
+        options?.completion_notes != null &&
+        options.completion_notes.trim() !== ""
+          ? options.completion_notes.trim()
+          : undefined;
+
+      const updates: Record<string, unknown> = {
+        status: TASK_STATUS.COMPLETED,
+        started_at: null,
+        actual_seconds: finalActualSeconds,
+        completed_at: now,
+        ...(completionNotes != null
+          ? { completion_notes: completionNotes }
+          : {}),
+      };
 
       // Optimistic update
       setTasks((prev) =>
@@ -238,25 +261,23 @@ export function useTasks() {
                 started_at: null,
                 actual_seconds: finalActualSeconds,
                 completed_at: now,
+                ...(completionNotes != null
+                  ? { completion_notes: completionNotes }
+                  : {}),
               }
             : t
         )
       );
 
       const { data, error } = await supabase
-        .from('tasks')
-        .update({
-          status: TASK_STATUS.COMPLETED,
-          started_at: null,
-          actual_seconds: finalActualSeconds,
-          completed_at: now,
-        })
-        .eq('id', id)
+        .from("tasks")
+        .update(updates)
+        .eq("id", id)
         .select()
         .single();
 
       if (error) {
-        console.error('Error completing task:', error);
+        console.error("Error completing task:", error);
         await fetchTasks();
       } else if (data) {
         setTasks((prev) => prev.map((t) => (t.id === id ? data : t)));

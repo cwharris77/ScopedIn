@@ -2,7 +2,7 @@ import { Colors } from '@/constants/colors';
 import { Ionicons } from '@expo/vector-icons';
 import { useGoals, type UserGoal } from '@shared/hooks/useGoals';
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 function formatGoalLabel(goal: UserGoal): string {
   if (goal.type === 'accuracy') {
@@ -50,6 +50,7 @@ export function GoalCards() {
         <Ionicons name="flag" size={20} color={Colors.primary} />
         <Text style={styles.title}>Goals</Text>
       </View>
+      <ScrollView style={styles.goalsScroll} showsVerticalScrollIndicator={false}>
       {goals.map((goal) => {
         const latest = getLatestCheckpoint(goal.id);
         const streak = getStreakForGoal(goal.id);
@@ -84,6 +85,7 @@ export function GoalCards() {
           </View>
         );
       })}
+      </ScrollView>
     </View>
   );
 }
@@ -91,18 +93,15 @@ export function GoalCards() {
 const styles = StyleSheet.create({
   card: {
     backgroundColor: Colors.backgroundCard,
-    marginHorizontal: 16,
-    borderRadius: 24,
-    padding: 20,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    marginBottom: 16,
+    borderRadius: 16,
+    padding: 12,
+    marginBottom: 0,
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-    marginBottom: 12,
+    gap: 6,
+    marginBottom: 8,
   },
   title: {
     fontSize: 16,
@@ -117,6 +116,9 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: Colors.textMuted,
     lineHeight: 18,
+  },
+  goalsScroll: {
+    maxHeight: 120,
   },
   goalRow: {
     flexDirection: 'row',
@@ -153,7 +155,7 @@ const styles = StyleSheet.create({
   goalStatus: {
     fontSize: 12,
     color: Colors.textMuted,
-    marginTop: 2,
+    marginTop: 1,
   },
   removeBtn: {
     padding: 8,

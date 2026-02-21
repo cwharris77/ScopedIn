@@ -207,6 +207,7 @@ export type Database = {
           actual_seconds: number | null
           category: string
           completed_at: string | null
+          completion_notes: string | null
           created_at: string
           description: string | null
           estimated_minutes: number
@@ -222,6 +223,7 @@ export type Database = {
           actual_seconds?: number | null
           category?: string
           completed_at?: string | null
+          completion_notes?: string | null
           created_at?: string
           description?: string | null
           estimated_minutes: number
@@ -237,6 +239,7 @@ export type Database = {
           actual_seconds?: number | null
           category?: string
           completed_at?: string | null
+          completion_notes?: string | null
           created_at?: string
           description?: string | null
           estimated_minutes?: number

@@ -1,7 +1,7 @@
 'use client';
 
-import { Target, Trophy } from 'lucide-react';
 import { useGoals, type UserGoal } from '@shared/hooks/useGoals';
+import { Target, Trophy } from 'lucide-react';
 
 function formatGoalLabel(goal: UserGoal): string {
   if (goal.type === 'accuracy') {
@@ -18,10 +18,10 @@ export function GoalCards() {
 
   if (loading) {
     return (
-      <div className="rounded-xl bg-background-secondary p-6">
+      <div className="rounded-xl bg-background-secondary p-4 min-h-0">
         <div className="flex items-center gap-2">
           <Target size={20} className="text-primary animate-pulse" />
-          <p className="text-text-secondary">Loading goals...</p>
+          <p className="text-text-secondary text-sm">Loading goals...</p>
         </div>
       </div>
     );
@@ -29,27 +29,26 @@ export function GoalCards() {
 
   if (goals.length === 0) {
     return (
-      <div className="rounded-xl bg-background-secondary p-6">
-        <div className="flex items-center gap-2 mb-2">
-          <Target size={20} className="text-primary" />
+      <div className="rounded-xl bg-background-secondary p-4 min-h-0">
+        <div className="mb-1.5 flex items-center gap-2">
+          <Target size={18} className="text-primary" />
           <h2 className="text-lg font-semibold text-white">Goals</h2>
         </div>
-        <p className="text-sm text-text-muted">
-          Add goals in Settings to track your progress. For example: &quot;85% scoping
-          accuracy&quot; or &quot;5 tasks per week&quot;.
+        <p className="text-md text-text-muted">
+          Add goals in Settings. E.g. &quot;85% accuracy&quot; or &quot;5 tasks/week&quot;.
         </p>
       </div>
     );
   }
 
   return (
-    <div className="rounded-xl bg-background-secondary p-6 space-y-4">
-      <div className="flex items-center gap-2">
+    <div className="rounded-xl bg-background-secondary p-4 min-h-0 overflow-y-auto max-h-48">
+      <div className="mb-2 flex items-center gap-2">
         <Target size={20} className="text-primary" />
         <h2 className="text-lg font-semibold text-white">Goals</h2>
       </div>
 
-      <div className="space-y-3">
+      <div className="space-y-2">
         {goals.map((goal) => {
           const latest = getLatestCheckpoint(goal.id);
           const streak = getStreakForGoal(goal.id);
@@ -59,15 +58,15 @@ export function GoalCards() {
             <div
               key={goal.id}
               className="flex items-center justify-between rounded-lg bg-background p-4 border border-border">
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2 min-w-0">
                 <div
-                  className={`flex h-10 w-10 items-center justify-center rounded-full ${
+                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${
                     met ? 'bg-success/20 text-success' : 'bg-warning/20 text-warning'
                   }`}>
                   {met ? <Trophy size={20} /> : <Target size={20} />}
                 </div>
-                <div>
-                  <p className="font-medium text-white">{formatGoalLabel(goal)}</p>
+                <div className="min-w-0">
+                  <p className="truncate font-medium text-white">{formatGoalLabel(goal)}</p>
                   <p className="text-sm text-text-muted">
                     {latest
                       ? `Last week: ${latest.actual_value ?? '-'}${goal.type === 'accuracy' ? '%' : ''} — ${
@@ -80,7 +79,7 @@ export function GoalCards() {
               </div>
               <button
                 onClick={() => deactivateGoal(goal.id)}
-                className="text-xs text-text-muted hover:text-danger transition"
+                className="shrink-0 text-xs text-text-muted hover:text-danger transition"
                 aria-label="Remove goal">
                 Remove
               </button>

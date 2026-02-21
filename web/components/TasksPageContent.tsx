@@ -1,6 +1,7 @@
 'use client';
 
 import { AddTaskModal } from '@/components/AddTaskModal';
+import { CompletionNotesModal } from '@/components/CompletionNotesModal';
 import { FilterBar } from '@/components/FilterBar';
 import { TaskCard } from '@/components/TaskCard';
 import { TASK_STATUS, type SortOption } from '@shared/constants';
@@ -33,6 +34,7 @@ export function TasksPageContent() {
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
   const [sortOption, setSortOption] = useState<SortOption>('newest');
   const [showAddModal, setShowAddModal] = useState(false);
+  const [completingTask, setCompletingTask] = useState<{ id: string; task: Task } | null>(null);
 
   const loading = tasksLoading || tagsLoading || taskTagsLoading;
 
@@ -91,6 +93,17 @@ export function TasksPageContent() {
     setSelectedProjectId(null);
   };
 
+  const handleCompleteClick = (id: string) => {
+    const task = tasks.find((t) => t.id === id);
+    if (task) setCompletingTask({ id, task });
+  };
+
+  const handleCompletionSubmit = async (notes: string | null) => {
+    if (!completingTask) return;
+    await completeTask(completingTask.id, { completion_notes: notes ?? undefined });
+    setCompletingTask(null);
+  };
+
   if (loading && tasks.length === 0) {
     return (
       <div className="flex h-64 items-center justify-center">
@@ -142,7 +155,7 @@ export function TasksPageContent() {
                 tags={tagsByTaskId.get(task.id)}
                 onStart={startTask}
                 onPause={pauseTask}
-                onComplete={completeTask}
+                onComplete={handleCompleteClick}
                 onDelete={deleteTask}
               />
             ))}
@@ -165,7 +178,7 @@ export function TasksPageContent() {
                 tags={tagsByTaskId.get(task.id)}
                 onStart={startTask}
                 onPause={pauseTask}
-                onComplete={completeTask}
+                onComplete={handleCompleteClick}
                 onDelete={deleteTask}
               />
             ))}
@@ -174,6 +187,14 @@ export function TasksPageContent() {
       )}
 
       <AddTaskModal isOpen={showAddModal} onClose={() => setShowAddModal(false)} onAdd={addTask} />
+      {completingTask && (
+        <CompletionNotesModal
+          task={completingTask.task}
+          isOpen
+          onClose={() => setCompletingTask(null)}
+          onSubmit={handleCompletionSubmit}
+        />
+      )}
     </div>
   );
 }
