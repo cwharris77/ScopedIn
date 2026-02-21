@@ -31,3 +31,10 @@ FOR*.md
 
 # Test coverage
 coverage/
+
+# Playwright
+playwright-report/
+test-results/
+
+# reports
+reports/

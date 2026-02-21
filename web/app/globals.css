@@ -27,6 +27,13 @@ body {
   font-family: Arial, Helvetica, sans-serif;
 }
 
+/* Defer off-screen rendering for long lists - improves initial paint */
+.task-card-item,
+.analytics-chart-item {
+  content-visibility: auto;
+  contain-intrinsic-size: 0 80px;
+}
+
 /* Page header - use on h1 for main page titles. Update this class to change all headers at once. */
 @utility pageheader {
   font-size: 2.25rem;
