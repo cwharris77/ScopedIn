@@ -6,7 +6,12 @@
 import { Colors } from '@/constants/colors';
 import { TASK_STATUS, TaskStatus } from '@/constants/tasks';
 import { Project, Tag, Task } from '@/lib/supabase';
-import { formatTime, getElapsedSeconds, minutesToDisplay, secondsToDisplay } from '@shared/utils/time';
+import {
+  formatTime,
+  getElapsedSeconds,
+  minutesToDisplay,
+  secondsToDisplay,
+} from '@shared/utils/time';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import React, { useEffect, useRef, useState } from 'react';

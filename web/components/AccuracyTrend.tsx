@@ -10,7 +10,7 @@ import {
 } from '@shared/utils/trends';
 import { calculatePerTaskAccuracy } from '@shared/utils/accuracy';
 import { getDateRangeForPeriod, type DateRangeOption } from '@shared/utils/dateRange';
-import { useState, useMemo, useRef, useEffect } from 'react';
+import { useState, useMemo } from 'react';
 import {
   LineChart,
   Line,
@@ -35,9 +35,9 @@ const RANGE_OPTIONS: SegmentOption<DateRangeOption>[] = [
 ];
 
 const RANGE_TOOLTIPS: Record<DateRangeOption, string> = {
-  week: 'One point per task. Each point shows that task\'s scoping accuracy.',
+  week: "One point per task. Each point shows that task's scoping accuracy.",
   month: 'Tasks grouped into 3-day buckets. Each point shows accuracy for that period.',
-  year: 'Tasks grouped by month. Each point shows accuracy for that month\'s completed tasks.',
+  year: "Tasks grouped by month. Each point shows accuracy for that month's completed tasks.",
 };
 
 export function AccuracyTrend({ tasks: completedTasks }: Props) {
@@ -56,15 +56,12 @@ export function AccuracyTrend({ tasks: completedTasks }: Props) {
     return monthlyAccuracyTrend(tasks);
   }, [tasks, range]);
 
-  const chartData = rangeLoading && data.length === 0 ? [] : data;
-  const lastStableRef = useRef<{ data: TrendPoint[]; overall: number }>({ data: [], overall: 0 });
-  useEffect(() => {
-    if (chartData.length > 0) lastStableRef.current = { data: chartData, overall: overallAccuracy };
-  }, [chartData, overallAccuracy]);
-  const useStale = rangeLoading && chartData.length === 0;
-  const displayData = useStale ? lastStableRef.current.data : chartData;
-  const displayAccuracy = useStale ? lastStableRef.current.overall : overallAccuracy;
-  const hasData = displayData.length > 0;
+  const chartData = useMemo(
+    () => (rangeLoading && data.length === 0 ? [] : data),
+    [rangeLoading, data]
+  );
+  const hasData = chartData.length > 0;
+  const showLoading = rangeLoading && !hasData;
 
   return (
     <div className="rounded-xl bg-background-secondary p-6">
@@ -80,56 +77,60 @@ export function AccuracyTrend({ tasks: completedTasks }: Props) {
         </InfoTooltip>
       </div>
 
-      {!rangeLoading && !hasData ? (
+      {showLoading ? (
+        <div className="flex h-[250px] items-center justify-center text-text-muted text-sm">
+          Loading…
+        </div>
+      ) : !hasData ? (
         <div className="flex h-[250px] items-center justify-center text-text-muted text-sm">
           No data available for this time range
         </div>
       ) : (
-      <ResponsiveContainer width="100%" height={250}>
-        <LineChart data={displayData} margin={{ top: 20, right: 52, left: 0, bottom: 0 }}>
-          <XAxis dataKey="label" tick={{ fill: '#9ca3af', fontSize: 12 }} />
-          <YAxis
-            domain={[0, 100]}
-            tick={{ fill: '#9ca3af', fontSize: 12 }}
-            tickFormatter={(v) => `${v}%`}
-          />
-          <Tooltip
-            cursor={{ stroke: 'rgba(255,255,255,0.1)' }}
-            contentStyle={{
-              backgroundColor: '#1f2937',
-              border: '1px solid #433e3f',
-              borderRadius: '8px',
-            }}
-            labelStyle={{ color: '#f3f4f6' }}
-            formatter={(value, _name, props) => {
-              const point = props.payload as unknown as TrendPoint;
-              return [
-                `${value}% (${point.taskCount} task${point.taskCount !== 1 ? 's' : ''})`,
-                'Accuracy',
-              ];
-            }}
-          />
-          <ReferenceLine
-            y={displayAccuracy}
-            stroke="#6b7280"
-            strokeDasharray="6 4"
-            label={{
-              value: `Avg ${displayAccuracy}%`,
-              fill: '#6b7280',
-              fontSize: 11,
-              position: 'right',
-            }}
-          />
-          <Line
-            type="monotone"
-            dataKey="accuracy"
-            stroke="#087f8c"
-            strokeWidth={2}
-            dot={{ fill: '#087f8c', r: 4, clipDot: false }}
-            activeDot={{ fill: '#0a9dae', r: 6, clipDot: false }}
-          />
-        </LineChart>
-      </ResponsiveContainer>
+        <ResponsiveContainer width="100%" height={250}>
+          <LineChart data={chartData} margin={{ top: 20, right: 52, left: 0, bottom: 0 }}>
+            <XAxis dataKey="label" tick={{ fill: '#9ca3af', fontSize: 12 }} />
+            <YAxis
+              domain={[0, 100]}
+              tick={{ fill: '#9ca3af', fontSize: 12 }}
+              tickFormatter={(v) => `${v}%`}
+            />
+            <Tooltip
+              cursor={{ stroke: 'rgba(255,255,255,0.1)' }}
+              contentStyle={{
+                backgroundColor: '#1f2937',
+                border: '1px solid #433e3f',
+                borderRadius: '8px',
+              }}
+              labelStyle={{ color: '#f3f4f6' }}
+              formatter={(value, _name, props) => {
+                const point = props.payload as unknown as TrendPoint;
+                return [
+                  `${value}% (${point.taskCount} task${point.taskCount !== 1 ? 's' : ''})`,
+                  'Accuracy',
+                ];
+              }}
+            />
+            <ReferenceLine
+              y={overallAccuracy}
+              stroke="#6b7280"
+              strokeDasharray="6 4"
+              label={{
+                value: `Avg ${overallAccuracy}%`,
+                fill: '#6b7280',
+                fontSize: 11,
+                position: 'right',
+              }}
+            />
+            <Line
+              type="monotone"
+              dataKey="accuracy"
+              stroke="#087f8c"
+              strokeWidth={2}
+              dot={{ fill: '#087f8c', r: 4, clipDot: false }}
+              activeDot={{ fill: '#0a9dae', r: 6, clipDot: false }}
+            />
+          </LineChart>
+        </ResponsiveContainer>
       )}
 
       <div className="mt-4 flex items-center justify-between gap-2">

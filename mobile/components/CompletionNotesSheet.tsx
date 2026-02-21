@@ -7,15 +7,7 @@ import type { Task } from '@/lib/supabase';
 import { COMPLETION_REASONS } from '@shared/constants/completionReasons';
 import { Ionicons } from '@expo/vector-icons';
 import React, { useState } from 'react';
-import {
-  Modal,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 interface CompletionNotesSheetProps {
@@ -64,11 +56,7 @@ export function CompletionNotesSheet({
   };
 
   return (
-    <Modal
-      visible={visible}
-      transparent
-      animationType="slide"
-      onRequestClose={onClose}>
+    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <Pressable style={styles.backdrop} onPress={handleSkip}>
         <Pressable
           style={[styles.sheet, { paddingBottom: Math.max(24, insets.bottom + 16) }]}
@@ -81,7 +69,7 @@ export function CompletionNotesSheet({
             </Pressable>
           </View>
           <Text style={styles.taskName} numberOfLines={2}>
-            "{task.name}"
+            {`"${task.name}"`}
           </Text>
           <ScrollView
             style={styles.chipsScroll}

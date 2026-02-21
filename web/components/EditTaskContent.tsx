@@ -105,7 +105,7 @@ export default function EditTaskContent() {
       actualSecondsStr,
     });
     if (!result.success) {
-      const first = result.error.errors[0];
+      const first = result.error.issues[0];
       setSubmitError(first?.message ?? 'Please fix the form errors.');
       return;
     }
@@ -255,9 +255,7 @@ export default function EditTaskContent() {
           )}
         </div>
 
-        {submitError && (
-          <p className="text-danger text-sm">{submitError}</p>
-        )}
+        {submitError && <p className="text-danger text-sm">{submitError}</p>}
         <TaskFormFields
           tags={allTags}
           selectedTagIds={selectedTagIds}

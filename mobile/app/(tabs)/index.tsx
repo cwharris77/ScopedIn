@@ -25,7 +25,10 @@ export default function HomeScreen() {
   const [sortBy, setSortBy] = useState<SortOption>('newest');
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
-  const [completingTask, setCompletingTask] = useState<{ id: string; task: (typeof tasks)[0] } | null>(null);
+  const [completingTask, setCompletingTask] = useState<{
+    id: string;
+    task: (typeof tasks)[0];
+  } | null>(null);
 
   const handleTagToggle = (tagId: string) => {
     setSelectedTagIds((prev) => {

@@ -137,7 +137,9 @@ export function TaskFormFields({
               value={hoursStr === '0' ? '' : hoursStr}
               placeholder="0"
               onChange={(e) => onHoursChange(e.target.value.replace(/\D/g, ''))}
-              onBlur={() => onHoursChange(String(Math.min(10, Math.max(0, parseInt(hoursStr) || 0))))}
+              onBlur={() =>
+                onHoursChange(String(Math.min(10, Math.max(0, parseInt(hoursStr) || 0))))
+              }
               className="w-25 bg-transparent text-center text-3xl font-bold text-white outline-none placeholder:text-text-muted"
             />
           </div>
@@ -150,7 +152,8 @@ export function TaskFormFields({
               type="text"
               inputMode="numeric"
               value={
-                minutesStr === '0' || (defaultMinutesPlaceholder && minutesStr === defaultMinutesPlaceholder)
+                minutesStr === '0' ||
+                (defaultMinutesPlaceholder && minutesStr === defaultMinutesPlaceholder)
                   ? ''
                   : minutesStr
               }
@@ -161,7 +164,16 @@ export function TaskFormFields({
               }}
               onBlur={() =>
                 onMinutesChange(
-                  String(Math.min(59, Math.max(0, parseInt(minutesStr) || (defaultMinutesPlaceholder ? parseInt(defaultMinutesPlaceholder, 10) : 0))))
+                  String(
+                    Math.min(
+                      59,
+                      Math.max(
+                        0,
+                        parseInt(minutesStr) ||
+                          (defaultMinutesPlaceholder ? parseInt(defaultMinutesPlaceholder, 10) : 0)
+                      )
+                    )
+                  )
                 )
               }
               className="w-25 bg-transparent text-center text-3xl font-bold text-white outline-none placeholder:text-text-muted"
@@ -181,14 +193,18 @@ export function TaskFormFields({
                 const v = e.target.value.replace(/\D/g, '');
                 if (v === '' || parseInt(v) <= 59) onSecondsChange(v);
               }}
-              onBlur={() => onSecondsChange(String(Math.min(59, Math.max(0, parseInt(secondsStr) || 0))))}
+              onBlur={() =>
+                onSecondsChange(String(Math.min(59, Math.max(0, parseInt(secondsStr) || 0))))
+              }
               className="w-25 bg-transparent text-center text-3xl font-bold text-white outline-none placeholder:text-text-muted"
             />
           </div>
         </div>
         {(() => {
           const h = parseInt(hoursStr) || 0;
-          const m = parseInt(minutesStr) || (defaultMinutesPlaceholder ? parseInt(defaultMinutesPlaceholder, 10) : 0);
+          const m =
+            parseInt(minutesStr) ||
+            (defaultMinutesPlaceholder ? parseInt(defaultMinutesPlaceholder, 10) : 0);
           const s = parseInt(secondsStr) || 0;
           const totalHours = h + m / 60 + s / 3600;
           return totalHours > 10 ? (
@@ -213,7 +229,9 @@ export function TaskFormFields({
                 placeholder="0"
                 onChange={(e) => onActualHoursChange(e.target.value.replace(/\D/g, ''))}
                 onBlur={() =>
-                  onActualHoursChange(String(Math.min(10, Math.max(0, parseInt(actualHoursStr) || 0))))
+                  onActualHoursChange(
+                    String(Math.min(10, Math.max(0, parseInt(actualHoursStr) || 0)))
+                  )
                 }
                 className="w-25 bg-transparent text-center text-3xl font-bold text-white outline-none placeholder:text-text-muted"
               />
@@ -230,7 +248,9 @@ export function TaskFormFields({
                   if (v === '' || parseInt(v) <= 59) onActualMinutesChange(v);
                 }}
                 onBlur={() =>
-                  onActualMinutesChange(String(Math.min(59, Math.max(0, parseInt(actualMinutesStr) || 0))))
+                  onActualMinutesChange(
+                    String(Math.min(59, Math.max(0, parseInt(actualMinutesStr) || 0)))
+                  )
                 }
                 className="w-25 bg-transparent text-center text-3xl font-bold text-white outline-none placeholder:text-text-muted"
               />
@@ -247,7 +267,9 @@ export function TaskFormFields({
                   if (v === '' || parseInt(v) <= 59) onActualSecondsChange(v);
                 }}
                 onBlur={() =>
-                  onActualSecondsChange(String(Math.min(59, Math.max(0, parseInt(actualSecondsStr) || 0))))
+                  onActualSecondsChange(
+                    String(Math.min(59, Math.max(0, parseInt(actualSecondsStr) || 0)))
+                  )
                 }
                 className="w-25 bg-transparent text-center text-3xl font-bold text-white outline-none placeholder:text-text-muted"
               />

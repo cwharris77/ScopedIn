@@ -5,7 +5,7 @@
 
 import { Colors } from '@/constants/colors';
 import { useEffect, useRef, useState } from 'react';
-import { Animated, LayoutChangeEvent, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, LayoutChangeEvent, Pressable, StyleSheet, Text } from 'react-native';
 
 export interface SegmentOption<T extends string> {
   value: T;
@@ -29,8 +29,7 @@ export function SegmentPicker<T extends string>({
   const slideAnim = useRef(new Animated.Value(selectedIndex >= 0 ? selectedIndex : 0)).current;
   const [containerWidth, setContainerWidth] = useState(0);
 
-  const segmentWidth =
-    containerWidth > 0 ? (containerWidth - PADDING * 2) / options.length : 0;
+  const segmentWidth = containerWidth > 0 ? (containerWidth - PADDING * 2) / options.length : 0;
 
   useEffect(() => {
     const idx = selectedIndex >= 0 ? selectedIndex : 0;
@@ -65,10 +64,7 @@ export function SegmentPicker<T extends string>({
       {options.map((opt) => {
         const isActive = opt.value === value;
         return (
-          <Pressable
-            key={opt.value}
-            style={styles.segment}
-            onPress={() => onChange(opt.value)}>
+          <Pressable key={opt.value} style={styles.segment} onPress={() => onChange(opt.value)}>
             <Text style={[styles.segmentText, isActive && styles.segmentTextActive]}>
               {opt.label}
             </Text>

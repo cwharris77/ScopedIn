@@ -63,7 +63,7 @@ export function CompletionNotesModal({
             <X size={20} />
           </button>
         </div>
-        <p className="text-text-muted mb-4 text-sm">"{task.name}"</p>
+        <p className="text-text-muted mb-4 text-sm">{`"${task.name}"`}</p>
         <div className="mb-4 flex flex-wrap gap-2">
           {COMPLETION_REASONS.map((r) => (
             <button

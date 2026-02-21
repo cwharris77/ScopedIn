@@ -115,7 +115,7 @@ export default function EditTaskScreen() {
     });
 
     if (!result.success) {
-      const msg = result.error.errors[0]?.message ?? 'Please fix the form errors.';
+      const msg = result.error.issues[0]?.message ?? 'Please fix the form errors.';
       Alert.alert('Error', msg);
       return;
     }
@@ -249,7 +249,9 @@ export default function EditTaskScreen() {
                     placeholderTextColor={Colors.textMuted}
                     onChangeText={(v) => setExpectedHours(v.replace(/\D/g, ''))}
                     onBlur={() =>
-                      setExpectedHours(String(Math.min(10, Math.max(0, parseInt(expectedHours) || 0))))
+                      setExpectedHours(
+                        String(Math.min(10, Math.max(0, parseInt(expectedHours) || 0)))
+                      )
                     }
                     keyboardType="number-pad"
                     style={styles.durationInput}
@@ -365,7 +367,10 @@ export default function EditTaskScreen() {
             <Pressable
               onPress={handleSave}
               disabled={isSubmitting || isDurationInvalid}
-              style={[styles.submitButton, (isSubmitting || isDurationInvalid) && styles.submitButtonDisabled]}>
+              style={[
+                styles.submitButton,
+                (isSubmitting || isDurationInvalid) && styles.submitButtonDisabled,
+              ]}>
               <Ionicons name="checkmark-circle" size={24} color={Colors.white} />
               <Text style={styles.submitButtonText}>
                 {isSubmitting ? 'Saving...' : 'Save Changes'}

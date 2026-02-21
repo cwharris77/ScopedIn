@@ -6,7 +6,11 @@ import { getDateRangeForPeriod } from '@shared/utils/dateRange';
 import { fetchCompletedTasksInRange } from '@shared/utils/fetchCompletedTasksInRange';
 import { useCallback, useEffect, useState } from 'react';
 
-type TaskLike = { completed_at?: string | null; estimated_minutes?: number | null; actual_seconds?: number | null };
+type TaskLike = {
+  completed_at?: string | null;
+  estimated_minutes?: number | null;
+  actual_seconds?: number | null;
+};
 
 /**
  * Returns completed tasks within the selected date range.
@@ -25,11 +29,7 @@ export function useCompletedTasksInRange(
 
     setLoading(true);
     try {
-      const tasks = await fetchCompletedTasksInRange<Task>(
-        supabase,
-        session.user.id,
-        'year'
-      );
+      const tasks = await fetchCompletedTasksInRange<Task>(supabase, session.user.id, 'year');
       setFetchedTasks(tasks);
     } catch (err) {
       console.error('Failed to fetch tasks for year range:', err);
