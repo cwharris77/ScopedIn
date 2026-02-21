@@ -18,6 +18,8 @@ interface TaskFormFieldsProps {
   onMinutesChange: (minutes: string) => void;
   secondsStr?: string;
   onSecondsChange?: (v: string) => void;
+  /** When minutes equals this value, show as placeholder (e.g. "30" for add-task default) */
+  defaultMinutesPlaceholder?: string;
   /** Elapsed time (edit only) - set showElapsedTime true to display */
   showElapsedTime?: boolean;
   actualHoursStr?: string;
@@ -47,6 +49,7 @@ export function TaskFormFields({
   onMinutesChange,
   secondsStr = '0',
   onSecondsChange = () => {},
+  defaultMinutesPlaceholder,
   showElapsedTime = false,
   actualHoursStr = '0',
   actualMinutesStr = '0',
@@ -131,13 +134,11 @@ export function TaskFormFields({
               ref={hoursRef}
               type="text"
               inputMode="numeric"
-              value={hoursStr}
-              onChange={(e) => {
-                const v = e.target.value.replace(/\D/g, '');
-                onHoursChange(v);
-              }}
-              onBlur={() => onHoursChange(String(parseInt(hoursStr) || 0))}
-              className="w-25 bg-transparent text-center text-3xl font-bold text-white outline-none"
+              value={hoursStr === '0' ? '' : hoursStr}
+              placeholder="0"
+              onChange={(e) => onHoursChange(e.target.value.replace(/\D/g, ''))}
+              onBlur={() => onHoursChange(String(Math.min(10, Math.max(0, parseInt(hoursStr) || 0))))}
+              className="w-25 bg-transparent text-center text-3xl font-bold text-white outline-none placeholder:text-text-muted"
             />
           </div>
           <div
@@ -148,13 +149,22 @@ export function TaskFormFields({
               ref={minutesRef}
               type="text"
               inputMode="numeric"
-              value={minutesStr}
+              value={
+                minutesStr === '0' || (defaultMinutesPlaceholder && minutesStr === defaultMinutesPlaceholder)
+                  ? ''
+                  : minutesStr
+              }
+              placeholder={defaultMinutesPlaceholder ?? '0'}
               onChange={(e) => {
                 const v = e.target.value.replace(/\D/g, '');
                 if (v === '' || parseInt(v) <= 59) onMinutesChange(v);
               }}
-              onBlur={() => onMinutesChange(String(parseInt(minutesStr) || 0))}
-              className="w-25 bg-transparent text-center text-3xl font-bold text-white outline-none"
+              onBlur={() =>
+                onMinutesChange(
+                  String(Math.min(59, Math.max(0, parseInt(minutesStr) || (defaultMinutesPlaceholder ? parseInt(defaultMinutesPlaceholder, 10) : 0))))
+                )
+              }
+              className="w-25 bg-transparent text-center text-3xl font-bold text-white outline-none placeholder:text-text-muted"
             />
           </div>
           <div
@@ -165,16 +175,28 @@ export function TaskFormFields({
               data-est-seconds
               type="text"
               inputMode="numeric"
-              value={secondsStr}
+              value={secondsStr === '0' ? '' : secondsStr}
+              placeholder="0"
               onChange={(e) => {
                 const v = e.target.value.replace(/\D/g, '');
                 if (v === '' || parseInt(v) <= 59) onSecondsChange(v);
               }}
-              onBlur={() => onSecondsChange(String(parseInt(secondsStr) || 0))}
-              className="w-25 bg-transparent text-center text-3xl font-bold text-white outline-none"
+              onBlur={() => onSecondsChange(String(Math.min(59, Math.max(0, parseInt(secondsStr) || 0))))}
+              className="w-25 bg-transparent text-center text-3xl font-bold text-white outline-none placeholder:text-text-muted"
             />
           </div>
         </div>
+        {(() => {
+          const h = parseInt(hoursStr) || 0;
+          const m = parseInt(minutesStr) || (defaultMinutesPlaceholder ? parseInt(defaultMinutesPlaceholder, 10) : 0);
+          const s = parseInt(secondsStr) || 0;
+          const totalHours = h + m / 60 + s / 3600;
+          return totalHours > 10 ? (
+            <p className="text-danger mt-2 text-sm">
+              10 is the max value. Consider breaking this into smaller tasks.
+            </p>
+          ) : null;
+        })()}
       </div>
 
       {/* Elapsed Time (edit mode only) */}
@@ -187,10 +209,13 @@ export function TaskFormFields({
               <input
                 type="text"
                 inputMode="numeric"
-                value={actualHoursStr}
+                value={actualHoursStr === '0' ? '' : actualHoursStr}
+                placeholder="0"
                 onChange={(e) => onActualHoursChange(e.target.value.replace(/\D/g, ''))}
-                onBlur={() => onActualHoursChange(String(parseInt(actualHoursStr) || 0))}
-                className="w-25 bg-transparent text-center text-3xl font-bold text-white outline-none"
+                onBlur={() =>
+                  onActualHoursChange(String(Math.min(10, Math.max(0, parseInt(actualHoursStr) || 0))))
+                }
+                className="w-25 bg-transparent text-center text-3xl font-bold text-white outline-none placeholder:text-text-muted"
               />
             </div>
             <div className="border-border flex flex-1 flex-col items-center rounded-xl border bg-background px-3 py-2">
@@ -198,13 +223,16 @@ export function TaskFormFields({
               <input
                 type="text"
                 inputMode="numeric"
-                value={actualMinutesStr}
+                value={actualMinutesStr === '0' ? '' : actualMinutesStr}
+                placeholder="0"
                 onChange={(e) => {
                   const v = e.target.value.replace(/\D/g, '');
                   if (v === '' || parseInt(v) <= 59) onActualMinutesChange(v);
                 }}
-                onBlur={() => onActualMinutesChange(String(parseInt(actualMinutesStr) || 0))}
-                className="w-25 bg-transparent text-center text-3xl font-bold text-white outline-none"
+                onBlur={() =>
+                  onActualMinutesChange(String(Math.min(59, Math.max(0, parseInt(actualMinutesStr) || 0))))
+                }
+                className="w-25 bg-transparent text-center text-3xl font-bold text-white outline-none placeholder:text-text-muted"
               />
             </div>
             <div className="border-border flex flex-1 flex-col items-center rounded-xl border bg-background px-3 py-2">
@@ -212,13 +240,16 @@ export function TaskFormFields({
               <input
                 type="text"
                 inputMode="numeric"
-                value={actualSecondsStr}
+                value={actualSecondsStr === '0' ? '' : actualSecondsStr}
+                placeholder="0"
                 onChange={(e) => {
                   const v = e.target.value.replace(/\D/g, '');
                   if (v === '' || parseInt(v) <= 59) onActualSecondsChange(v);
                 }}
-                onBlur={() => onActualSecondsChange(String(parseInt(actualSecondsStr) || 0))}
-                className="w-25 bg-transparent text-center text-3xl font-bold text-white outline-none"
+                onBlur={() =>
+                  onActualSecondsChange(String(Math.min(59, Math.max(0, parseInt(actualSecondsStr) || 0))))
+                }
+                className="w-25 bg-transparent text-center text-3xl font-bold text-white outline-none placeholder:text-text-muted"
               />
             </div>
           </div>

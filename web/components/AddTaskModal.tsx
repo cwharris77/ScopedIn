@@ -1,5 +1,6 @@
 'use client';
 
+import { addTaskFormSchema } from '@shared/validation/taskForm';
 import { useEffect, useRef, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { TaskPriority } from '@shared/constants';
@@ -64,17 +65,32 @@ export function AddTaskModal({ isOpen, onClose, onAdd }: AddTaskModalProps) {
 
   if (!isOpen) return null;
 
+  const [submitError, setSubmitError] = useState<string | null>(null);
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim()) return;
+    setSubmitError(null);
+    const result = addTaskFormSchema.safeParse({
+      title: name.trim(),
+      description: description.trim() || '',
+      hoursStr,
+      minutesStr,
+      secondsStr,
+    });
+    if (!result.success) {
+      const first = result.error.errors[0];
+      const msg = first?.message ?? 'Please fix the form errors.';
+      setSubmitError(msg);
+      return;
+    }
     const estimatedMinutes =
       (parseInt(hoursStr) || 0) * 60 +
-      (parseInt(minutesStr) || 0) +
+      (parseInt(minutesStr) || 30) +
       Math.round((parseInt(secondsStr) || 0) / 60);
     onAdd(
       {
-        name: name.trim(),
-        description: description.trim() || null,
+        name: result.data.title,
+        description: result.data.description || null,
         priority,
         estimated_minutes: estimatedMinutes,
         status: 'pending',
@@ -83,6 +99,12 @@ export function AddTaskModal({ isOpen, onClose, onAdd }: AddTaskModalProps) {
       Array.from(selectedTagIds)
     );
   };
+
+  const totalHours =
+    (parseInt(hoursStr) || 0) +
+    (parseInt(minutesStr) || 30) / 60 +
+    (parseInt(secondsStr) || 0) / 3600;
+  const isDurationInvalid = totalHours > 10;
 
   const selectedProject = projectId ? projects.find((p) => p.id === projectId) : null;
 
@@ -105,10 +127,10 @@ export function AddTaskModal({ isOpen, onClose, onAdd }: AddTaskModalProps) {
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-5">
-          {/* Name */}
+          {/* Title */}
           <div>
             <label className="text-text-secondary mb-1.5 block text-sm font-medium">
-              Task Name
+              Title
             </label>
             <input
               ref={nameRef}
@@ -194,6 +216,9 @@ export function AddTaskModal({ isOpen, onClose, onAdd }: AddTaskModalProps) {
             )}
           </div>
 
+          {submitError && (
+            <p className="text-danger text-sm">{submitError}</p>
+          )}
           <TaskFormFields
             tags={tags}
             selectedTagIds={selectedTagIds}
@@ -207,12 +232,14 @@ export function AddTaskModal({ isOpen, onClose, onAdd }: AddTaskModalProps) {
             onMinutesChange={setMinutesStr}
             secondsStr={secondsStr}
             onSecondsChange={setSecondsStr}
+            defaultMinutesPlaceholder="30"
           />
 
           {/* Submit */}
           <button
             type="submit"
-            className="hover:bg-primary-light w-full rounded-lg bg-primary py-2.5 text-sm font-semibold text-white transition">
+            disabled={isDurationInvalid}
+            className="hover:bg-primary-light w-full rounded-lg bg-primary py-2.5 text-sm font-semibold text-white transition disabled:cursor-not-allowed disabled:opacity-50">
             Create Task
           </button>
         </form>
