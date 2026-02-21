@@ -9,11 +9,13 @@ import { calculatePerTaskAccuracy } from '@/utils/accuracy';
 import { secondsToDisplay } from '@/utils/time';
 import { Ionicons } from '@expo/vector-icons';
 import React, { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 export function CollapsibleAllTimeStats() {
   const { tasks } = useTasks();
-  const [expanded, setExpanded] = useState(false);
+  const { width } = useWindowDimensions();
+  const [expanded, setExpanded] = useState(true);
+  const narrow = width < 400;
 
   const completedTasks = tasks.filter((t) => t.status === TASK_STATUS.COMPLETED);
   const completedCount = completedTasks.length;
@@ -22,17 +24,14 @@ export function CollapsibleAllTimeStats() {
 
   if (completedCount === 0) return null;
 
-  const summary = `${completedCount} tasks · ${secondsToDisplay(totalSeconds)} · ${accuracy}%`;
-
   return (
     <View style={styles.card}>
       <Pressable
         style={({ pressed }) => [styles.header, pressed && styles.headerPressed]}
         onPress={() => setExpanded((e) => !e)}>
-        <Text style={styles.label}>All-time stats</Text>
-        <View style={styles.summaryRow}>
-          <Text style={styles.summary} numberOfLines={1}>
-            {summary}
+        <View style={styles.headerInner}>
+          <Text style={styles.label} numberOfLines={1}>
+            All-time
           </Text>
           <Ionicons
             name={expanded ? 'chevron-up' : 'chevron-down'}
@@ -43,7 +42,7 @@ export function CollapsibleAllTimeStats() {
       </Pressable>
       {expanded && (
         <View style={styles.expanded}>
-          <View style={styles.statRow}>
+          <View style={[styles.statRow, narrow && styles.statRowColumn]}>
             <View style={styles.statCard}>
               <Ionicons name="checkmark-circle-outline" size={20} color={Colors.success} />
               <Text style={styles.statValue}>{completedCount}</Text>
@@ -73,13 +72,17 @@ const styles = StyleSheet.create({
     marginHorizontal: 16,
     marginBottom: 16,
     overflow: 'hidden',
+    padding: 20,
   },
   header: {
+    paddingVertical: 4,
+    paddingHorizontal: 0,
+  },
+  headerInner: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    padding: 16,
-    gap: 12,
+    width: '100%',
   },
   headerPressed: {
     opacity: 0.8,
@@ -87,29 +90,21 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 14,
     color: Colors.textMuted,
-  },
-  summaryRow: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'flex-end',
-    gap: 8,
-    minWidth: 0,
-  },
-  summary: {
-    fontSize: 14,
-    color: Colors.textSecondary,
-    flexShrink: 1,
+    flexShrink: 0,
   },
   expanded: {
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: Colors.border,
-    padding: 16,
-    paddingTop: 16,
+    paddingTop: 20,
+    paddingHorizontal: 0,
+    paddingBottom: 0,
   },
   statRow: {
     flexDirection: 'row',
     gap: 12,
+  },
+  statRowColumn: {
+    flexDirection: 'column',
   },
   statCard: {
     flex: 1,
@@ -125,6 +120,7 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     color: Colors.text,
     marginTop: 8,
+    flexShrink: 0,
   },
   statLabel: {
     fontSize: 10,

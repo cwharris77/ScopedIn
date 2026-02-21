@@ -10,7 +10,7 @@ import { StatsCards } from './StatsCards';
 
 export function CollapsibleAllTimeStats() {
   const { tasks } = useTasks();
-  const [expanded, setExpanded] = useState(false);
+  const [expanded, setExpanded] = useState(true);
 
   const completedTasks = tasks.filter((t) => t.status === TASK_STATUS.COMPLETED);
   const completedCount = completedTasks.length;
@@ -19,26 +19,21 @@ export function CollapsibleAllTimeStats() {
 
   if (completedCount === 0) return null;
 
-  const summary = `${completedCount} tasks · ${secondsToDisplay(totalSeconds)} · ${accuracy}% accuracy`;
-
   return (
     <div className="rounded-xl bg-background-secondary overflow-hidden">
       <button
         type="button"
         onClick={() => setExpanded((e) => !e)}
         className="flex w-full items-center justify-between px-4 py-3 text-left transition hover:bg-background-tertiary/50">
-        <span className="text-sm text-text-muted">All-time stats</span>
-        <span className="flex min-w-0 flex-1 items-center justify-end gap-2 text-right text-sm text-text-secondary sm:justify-end">
-          <span className="truncate">{summary}</span>
-          {expanded ? (
-            <ChevronUp size={18} className="text-text-muted" />
-          ) : (
-            <ChevronDown size={18} className="text-text-muted" />
-          )}
-        </span>
+        <span className="text-sm text-text-muted shrink-0">All-time</span>
+        {expanded ? (
+          <ChevronUp size={18} className="text-text-muted shrink-0" />
+        ) : (
+          <ChevronDown size={18} className="text-text-muted shrink-0" />
+        )}
       </button>
       {expanded && (
-        <div className="border-t border-border px-4 pb-4 pt-4">
+        <div className="border-t border-border px-4 pb-4 pt-4 w-full ">
           <StatsCards
             completedCount={completedCount}
             totalTime={secondsToDisplay(totalSeconds)}

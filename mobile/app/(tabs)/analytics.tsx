@@ -455,6 +455,7 @@ const styles = StyleSheet.create({
   loadingCard: {
     backgroundColor: Colors.backgroundSecondary,
     marginHorizontal: 16,
+    marginBottom: 16,
     borderRadius: 24,
     padding: 24,
     alignItems: 'center',
@@ -469,6 +470,7 @@ const styles = StyleSheet.create({
   },
   insightCard: {
     marginHorizontal: 16,
+    marginBottom: 16,
     borderRadius: 24,
     padding: 20,
     backgroundColor: Colors.backgroundSecondary,
