@@ -1,6 +1,10 @@
+import path from 'path';
 import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
+  // Monorepo: trace files from repo root so shared/ and node_modules resolve correctly on Vercel
+  outputFileTracingRoot: path.join(__dirname, '..'),
+  transpilePackages: ['@scope-it/shared'],
   async headers() {
     return [
       {
