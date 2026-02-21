@@ -1,11 +1,16 @@
 import { Colors } from '@/constants/colors';
 import { useCompletedTasksInRange } from '@/hooks/useCompletedTasksInRange';
 import { calculatePerTaskAccuracy } from '@/utils/accuracy';
-import type { DateRangeOption } from '@shared/utils/dateRange';
-import { type TrendPoint, rollingAccuracyTrend, weeklyAccuracyTrend } from '@shared/utils/trends';
+import { getDateRangeForPeriod, type DateRangeOption } from '@shared/utils/dateRange';
+import {
+  type TrendPoint,
+  perTaskAccuracyTrend,
+  groupedByDaysTrend,
+  monthlyAccuracyTrend,
+} from '@shared/utils/trends';
 import { Ionicons } from '@expo/vector-icons';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { LayoutChangeEvent, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, LayoutChangeEvent, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SegmentPicker, type SegmentOption } from './SegmentPicker';
 
 interface TaskWithDates {
@@ -18,8 +23,6 @@ interface AccuracyTrendChartProps {
   tasks: TaskWithDates[];
 }
 
-type TrendMode = 'weekly' | 'rolling';
-
 const RANGE_OPTIONS: SegmentOption<DateRangeOption>[] = [
   { value: 'week', label: 'Week' },
   { value: 'month', label: 'Month' },
@@ -31,8 +34,13 @@ const DOT_SIZE = 8;
 const Y_TICKS = [0, 25, 50, 75, 100];
 const Y_LABEL_WIDTH = 32;
 
+const RANGE_TOOLTIPS: Record<DateRangeOption, string> = {
+  week: "One point per task. Each point shows that task's scoping accuracy.",
+  month: 'Tasks grouped into 3-day buckets. Each point shows accuracy for that period.',
+  year: "Tasks grouped by month. Each point shows accuracy for that month's completed tasks.",
+};
+
 export function AccuracyTrendChart({ tasks: completedTasks }: AccuracyTrendChartProps) {
-  const [mode, setMode] = useState<TrendMode>('weekly');
   const [range, setRange] = useState<DateRangeOption>('month');
   const [chartWidth, setChartWidth] = useState(0);
 
@@ -41,10 +49,14 @@ export function AccuracyTrendChart({ tasks: completedTasks }: AccuracyTrendChart
     range
   );
 
-  const weeklyData = useMemo(() => weeklyAccuracyTrend(tasks), [tasks]);
-  const rollingData = useMemo(() => rollingAccuracyTrend(tasks), [tasks]);
-
-  const data: TrendPoint[] = mode === 'weekly' ? weeklyData : rollingData;
+  const data: TrendPoint[] = useMemo(() => {
+    if (range === 'week') return perTaskAccuracyTrend(tasks);
+    if (range === 'month') {
+      const { start } = getDateRangeForPeriod('month');
+      return groupedByDaysTrend(tasks, start, 3);
+    }
+    return monthlyAccuracyTrend(tasks);
+  }, [tasks, range]);
 
   const overallAccuracy = useMemo(() => calculatePerTaskAccuracy(tasks), [tasks]);
 
@@ -82,23 +94,11 @@ export function AccuracyTrendChart({ tasks: completedTasks }: AccuracyTrendChart
           <Ionicons name="trending-up" size={20} color={Colors.primary} />
           <Text style={styles.title}>Accuracy Trend</Text>
         </View>
-      </View>
-
-      {/* Toggle */}
-      <View style={styles.toggleContainer}>
         <Pressable
-          style={[styles.toggleButton, mode === 'weekly' && styles.toggleButtonActive]}
-          onPress={() => setMode('weekly')}>
-          <Text style={[styles.toggleText, mode === 'weekly' && styles.toggleTextActive]}>
-            Weekly
-          </Text>
-        </Pressable>
-        <Pressable
-          style={[styles.toggleButton, mode === 'rolling' && styles.toggleButtonActive]}
-          onPress={() => setMode('rolling')}>
-          <Text style={[styles.toggleText, mode === 'rolling' && styles.toggleTextActive]}>
-            Rolling
-          </Text>
+          onPress={() => Alert.alert('How this chart works', RANGE_TOOLTIPS[range])}
+          style={styles.infoButton}
+          accessibilityLabel={RANGE_TOOLTIPS[range]}>
+          <Ionicons name="information-circle-outline" size={20} color={Colors.textMuted} />
         </Pressable>
       </View>
 
@@ -238,7 +238,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 12,
+    marginBottom: 16,
   },
   titleRow: {
     flexDirection: 'row',
@@ -250,29 +250,9 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: Colors.text,
   },
-  toggleContainer: {
-    flexDirection: 'row',
-    backgroundColor: Colors.backgroundTertiary,
-    borderRadius: 12,
-    padding: 3,
-    marginBottom: 16,
-    alignSelf: 'flex-start',
-  },
-  toggleButton: {
-    paddingHorizontal: 16,
-    paddingVertical: 6,
-    borderRadius: 10,
-  },
-  toggleButtonActive: {
-    backgroundColor: Colors.primary,
-  },
-  toggleText: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: Colors.textSecondary,
-  },
-  toggleTextActive: {
-    color: Colors.white,
+  infoButton: {
+    padding: 4,
+    marginRight: -4,
   },
   emptyState: {
     height: CHART_HEIGHT,

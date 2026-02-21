@@ -2,9 +2,14 @@
 
 import { useCompletedTasksInRange } from '@/hooks/useCompletedTasksInRange';
 import { Task } from '@shared/types';
-import { weeklyAccuracyTrend, rollingAccuracyTrend, type TrendPoint } from '@shared/utils/trends';
+import {
+  perTaskAccuracyTrend,
+  groupedByDaysTrend,
+  monthlyAccuracyTrend,
+  type TrendPoint,
+} from '@shared/utils/trends';
 import { calculatePerTaskAccuracy } from '@shared/utils/accuracy';
-import type { DateRangeOption } from '@shared/utils/dateRange';
+import { getDateRangeForPeriod, type DateRangeOption } from '@shared/utils/dateRange';
 import { useState, useMemo, useRef, useEffect } from 'react';
 import {
   LineChart,
@@ -15,13 +20,12 @@ import {
   ResponsiveContainer,
   ReferenceLine,
 } from 'recharts';
+import { Info } from 'lucide-react';
 import { SegmentPicker, type SegmentOption } from './SegmentPicker';
 
 type Props = {
   tasks: Task[];
 };
-
-type View = 'weekly' | 'rolling';
 
 const RANGE_OPTIONS: SegmentOption<DateRangeOption>[] = [
   { value: 'week', label: 'Week' },
@@ -29,18 +33,28 @@ const RANGE_OPTIONS: SegmentOption<DateRangeOption>[] = [
   { value: 'year', label: 'Year' },
 ];
 
+const RANGE_TOOLTIPS: Record<DateRangeOption, string> = {
+  week: 'One point per task. Each point shows that task\'s scoping accuracy.',
+  month: 'Tasks grouped into 3-day buckets. Each point shows accuracy for that period.',
+  year: 'Tasks grouped by month. Each point shows accuracy for that month\'s completed tasks.',
+};
+
 export function AccuracyTrend({ tasks: completedTasks }: Props) {
-  const [view, setView] = useState<View>('weekly');
   const [range, setRange] = useState<DateRangeOption>('month');
+  const [showTooltip, setShowTooltip] = useState(false);
 
   const { tasks, loading: rangeLoading } = useCompletedTasksInRange(completedTasks, range);
 
   const overallAccuracy = useMemo(() => calculatePerTaskAccuracy(tasks), [tasks]);
 
   const data: TrendPoint[] = useMemo(() => {
-    if (view === 'weekly') return weeklyAccuracyTrend(tasks);
-    return rollingAccuracyTrend(tasks, 10);
-  }, [tasks, view]);
+    if (range === 'week') return perTaskAccuracyTrend(tasks);
+    if (range === 'month') {
+      const { start } = getDateRangeForPeriod('month');
+      return groupedByDaysTrend(tasks, start, 3);
+    }
+    return monthlyAccuracyTrend(tasks);
+  }, [tasks, range]);
 
   const chartData = rangeLoading && data.length === 0 ? [] : data;
   const lastStableRef = useRef<{ data: TrendPoint[]; overall: number }>({ data: [], overall: 0 });
@@ -56,21 +70,23 @@ export function AccuracyTrend({ tasks: completedTasks }: Props) {
     <div className="rounded-xl bg-background-secondary p-6">
       <div className="flex items-center justify-between mb-4">
         <h2 className="text-lg font-semibold text-white">Accuracy Trend</h2>
-        <div className="flex rounded-lg bg-background overflow-hidden">
+        <div
+          className="relative"
+          onMouseEnter={() => setShowTooltip(true)}
+          onMouseLeave={() => setShowTooltip(false)}>
           <button
-            onClick={() => setView('weekly')}
-            className={`px-3 py-1.5 text-sm font-medium transition ${
-              view === 'weekly' ? 'bg-primary text-white' : 'text-text-secondary hover:text-white'
-            }`}>
-            Weekly
+            type="button"
+            className="text-text-muted hover:text-text-secondary transition-colors p-1 -mr-1"
+            aria-label="View calculation info">
+            <Info size={16} />
           </button>
-          <button
-            onClick={() => setView('rolling')}
-            className={`px-3 py-1.5 text-sm font-medium transition ${
-              view === 'rolling' ? 'bg-primary text-white' : 'text-text-secondary hover:text-white'
-            }`}>
-            Rolling
-          </button>
+          {showTooltip && (
+            <div
+              className="absolute bottom-full right-0 mb-1 z-10 w-64 rounded-lg border border-border bg-background px-3 py-2 text-xs text-white shadow-lg"
+              role="tooltip">
+              {RANGE_TOOLTIPS[range]}
+            </div>
+          )}
         </div>
       </div>
 
