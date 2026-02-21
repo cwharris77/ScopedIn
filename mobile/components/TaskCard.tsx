@@ -167,6 +167,16 @@ export function TaskCard({
         {task.name}
       </Text>
 
+      {task.due_date && (
+        <Text style={styles.dueDate}>
+          Due{' '}
+          {new Date(task.due_date).toLocaleDateString('en-US', {
+            month: 'short',
+            day: 'numeric',
+          })}
+        </Text>
+      )}
+
       {/* Time info grid */}
       <View style={[styles.timeGrid, isRunning && styles.timeGridRunning]}>
         <View style={styles.timeColumn}>
@@ -344,6 +354,12 @@ const styles = StyleSheet.create({
   titleCompleted: {
     textDecorationLine: 'line-through',
     color: Colors.textMuted,
+  },
+  dueDate: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: Colors.textMuted,
+    marginBottom: 12,
   },
   timeGrid: {
     flexDirection: 'row',

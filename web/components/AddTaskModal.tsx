@@ -26,6 +26,7 @@ export function AddTaskModal({ isOpen, onClose, onAdd }: AddTaskModalProps) {
   const [selectedTagIds, setSelectedTagIds] = useState<Set<string>>(new Set());
   const [projectId, setProjectId] = useState<string | null>(null);
   const [projectDropdownOpen, setProjectDropdownOpen] = useState(false);
+  const [dueDate, setDueDate] = useState<string>('');
   const [submitError, setSubmitError] = useState<string | null>(null);
   const nameRef = useRef<HTMLInputElement>(null);
 
@@ -83,6 +84,7 @@ export function AddTaskModal({ isOpen, onClose, onAdd }: AddTaskModalProps) {
         estimated_minutes: estimatedMinutes,
         status: 'pending',
         project_id: projectId,
+        due_date: dueDate || null,
       },
       Array.from(selectedTagIds)
     );
@@ -200,6 +202,19 @@ export function AddTaskModal({ isOpen, onClose, onAdd }: AddTaskModalProps) {
                 </div>
               </>
             )}
+          </div>
+
+          {/* Due Date */}
+          <div>
+            <label className="text-text-secondary mb-1.5 block text-sm font-medium">
+              Due Date (optional)
+            </label>
+            <input
+              type="date"
+              value={dueDate}
+              onChange={(e) => setDueDate(e.target.value)}
+              className="border-border placeholder-text-muted w-full rounded-lg border bg-background px-3 py-2 text-sm text-white outline-none focus:border-primary"
+            />
           </div>
 
           {submitError && <p className="text-danger text-sm">{submitError}</p>}

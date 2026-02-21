@@ -97,6 +97,15 @@ export function TaskCard({
             <Clock size={12} />
             Est: {minutesToDisplay(task.estimated_minutes)}
           </span>
+          {task.due_date && (
+            <span className="shrink-0">
+              Due{' '}
+              {new Date(task.due_date).toLocaleDateString('en-US', {
+                month: 'short',
+                day: 'numeric',
+              })}
+            </span>
+          )}
           {elapsed > 0 && <span>Elapsed: {secondsToDisplay(elapsed)}</span>}
           {isRunning && (
             <span className="flex items-center gap-1 text-primary">
