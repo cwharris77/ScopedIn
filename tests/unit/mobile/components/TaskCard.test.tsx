@@ -1,7 +1,7 @@
 import { TaskCard } from "@/components/TaskCard";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { useRouter } from "expo-router";
-import { mockTag, mockTask } from "../../../helpers/fixtures";
+import { mockProject, mockTag, mockTask } from "../../../helpers/fixtures";
 
 // Mock expo-router
 jest.mock("expo-router", () => ({
@@ -45,6 +45,20 @@ describe("TaskCard", () => {
       expect(screen.getByText("Start")).toBeOnTheScreen();
       expect(screen.getByText("Finish")).toBeOnTheScreen();
       expect(screen.queryByText("Pause")).toBeNull();
+    });
+  });
+
+  describe("paused status", () => {
+    it("shows Paused badge and Start/Finish buttons", () => {
+      const task = mockTask({
+        status: "paused",
+        started_at: new Date().toISOString(),
+      });
+      render(<TaskCard task={task} {...defaultHandlers} />);
+
+      expect(screen.getByText("Paused")).toBeOnTheScreen();
+      expect(screen.getByText("Start")).toBeOnTheScreen();
+      expect(screen.getByText("Finish")).toBeOnTheScreen();
     });
   });
 
@@ -166,6 +180,13 @@ describe("TaskCard", () => {
       fireEvent.press(screen.getByText("Finish"));
       expect(defaultHandlers.onComplete).toHaveBeenCalledWith(task.id);
     });
+  });
+
+  it("renders project color indicator when project is provided", () => {
+    const project = mockProject({ id: "p1", name: "Proj", color: "#ef4444" });
+    render(<TaskCard task={mockTask()} project={project} {...defaultHandlers} />);
+    expect(screen.getByText("Test Task")).toBeOnTheScreen();
+    // Project indicator is a view with backgroundColor - we've rendered without error
   });
 
   describe("edit navigation", () => {

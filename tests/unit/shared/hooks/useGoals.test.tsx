@@ -251,6 +251,100 @@ describe('useGoals', () => {
     expect(result.current.getStreakForGoal('goal-1')).toBe(0);
   });
 
+  it('getStreakForGoal returns 1 when one recent checkpoint achieved', async () => {
+    const { result } = renderHook(() => useGoals());
+
+    await waitFor(() => {
+      expect(result.current.loading).toBe(false);
+    });
+
+    expect(result.current.getStreakForGoal('goal-1')).toBe(1);
+  });
+
+  it('getStreakForGoal returns 0 when most recent checkpoint is older than 14 days', async () => {
+    const twentyDaysAgo = new Date(Date.now() - 20 * 24 * 60 * 60 * 1000).toISOString();
+    const oldCheckpoints: GoalCheckpoint[] = [
+      {
+        id: 'cp-old',
+        goal_id: 'goal-1',
+        window_start: new Date(Date.now() - 27 * 24 * 60 * 60 * 1000).toISOString(),
+        window_end: twentyDaysAgo,
+        achieved: true,
+        actual_value: 85,
+        task_count: 5,
+        created_at: twentyDaysAgo,
+      },
+    ];
+    mockFrom.mockImplementation((table: string) => {
+      const results: Record<string, { data: unknown; error: unknown }> = {
+        user_goals: { data: mockGoals, error: null },
+        goal_checkpoints: { data: oldCheckpoints, error: null },
+        user_milestones: { data: mockMilestones, error: null },
+      };
+      return mockPostgrestChain(results[table] ?? { data: [], error: null });
+    });
+
+    const { result } = renderHook(() => useGoals());
+
+    await waitFor(() => {
+      expect(result.current.loading).toBe(false);
+    });
+
+    expect(result.current.getStreakForGoal('goal-1')).toBe(0);
+  });
+
+  it('getStreakForGoal increments streak for consecutive checkpoints 5-9 days apart', async () => {
+    const now = Date.now();
+    const ms = 24 * 60 * 60 * 1000;
+    const cps: GoalCheckpoint[] = [
+      { id: 'cp1', goal_id: 'g1', window_start: '', window_end: new Date(now - 2 * ms).toISOString(), achieved: true, actual_value: 90, task_count: 5, created_at: '' },
+      { id: 'cp2', goal_id: 'g1', window_start: '', window_end: new Date(now - 9 * ms).toISOString(), achieved: true, actual_value: 88, task_count: 4, created_at: '' },
+      { id: 'cp3', goal_id: 'g1', window_start: '', window_end: new Date(now - 18 * ms).toISOString(), achieved: true, actual_value: 86, task_count: 6, created_at: '' },
+    ];
+    mockFrom.mockImplementation((table: string) => {
+      const results: Record<string, { data: unknown; error: unknown }> = {
+        user_goals: { data: [{ ...mockGoals[0], id: 'g1' }], error: null },
+        goal_checkpoints: { data: cps, error: null },
+        user_milestones: { data: mockMilestones, error: null },
+      };
+      return mockPostgrestChain(results[table] ?? { data: [], error: null });
+    });
+
+    const { result } = renderHook(() => useGoals());
+
+    await waitFor(() => {
+      expect(result.current.loading).toBe(false);
+    });
+
+    expect(result.current.getStreakForGoal('g1')).toBe(3);
+  });
+
+  it('getStreakForGoal breaks when checkpoint gap is outside 5-9 days', async () => {
+    const now = Date.now();
+    const ms = 24 * 60 * 60 * 1000;
+    const cps: GoalCheckpoint[] = [
+      { id: 'cp1', goal_id: 'g1', window_start: '', window_end: new Date(now - 2 * ms).toISOString(), achieved: true, actual_value: 90, task_count: 5, created_at: '' },
+      { id: 'cp2', goal_id: 'g1', window_start: '', window_end: new Date(now - 9 * ms).toISOString(), achieved: true, actual_value: 88, task_count: 4, created_at: '' },
+      { id: 'cp3', goal_id: 'g1', window_start: '', window_end: new Date(now - 11 * ms).toISOString(), achieved: true, actual_value: 86, task_count: 6, created_at: '' },
+    ];
+    mockFrom.mockImplementation((table: string) => {
+      const results: Record<string, { data: unknown; error: unknown }> = {
+        user_goals: { data: [{ ...mockGoals[0], id: 'g1' }], error: null },
+        goal_checkpoints: { data: cps, error: null },
+        user_milestones: { data: mockMilestones, error: null },
+      };
+      return mockPostgrestChain(results[table] ?? { data: [], error: null });
+    });
+
+    const { result } = renderHook(() => useGoals());
+
+    await waitFor(() => {
+      expect(result.current.loading).toBe(false);
+    });
+
+    expect(result.current.getStreakForGoal('g1')).toBe(2);
+  });
+
   it('refetch can be called to reload goals', async () => {
     const { result } = renderHook(() => useGoals());
 
