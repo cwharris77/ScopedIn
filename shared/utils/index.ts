@@ -4,5 +4,6 @@ export * from "./fetchCompletedTasksInRange";
 export * from "./log-context";
 export * from "./logger";
 export * from "./time";
+export * from "./todayView";
 export * from "./trends";
 export * from "./weeklyDigest";
