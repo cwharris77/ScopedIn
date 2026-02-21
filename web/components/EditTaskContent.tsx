@@ -1,5 +1,6 @@
 'use client';
 
+import { editTaskFormSchema } from '@shared/validation/taskForm';
 import { createClient } from '@/lib/supabase/client';
 import { Project, Tag, Task } from '@shared/types';
 import {
@@ -37,6 +38,7 @@ export default function EditTaskContent() {
   const [projectDropdownOpen, setProjectDropdownOpen] = useState(false);
   const [allTags, setAllTags] = useState<Tag[]>([]);
   const [selectedTagIds, setSelectedTagIds] = useState<Set<string>>(new Set());
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const fetchTask = useCallback(async () => {
     const { data } = await supabase.from('tasks').select('*').eq('id', id).single();
@@ -83,13 +85,31 @@ export default function EditTaskContent() {
     void fetchTask();
   }, [fetchTask]);
 
+  const estimated_minutes =
+    (parseInt(hoursStr) || 0) * 60 +
+    (parseInt(minutesStr) || 0) +
+    Math.round((parseInt(secondsStr) || 0) / 60);
+  const isDurationInvalid = estimated_minutes / 60 > 10;
+
   const handleSave = async () => {
     if (!task) return;
+    setSubmitError(null);
+    const result = editTaskFormSchema.safeParse({
+      title: name.trim(),
+      description: description || '',
+      hoursStr,
+      minutesStr,
+      secondsStr,
+      actualHoursStr,
+      actualMinutesStr,
+      actualSecondsStr,
+    });
+    if (!result.success) {
+      const first = result.error.errors[0];
+      setSubmitError(first?.message ?? 'Please fix the form errors.');
+      return;
+    }
     setSaving(true);
-    const estimated_minutes =
-      (parseInt(hoursStr) || 0) * 60 +
-      (parseInt(minutesStr) || 0) +
-      Math.round((parseInt(secondsStr) || 0) / 60);
     const actualSeconds = hoursMinsSecondsToSeconds(
       parseInt(actualHoursStr) || 0,
       parseInt(actualMinutesStr) || 0,
@@ -151,9 +171,9 @@ export default function EditTaskContent() {
       <div className="bg-background-secondary space-y-8 rounded-xl p-6">
         <h1 className="pageheader">Edit Task</h1>
 
-        {/* Name */}
+        {/* Title */}
         <div>
-          <label className="text-text-secondary mb-1 block text-sm">Name</label>
+          <label className="text-text-secondary mb-1 block text-sm">Title</label>
           <input
             value={name}
             onChange={(e) => setName(e.target.value)}
@@ -235,6 +255,9 @@ export default function EditTaskContent() {
           )}
         </div>
 
+        {submitError && (
+          <p className="text-danger text-sm">{submitError}</p>
+        )}
         <TaskFormFields
           tags={allTags}
           selectedTagIds={selectedTagIds}
@@ -261,7 +284,7 @@ export default function EditTaskContent() {
         <div className="flex gap-3 pt-2 justify-center">
           <button
             onClick={handleSave}
-            disabled={saving || !name.trim()}
+            disabled={saving || !name.trim() || isDurationInvalid}
             className="hover:bg-primary-dark rounded-lg bg-primary px-6 py-2.5 font-semibold text-white transition disabled:opacity-50 w-1/3">
             {saving ? 'Saving...' : 'Save Changes'}
           </button>
