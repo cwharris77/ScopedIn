@@ -19,6 +19,7 @@ export function AddTaskModal({ isOpen, onClose, onAdd }: AddTaskModalProps) {
   const [priority, setPriority] = useState<number>(TaskPriority.low);
   const [hoursStr, setHoursStr] = useState('0');
   const [minutesStr, setMinutesStr] = useState('30');
+  const [secondsStr, setSecondsStr] = useState('0');
   const [tags, setTags] = useState<Tag[]>([]);
   const [projects, setProjects] = useState<Project[]>([]);
   const [selectedTagIds, setSelectedTagIds] = useState<Set<string>>(new Set());
@@ -35,6 +36,7 @@ export function AddTaskModal({ isOpen, onClose, onAdd }: AddTaskModalProps) {
     setPriority(TaskPriority.low);
     setHoursStr('0');
     setMinutesStr('30');
+    setSecondsStr('0');
     setSelectedTagIds(new Set());
     setProjectId(null);
     setTimeout(() => nameRef.current?.focus(), 100);
@@ -65,7 +67,10 @@ export function AddTaskModal({ isOpen, onClose, onAdd }: AddTaskModalProps) {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) return;
-    const estimatedMinutes = (parseInt(hoursStr) || 0) * 60 + (parseInt(minutesStr) || 0);
+    const estimatedMinutes =
+      (parseInt(hoursStr) || 0) * 60 +
+      (parseInt(minutesStr) || 0) +
+      Math.round((parseInt(secondsStr) || 0) / 60);
     onAdd(
       {
         name: name.trim(),
@@ -200,6 +205,8 @@ export function AddTaskModal({ isOpen, onClose, onAdd }: AddTaskModalProps) {
             onHoursChange={setHoursStr}
             minutesStr={minutesStr}
             onMinutesChange={setMinutesStr}
+            secondsStr={secondsStr}
+            onSecondsChange={setSecondsStr}
           />
 
           {/* Submit */}

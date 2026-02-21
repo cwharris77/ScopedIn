@@ -64,7 +64,14 @@ export function getWeeklyDigestStats(tasks: TaskWithDate[]): WeeklyDigestStats {
   return {
     taskCount: weekTasks.length,
     accuracy: weekTasks.length > 0 ? calculatePerTaskAccuracy(weekTasks) : 0,
-    totalSeconds: weekTasks.reduce((sum, t) => sum + (t.actual_seconds ?? 0), 0),
+    totalSeconds: weekTasks.reduce(
+      (sum, t) =>
+        sum +
+        (t.actual_seconds && t.actual_seconds > 0
+          ? t.actual_seconds
+          : (t.estimated_minutes ?? 0) * 60),
+      0
+    ),
     weekLabel,
   };
 }

@@ -36,6 +36,7 @@ export default function AddTaskScreen() {
   const [priority, setPriority] = useState<TaskPriorityName>('medium');
   const [expectedHours, setExpectedHours] = useState('0');
   const [expectedMins, setExpectedMins] = useState('30');
+  const [expectedSecs, setExpectedSecs] = useState('0');
   const [projectId, setProjectId] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -51,7 +52,8 @@ export default function AddTaskScreen() {
 
     const hours = parseInt(expectedHours) || 0;
     const mins = parseInt(expectedMins) || 0;
-    const totalMinutes = hours * 60 + mins;
+    const secs = parseInt(expectedSecs) || 0;
+    const totalMinutes = hours * 60 + mins + Math.round(secs / 60);
 
     if (totalMinutes <= 0) {
       Alert.alert('Error', 'Please set an estimated duration');
@@ -174,6 +176,20 @@ export default function AddTaskScreen() {
                   maxLength={2}
                 />
                 <Text style={styles.durationLabel}>MINS</Text>
+              </View>
+              <Text style={styles.durationSeparator}>:</Text>
+              <View style={styles.durationColumn}>
+                <TextInput
+                  value={expectedSecs}
+                  onChangeText={(text) => {
+                    const num = parseInt(text) || 0;
+                    if (num <= 59) setExpectedSecs(text);
+                  }}
+                  keyboardType="number-pad"
+                  style={styles.durationInput}
+                  maxLength={2}
+                />
+                <Text style={styles.durationLabel}>SECS</Text>
               </View>
             </View>
           </View>
