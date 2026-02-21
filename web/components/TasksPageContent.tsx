@@ -5,6 +5,7 @@ import { CompletionNotesModal } from '@/components/CompletionNotesModal';
 import { FilterBar } from '@/components/FilterBar';
 import { TaskCard } from '@/components/TaskCard';
 import { TASK_STATUS, type SortOption } from '@shared/constants';
+import { isTaskInTodayView } from '@shared/utils/todayView';
 import { useProjects } from '@shared/hooks/useProjects';
 import { useTags } from '@shared/hooks/useTags';
 import { useTasks } from '@shared/hooks/useTasks';
@@ -30,6 +31,7 @@ export function TasksPageContent() {
 
   const projectMap = useMemo(() => new Map(projects.map((p) => [p.id, p])), [projects]);
 
+  const [viewMode, setViewMode] = useState<'today' | 'all'>('all');
   const [selectedTagIds, setSelectedTagIds] = useState<Set<string>>(new Set());
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
   const [sortOption, setSortOption] = useState<SortOption>('newest');
@@ -42,6 +44,9 @@ export function TasksPageContent() {
   // Filter and sort logic
   const filterTasks = (taskList: Task[]) => {
     let filtered = taskList;
+    if (viewMode === 'today') {
+      filtered = filtered.filter(isTaskInTodayView);
+    }
     if (selectedProjectId) {
       filtered = filtered.filter((t) => t.project_id === selectedProjectId);
     }
@@ -115,7 +120,7 @@ export function TasksPageContent() {
 
   return (
     <div className="mx-auto max-w-4xl">
-      <div className="mb-8 flex items-center justify-between">
+      <div className="mb-6 flex items-center justify-between">
         <h1 className="pageheader">Tasks</h1>
         <button
           onClick={() => {
@@ -125,6 +130,30 @@ export function TasksPageContent() {
           className="hover:bg-primary-light flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white transition">
           <Plus size={18} />
           Add Task
+        </button>
+      </div>
+
+      {/* View Segment: Today | All */}
+      <div className="bg-background-secondary mb-4 flex rounded-xl p-1">
+        <button
+          type="button"
+          onClick={() => setViewMode('today')}
+          className={`flex-1 rounded-lg px-4 py-2 text-sm font-bold transition ${
+            viewMode === 'today'
+              ? 'bg-primary text-white'
+              : 'text-text-muted hover:text-text'
+          }`}>
+          Today
+        </button>
+        <button
+          type="button"
+          onClick={() => setViewMode('all')}
+          className={`flex-1 rounded-lg px-4 py-2 text-sm font-bold transition ${
+            viewMode === 'all'
+              ? 'bg-primary text-white'
+              : 'text-text-muted hover:text-text'
+          }`}>
+          All
         </button>
       </div>
 
@@ -147,7 +176,9 @@ export function TasksPageContent() {
         </h2>
         {activeTasks.length === 0 ? (
           <p className="bg-background-secondary text-text-muted rounded-xl p-6 text-center text-sm">
-            No active tasks. Add one to get started!
+            {viewMode === 'today'
+              ? 'Nothing due today. Add a due date to prioritize.'
+              : 'No active tasks. Add one to get started!'}
           </p>
         ) : (
           <div className="space-y-4">
