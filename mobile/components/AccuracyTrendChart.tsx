@@ -45,10 +45,7 @@ export function AccuracyTrendChart({ tasks: completedTasks }: AccuracyTrendChart
   const [range, setRange] = useState<DateRangeOption>('month');
   const [chartWidth, setChartWidth] = useState(0);
 
-  const { tasks, loading: rangeLoading } = useCompletedTasksInRange(
-    completedTasks,
-    range
-  );
+  const { tasks, loading: rangeLoading } = useCompletedTasksInRange(completedTasks, range);
 
   const data: TrendPoint[] = useMemo(() => {
     if (range === 'week') return perTaskAccuracyTrend(tasks);
@@ -61,7 +58,10 @@ export function AccuracyTrendChart({ tasks: completedTasks }: AccuracyTrendChart
 
   const overallAccuracy = useMemo(() => calculatePerTaskAccuracy(tasks), [tasks]);
 
-  const chartData = rangeLoading && data.length === 0 ? [] : data;
+  const chartData = useMemo(
+    () => (rangeLoading && data.length === 0 ? [] : data),
+    [rangeLoading, data]
+  );
   const lastStableRef = useRef<{ data: TrendPoint[]; overall: number }>({ data: [], overall: 0 });
   useEffect(() => {
     if (chartData.length > 0) lastStableRef.current = { data: chartData, overall: overallAccuracy };
@@ -111,9 +111,7 @@ export function AccuracyTrendChart({ tasks: completedTasks }: AccuracyTrendChart
       <View style={styles.rangeRowTop}>
         <SegmentPicker options={RANGE_OPTIONS} value={range} onChange={setRange} />
       </View>
-      {rangeLoading ? (
-        <Text style={styles.rangeLoadingText}>Loading…</Text>
-      ) : null}
+      {rangeLoading ? <Text style={styles.rangeLoadingText}>Loading…</Text> : null}
 
       {/* Chart or empty state */}
       {!rangeLoading && !hasData ? (
@@ -121,104 +119,104 @@ export function AccuracyTrendChart({ tasks: completedTasks }: AccuracyTrendChart
           <Text style={styles.emptyStateText}>No data available for this time range</Text>
         </View>
       ) : (
-      <View style={styles.chartWrapper}>
-      <View style={styles.chartContainer}>
-        {/* Y-axis labels */}
-        <View style={styles.yAxis}>
-          {[...Y_TICKS].reverse().map((tick) => (
-            <Text key={tick} style={styles.yLabel}>
-              {tick}%
-            </Text>
-          ))}
-        </View>
+        <View style={styles.chartWrapper}>
+          <View style={styles.chartContainer}>
+            {/* Y-axis labels */}
+            <View style={styles.yAxis}>
+              {[...Y_TICKS].reverse().map((tick) => (
+                <Text key={tick} style={styles.yLabel}>
+                  {tick}%
+                </Text>
+              ))}
+            </View>
 
-        {/* Chart area */}
-        <View style={styles.chartArea} onLayout={handleChartLayout}>
-          {/* Grid lines */}
-          {Y_TICKS.map((tick) => (
-            <View key={`grid-${tick}`} style={[styles.gridLine, { top: getY(tick) }]} />
-          ))}
+            {/* Chart area */}
+            <View style={styles.chartArea} onLayout={handleChartLayout}>
+              {/* Grid lines */}
+              {Y_TICKS.map((tick) => (
+                <View key={`grid-${tick}`} style={[styles.gridLine, { top: getY(tick) }]} />
+              ))}
 
-          {/* Average reference line */}
-          <View style={[styles.referenceLine, { top: getY(displayAccuracy) }]} />
+              {/* Average reference line */}
+              <View style={[styles.referenceLine, { top: getY(displayAccuracy) }]} />
 
-          {/* Average label */}
-          <View style={[styles.referenceLabel, { top: getY(displayAccuracy) - 18 }]}>
-            <Text style={styles.referenceLabelText}>avg {displayAccuracy}%</Text>
+              {/* Average label */}
+              <View style={[styles.referenceLabel, { top: getY(displayAccuracy) - 18 }]}>
+                <Text style={styles.referenceLabelText}>avg {displayAccuracy}%</Text>
+              </View>
+
+              {chartWidth > 0 && (
+                <>
+                  {/* Line segments between dots */}
+                  {displayData.map((point, i) => {
+                    if (i === 0) return null;
+                    const prev = displayData[i - 1];
+                    const x1 = getX(i - 1);
+                    const y1 = getY(prev.accuracy);
+                    const x2 = getX(i);
+                    const y2 = getY(point.accuracy);
+
+                    const dx = x2 - x1;
+                    const dy = y2 - y1;
+                    const length = Math.sqrt(dx * dx + dy * dy);
+                    const angle = Math.atan2(dy, dx) * (180 / Math.PI);
+
+                    return (
+                      <View
+                        key={`line-${i}`}
+                        style={[
+                          styles.line,
+                          {
+                            width: length,
+                            left: x1,
+                            top: y1,
+                            transform: [{ rotate: `${angle}deg` }],
+                          },
+                        ]}
+                      />
+                    );
+                  })}
+
+                  {/* Data dots */}
+                  {displayData.map((point, i) => (
+                    <View
+                      key={`dot-${i}`}
+                      style={[
+                        styles.dot,
+                        {
+                          left: getX(i) - DOT_SIZE / 2,
+                          top: getY(point.accuracy) - DOT_SIZE / 2,
+                        },
+                      ]}
+                    />
+                  ))}
+                </>
+              )}
+            </View>
           </View>
 
+          {/* X-axis labels */}
           {chartWidth > 0 && (
-            <>
-              {/* Line segments between dots */}
+            <View style={[styles.xAxis, { marginLeft: Y_LABEL_WIDTH }]}>
               {displayData.map((point, i) => {
-                if (i === 0) return null;
-                const prev = displayData[i - 1];
-                const x1 = getX(i - 1);
-                const y1 = getY(prev.accuracy);
-                const x2 = getX(i);
-                const y2 = getY(point.accuracy);
-
-                const dx = x2 - x1;
-                const dy = y2 - y1;
-                const length = Math.sqrt(dx * dx + dy * dy);
-                const angle = Math.atan2(dy, dx) * (180 / Math.PI);
-
+                if (i % labelStep !== 0 && i !== displayData.length - 1) return null;
                 return (
-                  <View
-                    key={`line-${i}`}
+                  <Text
+                    key={`x-${i}`}
                     style={[
-                      styles.line,
+                      styles.xLabel,
                       {
-                        width: length,
-                        left: x1,
-                        top: y1,
-                        transform: [{ rotate: `${angle}deg` }],
+                        left: getX(i),
+                        transform: [{ translateX: -20 }],
                       },
-                    ]}
-                  />
+                    ]}>
+                    {point.label}
+                  </Text>
                 );
               })}
-
-              {/* Data dots */}
-              {displayData.map((point, i) => (
-                <View
-                  key={`dot-${i}`}
-                  style={[
-                    styles.dot,
-                    {
-                      left: getX(i) - DOT_SIZE / 2,
-                      top: getY(point.accuracy) - DOT_SIZE / 2,
-                    },
-                  ]}
-                />
-              ))}
-            </>
+            </View>
           )}
         </View>
-      </View>
-
-      {/* X-axis labels */}
-      {chartWidth > 0 && (
-        <View style={[styles.xAxis, { marginLeft: Y_LABEL_WIDTH }]}>
-          {displayData.map((point, i) => {
-            if (i % labelStep !== 0 && i !== displayData.length - 1) return null;
-            return (
-              <Text
-                key={`x-${i}`}
-                style={[
-                  styles.xLabel,
-                  {
-                    left: getX(i),
-                    transform: [{ translateX: -20 }],
-                  },
-                ]}>
-                {point.label}
-              </Text>
-            );
-          })}
-        </View>
-      )}
-      </View>
       )}
     </View>
   );

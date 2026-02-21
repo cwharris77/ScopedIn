@@ -51,40 +51,40 @@ export function GoalCards() {
         <Text style={styles.title}>Goals</Text>
       </View>
       <ScrollView style={styles.goalsScroll} showsVerticalScrollIndicator={false}>
-      {goals.map((goal) => {
-        const latest = getLatestCheckpoint(goal.id);
-        const streak = getStreakForGoal(goal.id);
-        const met = latest?.achieved ?? false;
+        {goals.map((goal) => {
+          const latest = getLatestCheckpoint(goal.id);
+          const streak = getStreakForGoal(goal.id);
+          const met = latest?.achieved ?? false;
 
-        return (
-          <View key={goal.id} style={styles.goalRow}>
-            <View style={[styles.iconWrap, met ? styles.iconMet : styles.iconMissed]}>
-              <Ionicons
-                name={met ? 'trophy' : 'flag'}
-                size={20}
-                color={met ? Colors.success : Colors.warning}
-              />
+          return (
+            <View key={goal.id} style={styles.goalRow}>
+              <View style={[styles.iconWrap, met ? styles.iconMet : styles.iconMissed]}>
+                <Ionicons
+                  name={met ? 'trophy' : 'flag'}
+                  size={20}
+                  color={met ? Colors.success : Colors.warning}
+                />
+              </View>
+              <View style={styles.goalContent}>
+                <Text style={styles.goalLabel}>{formatGoalLabel(goal)}</Text>
+                <Text style={styles.goalStatus}>
+                  {latest
+                    ? `Last week: ${latest.actual_value ?? '-'}${goal.type === 'accuracy' ? '%' : ''} — ${
+                        met ? 'Met' : 'Missed'
+                      }`
+                    : 'No data yet'}
+                  {streak > 0 && ` • ${streak} week streak`}
+                </Text>
+              </View>
+              <Pressable
+                onPress={() => deactivateGoal(goal.id)}
+                hitSlop={12}
+                style={({ pressed }) => [styles.removeBtn, pressed && styles.removeBtnPressed]}>
+                <Text style={styles.removeText}>Remove</Text>
+              </Pressable>
             </View>
-            <View style={styles.goalContent}>
-              <Text style={styles.goalLabel}>{formatGoalLabel(goal)}</Text>
-              <Text style={styles.goalStatus}>
-                {latest
-                  ? `Last week: ${latest.actual_value ?? '-'}${goal.type === 'accuracy' ? '%' : ''} — ${
-                      met ? 'Met' : 'Missed'
-                    }`
-                  : 'No data yet'}
-                {streak > 0 && ` • ${streak} week streak`}
-              </Text>
-            </View>
-            <Pressable
-              onPress={() => deactivateGoal(goal.id)}
-              hitSlop={12}
-              style={({ pressed }) => [styles.removeBtn, pressed && styles.removeBtnPressed]}>
-              <Text style={styles.removeText}>Remove</Text>
-            </Pressable>
-          </View>
-        );
-      })}
+          );
+        })}
       </ScrollView>
     </View>
   );

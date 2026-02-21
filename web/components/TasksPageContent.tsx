@@ -34,6 +34,7 @@ export function TasksPageContent() {
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
   const [sortOption, setSortOption] = useState<SortOption>('newest');
   const [showAddModal, setShowAddModal] = useState(false);
+  const [addModalKey, setAddModalKey] = useState(0);
   const [completingTask, setCompletingTask] = useState<{ id: string; task: Task } | null>(null);
 
   const loading = tasksLoading || tagsLoading || taskTagsLoading;
@@ -117,7 +118,10 @@ export function TasksPageContent() {
       <div className="mb-8 flex items-center justify-between">
         <h1 className="pageheader">Tasks</h1>
         <button
-          onClick={() => setShowAddModal(true)}
+          onClick={() => {
+            setAddModalKey((k) => k + 1);
+            setShowAddModal(true);
+          }}
           className="hover:bg-primary-light flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white transition">
           <Plus size={18} />
           Add Task
@@ -186,7 +190,14 @@ export function TasksPageContent() {
         </section>
       )}
 
-      <AddTaskModal isOpen={showAddModal} onClose={() => setShowAddModal(false)} onAdd={addTask} />
+      {showAddModal && (
+        <AddTaskModal
+          key={addModalKey}
+          isOpen
+          onClose={() => setShowAddModal(false)}
+          onAdd={addTask}
+        />
+      )}
       {completingTask && (
         <CompletionNotesModal
           task={completingTask.task}

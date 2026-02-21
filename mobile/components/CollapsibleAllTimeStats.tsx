@@ -20,14 +20,11 @@ export function CollapsibleAllTimeStats() {
   const completedTasks = tasks.filter((t) => t.status === TASK_STATUS.COMPLETED);
   const completedCount = completedTasks.length;
   const totalSeconds = Math.floor(
-    completedTasks.reduce(
-      (sum, t) => {
-        const actual = Number(t.actual_seconds) || 0;
-        const estimated = (Number(t.estimated_minutes) || 0) * 60;
-        return sum + (actual > 0 ? actual : estimated);
-      },
-      0
-    )
+    completedTasks.reduce((sum, t) => {
+      const actual = Number(t.actual_seconds) || 0;
+      const estimated = (Number(t.estimated_minutes) || 0) * 60;
+      return sum + (actual > 0 ? actual : estimated);
+    }, 0)
   );
   const accuracy = calculatePerTaskAccuracy(completedTasks);
 
