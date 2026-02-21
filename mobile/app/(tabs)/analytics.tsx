@@ -69,7 +69,13 @@ export default function AnalyticsScreen() {
     if (completedTasks.length === 0) {
       return { avgAccuracy: 0, totalTime: 0, tasksCompleted: 0 };
     }
-    const totalTime = completedTasks.reduce((sum, t) => sum + (t.actual_seconds ?? 0), 0);
+    const totalTime = Math.floor(
+      completedTasks.reduce((sum, t) => {
+        const actual = Number(t.actual_seconds) || 0;
+        const estimated = (Number(t.estimated_minutes) || 0) * 60;
+        return sum + (actual > 0 ? actual : estimated);
+      }, 0)
+    );
     return {
       avgAccuracy: calculatePerTaskAccuracy(completedTasks),
       totalTime,

@@ -14,7 +14,11 @@ import {
   TaskPriorityValueName,
   TaskURLParams,
 } from '@/constants/tasks';
-import { getElapsedSeconds, hoursMinsToSeconds, secondsToHoursMins } from '@shared/utils/time';
+import {
+  getElapsedSeconds,
+  hoursMinsSecondsToSeconds,
+  secondsToHoursMinsSecs,
+} from '@shared/utils/time';
 import { useTaskTags } from '@/contexts/TaskTagsContext';
 import { useTasks } from '@/contexts/TasksContext';
 import { Ionicons } from '@expo/vector-icons';
@@ -50,8 +54,10 @@ export default function EditTaskScreen() {
   const [priority, setPriority] = useState<TaskPriorityName>('medium');
   const [expectedHours, setExpectedHours] = useState('0');
   const [expectedMins, setExpectedMins] = useState('30');
+  const [expectedSecs, setExpectedSecs] = useState('0');
   const [actualHours, setActualHours] = useState('0');
   const [actualMins, setActualMins] = useState('0');
+  const [actualSecs, setActualSecs] = useState('0');
   const [projectId, setProjectId] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
@@ -66,10 +72,12 @@ export default function EditTaskScreen() {
       const totalMins = task.estimated_minutes || 0;
       setExpectedHours(Math.floor(totalMins / 60).toString());
       setExpectedMins((totalMins % 60).toString());
+      setExpectedSecs('0'); // estimated stored as minutes
       const elapsed = getElapsedSeconds(task);
-      const { hours: ah, minutes: am } = secondsToHoursMins(elapsed);
+      const { hours: ah, minutes: am, seconds: as } = secondsToHoursMinsSecs(elapsed);
       setActualHours(String(ah));
       setActualMins(String(am));
+      setActualSecs(String(as));
       setProjectId(task.project_id || null);
       setIsLoading(false);
     } else if (id) {
@@ -90,14 +98,19 @@ export default function EditTaskScreen() {
 
     const hours = parseInt(expectedHours) || 0;
     const mins = parseInt(expectedMins) || 0;
-    const totalMinutes = hours * 60 + mins;
+    const secs = parseInt(expectedSecs) || 0;
+    const totalMinutes = hours * 60 + mins + Math.round(secs / 60);
 
     if (totalMinutes <= 0) {
       Alert.alert('Error', 'Please set an estimated duration');
       return;
     }
 
-    const actualSeconds = hoursMinsToSeconds(parseInt(actualHours) || 0, parseInt(actualMins) || 0);
+    const actualSeconds = hoursMinsSecondsToSeconds(
+      parseInt(actualHours) || 0,
+      parseInt(actualMins) || 0,
+      parseInt(actualSecs) || 0
+    );
 
     const updates: Parameters<typeof updateTask>[1] = {
       name: title.trim(),
@@ -239,6 +252,20 @@ export default function EditTaskScreen() {
                   />
                   <Text style={styles.durationLabel}>MINS</Text>
                 </View>
+                <Text style={styles.durationSeparator}>:</Text>
+                <View style={styles.durationColumn}>
+                  <TextInput
+                    value={expectedSecs}
+                    onChangeText={(text) => {
+                      const num = parseInt(text) || 0;
+                      if (num <= 59) setExpectedSecs(text);
+                    }}
+                    keyboardType="number-pad"
+                    style={styles.durationInput}
+                    maxLength={2}
+                  />
+                  <Text style={styles.durationLabel}>SECS</Text>
+                </View>
               </View>
             </View>
 
@@ -269,6 +296,20 @@ export default function EditTaskScreen() {
                     maxLength={2}
                   />
                   <Text style={styles.durationLabel}>MINS</Text>
+                </View>
+                <Text style={styles.durationSeparator}>:</Text>
+                <View style={styles.durationColumn}>
+                  <TextInput
+                    value={actualSecs}
+                    onChangeText={(text) => {
+                      const num = parseInt(text) || 0;
+                      if (num <= 59) setActualSecs(text);
+                    }}
+                    keyboardType="number-pad"
+                    style={styles.durationInput}
+                    maxLength={2}
+                  />
+                  <Text style={styles.durationLabel}>SECS</Text>
                 </View>
               </View>
             </View>

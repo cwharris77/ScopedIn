@@ -6,7 +6,7 @@
 import { Colors } from '@/constants/colors';
 import { TASK_STATUS, TaskStatus } from '@/constants/tasks';
 import { Project, Tag, Task } from '@/lib/supabase';
-import { formatTime, minutesToDisplay, secondsToDisplay } from '@/utils/time';
+import { formatTime, getElapsedSeconds, minutesToDisplay, secondsToDisplay } from '@shared/utils/time';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import React, { useEffect, useRef, useState } from 'react';
@@ -32,7 +32,7 @@ export function TaskCard({
   onDelete,
 }: TaskCardProps) {
   const router = useRouter();
-  const [now, setNow] = useState(Date.now());
+  const [, setTick] = useState(0);
   const pulseAnim = useRef(new Animated.Value(1)).current;
 
   const status = (task.status as TaskStatus) || TASK_STATUS.PENDING;
@@ -40,17 +40,10 @@ export function TaskCard({
   const isCompleted = status === TASK_STATUS.COMPLETED;
   const isPaused = status === TASK_STATUS.PAUSED;
 
-  // Live timer update
+  // Live timer update - triggers re-render so getElapsedSeconds shows current time
   useEffect(() => {
     if (!isRunning) return;
-
-    // Update immediately to avoid stale state causing negative time
-    setNow(Date.now());
-
-    const interval = setInterval(() => {
-      setNow(Date.now());
-    }, 1000);
-
+    const interval = setInterval(() => setTick((t) => t + 1), 1000);
     return () => clearInterval(interval);
   }, [isRunning]);
 
@@ -78,16 +71,7 @@ export function TaskCard({
     }
   }, [isRunning, pulseAnim]);
 
-  // Calculate elapsed seconds
-  const getElapsedSeconds = () => {
-    const base = task.actual_seconds || 0;
-    if (!isRunning || !task.started_at) return base;
-    const start = new Date(task.started_at).getTime();
-    // Clamp to 0 to prevent negative time if 'now' is slightly behind 'start'
-    return base + Math.max(0, Math.floor((now - start) / 1000));
-  };
-
-  const elapsedSeconds = getElapsedSeconds();
+  const elapsedSeconds = getElapsedSeconds(task);
   const expectedSeconds = (task.estimated_minutes || 0) * 60;
   const variance = elapsedSeconds - expectedSeconds;
   const isOver = variance > 0;
