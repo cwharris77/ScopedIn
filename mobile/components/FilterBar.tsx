@@ -107,7 +107,10 @@ export function FilterBar({
 
         {/* Filter button — right */}
         <View style={styles.rightGroup}>
-          <Pressable style={styles.filterButton} onPress={() => setSheetOpen(true)}>
+          <Pressable
+            style={styles.filterButton}
+            onPress={() => setSheetOpen(true)}
+            accessibilityLabel="Open filters">
             <Ionicons name="funnel-outline" size={16} color={Colors.textSecondary} />
             {hasActiveFilters && <View style={styles.badgeDot} />}
           </Pressable>

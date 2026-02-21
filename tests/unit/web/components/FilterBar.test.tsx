@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { FilterBar } from '@/components/FilterBar';
-import { mockTag } from '../../../helpers/fixtures';
+import { mockTag, mockProject } from '../../../helpers/fixtures';
 import { SORT_OPTIONS } from '@shared/constants/tasks';
 
 const defaultProps = () => ({
@@ -72,5 +72,28 @@ describe('FilterBar', () => {
 
     await user.selectOptions(screen.getByRole('combobox'), 'oldest');
     expect(props.onSortChange).toHaveBeenCalledWith('oldest');
+  });
+
+  it('shows active filter chips when tags are selected', () => {
+    const props = defaultProps();
+    props.selectedTagIds = new Set(['tag-1']);
+    render(<FilterBar {...props} />);
+
+    expect(screen.getByText('Bug')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Open filters' })).toHaveAttribute(
+      'aria-expanded',
+      'false'
+    );
+  });
+
+  it('shows project filter when projects are provided', async () => {
+    const user = userEvent.setup();
+    const props = defaultProps();
+    props.projects = [mockProject({ id: 'p1', name: 'Work' })];
+    render(<FilterBar {...props} />);
+
+    await user.click(screen.getByRole('button', { name: 'Open filters' }));
+    expect(screen.getByText('Projects')).toBeInTheDocument();
+    expect(screen.getByText('Work')).toBeInTheDocument();
   });
 });

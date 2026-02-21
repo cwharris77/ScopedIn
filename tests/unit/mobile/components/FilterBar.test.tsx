@@ -1,0 +1,146 @@
+import { render, screen } from '@testing-library/react-native';
+import { fireEvent } from '@testing-library/react-native';
+import { FilterBar } from '@/components/FilterBar';
+
+const createTag = (id: string, name: string) => ({
+  id,
+  user_id: 'u1',
+  name,
+  color: '#087f8c',
+  created_at: new Date().toISOString(),
+});
+
+const createProject = (id: string, name: string) => ({
+  id,
+  user_id: 'u1',
+  name,
+  color: '#087f8c',
+  archived: false,
+  created_at: new Date().toISOString(),
+});
+
+const defaultProps = {
+  tags: [createTag('tag-1', 'Bug'), createTag('tag-2', 'Feature')],
+  projects: [],
+  selectedTagIds: new Set<string>(),
+  selectedProjectId: null as string | null,
+  onTagToggle: jest.fn(),
+  onClearTagFilters: jest.fn(),
+  onProjectChange: jest.fn(),
+  sortBy: 'newest' as const,
+  onSortChange: jest.fn(),
+  itemCount: 10,
+};
+
+describe('FilterBar', () => {
+  it('renders sort dropdown with selected option', () => {
+    render(<FilterBar {...defaultProps} />);
+    expect(screen.getByText('Newest First')).toBeOnTheScreen();
+  });
+
+  it('opens filter sheet when filter button is pressed', () => {
+    render(<FilterBar {...defaultProps} />);
+
+    fireEvent.press(screen.getByLabelText('Open filters'));
+
+    expect(screen.getByText('Bug')).toBeOnTheScreen();
+    expect(screen.getByText('Feature')).toBeOnTheScreen();
+  });
+
+  it('calls onTagToggle when tag is pressed in sheet', () => {
+    const onTagToggle = jest.fn();
+    render(<FilterBar {...defaultProps} onTagToggle={onTagToggle} />);
+
+    fireEvent.press(screen.getByLabelText('Open filters'));
+    fireEvent.press(screen.getByText('Bug'));
+
+    expect(onTagToggle).toHaveBeenCalledWith('tag-1');
+  });
+
+  it('calls onClearTagFilters when Clear All Filters is pressed', () => {
+    const onClearTagFilters = jest.fn();
+    const onProjectChange = jest.fn();
+    render(
+      <FilterBar
+        {...defaultProps}
+        selectedTagIds={new Set(['tag-1'])}
+        onClearTagFilters={onClearTagFilters}
+        onProjectChange={onProjectChange}
+      />
+    );
+
+    fireEvent.press(screen.getByLabelText('Open filters'));
+    fireEvent.press(screen.getByText('Clear All Filters'));
+
+    expect(onClearTagFilters).toHaveBeenCalled();
+    expect(onProjectChange).toHaveBeenCalledWith(null);
+  });
+
+  it('shows active project chip and calls onProjectChange(null) when tapped', () => {
+    const onProjectChange = jest.fn();
+    render(
+      <FilterBar
+        {...defaultProps}
+        projects={[createProject('proj-1', 'My Project')]}
+        selectedProjectId="proj-1"
+        onProjectChange={onProjectChange}
+      />
+    );
+
+    expect(screen.getByText('My Project')).toBeOnTheScreen();
+    fireEvent.press(screen.getByText('My Project'));
+    expect(onProjectChange).toHaveBeenCalledWith(null);
+  });
+
+  it('shows active tag chips and calls onTagToggle when chip is pressed', () => {
+    const onTagToggle = jest.fn();
+    render(
+      <FilterBar
+        {...defaultProps}
+        selectedTagIds={new Set(['tag-1'])}
+        onTagToggle={onTagToggle}
+      />
+    );
+
+    expect(screen.getByText('Bug')).toBeOnTheScreen();
+    fireEvent.press(screen.getByText('Bug'));
+    expect(onTagToggle).toHaveBeenCalledWith('tag-1');
+  });
+
+  it('shows projects section in sheet and toggles project selection', () => {
+    const onProjectChange = jest.fn();
+    render(
+      <FilterBar
+        {...defaultProps}
+        projects={[createProject('proj-1', 'Alpha'), createProject('proj-2', 'Beta')]}
+        selectedProjectId={null}
+        onProjectChange={onProjectChange}
+      />
+    );
+
+    fireEvent.press(screen.getByLabelText('Open filters'));
+    expect(screen.getByText('Projects')).toBeOnTheScreen();
+    expect(screen.getByText('Alpha')).toBeOnTheScreen();
+    expect(screen.getByText('Beta')).toBeOnTheScreen();
+
+    fireEvent.press(screen.getByText('Alpha'));
+    expect(onProjectChange).toHaveBeenCalledWith('proj-1');
+  });
+
+  it('deselects project when tapping active project in sheet', () => {
+    const onProjectChange = jest.fn();
+    render(
+      <FilterBar
+        {...defaultProps}
+        projects={[createProject('proj-1', 'Alpha')]}
+        selectedProjectId="proj-1"
+        onProjectChange={onProjectChange}
+      />
+    );
+
+    fireEvent.press(screen.getByLabelText('Open filters'));
+    const alphas = screen.getAllByText('Alpha');
+    fireEvent.press(alphas[1]);
+    expect(onProjectChange).toHaveBeenCalledWith(null);
+  });
+});

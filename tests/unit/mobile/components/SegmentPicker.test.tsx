@@ -30,4 +30,11 @@ describe('SegmentPicker', () => {
 
     expect(onChange).toHaveBeenCalledWith('month');
   });
+
+  it('handles value not in options (falls back to first)', () => {
+    render(<SegmentPicker options={options} value="other" onChange={onChange} />);
+    expect(screen.getByText('Week')).toBeOnTheScreen();
+    fireEvent.press(screen.getByText('Month'));
+    expect(onChange).toHaveBeenCalledWith('month');
+  });
 });

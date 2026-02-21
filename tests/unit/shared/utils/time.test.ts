@@ -4,6 +4,11 @@ import {
   secondsToDisplay,
   minutesToDisplay,
   getPercentageStatus,
+  getElapsedSeconds,
+  secondsToHoursMinsSecs,
+  hoursMinsSecondsToSeconds,
+  hoursMinsToSeconds,
+  secondsToHoursMins,
 } from '@shared/utils/time';
 
 describe('formatTime', () => {
@@ -101,5 +106,57 @@ describe('getPercentageStatus', () => {
 
   it('returns success when expected is 0', () => {
     expect(getPercentageStatus(5000, 0)).toBe('success');
+  });
+});
+
+describe('getElapsedSeconds', () => {
+  it('returns actual_seconds when present and not running', () => {
+    expect(
+      getElapsedSeconds({ actual_seconds: 300, started_at: null, status: 'completed' })
+    ).toBe(300);
+  });
+
+  it('returns 0 when actual_seconds is null and not running', () => {
+    expect(
+      getElapsedSeconds({ actual_seconds: null, started_at: null, status: 'completed' })
+    ).toBe(0);
+  });
+
+  it('adds live delta when running with started_at', () => {
+    const startedAt = new Date(Date.now() - 60 * 1000).toISOString();
+    const result = getElapsedSeconds({
+      actual_seconds: 0,
+      started_at: startedAt,
+      status: 'running',
+    });
+    expect(result).toBeGreaterThanOrEqual(59);
+  });
+});
+
+describe('secondsToHoursMinsSecs', () => {
+  it('converts 0', () => {
+    expect(secondsToHoursMinsSecs(0)).toEqual({ hours: 0, minutes: 0, seconds: 0 });
+  });
+
+  it('converts 3661 to 1h 1m 1s', () => {
+    expect(secondsToHoursMinsSecs(3661)).toEqual({ hours: 1, minutes: 1, seconds: 1 });
+  });
+});
+
+describe('hoursMinsSecondsToSeconds', () => {
+  it('converts 1h 1m 1s to 3661', () => {
+    expect(hoursMinsSecondsToSeconds(1, 1, 1)).toBe(3661);
+  });
+});
+
+describe('hoursMinsToSeconds', () => {
+  it('converts 1h 30m to 5400', () => {
+    expect(hoursMinsToSeconds(1, 30)).toBe(5400);
+  });
+});
+
+describe('secondsToHoursMins', () => {
+  it('converts seconds to hours and minutes', () => {
+    expect(secondsToHoursMins(3661)).toEqual({ hours: 1, minutes: 1 });
   });
 });

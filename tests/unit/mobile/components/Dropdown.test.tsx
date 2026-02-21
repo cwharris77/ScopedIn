@@ -37,4 +37,16 @@ describe('Dropdown', () => {
 
     expect(onChange).toHaveBeenCalledWith('oldest');
   });
+
+  it('renders with icon when icon prop is provided', () => {
+    render(
+      <Dropdown
+        value="newest"
+        options={[...options]}
+        onChange={onChange}
+        icon="swap-vertical-outline"
+      />
+    );
+    expect(screen.getByText('Newest First')).toBeOnTheScreen();
+  });
 });
