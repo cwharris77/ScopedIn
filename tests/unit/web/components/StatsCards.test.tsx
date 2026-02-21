@@ -17,4 +17,9 @@ describe('StatsCards', () => {
     expect(screen.getByText('Total Time')).toBeInTheDocument();
     expect(screen.getByText('Accuracy')).toBeInTheDocument();
   });
+
+  it('formats accuracy with percent suffix', () => {
+    render(<StatsCards completedCount={0} totalTime="0s" accuracy={100} />);
+    expect(screen.getByText('100%')).toBeInTheDocument();
+  });
 });

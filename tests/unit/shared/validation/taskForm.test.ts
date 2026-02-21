@@ -1,0 +1,73 @@
+import { addTaskFormSchema, editTaskFormSchema, MAX_ESTIMATED_HOURS } from '@shared/validation/taskForm';
+
+describe('taskForm validation', () => {
+  describe('addTaskFormSchema', () => {
+    it('accepts valid form with default minutes', () => {
+      const result = addTaskFormSchema.safeParse({
+        title: 'My task',
+        hoursStr: '0',
+        minutesStr: '',
+        secondsStr: '0',
+      });
+      expect(result.success).toBe(true);
+    });
+
+    it('rejects empty title', () => {
+      const result = addTaskFormSchema.safeParse({
+        title: '',
+        hoursStr: '0',
+        minutesStr: '30',
+        secondsStr: '0',
+      });
+      expect(result.success).toBe(false);
+    });
+
+    it('rejects estimated time over max hours', () => {
+      const result = addTaskFormSchema.safeParse({
+        title: 'Big task',
+        hoursStr: String(MAX_ESTIMATED_HOURS + 1),
+        minutesStr: '0',
+        secondsStr: '0',
+      });
+      expect(result.success).toBe(false);
+    });
+
+    it('accepts exactly max estimated hours', () => {
+      const result = addTaskFormSchema.safeParse({
+        title: 'Max task',
+        hoursStr: String(MAX_ESTIMATED_HOURS),
+        minutesStr: '0',
+        secondsStr: '0',
+      });
+      expect(result.success).toBe(true);
+    });
+  });
+
+  describe('editTaskFormSchema', () => {
+    it('accepts valid edit form', () => {
+      const result = editTaskFormSchema.safeParse({
+        title: 'Edit task',
+        hoursStr: '1',
+        minutesStr: '0',
+        secondsStr: '0',
+        actualHoursStr: '1',
+        actualMinutesStr: '5',
+        actualSecondsStr: '0',
+      });
+      expect(result.success).toBe(true);
+    });
+
+    it('rejects empty title', () => {
+      const result = editTaskFormSchema.safeParse({
+        title: '',
+        hoursStr: '0',
+        minutesStr: '0',
+        secondsStr: '0',
+        actualHoursStr: '0',
+        actualMinutesStr: '0',
+        actualSecondsStr: '0',
+      });
+      expect(result.success).toBe(false);
+    });
+  });
+});
