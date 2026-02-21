@@ -18,5 +18,6 @@ Analyze this user's task completion data. Compare expected vs actual times. Iden
 1. Reference their goals if set (e.g. "You're 3% from your 85% target")
 2. Call out specific wins (e.g. "Project X: 92% — your best")
 3. Identify one pattern (e.g. always over on coding, under on meetings)
-4. Give exactly ONE primary recommendation for this week
-5. Keep insights and recommendations concrete and data-driven
+4. When tasks have completionNotes (e.g. "interruptions", "took longer than expected", "hit a snag"), use them to explain why estimates went off and surface patterns (e.g. "When you noted 'interruptions', tasks ran 40% over — consider blocking focus time")
+5. Give exactly ONE primary recommendation for this week
+6. Keep insights and recommendations concrete and data-driven

@@ -1,13 +1,13 @@
 import { AccuracyTrendChart } from '@/components/AccuracyTrendChart';
 import { GoalCards } from '@/components/GoalCards';
 import { MilestoneCallouts } from '@/components/MilestoneCallouts';
+import { WeeklyDigestCard } from '@/components/WeeklyDigestCard';
 import { Colors } from '@/constants/colors';
 import { PAGE_BOTTOM_PADDING } from '@/constants/layout';
 import { TASK_STATUS } from '@/constants/tasks';
 import { useTasks } from '@/contexts/TasksContext';
 import { supabase } from '@/lib/supabase';
 import { calculatePerTaskAccuracy } from '@/utils/accuracy';
-import { secondsToDisplay } from '@/utils/time';
 import { Ionicons } from '@expo/vector-icons';
 import { AIAnalysis, analyzeTaskPerformance } from '@shared/services/geminiService';
 import React, { useCallback, useEffect, useState } from 'react';
@@ -127,24 +127,7 @@ export default function AnalyticsScreen() {
           <Text style={styles.headerTitle}>Insights</Text>
         </View>
 
-        {/* Stats Cards */}
-        <View style={styles.statsRow}>
-          <View style={styles.statCard}>
-            <Ionicons name="checkmark-circle-outline" size={24} color={Colors.success} />
-            <Text style={styles.statValue}>{stats.tasksCompleted}</Text>
-            <Text style={styles.statLabel}>Completed</Text>
-          </View>
-          <View style={styles.statCard}>
-            <Ionicons name="time-outline" size={24} color={Colors.primary} />
-            <Text style={styles.statValue}>{secondsToDisplay(stats.totalTime)}</Text>
-            <Text style={styles.statLabel}>Total Time</Text>
-          </View>
-          <View style={styles.statCard}>
-            <Ionicons name="locate" size={24} color={Colors.warning} />
-            <Text style={styles.statValue}>{stats.avgAccuracy}%</Text>
-            <Text style={styles.statLabel}>Accuracy</Text>
-          </View>
-        </View>
+        <WeeklyDigestCard />
 
         <MilestoneCallouts />
         <GoalCards />

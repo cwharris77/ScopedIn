@@ -1,3 +1,4 @@
+import { CompletionNotesSheet } from '@/components/CompletionNotesSheet';
 import { FilterBar } from '@/components/FilterBar';
 import { TaskCard } from '@/components/TaskCard';
 import { Colors } from '@/constants/colors';
@@ -24,6 +25,7 @@ export default function HomeScreen() {
   const [sortBy, setSortBy] = useState<SortOption>('newest');
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
+  const [completingTask, setCompletingTask] = useState<{ id: string; task: (typeof tasks)[0] } | null>(null);
 
   const handleTagToggle = (tagId: string) => {
     setSelectedTagIds((prev) => {
@@ -92,8 +94,15 @@ export default function HomeScreen() {
     await pauseTask(id);
   };
 
-  const handleCompleteTask = async (id: string) => {
-    await completeTask(id);
+  const handleCompleteClick = (id: string) => {
+    const task = tasks.find((t) => t.id === id);
+    if (task) setCompletingTask({ id, task });
+  };
+
+  const handleCompletionSubmit = async (notes: string | null) => {
+    if (!completingTask) return;
+    await completeTask(completingTask.id, { completion_notes: notes ?? undefined });
+    setCompletingTask(null);
   };
 
   const handleDeleteTask = async (id: string) => {
@@ -184,7 +193,7 @@ export default function HomeScreen() {
                 tags={getTagsForTask(task.id)}
                 onStart={handleStartTask}
                 onPause={handlePauseTask}
-                onComplete={handleCompleteTask}
+                onComplete={handleCompleteClick}
                 onDelete={handleDeleteTask}
               />
             </React.Fragment>
@@ -205,7 +214,7 @@ export default function HomeScreen() {
             tags={getTagsForTask(item.id)}
             onStart={handleStartTask}
             onPause={handlePauseTask}
-            onComplete={handleCompleteTask}
+            onComplete={handleCompleteClick}
             onDelete={handleDeleteTask}
           />
         )}
@@ -223,6 +232,14 @@ export default function HomeScreen() {
         }
         showsVerticalScrollIndicator={false}
       />
+      {completingTask && (
+        <CompletionNotesSheet
+          task={completingTask.task}
+          visible
+          onClose={() => setCompletingTask(null)}
+          onSubmit={handleCompletionSubmit}
+        />
+      )}
     </SafeAreaView>
   );
 }

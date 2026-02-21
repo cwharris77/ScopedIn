@@ -14,6 +14,7 @@ export interface TaskForAnalysis {
   actual_seconds: number | null;
   completed_at: string | null;
   started_at: string | null;
+  completion_notes: string | null;
   priority: number;
   project_id: string | null;
   project?: { name: string; color: string | null } | null;
@@ -35,6 +36,7 @@ export interface RicherTaskData {
     expectedMin: number;
     actualMin: number;
     completedAt: string | null;
+    completionNotes: string | null;
   }>;
 }
 
@@ -85,6 +87,7 @@ export async function fetchRicherTaskData(
       actual_seconds,
       completed_at,
       started_at,
+      completion_notes,
       priority,
       project_id,
       projects(name, color),
@@ -164,6 +167,7 @@ export async function fetchRicherTaskData(
       expectedMin: t.estimated_minutes,
       actualMin: Math.round((t.actual_seconds ?? 0) / 60),
       completedAt: t.completed_at,
+      completionNotes: t.completion_notes ?? null,
     };
   });
 
