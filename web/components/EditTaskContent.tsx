@@ -34,6 +34,7 @@ export default function EditTaskContent() {
   const [actualMinutesStr, setActualMinutesStr] = useState('0');
   const [actualSecondsStr, setActualSecondsStr] = useState('0');
   const [projectId, setProjectId] = useState<string | null>(null);
+  const [dueDate, setDueDate] = useState<string>('');
   const [projects, setProjects] = useState<Project[]>([]);
   const [projectDropdownOpen, setProjectDropdownOpen] = useState(false);
   const [allTags, setAllTags] = useState<Tag[]>([]);
@@ -56,6 +57,9 @@ export default function EditTaskContent() {
       setActualMinutesStr(String(am));
       setActualSecondsStr(String(as));
       setProjectId(data.project_id || null);
+      setDueDate(
+        data.due_date ? new Date(data.due_date).toISOString().slice(0, 10) : ''
+      );
 
       // Fetch tags and projects
       const [tagsRes, projectsRes] = await Promise.all([
@@ -123,6 +127,7 @@ export default function EditTaskContent() {
       estimated_minutes,
       actual_seconds: actualSeconds,
       project_id: projectId,
+      due_date: dueDate || null,
     };
     if (task.status === 'running' && task.started_at) {
       updates.started_at = new Date().toISOString();
@@ -252,6 +257,25 @@ export default function EditTaskContent() {
                 ))}
               </div>
             </>
+          )}
+        </div>
+
+        {/* Due Date */}
+        <div>
+          <label className="text-text-secondary mb-1 block text-sm">Due Date (optional)</label>
+          <input
+            type="date"
+            value={dueDate}
+            onChange={(e) => setDueDate(e.target.value)}
+            className="border-border w-full rounded-lg border bg-background p-3 text-white focus:border-primary focus:outline-none"
+          />
+          {dueDate && (
+            <button
+              type="button"
+              onClick={() => setDueDate('')}
+              className="text-text-muted mt-1 text-xs hover:text-white">
+              Clear due date
+            </button>
           )}
         </div>
 
