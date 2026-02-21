@@ -53,8 +53,17 @@ const storage = {
   },
 };
 
+export function getSupabaseUrl(): string {
+  const override = process.env.EXPO_PUBLIC_SUPABASE_URL;
+  if (override) return override;
+  if (Platform.OS === 'android') {
+    return process.env.EXPO_PUBLIC_SUPABASE_URL_ANDROID!;
+  }
+  return process.env.EXPO_PUBLIC_SUPABASE_URL_IOS!;
+}
+
 export const supabase = createClient<Database>(
-  process.env.EXPO_PUBLIC_SUPABASE_URL!,
+  getSupabaseUrl(),
   process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY!,
   {
     auth: {
