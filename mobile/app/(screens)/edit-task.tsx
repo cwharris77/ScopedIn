@@ -81,11 +81,7 @@ export default function EditTaskScreen() {
       setActualMins(String(am));
       setActualSecs(String(as));
       setProjectId(task.project_id || null);
-      setDueDate(
-        task.due_date
-          ? new Date(task.due_date).toISOString().slice(0, 10)
-          : ''
-      );
+      setDueDate(task.due_date ? String(task.due_date).slice(0, 10) : '');
       setIsLoading(false);
     } else if (id) {
       // Task not found
@@ -139,7 +135,7 @@ export default function EditTaskScreen() {
       estimated_minutes: totalMinutes,
       actual_seconds: actualSeconds,
       project_id: projectId,
-      due_date: dueDate || null,
+      due_date: dueDate ? `${dueDate}T12:00:00.000Z` : null,
     };
     // If task is running, reset started_at so the new actual_seconds becomes the timer base
     if (task?.status === 'running' && task.started_at) {
