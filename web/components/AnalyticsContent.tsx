@@ -2,21 +2,17 @@
 
 import { TASK_STATUS } from '@shared/constants';
 import { useTasks } from '@shared/hooks/useTasks';
-import { secondsToDisplay } from '@shared/utils';
-import { calculatePerTaskAccuracy } from '@shared/utils/accuracy';
 import { AccuracyTrend } from './AccuracyTrend';
 import { AiInsights } from './AiInsights';
 import { GoalCards } from './GoalCards';
 import { MilestoneCallouts } from './MilestoneCallouts';
 import { PerformanceChart } from './PerformanceChart';
-import { StatsCards } from './StatsCards';
+import { WeeklyDigestCard } from './WeeklyDigestCard';
 
 export default function AnalyticsContent() {
   const { tasks, loading } = useTasks();
 
   const completedTasks = tasks.filter((t) => t.status === TASK_STATUS.COMPLETED);
-  const totalSeconds = completedTasks.reduce((sum, t) => sum + (t.actual_seconds || 0), 0);
-  const accuracy = calculatePerTaskAccuracy(completedTasks);
 
   if (loading && tasks.length === 0) {
     return (
@@ -38,13 +34,11 @@ export default function AnalyticsContent() {
   return (
     <div className="space-y-8">
       <h1 className="pageheader">Insights</h1>
-      <StatsCards
-        completedCount={completedTasks.length}
-        totalTime={secondsToDisplay(totalSeconds)}
-        accuracy={accuracy}
-      />
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <WeeklyDigestCard />
+        <GoalCards />
+      </div>
       <MilestoneCallouts />
-      <GoalCards />
       <AccuracyTrend tasks={completedTasks} />
       <PerformanceChart tasks={completedTasks.slice(0, 5)} />
       <AiInsights />
