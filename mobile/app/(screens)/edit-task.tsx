@@ -115,7 +115,7 @@ export default function EditTaskScreen() {
     });
 
     if (!result.success) {
-      const msg = result.error.errors[0]?.message ?? 'Please fix the form errors.';
+      const msg = result.error.issues[0]?.message ?? 'Please fix the form errors.';
       Alert.alert('Error', msg);
       return;
     }

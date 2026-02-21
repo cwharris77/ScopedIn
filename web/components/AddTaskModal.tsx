@@ -66,7 +66,7 @@ export function AddTaskModal({ isOpen, onClose, onAdd }: AddTaskModalProps) {
       secondsStr,
     });
     if (!result.success) {
-      const first = result.error.errors[0];
+      const first = result.error.issues[0];
       const msg = first?.message ?? 'Please fix the form errors.';
       setSubmitError(msg);
       return;
