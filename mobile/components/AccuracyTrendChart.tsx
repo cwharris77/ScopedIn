@@ -4,7 +4,7 @@ import { calculatePerTaskAccuracy } from '@/utils/accuracy';
 import type { DateRangeOption } from '@shared/utils/dateRange';
 import { type TrendPoint, rollingAccuracyTrend, weeklyAccuracyTrend } from '@shared/utils/trends';
 import { Ionicons } from '@expo/vector-icons';
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { LayoutChangeEvent, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SegmentPicker, type SegmentOption } from './SegmentPicker';
 
@@ -49,18 +49,25 @@ export function AccuracyTrendChart({ tasks: completedTasks }: AccuracyTrendChart
   const overallAccuracy = useMemo(() => calculatePerTaskAccuracy(tasks), [tasks]);
 
   const chartData = rangeLoading && data.length === 0 ? [] : data;
-  const hasData = chartData.length > 0;
+  const lastStableRef = useRef<{ data: TrendPoint[]; overall: number }>({ data: [], overall: 0 });
+  useEffect(() => {
+    if (chartData.length > 0) lastStableRef.current = { data: chartData, overall: overallAccuracy };
+  }, [chartData, overallAccuracy]);
+  const useStale = rangeLoading && chartData.length === 0;
+  const displayData = useStale ? lastStableRef.current.data : chartData;
+  const displayAccuracy = useStale ? lastStableRef.current.overall : overallAccuracy;
+  const hasData = displayData.length > 0;
 
   const maxLabels = 6;
-  const labelStep = Math.max(1, Math.floor(chartData.length / maxLabels));
+  const labelStep = Math.max(1, Math.floor(displayData.length / maxLabels));
 
   const handleChartLayout = (e: LayoutChangeEvent) => {
     setChartWidth(e.nativeEvent.layout.width);
   };
 
   const getX = (i: number) => {
-    if (chartData.length <= 1) return chartWidth / 2;
-    return (i / (chartData.length - 1)) * chartWidth;
+    if (displayData.length <= 1) return chartWidth / 2;
+    return (i / (displayData.length - 1)) * chartWidth;
   };
 
   const getY = (accuracy: number) => {
@@ -120,19 +127,19 @@ export function AccuracyTrendChart({ tasks: completedTasks }: AccuracyTrendChart
           ))}
 
           {/* Average reference line */}
-          <View style={[styles.referenceLine, { top: getY(overallAccuracy) }]} />
+          <View style={[styles.referenceLine, { top: getY(displayAccuracy) }]} />
 
           {/* Average label */}
-          <View style={[styles.referenceLabel, { top: getY(overallAccuracy) - 18 }]}>
-            <Text style={styles.referenceLabelText}>avg {overallAccuracy}%</Text>
+          <View style={[styles.referenceLabel, { top: getY(displayAccuracy) - 18 }]}>
+            <Text style={styles.referenceLabelText}>avg {displayAccuracy}%</Text>
           </View>
 
           {chartWidth > 0 && (
             <>
               {/* Line segments between dots */}
-              {chartData.map((point, i) => {
+              {displayData.map((point, i) => {
                 if (i === 0) return null;
-                const prev = chartData[i - 1];
+                const prev = displayData[i - 1];
                 const x1 = getX(i - 1);
                 const y1 = getY(prev.accuracy);
                 const x2 = getX(i);
@@ -160,7 +167,7 @@ export function AccuracyTrendChart({ tasks: completedTasks }: AccuracyTrendChart
               })}
 
               {/* Data dots */}
-              {chartData.map((point, i) => (
+              {displayData.map((point, i) => (
                 <View
                   key={`dot-${i}`}
                   style={[
@@ -180,8 +187,8 @@ export function AccuracyTrendChart({ tasks: completedTasks }: AccuracyTrendChart
       {/* X-axis labels */}
       {chartWidth > 0 && (
         <View style={[styles.xAxis, { marginLeft: Y_LABEL_WIDTH }]}>
-          {chartData.map((point, i) => {
-            if (i % labelStep !== 0 && i !== chartData.length - 1) return null;
+          {displayData.map((point, i) => {
+            if (i % labelStep !== 0 && i !== displayData.length - 1) return null;
             return (
               <Text
                 key={`x-${i}`}
@@ -206,9 +213,13 @@ export function AccuracyTrendChart({ tasks: completedTasks }: AccuracyTrendChart
         <View style={styles.rangeSpacer} />
         <SegmentPicker options={RANGE_OPTIONS} value={range} onChange={setRange} />
       </View>
-      {rangeLoading && (
-        <Text style={styles.rangeLoadingText}>Loading year data…</Text>
-      )}
+      <View style={styles.rangeLoadingRow}>
+        {rangeLoading ? (
+          <Text style={styles.rangeLoadingText}>Loading year data…</Text>
+        ) : (
+          <Text style={styles.rangeLoadingText}> </Text>
+        )}
+      </View>
     </View>
   );
 }
@@ -352,10 +363,15 @@ const styles = StyleSheet.create({
   rangeSpacer: {
     flex: 1,
   },
+  rangeLoadingRow: {
+    minHeight: 20,
+    marginTop: 4,
+    justifyContent: 'center',
+    alignSelf: 'flex-end',
+  },
   rangeLoadingText: {
     fontSize: 11,
     color: Colors.textMuted,
     textAlign: 'right',
-    marginTop: 4,
   },
 });

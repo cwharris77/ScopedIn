@@ -5,7 +5,7 @@ import { Task } from '@shared/types';
 import { weeklyAccuracyTrend, rollingAccuracyTrend, type TrendPoint } from '@shared/utils/trends';
 import { calculatePerTaskAccuracy } from '@shared/utils/accuracy';
 import type { DateRangeOption } from '@shared/utils/dateRange';
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useRef, useEffect } from 'react';
 import {
   LineChart,
   Line,
@@ -43,7 +43,14 @@ export function AccuracyTrend({ tasks: completedTasks }: Props) {
   }, [tasks, view]);
 
   const chartData = rangeLoading && data.length === 0 ? [] : data;
-  const hasData = chartData.length > 0;
+  const lastStableRef = useRef<{ data: TrendPoint[]; overall: number }>({ data: [], overall: 0 });
+  useEffect(() => {
+    if (chartData.length > 0) lastStableRef.current = { data: chartData, overall: overallAccuracy };
+  }, [chartData, overallAccuracy]);
+  const useStale = rangeLoading && chartData.length === 0;
+  const displayData = useStale ? lastStableRef.current.data : chartData;
+  const displayAccuracy = useStale ? lastStableRef.current.overall : overallAccuracy;
+  const hasData = displayData.length > 0;
 
   return (
     <div className="rounded-xl bg-background-secondary p-6">
@@ -73,7 +80,7 @@ export function AccuracyTrend({ tasks: completedTasks }: Props) {
         </div>
       ) : (
       <ResponsiveContainer width="100%" height={250}>
-        <LineChart data={chartData}>
+        <LineChart data={displayData} margin={{ top: 5, right: 10, left: 0, bottom: 0 }}>
           <XAxis dataKey="label" tick={{ fill: '#9ca3af', fontSize: 12 }} />
           <YAxis
             domain={[0, 100]}
@@ -97,11 +104,11 @@ export function AccuracyTrend({ tasks: completedTasks }: Props) {
             }}
           />
           <ReferenceLine
-            y={overallAccuracy}
+            y={displayAccuracy}
             stroke="#6b7280"
             strokeDasharray="6 4"
             label={{
-              value: `Avg ${overallAccuracy}%`,
+              value: `Avg ${displayAccuracy}%`,
               fill: '#6b7280',
               fontSize: 11,
               position: 'right',
@@ -119,17 +126,17 @@ export function AccuracyTrend({ tasks: completedTasks }: Props) {
       </ResponsiveContainer>
       )}
 
-      <div className="mt-4 flex justify-end">
+      <div className="mt-4 flex items-center justify-between gap-2">
+        <span className="text-text-muted shrink-0 text-xs">
+          {rangeLoading ? 'Loading year data…' : ''}
+        </span>
         <SegmentPicker
           options={RANGE_OPTIONS}
           value={range}
           onChange={setRange}
-          className="w-auto min-w-[140px]"
+          className="w-auto min-w-[140px] shrink-0"
         />
       </div>
-      {rangeLoading && (
-        <p className="text-text-muted mt-2 text-right text-xs">Loading year data…</p>
-      )}
     </div>
   );
 }
