@@ -1,8 +1,10 @@
 'use client';
 
+import { useCompletedTasksInRange } from '@/hooks/useCompletedTasksInRange';
 import { Task } from '@shared/types';
 import { weeklyAccuracyTrend, rollingAccuracyTrend, type TrendPoint } from '@shared/utils/trends';
 import { calculatePerTaskAccuracy } from '@shared/utils/accuracy';
+import type { DateRangeOption } from '@shared/utils/dateRange';
 import { useState, useMemo } from 'react';
 import {
   LineChart,
@@ -13,6 +15,7 @@ import {
   ResponsiveContainer,
   ReferenceLine,
 } from 'recharts';
+import { SegmentPicker, type SegmentOption } from './SegmentPicker';
 
 type Props = {
   tasks: Task[];
@@ -20,8 +23,17 @@ type Props = {
 
 type View = 'weekly' | 'rolling';
 
-export function AccuracyTrend({ tasks }: Props) {
+const RANGE_OPTIONS: SegmentOption<DateRangeOption>[] = [
+  { value: 'week', label: 'Week' },
+  { value: 'month', label: 'Month' },
+  { value: 'year', label: 'Year' },
+];
+
+export function AccuracyTrend({ tasks: completedTasks }: Props) {
   const [view, setView] = useState<View>('weekly');
+  const [range, setRange] = useState<DateRangeOption>('month');
+
+  const { tasks, loading: rangeLoading } = useCompletedTasksInRange(completedTasks, range);
 
   const overallAccuracy = useMemo(() => calculatePerTaskAccuracy(tasks), [tasks]);
 
@@ -30,7 +42,8 @@ export function AccuracyTrend({ tasks }: Props) {
     return rollingAccuracyTrend(tasks, 10);
   }, [tasks, view]);
 
-  if (data.length < 2) return null;
+  const chartData = rangeLoading && data.length === 0 ? [] : data;
+  const hasData = chartData.length > 0;
 
   return (
     <div className="rounded-xl bg-background-secondary p-6">
@@ -54,8 +67,13 @@ export function AccuracyTrend({ tasks }: Props) {
         </div>
       </div>
 
+      {!rangeLoading && !hasData ? (
+        <div className="flex h-[250px] items-center justify-center text-text-muted text-sm">
+          No data available for this time range
+        </div>
+      ) : (
       <ResponsiveContainer width="100%" height={250}>
-        <LineChart data={data}>
+        <LineChart data={chartData}>
           <XAxis dataKey="label" tick={{ fill: '#9ca3af', fontSize: 12 }} />
           <YAxis
             domain={[0, 100]}
@@ -99,6 +117,19 @@ export function AccuracyTrend({ tasks }: Props) {
           />
         </LineChart>
       </ResponsiveContainer>
+      )}
+
+      <div className="mt-4 flex justify-end">
+        <SegmentPicker
+          options={RANGE_OPTIONS}
+          value={range}
+          onChange={setRange}
+          className="w-auto min-w-[140px]"
+        />
+      </div>
+      {rangeLoading && (
+        <p className="text-text-muted mt-2 text-right text-xs">Loading year data…</p>
+      )}
     </div>
   );
 }
