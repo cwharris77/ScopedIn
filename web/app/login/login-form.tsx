@@ -89,7 +89,9 @@ export default function LoginForm() {
 
         <p className="mt-6 text-center text-text-muted text-sm">
           Don&apos;t have an account?{' '}
-          <Link href="/signup" className="text-primary hover:text-primary-light transition">
+          <Link
+            href="/signup"
+            className="text-primary hover:text-primary-light underline underline-offset-2 transition">
             Sign Up
           </Link>
         </p>

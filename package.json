@@ -36,7 +36,8 @@
     "test:mobile:watch": "jest --watch",
     "test:all": "npm test",
     "test:e2e": "npx playwright test --config web/playwright.config.ts",
-    "lighthouse": "lhci autorun"
+    "lighthouse": "lhci autorun",
+    "lighthouse:open": "node scripts/open-lighthouse-report.js"
   },
   "overrides": {
     "react": "19.1.0",
