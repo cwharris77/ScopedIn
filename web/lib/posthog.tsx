@@ -2,19 +2,38 @@
 
 import posthog from 'posthog-js';
 import { PostHogProvider as PHProvider, usePostHog } from 'posthog-js/react';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
 
 const POSTHOG_KEY = process.env.NEXT_PUBLIC_POSTHOG_KEY;
 const POSTHOG_HOST = process.env.NEXT_PUBLIC_POSTHOG_HOST || 'https://us.i.posthog.com';
 
-if (typeof window !== 'undefined' && POSTHOG_KEY) {
-  posthog.init(POSTHOG_KEY, {
-    api_host: POSTHOG_HOST,
-    person_profiles: 'identified_only',
-    capture_pageview: false, // We capture manually below
-    capture_pageleave: true,
-  });
+function usePostHogInit() {
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    if (!POSTHOG_KEY || typeof window === 'undefined') {
+      setReady(true);
+      return;
+    }
+    const init = () => {
+      posthog.init(POSTHOG_KEY!, {
+        api_host: POSTHOG_HOST,
+        person_profiles: 'identified_only',
+        capture_pageview: false,
+        capture_pageleave: true,
+      });
+      setReady(true);
+    };
+    if ('requestIdleCallback' in window) {
+      (window as Window & { requestIdleCallback: (cb: () => void, opts?: { timeout: number }) => void })
+        .requestIdleCallback(init, { timeout: 2000 });
+    } else {
+      setTimeout(init, 0);
+    }
+  }, []);
+
+  return ready;
 }
 
 function PostHogPageView() {
@@ -36,7 +55,13 @@ function PostHogPageView() {
 }
 
 export function PostHogProvider({ children }: { children: React.ReactNode }) {
+  const ready = usePostHogInit();
+
   if (!POSTHOG_KEY) {
+    return <>{children}</>;
+  }
+
+  if (!ready) {
     return <>{children}</>;
   }
 
