@@ -1,6 +1,7 @@
 import { LoggerIntegration } from '@/components/LoggerIntegration';
 import { AuthProvider } from '@/contexts/AuthContext';
 import { PostHogProvider } from '@/lib/posthog';
+import { SpeedInsights } from '@vercel/speed-insights/next';
 import type { Metadata } from 'next';
 import { Geist, Geist_Mono } from 'next/font/google';
 import { Suspense } from 'react';
@@ -35,6 +36,7 @@ export default function RootLayout({
             <AuthProvider>{children}</AuthProvider>
           </PostHogProvider>
         </Suspense>
+        <SpeedInsights />
       </body>
     </html>
   );
