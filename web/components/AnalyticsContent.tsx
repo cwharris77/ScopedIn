@@ -2,13 +2,32 @@
 
 import { TASK_STATUS } from '@shared/constants';
 import { useTasks } from '@shared/hooks/useTasks';
-import { AccuracyTrend } from './AccuracyTrend';
+import dynamic from 'next/dynamic';
 import { AiInsights } from './AiInsights';
 import { CollapsibleAllTimeStats } from './CollapsibleAllTimeStats';
 import { GoalCards } from './GoalCards';
 import { MilestoneCallouts } from './MilestoneCallouts';
-import { PerformanceChart } from './PerformanceChart';
 import { WeeklyDigestCard } from './WeeklyDigestCard';
+
+const AccuracyTrend = dynamic(
+  () => import('./AccuracyTrend').then((m) => ({ default: m.AccuracyTrend })),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="analytics-chart-item h-64 animate-pulse rounded-xl bg-background-secondary" />
+    ),
+  }
+);
+
+const PerformanceChart = dynamic(
+  () => import('./PerformanceChart').then((m) => ({ default: m.PerformanceChart })),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="analytics-chart-item h-64 animate-pulse rounded-xl bg-background-secondary" />
+    ),
+  }
+);
 
 export default function AnalyticsContent() {
   const { tasks, loading } = useTasks();

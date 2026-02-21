@@ -54,7 +54,7 @@ export function TaskCard({
       : task.actual_seconds || 0;
 
   return (
-    <div className="bg-background-secondary hover:bg-background-tertiary group relative flex items-center gap-6 overflow-hidden rounded-xl p-5 transition">
+    <div className="task-card-item bg-background-secondary hover:bg-background-tertiary group relative flex items-center gap-6 overflow-hidden rounded-xl p-5 transition">
       {/* Project color indicator */}
       {project && (
         <div
