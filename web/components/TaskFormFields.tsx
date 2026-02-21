@@ -16,12 +16,16 @@ interface TaskFormFieldsProps {
   onHoursChange: (hours: string) => void;
   minutesStr: string;
   onMinutesChange: (minutes: string) => void;
+  secondsStr?: string;
+  onSecondsChange?: (v: string) => void;
   /** Elapsed time (edit only) - set showElapsedTime true to display */
   showElapsedTime?: boolean;
   actualHoursStr?: string;
   actualMinutesStr?: string;
+  actualSecondsStr?: string;
   onActualHoursChange?: (v: string) => void;
   onActualMinutesChange?: (v: string) => void;
+  onActualSecondsChange?: (v: string) => void;
 }
 
 const priorityColors: Record<TaskPriorityName, string> = {
@@ -41,11 +45,15 @@ export function TaskFormFields({
   onHoursChange,
   minutesStr,
   onMinutesChange,
+  secondsStr = '0',
+  onSecondsChange = () => {},
   showElapsedTime = false,
   actualHoursStr = '0',
   actualMinutesStr = '0',
+  actualSecondsStr = '0',
   onActualHoursChange = () => {},
   onActualMinutesChange = () => {},
+  onActualSecondsChange = () => {},
 }: TaskFormFieldsProps) {
   const hoursRef = useRef<HTMLInputElement>(null);
   const minutesRef = useRef<HTMLInputElement>(null);
@@ -149,6 +157,23 @@ export function TaskFormFields({
               className="w-25 bg-transparent text-center text-3xl font-bold text-white outline-none"
             />
           </div>
+          <div
+            onClick={() => document.querySelector<HTMLInputElement>('[data-est-seconds]')?.focus()}
+            className="border-border flex flex-1 cursor-text flex-col items-center rounded-xl border bg-background px-3 py-2">
+            <span className="text-text-muted text-xs uppercase tracking-wide">Seconds</span>
+            <input
+              data-est-seconds
+              type="text"
+              inputMode="numeric"
+              value={secondsStr}
+              onChange={(e) => {
+                const v = e.target.value.replace(/\D/g, '');
+                if (v === '' || parseInt(v) <= 59) onSecondsChange(v);
+              }}
+              onBlur={() => onSecondsChange(String(parseInt(secondsStr) || 0))}
+              className="w-25 bg-transparent text-center text-3xl font-bold text-white outline-none"
+            />
+          </div>
         </div>
       </div>
 
@@ -179,6 +204,20 @@ export function TaskFormFields({
                   if (v === '' || parseInt(v) <= 59) onActualMinutesChange(v);
                 }}
                 onBlur={() => onActualMinutesChange(String(parseInt(actualMinutesStr) || 0))}
+                className="w-25 bg-transparent text-center text-3xl font-bold text-white outline-none"
+              />
+            </div>
+            <div className="border-border flex flex-1 flex-col items-center rounded-xl border bg-background px-3 py-2">
+              <span className="text-text-muted text-xs uppercase tracking-wide">Seconds</span>
+              <input
+                type="text"
+                inputMode="numeric"
+                value={actualSecondsStr}
+                onChange={(e) => {
+                  const v = e.target.value.replace(/\D/g, '');
+                  if (v === '' || parseInt(v) <= 59) onActualSecondsChange(v);
+                }}
+                onBlur={() => onActualSecondsChange(String(parseInt(actualSecondsStr) || 0))}
                 className="w-25 bg-transparent text-center text-3xl font-bold text-white outline-none"
               />
             </div>

@@ -25,18 +25,45 @@ export function getElapsedSeconds(task: TaskElapsedInput): number {
 }
 
 /**
- * Convert seconds to hours and minutes
+ * Convert seconds to hours, minutes, and seconds
  */
-export function secondsToHoursMins(seconds: number): { hours: number; minutes: number } {
-  const totalMins = Math.floor(seconds / 60);
-  return { hours: Math.floor(totalMins / 60), minutes: totalMins % 60 };
+export function secondsToHoursMinsSecs(seconds: number): {
+  hours: number;
+  minutes: number;
+  seconds: number;
+} {
+  const totalSec = Math.max(0, Math.floor(seconds));
+  const hours = Math.floor(totalSec / 3600);
+  const minutes = Math.floor((totalSec % 3600) / 60);
+  const secs = totalSec % 60;
+  return { hours, minutes, seconds: secs };
 }
 
 /**
- * Convert hours and minutes to seconds
+ * Convert seconds to hours and minutes (seconds truncated)
+ * @deprecated Use secondsToHoursMinsSecs for full precision
+ */
+export function secondsToHoursMins(seconds: number): { hours: number; minutes: number } {
+  const { hours, minutes } = secondsToHoursMinsSecs(seconds);
+  return { hours, minutes };
+}
+
+/**
+ * Convert hours, minutes, and seconds to total seconds
+ */
+export function hoursMinsSecondsToSeconds(
+  hours: number,
+  minutes: number,
+  seconds: number
+): number {
+  return hours * 3600 + minutes * 60 + (seconds || 0);
+}
+
+/**
+ * Convert hours and minutes to seconds (seconds assumed 0)
  */
 export function hoursMinsToSeconds(hours: number, minutes: number): number {
-  return (hours * 60 + minutes) * 60;
+  return hoursMinsSecondsToSeconds(hours, minutes, 0);
 }
 
 /**
@@ -71,18 +98,22 @@ export const msToDisplay = (ms: number): string => {
 };
 
 /**
- * Format seconds to display format - only shows hours/minutes when needed
+ * Format seconds to display format - only shows hours/minutes when needed.
+ * Input is truncated to integer to avoid floating-point display quirks.
  */
 export const secondsToDisplay = (totalSeconds: number): string => {
-  const hours = Math.floor(totalSeconds / 3600);
-  const minutes = Math.floor((totalSeconds % 3600) / 60);
-  const seconds = totalSeconds % 60;
+  const sec = Math.max(0, Math.floor(totalSeconds));
+  const hours = Math.floor(sec / 3600);
+  const minutes = Math.floor((sec % 3600) / 60);
+  const seconds = sec % 60;
 
   if (hours > 0) {
-    return `${hours}h ${minutes}m ${seconds}s`;
+    const m = minutes > 0 ? `${minutes}m ` : '';
+    const s = seconds > 0 ? `${seconds}s` : '';
+    return `${hours}h ${m}${s}`.trim();
   }
   if (minutes > 0) {
-    return `${minutes}m ${seconds}s`;
+    return seconds > 0 ? `${minutes}m ${seconds}s` : `${minutes}m`;
   }
   return `${seconds}s`;
 };

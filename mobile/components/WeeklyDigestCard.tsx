@@ -5,7 +5,7 @@
 import { Colors } from '@/constants/colors';
 import { TASK_STATUS } from '@/constants/tasks';
 import { useTasks } from '@/contexts/TasksContext';
-import { secondsToDisplay } from '@/utils/time';
+import { secondsToDisplay } from '@shared/utils/time';
 import { getWeeklyDigestStats } from '@shared/utils/weeklyDigest';
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';

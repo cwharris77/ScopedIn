@@ -1,4 +1,5 @@
 import { Task } from '@/lib/supabase';
+import { getElapsedSeconds, msToDisplay } from '@shared/utils/time';
 import { useEffect, useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 
@@ -8,12 +9,12 @@ type TimerProps = {
 };
 
 export function Timer({ task, onUpdate }: TimerProps) {
-  const [now, setNow] = useState(Date.now());
+  const [, setTick] = useState(0);
   const isRunning = !!task.started_at;
 
   useEffect(() => {
     if (!isRunning) return;
-    const interval = setInterval(() => setNow(Date.now()), 1000);
+    const interval = setInterval(() => setTick((t) => t + 1), 1000);
     return () => clearInterval(interval);
   }, [isRunning]);
 
@@ -27,19 +28,7 @@ export function Timer({ task, onUpdate }: TimerProps) {
     }
   };
 
-  const getElapsedSeconds = () => {
-    const base = task.actual_seconds || 0;
-    if (!isRunning) return base;
-    const start = new Date(task.started_at!).getTime();
-    return base + Math.floor((now - start) / 1000);
-  };
-
-  const formatTime = (totalSeconds: number) => {
-    const hours = Math.floor(totalSeconds / 3600);
-    const minutes = Math.floor((totalSeconds % 3600) / 60);
-    const seconds = totalSeconds % 60;
-    return [hours, minutes, seconds].map((v) => v.toString().padStart(2, '0')).join(':');
-  };
+  const elapsedSeconds = getElapsedSeconds(task);
 
   return (
     <View className="flex-row items-center justify-between gap-3 py-2">
@@ -68,7 +57,7 @@ export function Timer({ task, onUpdate }: TimerProps) {
       <View className="flex-1 items-end gap-1">
         <Text className="text-xs font-bold text-gray-400">ELAPSED</Text>
         <Text className="font-mono text-2xl font-bold text-white">
-          {formatTime(getElapsedSeconds())}
+          {msToDisplay(elapsedSeconds * 1000)}
         </Text>
       </View>
     </View>

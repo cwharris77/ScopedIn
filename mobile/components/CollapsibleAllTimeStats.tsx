@@ -6,7 +6,7 @@ import { Colors } from '@/constants/colors';
 import { TASK_STATUS } from '@/constants/tasks';
 import { useTasks } from '@/contexts/TasksContext';
 import { calculatePerTaskAccuracy } from '@/utils/accuracy';
-import { secondsToDisplay } from '@/utils/time';
+import { secondsToDisplay } from '@shared/utils/time';
 import { Ionicons } from '@expo/vector-icons';
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
@@ -19,7 +19,16 @@ export function CollapsibleAllTimeStats() {
 
   const completedTasks = tasks.filter((t) => t.status === TASK_STATUS.COMPLETED);
   const completedCount = completedTasks.length;
-  const totalSeconds = completedTasks.reduce((sum, t) => sum + (t.actual_seconds ?? 0), 0);
+  const totalSeconds = Math.floor(
+    completedTasks.reduce(
+      (sum, t) => {
+        const actual = Number(t.actual_seconds) || 0;
+        const estimated = (Number(t.estimated_minutes) || 0) * 60;
+        return sum + (actual > 0 ? actual : estimated);
+      },
+      0
+    )
+  );
   const accuracy = calculatePerTaskAccuracy(completedTasks);
 
   if (completedCount === 0) return null;

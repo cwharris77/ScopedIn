@@ -2,7 +2,11 @@
 
 import { createClient } from '@/lib/supabase/client';
 import { Project, Tag, Task } from '@shared/types';
-import { getElapsedSeconds, hoursMinsToSeconds, secondsToHoursMins } from '@shared/utils/time';
+import {
+  getElapsedSeconds,
+  hoursMinsSecondsToSeconds,
+  secondsToHoursMinsSecs,
+} from '@shared/utils/time';
 import { ArrowLeft, ChevronDown } from 'lucide-react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
@@ -24,8 +28,10 @@ export default function EditTaskContent() {
   const [priority, setPriority] = useState<number>(1);
   const [hoursStr, setHoursStr] = useState('0');
   const [minutesStr, setMinutesStr] = useState('30');
+  const [secondsStr, setSecondsStr] = useState('0');
   const [actualHoursStr, setActualHoursStr] = useState('0');
   const [actualMinutesStr, setActualMinutesStr] = useState('0');
+  const [actualSecondsStr, setActualSecondsStr] = useState('0');
   const [projectId, setProjectId] = useState<string | null>(null);
   const [projects, setProjects] = useState<Project[]>([]);
   const [projectDropdownOpen, setProjectDropdownOpen] = useState(false);
@@ -41,10 +47,12 @@ export default function EditTaskContent() {
       setPriority(data.priority);
       setHoursStr(String(Math.floor(data.estimated_minutes / 60)));
       setMinutesStr(String(data.estimated_minutes % 60));
+      setSecondsStr('0'); // estimated stored as minutes, no seconds granularity on load
       const elapsed = getElapsedSeconds(data);
-      const { hours: ah, minutes: am } = secondsToHoursMins(elapsed);
+      const { hours: ah, minutes: am, seconds: as } = secondsToHoursMinsSecs(elapsed);
       setActualHoursStr(String(ah));
       setActualMinutesStr(String(am));
+      setActualSecondsStr(String(as));
       setProjectId(data.project_id || null);
 
       // Fetch tags and projects
@@ -78,10 +86,14 @@ export default function EditTaskContent() {
   const handleSave = async () => {
     if (!task) return;
     setSaving(true);
-    const estimated_minutes = (parseInt(hoursStr) || 0) * 60 + (parseInt(minutesStr) || 0);
-    const actualSeconds = hoursMinsToSeconds(
+    const estimated_minutes =
+      (parseInt(hoursStr) || 0) * 60 +
+      (parseInt(minutesStr) || 0) +
+      Math.round((parseInt(secondsStr) || 0) / 60);
+    const actualSeconds = hoursMinsSecondsToSeconds(
       parseInt(actualHoursStr) || 0,
-      parseInt(actualMinutesStr) || 0
+      parseInt(actualMinutesStr) || 0,
+      parseInt(actualSecondsStr) || 0
     );
 
     const updates: Record<string, unknown> = {
@@ -234,11 +246,15 @@ export default function EditTaskContent() {
           onHoursChange={setHoursStr}
           minutesStr={minutesStr}
           onMinutesChange={setMinutesStr}
+          secondsStr={secondsStr}
+          onSecondsChange={setSecondsStr}
           showElapsedTime
           actualHoursStr={actualHoursStr}
           actualMinutesStr={actualMinutesStr}
+          actualSecondsStr={actualSecondsStr}
           onActualHoursChange={setActualHoursStr}
           onActualMinutesChange={setActualMinutesStr}
+          onActualSecondsChange={setActualSecondsStr}
         />
 
         {/* Actions */}
