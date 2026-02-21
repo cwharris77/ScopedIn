@@ -4,6 +4,7 @@ import { TASK_STATUS } from '@shared/constants';
 import { useTasks } from '@shared/hooks/useTasks';
 import { AccuracyTrend } from './AccuracyTrend';
 import { AiInsights } from './AiInsights';
+import { CollapsibleAllTimeStats } from './CollapsibleAllTimeStats';
 import { GoalCards } from './GoalCards';
 import { MilestoneCallouts } from './MilestoneCallouts';
 import { PerformanceChart } from './PerformanceChart';
@@ -42,6 +43,7 @@ export default function AnalyticsContent() {
       <AccuracyTrend tasks={completedTasks} />
       <PerformanceChart tasks={completedTasks.slice(0, 5)} />
       <AiInsights />
+      <CollapsibleAllTimeStats />
     </div>
   );
 }
