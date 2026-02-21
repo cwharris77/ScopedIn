@@ -134,13 +134,11 @@ export default function AnalyticsScreen() {
           <Text style={styles.headerTitle}>Insights</Text>
         </View>
 
-        <View style={styles.twoColumnRow}>
-          <View style={styles.twoColumnLeft}>
-            <WeeklyDigestCard />
-          </View>
-          <View style={styles.twoColumnRight}>
-            <GoalCards />
-          </View>
+        <View style={styles.sectionRow}>
+          <WeeklyDigestCard />
+        </View>
+        <View style={styles.sectionRow}>
+          <GoalCards />
         </View>
 
         <MilestoneCallouts />
@@ -305,19 +303,9 @@ const styles = StyleSheet.create({
   scrollContent: {
     paddingBottom: PAGE_BOTTOM_PADDING,
   },
-  twoColumnRow: {
-    flexDirection: 'row',
-    paddingHorizontal: 12,
-    gap: 8,
-    marginBottom: 16,
-  },
-  twoColumnLeft: {
-    flex: 1,
-    minWidth: 0,
-  },
-  twoColumnRight: {
-    flex: 1,
-    minWidth: 0,
+  sectionRow: {
+    paddingHorizontal: 16,
+    marginBottom: 12,
   },
   header: {
     flexDirection: 'row',
