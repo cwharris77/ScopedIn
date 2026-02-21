@@ -12,8 +12,8 @@ alwaysApply: true
 3. Implement ticket (subagent-driven); **first commit message becomes the PR title** — make it descriptive (e.g. `feat: add due dates to tasks`)
 4. Run `npm test` and ticket-specific tests — must pass
 5. Create PR with title = first commit, fill description (summary, major updates, checks checklist)
-6. Wait for PR checks to pass
-7. Merge PR
+6. Wait for PR checks to pass — `gh pr checks` to see status
+7. Merge PR — **always squash and merge**: `gh pr merge --squash --delete-branch`
 8. Go to step 1 for next ticket
 
 ## Subagent-Driven Development
@@ -24,6 +24,12 @@ When implementing features from plans, use **subagent-driven development**:
 - Two-stage review after each task: spec compliance, then code quality
 - Mark tasks complete in TodoWrite
 - Use finishing-a-development-branch when done
+
+## Merge
+
+- **Always squash and merge** — never merge commit or rebase merge
+- Wait for CI checks to pass before merging: `gh pr checks`
+- Merge from CLI: `gh pr merge --squash --delete-branch` (omit number when on the PR branch)
 
 ## One Ticket per PR
 
