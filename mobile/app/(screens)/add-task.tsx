@@ -39,6 +39,7 @@ export default function AddTaskScreen() {
   const [expectedMins, setExpectedMins] = useState('30');
   const [expectedSecs, setExpectedSecs] = useState('0');
   const [projectId, setProjectId] = useState<string | null>(null);
+  const [dueDate, setDueDate] = useState<string>('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleClose = () => {
@@ -73,6 +74,7 @@ export default function AddTaskScreen() {
       estimated_minutes: totalMinutes,
       status: TASK_STATUS.PENDING,
       project_id: projectId,
+      due_date: dueDate || null,
     });
 
     if (error) {
@@ -152,6 +154,18 @@ export default function AddTaskScreen() {
           <View style={styles.inputGroup}>
             <Text style={styles.label}>PRIORITY</Text>
             <PriorityPicker value={priority} onChange={setPriority} />
+          </View>
+
+          {/* Due Date */}
+          <View style={styles.inputGroup}>
+            <Text style={styles.label}>DUE DATE (OPTIONAL)</Text>
+            <TextInput
+              value={dueDate}
+              onChangeText={setDueDate}
+              placeholder="YYYY-MM-DD"
+              placeholderTextColor={Colors.textMuted}
+              style={styles.textInput}
+            />
           </View>
 
           {/* Duration Input */}
