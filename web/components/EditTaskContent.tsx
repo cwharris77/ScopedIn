@@ -255,9 +255,7 @@ export default function EditTaskContent() {
           )}
         </div>
 
-        {submitError && (
-          <p className="text-danger text-sm">{submitError}</p>
-        )}
+        {submitError && <p className="text-danger text-sm">{submitError}</p>}
         <TaskFormFields
           tags={allTags}
           selectedTagIds={selectedTagIds}

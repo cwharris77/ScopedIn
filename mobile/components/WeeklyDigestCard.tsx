@@ -23,7 +23,9 @@ export function WeeklyDigestCard() {
           <Ionicons name="calendar-outline" size={20} color={Colors.primary} />
           <Text style={styles.title}>Your Week</Text>
         </View>
-        <Text style={styles.emptyText}>No tasks completed this week. Finish a few to see your digest.</Text>
+        <Text style={styles.emptyText}>
+          No tasks completed this week. Finish a few to see your digest.
+        </Text>
       </View>
     );
   }

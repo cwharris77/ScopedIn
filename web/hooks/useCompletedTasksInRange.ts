@@ -25,11 +25,7 @@ export function useCompletedTasksInRange(
 
     setLoading(true);
     try {
-      const tasks = await fetchCompletedTasksInRange<Task>(
-        supabase,
-        session.user.id,
-        'year'
-      );
+      const tasks = await fetchCompletedTasksInRange<Task>(supabase, session.user.id, 'year');
       setFetchedTasks(tasks);
     } catch (err) {
       console.error('Failed to fetch tasks for year range:', err);

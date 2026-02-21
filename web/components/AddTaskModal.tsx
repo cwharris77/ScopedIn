@@ -26,22 +26,11 @@ export function AddTaskModal({ isOpen, onClose, onAdd }: AddTaskModalProps) {
   const [selectedTagIds, setSelectedTagIds] = useState<Set<string>>(new Set());
   const [projectId, setProjectId] = useState<string | null>(null);
   const [projectDropdownOpen, setProjectDropdownOpen] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const nameRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (!isOpen) return;
-
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- reset form state when modal opens
-    setName('');
-    setDescription('');
-    setPriority(TaskPriority.low);
-    setHoursStr('0');
-    setMinutesStr('30');
-    setSecondsStr('0');
-    setSelectedTagIds(new Set());
-    setProjectId(null);
-    setTimeout(() => nameRef.current?.focus(), 100);
-
+    const timer = setTimeout(() => nameRef.current?.focus(), 100);
     const fetchData = async () => {
       const supabase = createClient();
       const {
@@ -61,11 +50,10 @@ export function AddTaskModal({ isOpen, onClose, onAdd }: AddTaskModalProps) {
       setProjects(projectsRes.data || []);
     };
     void fetchData();
-  }, [isOpen]);
+    return () => clearTimeout(timer);
+  }, []);
 
   if (!isOpen) return null;
-
-  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -129,9 +117,7 @@ export function AddTaskModal({ isOpen, onClose, onAdd }: AddTaskModalProps) {
         <form onSubmit={handleSubmit} className="space-y-5">
           {/* Title */}
           <div>
-            <label className="text-text-secondary mb-1.5 block text-sm font-medium">
-              Title
-            </label>
+            <label className="text-text-secondary mb-1.5 block text-sm font-medium">Title</label>
             <input
               ref={nameRef}
               type="text"
@@ -216,9 +202,7 @@ export function AddTaskModal({ isOpen, onClose, onAdd }: AddTaskModalProps) {
             )}
           </div>
 
-          {submitError && (
-            <p className="text-danger text-sm">{submitError}</p>
-          )}
+          {submitError && <p className="text-danger text-sm">{submitError}</p>}
           <TaskFormFields
             tags={tags}
             selectedTagIds={selectedTagIds}
