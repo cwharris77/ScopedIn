@@ -36,5 +36,6 @@ coverage/
 playwright-report/
 test-results/
 
-# reports
+# lighthouse reports
 reports/
+.lighthouseci
