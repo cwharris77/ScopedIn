@@ -1,11 +1,9 @@
 # Configuration for local Supabase CLI (migrations, seeding, functions, storage, etc.)
 
 # --- Database seed configuration ---
+# Seeds run for: local (supabase start/db reset) and preview branches (from PRs).
 [db.seed]
-# Enable seed execution during `supabase start` and `supabase db reset`
 enabled = true
-
-# List of seed SQL files.
 sql_paths = [
   "./seeds/tasks_seed.sql"
 ]
