@@ -10,7 +10,8 @@ import {
 } from '@shared/utils/trends';
 import { Ionicons } from '@expo/vector-icons';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, LayoutChangeEvent, Pressable, StyleSheet, Text, View } from 'react-native';
+import { LayoutChangeEvent, Pressable, StyleSheet, Text, View } from 'react-native';
+import Popover from 'react-native-popover-view';
 import { SegmentPicker, type SegmentOption } from './SegmentPicker';
 
 interface TaskWithDates {
@@ -94,13 +95,25 @@ export function AccuracyTrendChart({ tasks: completedTasks }: AccuracyTrendChart
           <Ionicons name="trending-up" size={20} color={Colors.primary} />
           <Text style={styles.title}>Accuracy Trend</Text>
         </View>
-        <Pressable
-          onPress={() => Alert.alert('How this chart works', RANGE_TOOLTIPS[range])}
-          style={styles.infoButton}
-          accessibilityLabel={RANGE_TOOLTIPS[range]}>
-          <Ionicons name="information-circle-outline" size={20} color={Colors.textMuted} />
-        </Pressable>
+        <Popover
+          from={
+            <Pressable style={styles.infoButton} accessibilityLabel="How this chart works">
+              <Ionicons name="information-circle-outline" size={20} color={Colors.textMuted} />
+            </Pressable>
+          }
+          popoverStyle={styles.popover}
+          backgroundStyle={styles.popoverBackdrop}>
+          <Text style={styles.popoverText}>{RANGE_TOOLTIPS[range]}</Text>
+        </Popover>
       </View>
+
+      {/* Range selector - full-width at top for easy mobile tap */}
+      <View style={styles.rangeRowTop}>
+        <SegmentPicker options={RANGE_OPTIONS} value={range} onChange={setRange} />
+      </View>
+      {rangeLoading ? (
+        <Text style={styles.rangeLoadingText}>Loading…</Text>
+      ) : null}
 
       {/* Chart or empty state */}
       {!rangeLoading && !hasData ? (
@@ -108,7 +121,7 @@ export function AccuracyTrendChart({ tasks: completedTasks }: AccuracyTrendChart
           <Text style={styles.emptyStateText}>No data available for this time range</Text>
         </View>
       ) : (
-      <>
+      <View style={styles.chartWrapper}>
       <View style={styles.chartContainer}>
         {/* Y-axis labels */}
         <View style={styles.yAxis}>
@@ -205,27 +218,16 @@ export function AccuracyTrendChart({ tasks: completedTasks }: AccuracyTrendChart
           })}
         </View>
       )}
-      </>
+      </View>
       )}
-
-      {/* Range selector - bottom right */}
-      <View style={styles.rangeRow}>
-        <View style={styles.rangeSpacer} />
-        <SegmentPicker options={RANGE_OPTIONS} value={range} onChange={setRange} />
-      </View>
-      <View style={styles.rangeLoadingRow}>
-        {rangeLoading ? (
-          <Text style={styles.rangeLoadingText}>Loading year data…</Text>
-        ) : (
-          <Text style={styles.rangeLoadingText}> </Text>
-        )}
-      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   card: {
+    flexDirection: 'column',
+    gap: 20,
     backgroundColor: Colors.backgroundCard,
     marginHorizontal: 16,
     borderRadius: 24,
@@ -238,7 +240,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 16,
   },
   titleRow: {
     flexDirection: 'row',
@@ -253,6 +254,25 @@ const styles = StyleSheet.create({
   infoButton: {
     padding: 4,
     marginRight: -4,
+  },
+  popover: {
+    backgroundColor: Colors.backgroundCard,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    padding: 12,
+    maxWidth: 280,
+  },
+  popoverBackdrop: {
+    backgroundColor: 'transparent',
+  },
+  popoverText: {
+    fontSize: 14,
+    lineHeight: 20,
+    color: Colors.textSecondary,
+  },
+  chartWrapper: {
+    flexDirection: 'column',
   },
   emptyState: {
     height: CHART_HEIGHT,
@@ -335,23 +355,9 @@ const styles = StyleSheet.create({
     width: 40,
     textAlign: 'center',
   },
-  rangeRow: {
-    flexDirection: 'row',
-    justifyContent: 'flex-end',
-    marginTop: 16,
-  },
-  rangeSpacer: {
-    flex: 1,
-  },
-  rangeLoadingRow: {
-    minHeight: 20,
-    marginTop: 4,
-    justifyContent: 'center',
-    alignSelf: 'flex-end',
-  },
+  rangeRowTop: {},
   rangeLoadingText: {
     fontSize: 11,
     color: Colors.textMuted,
-    textAlign: 'right',
   },
 });
