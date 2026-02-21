@@ -1,4 +1,5 @@
 import { AccuracyTrendChart } from '@/components/AccuracyTrendChart';
+import { CollapsibleAllTimeStats } from '@/components/CollapsibleAllTimeStats';
 import { GoalCards } from '@/components/GoalCards';
 import { MilestoneCallouts } from '@/components/MilestoneCallouts';
 import { WeeklyDigestCard } from '@/components/WeeklyDigestCard';
@@ -283,6 +284,8 @@ export default function AnalyticsScreen() {
             )}
           </View>
         ) : null}
+
+        <CollapsibleAllTimeStats />
       </ScrollView>
     </SafeAreaView>
   );
