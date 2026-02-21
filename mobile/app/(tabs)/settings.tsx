@@ -197,7 +197,12 @@ export default function SettingsTab() {
               <Ionicons name="log-out-outline" size={20} color={Colors.textSecondary} />
               <Text style={styles.rowText}>Log Out</Text>
             </Pressable>
-            <View style={styles.divider} />
+          </View>
+        </View>
+
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Danger Zone</Text>
+          <View style={styles.card}>
             <Pressable style={styles.row} onPress={handleDeleteAccount} disabled={deleting}>
               <Ionicons name="trash-outline" size={20} color={Colors.danger} />
               {deleting ? (
