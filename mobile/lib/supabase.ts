@@ -53,13 +53,16 @@ const storage = {
   },
 };
 
+const DEFAULT_IOS_URL = 'http://localhost:54321';
+const DEFAULT_ANDROID_URL = 'http://10.0.2.2:54321';
+
 export function getSupabaseUrl(): string {
   const override = process.env.EXPO_PUBLIC_SUPABASE_URL;
   if (override) return override;
   if (Platform.OS === 'android') {
-    return process.env.EXPO_PUBLIC_SUPABASE_URL_ANDROID!;
+    return process.env.EXPO_PUBLIC_SUPABASE_URL_ANDROID ?? DEFAULT_ANDROID_URL;
   }
-  return process.env.EXPO_PUBLIC_SUPABASE_URL_IOS!;
+  return process.env.EXPO_PUBLIC_SUPABASE_URL_IOS ?? DEFAULT_IOS_URL;
 }
 
 export const supabase = createClient<Database>(
