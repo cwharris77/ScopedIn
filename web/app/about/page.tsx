@@ -50,7 +50,7 @@ const steps = [
 
 export default function AboutPage() {
   return (
-    <div className="min-h-screen bg-background text-text-secondary">
+    <div className="flex min-h-screen flex-col gap-16 bg-background text-text-secondary pb-16">
       {/* Header - Login & Sign up */}
       <header className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
         <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-4 sm:px-6">
@@ -62,7 +62,7 @@ export default function AboutPage() {
           <nav className="flex items-center gap-3 sm:gap-4">
             <Link
               href="/login"
-              className="rounded-lg px-3 py-2 text-sm font-semibold text-text-secondary transition-colors hover:bg-background-secondary hover:text-white sm:px-4 sm:py-2 sm:text-base">
+              className="rounded-lg bg-background-secondary/40 px-3 py-2 text-sm font-semibold text-text-secondary transition-colors hover:bg-background-secondary hover:text-white sm:px-4 sm:py-2 sm:text-base">
               Log in
             </Link>
             <Link
@@ -75,23 +75,18 @@ export default function AboutPage() {
       </header>
 
       {/* Hero */}
-      <section className="mx-auto max-w-4xl px-6 pt-20 pb-16 text-center">
+      <section className="mx-auto max-w-4xl px-6 text-center">
         <h1 className="pageheader mb-4">
           Scoped<span className="text-primary">In</span>
         </h1>
         <p className="text-xl text-text-secondary max-w-2xl mx-auto mb-8">
           The task manager that helps you get better at estimating how long things actually take.
         </p>
-        <Link
-          href="/signup"
-          className="inline-block rounded-lg bg-primary px-8 py-3 text-lg font-semibold text-white hover:bg-primary-light transition-colors">
-          Get Started
-        </Link>
       </section>
 
       {/* What is ScopedIn */}
-      <section className="mx-auto max-w-3xl px-6 pb-16">
-        <h2 className="text-2xl font-semibold text-white mb-4 text-center">What is ScopedIn?</h2>
+      <section className="mx-auto max-w-3xl px-6">
+        <h2 className="text-2xl font-semibold text-white mb-4 text-center">Why ScopedIn?</h2>
         <p className="text-center leading-relaxed">
           Most people are terrible at estimating how long tasks will take — and they never get
           better because they never track it. ScopedIn changes that. It&apos;s a task management app
@@ -101,7 +96,7 @@ export default function AboutPage() {
       </section>
 
       {/* Key Features */}
-      <section className="mx-auto max-w-4xl px-6 pb-16">
+      <section className="mx-auto max-w-4xl px-6">
         <h2 className="text-2xl font-semibold text-white mb-8 text-center">Key Features</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {features.map((feature) => (
@@ -116,7 +111,7 @@ export default function AboutPage() {
       </section>
 
       {/* How It Works */}
-      <section className="mx-auto max-w-3xl px-6 pb-16">
+      <section className="mx-auto max-w-3xl px-6">
         <h2 className="text-2xl font-semibold text-white mb-8 text-center">How It Works</h2>
         <div className="flex flex-col md:flex-row gap-8 justify-center">
           {steps.map((step) => (
@@ -132,7 +127,7 @@ export default function AboutPage() {
       </section>
 
       {/* CTA Footer */}
-      <section className="mx-auto max-w-3xl px-6 pb-20 text-center">
+      <section className="mx-auto max-w-3xl px-6 text-center">
         <h2 className="text-2xl font-semibold text-white mb-4">Ready to improve your estimates?</h2>
         <p className="mb-8">Start tracking your task accuracy today — it&apos;s free.</p>
         <Link
