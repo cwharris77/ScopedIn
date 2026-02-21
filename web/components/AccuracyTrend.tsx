@@ -21,6 +21,7 @@ import {
   ReferenceLine,
 } from 'recharts';
 import { Info } from 'lucide-react';
+import { InfoTooltip } from './ui/Tooltip';
 import { SegmentPicker, type SegmentOption } from './SegmentPicker';
 
 type Props = {
@@ -41,7 +42,6 @@ const RANGE_TOOLTIPS: Record<DateRangeOption, string> = {
 
 export function AccuracyTrend({ tasks: completedTasks }: Props) {
   const [range, setRange] = useState<DateRangeOption>('month');
-  const [showTooltip, setShowTooltip] = useState(false);
 
   const { tasks, loading: rangeLoading } = useCompletedTasksInRange(completedTasks, range);
 
@@ -70,24 +70,14 @@ export function AccuracyTrend({ tasks: completedTasks }: Props) {
     <div className="rounded-xl bg-background-secondary p-6">
       <div className="flex items-center justify-between mb-4">
         <h2 className="text-lg font-semibold text-white">Accuracy Trend</h2>
-        <div
-          className="relative"
-          onMouseEnter={() => setShowTooltip(true)}
-          onMouseLeave={() => setShowTooltip(false)}>
+        <InfoTooltip content={RANGE_TOOLTIPS[range]} side="left">
           <button
             type="button"
             className="text-text-muted hover:text-text-secondary transition-colors p-1 -mr-1"
             aria-label="View calculation info">
             <Info size={16} />
           </button>
-          {showTooltip && (
-            <div
-              className="absolute bottom-full right-0 mb-1 z-10 w-64 rounded-lg border border-border bg-background px-3 py-2 text-xs text-white shadow-lg"
-              role="tooltip">
-              {RANGE_TOOLTIPS[range]}
-            </div>
-          )}
-        </div>
+        </InfoTooltip>
       </div>
 
       {!rangeLoading && !hasData ? (
@@ -96,7 +86,7 @@ export function AccuracyTrend({ tasks: completedTasks }: Props) {
         </div>
       ) : (
       <ResponsiveContainer width="100%" height={250}>
-        <LineChart data={displayData} margin={{ top: 5, right: 10, left: 0, bottom: 0 }}>
+        <LineChart data={displayData} margin={{ top: 20, right: 52, left: 0, bottom: 0 }}>
           <XAxis dataKey="label" tick={{ fill: '#9ca3af', fontSize: 12 }} />
           <YAxis
             domain={[0, 100]}
@@ -135,8 +125,8 @@ export function AccuracyTrend({ tasks: completedTasks }: Props) {
             dataKey="accuracy"
             stroke="#087f8c"
             strokeWidth={2}
-            dot={{ fill: '#087f8c', r: 4 }}
-            activeDot={{ fill: '#0a9dae', r: 6 }}
+            dot={{ fill: '#087f8c', r: 4, clipDot: false }}
+            activeDot={{ fill: '#0a9dae', r: 6, clipDot: false }}
           />
         </LineChart>
       </ResponsiveContainer>
