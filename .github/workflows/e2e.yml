@@ -1,0 +1,33 @@
+name: E2E
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["none"] # disable for now
+
+jobs:
+  run-tag-tag-ysfgck1zgsz751xehgz0md5z:
+    runs-on: ubuntu-latest
+    name: Autonoma Test "scoped-in-web-deployment"
+
+    steps:
+      - name: Run Tag Tests "scoped-in-web-deployment"
+        id: step-1
+        uses: autonoma-ai/actions/tag-runner@v1.3
+        with:
+          tag-id: "ysfgck1zgsz751xehgz0md5z"
+          application-versions: |
+            - application-id: 'cmlvve83g09oz018bpzauzne3'  # scoped-in-web
+              version-id: 'cmlvve83k09p0018bvdfbngdw'
+          client-id: ${{ secrets.AUTONOMA_CLIENT_ID }}
+          client-secret: ${{ secrets.AUTONOMA_CLIENT_SECRET }}
+          blocking: false
+          max-wait-time: "10" # Timeout for blocking scenario
+          run-on-latest: false
+
+      - name: Show "scoped-in-web-deployment" results
+        if: always()
+        run: |
+          echo "Test status: ${{ steps.step-1.outputs.final-status }}"
+          echo "Message: ${{ steps.step-1.outputs.message }}"
+          echo "View results at: ${{ steps.step-1.outputs.url }}"
