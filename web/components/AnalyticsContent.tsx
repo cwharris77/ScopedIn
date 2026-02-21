@@ -34,9 +34,11 @@ export default function AnalyticsContent() {
   return (
     <div className="space-y-8">
       <h1 className="pageheader">Insights</h1>
-      <WeeklyDigestCard />
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <WeeklyDigestCard />
+        <GoalCards />
+      </div>
       <MilestoneCallouts />
-      <GoalCards />
       <AccuracyTrend tasks={completedTasks} />
       <PerformanceChart tasks={completedTasks.slice(0, 5)} />
       <AiInsights />

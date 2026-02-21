@@ -65,28 +65,25 @@ export function WeeklyDigestCard() {
 const styles = StyleSheet.create({
   card: {
     backgroundColor: Colors.backgroundCard,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    padding: 20,
-    marginHorizontal: 20,
-    marginBottom: 16,
+    borderRadius: 16,
+    padding: 12,
+    marginBottom: 0,
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-    marginBottom: 8,
+    gap: 6,
+    marginBottom: 4,
   },
   title: {
-    fontSize: 18,
+    fontSize: 14,
     fontWeight: '600',
     color: Colors.text,
   },
   weekLabel: {
-    fontSize: 14,
+    fontSize: 12,
     color: Colors.textMuted,
-    marginBottom: 16,
+    marginBottom: 8,
   },
   emptyText: {
     fontSize: 14,
@@ -94,7 +91,7 @@ const styles = StyleSheet.create({
   },
   statsRow: {
     flexDirection: 'row',
-    gap: 24,
+    gap: 8,
   },
   stat: {
     flex: 1,
@@ -102,15 +99,15 @@ const styles = StyleSheet.create({
   statHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    marginBottom: 4,
+    gap: 4,
+    marginBottom: 2,
   },
   statLabel: {
-    fontSize: 12,
+    fontSize: 10,
     color: Colors.textMuted,
   },
   statValue: {
-    fontSize: 20,
+    fontSize: 16,
     fontWeight: '700',
     color: Colors.text,
   },

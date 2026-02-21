@@ -127,10 +127,16 @@ export default function AnalyticsScreen() {
           <Text style={styles.headerTitle}>Insights</Text>
         </View>
 
-        <WeeklyDigestCard />
+        <View style={styles.twoColumnRow}>
+          <View style={styles.twoColumnLeft}>
+            <WeeklyDigestCard />
+          </View>
+          <View style={styles.twoColumnRight}>
+            <GoalCards />
+          </View>
+        </View>
 
         <MilestoneCallouts />
-        <GoalCards />
 
         {/* Accuracy Trend */}
         <AccuracyTrendChart tasks={completedTasks} />
@@ -289,6 +295,20 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     paddingBottom: PAGE_BOTTOM_PADDING,
+  },
+  twoColumnRow: {
+    flexDirection: 'row',
+    paddingHorizontal: 12,
+    gap: 8,
+    marginBottom: 16,
+  },
+  twoColumnLeft: {
+    flex: 1,
+    minWidth: 0,
+  },
+  twoColumnRight: {
+    flex: 1,
+    minWidth: 0,
   },
   header: {
     flexDirection: 'row',
