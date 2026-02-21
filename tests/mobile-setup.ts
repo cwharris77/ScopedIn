@@ -40,5 +40,21 @@ jest.mock("expo-linking", () => ({
   createURL: jest.fn((path: string) => `scopeit://${path}`),
 }));
 
+// Mock useGoals so components that depend on it don't pull in Supabase/AuthContext
+jest.mock("@shared/hooks/useGoals", () => ({
+  useGoals: jest.fn(() => ({
+    goals: [],
+    loading: false,
+    milestones: [],
+    checkpoints: [],
+    getLatestCheckpoint: jest.fn(),
+    getStreakForGoal: jest.fn(),
+    deactivateGoal: jest.fn(),
+    refetch: jest.fn(),
+    addGoal: jest.fn(),
+    getCheckpointsForGoal: jest.fn(),
+  })),
+}));
+
 // Suppress NativeAnimatedHelper warning (handled by jest-expo or not needed in this version)
 // jest.mock("react-native/Libraries/Animated/NativeAnimatedHelper");

@@ -34,6 +34,13 @@ describe("Logger", () => {
     expect(reporter).toHaveBeenCalledWith("Info message", { data: 123 });
   });
 
+  it('should log warning via warn()', () => {
+    const spy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    logger.warn('Test warning', { key: 'value' });
+    expect(spy).toHaveBeenCalledWith('[WARN] Test warning', { key: 'value' });
+    spy.mockRestore();
+  });
+
   it("should not crash if a reporter throws an error", () => {
     const badReporter = vi.fn(() => {
       throw new Error("Explosion");
