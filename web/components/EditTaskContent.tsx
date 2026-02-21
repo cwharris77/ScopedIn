@@ -57,9 +57,7 @@ export default function EditTaskContent() {
       setActualMinutesStr(String(am));
       setActualSecondsStr(String(as));
       setProjectId(data.project_id || null);
-      setDueDate(
-        data.due_date ? new Date(data.due_date).toISOString().slice(0, 10) : ''
-      );
+      setDueDate(data.due_date ? String(data.due_date).slice(0, 10) : '');
 
       // Fetch tags and projects
       const [tagsRes, projectsRes] = await Promise.all([
@@ -127,7 +125,7 @@ export default function EditTaskContent() {
       estimated_minutes,
       actual_seconds: actualSeconds,
       project_id: projectId,
-      due_date: dueDate || null,
+      due_date: dueDate ? `${dueDate}T12:00:00.000Z` : null,
     };
     if (task.status === 'running' && task.started_at) {
       updates.started_at = new Date().toISOString();
