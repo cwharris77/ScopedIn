@@ -1,4 +1,5 @@
 import { AccuracyTrendChart } from '@/components/AccuracyTrendChart';
+import { CollapsibleAllTimeStats } from '@/components/CollapsibleAllTimeStats';
 import { GoalCards } from '@/components/GoalCards';
 import { MilestoneCallouts } from '@/components/MilestoneCallouts';
 import { WeeklyDigestCard } from '@/components/WeeklyDigestCard';
@@ -283,6 +284,8 @@ export default function AnalyticsScreen() {
             )}
           </View>
         ) : null}
+
+        <CollapsibleAllTimeStats />
       </ScrollView>
     </SafeAreaView>
   );
@@ -452,6 +455,7 @@ const styles = StyleSheet.create({
   loadingCard: {
     backgroundColor: Colors.backgroundSecondary,
     marginHorizontal: 16,
+    marginBottom: 16,
     borderRadius: 24,
     padding: 24,
     alignItems: 'center',
@@ -466,6 +470,7 @@ const styles = StyleSheet.create({
   },
   insightCard: {
     marginHorizontal: 16,
+    marginBottom: 16,
     borderRadius: 24,
     padding: 20,
     backgroundColor: Colors.backgroundSecondary,
