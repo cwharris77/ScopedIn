@@ -1,0 +1,89 @@
+---
+description: Use subagent-driven development; avoid worktrees
+alwaysApply: true
+---
+
+# Development Workflow
+
+## Per-Ticket Flow
+
+1. `git checkout main && git pull`
+2. `git checkout -b feat/ticket-name`
+3. Implement ticket (subagent-driven); **first commit message becomes the PR title** — make it descriptive (e.g. `feat: add due dates to tasks`)
+4. Run `npm test` and ticket-specific tests — must pass
+5. Create PR with title = first commit, fill description (summary, major updates, checks checklist)
+6. Wait for PR checks to pass
+7. Merge PR
+8. Go to step 1 for next ticket
+
+## Subagent-Driven Development
+
+When implementing features from plans, use **subagent-driven development**:
+
+- Dispatch a fresh subagent per task
+- Two-stage review after each task: spec compliance, then code quality
+- Mark tasks complete in TodoWrite
+- Use finishing-a-development-branch when done
+
+## One Ticket per PR
+
+- Implement **1 ticket per PR** — one branch, one PR, one merge
+- After completing a ticket: run tests, create PR, then switch to a new branch for the next ticket
+- If PR checks pass, merge it before starting the next ticket
+
+## PR Title and Description
+
+**Title:** Use the first commit message on the branch (e.g. `feat: add due dates to tasks`).
+
+**Description:** Write a descriptive overview, then structure with sections:
+
+- **Summary** — What this PR does (1–2 sentences)
+- **Major updates** — Bullet list of significant changes (files, behavior, migrations)
+- **Checks** — Checklist; all must pass before merging:
+  - [ ] `npm test` passes
+  - [ ] Ticket-specific test cases pass (if the plan defines them)
+  - [ ] `npm run web:build` succeeds (if web changed)
+  - [ ] `npm run mobile:typecheck` passes (if mobile changed)
+
+Example:
+
+```markdown
+## Summary
+Adds optional due_date to tasks. Users can set deadlines when creating/editing tasks; dates appear on task cards.
+
+## Major updates
+- Migration: `due_date timestamptz` on `tasks`
+- Web: AddTaskModal, EditTaskContent — date input; TaskCard display
+- Mobile: add-task, edit-task — date input; TaskCard display
+- Shared: due_date in types, ISO format for persistence
+
+## Checks
+- [x] npm test passes
+- [x] Ticket-specific test cases pass
+- [x] npm run web:build succeeds
+- [x] npm run mobile:typecheck passes
+```
+
+## Tests After Every Ticket
+
+Run the full test suite after every ticket completes, before creating the PR:
+
+```bash
+npm test
+```
+
+Do not create a PR until tests pass. If the ticket plan defines specific test cases, run those as well.
+
+## No Worktrees
+
+**Do not use git worktrees.** They complicate testing and setup (env files, paths, multiple checkouts).
+
+Instead:
+- Work in the main workspace
+- Create feature branches normally: `git checkout -b feat/feature-name`
+- Run dev servers and tests from the repo root
+- One branch per ticket/feature
+
+## Env Files
+
+`.env.local` and other env files are gitignored. They exist only in the main workspace. If subagents or scripts need env, assume the main workspace has it configured.
