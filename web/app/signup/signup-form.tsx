@@ -83,7 +83,7 @@ export default function SignupForm() {
           </p>
           <Link
             href="/login"
-            className="inline-block mt-6 text-primary hover:text-primary-light transition">
+            className="inline-block mt-6 text-primary hover:text-primary-light underline underline-offset-2 transition">
             Back to Sign In
           </Link>
         </div>
@@ -156,7 +156,9 @@ export default function SignupForm() {
 
         <p className="mt-6 text-center text-text-muted text-sm">
           Already have an account?{' '}
-          <Link href="/login" className="text-primary hover:text-primary-light transition">
+          <Link
+            href="/login"
+            className="text-primary hover:text-primary-light underline underline-offset-2 transition">
             Sign In
           </Link>
         </p>

@@ -50,7 +50,7 @@ const steps = [
 
 export default function AboutPage() {
   return (
-    <div className="flex min-h-screen flex-col gap-16 bg-background text-text-secondary pb-16">
+    <div className="flex min-h-screen flex-col gap-16 bg-background text-gray-300 pb-16">
       {/* Header - Login & Sign up */}
       <header className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
         <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-4 sm:px-6">
@@ -62,7 +62,7 @@ export default function AboutPage() {
           <nav className="flex items-center gap-3 sm:gap-4">
             <Link
               href="/login"
-              className="rounded-lg bg-background-secondary/40 px-3 py-2 text-sm font-semibold text-text-secondary transition-colors hover:bg-background-secondary hover:text-white sm:px-4 sm:py-2 sm:text-base">
+              className="rounded-lg bg-background-secondary/40 px-3 py-2 text-sm font-semibold text-white/90 transition-colors hover:bg-background-secondary hover:text-white sm:px-4 sm:py-2 sm:text-base">
               Log in
             </Link>
             <Link
@@ -74,20 +74,16 @@ export default function AboutPage() {
         </div>
       </header>
 
-      {/* Hero */}
+      {/* Hero + LCP content combined for faster paint */}
       <section className="mx-auto max-w-4xl px-6 text-center">
         <h1 className="pageheader mb-4">
           Scoped<span className="text-primary">In</span>
         </h1>
-        <p className="text-xl text-text-secondary max-w-2xl mx-auto mb-8">
+        <p className="text-xl text-gray-300 max-w-2xl mx-auto mb-4">
           The task manager that helps you get better at estimating how long things actually take.
         </p>
-      </section>
-
-      {/* What is ScopedIn */}
-      <section className="mx-auto max-w-3xl px-6">
-        <h2 className="text-2xl font-semibold text-white mb-4 text-center">Why ScopedIn?</h2>
-        <p className="text-center leading-relaxed">
+        <h2 className="text-2xl font-semibold text-white mb-3">Why ScopedIn?</h2>
+        <p className="text-center leading-relaxed max-w-2xl mx-auto">
           Most people are terrible at estimating how long tasks will take — and they never get
           better because they never track it. ScopedIn changes that. It&apos;s a task management app
           that tracks your estimated time against actual time, giving you data-driven feedback and
@@ -104,7 +100,7 @@ export default function AboutPage() {
               key={feature.title}
               className="rounded-xl bg-background-secondary p-6 border border-border">
               <h3 className="text-lg font-semibold text-white mb-2">{feature.title}</h3>
-              <p className="text-sm leading-relaxed">{feature.description}</p>
+              <p className="text-sm leading-relaxed text-gray-300">{feature.description}</p>
             </div>
           ))}
         </div>
@@ -120,7 +116,7 @@ export default function AboutPage() {
                 {step.number}
               </div>
               <h3 className="text-lg font-semibold text-white mb-2">{step.title}</h3>
-              <p className="text-sm leading-relaxed">{step.description}</p>
+              <p className="text-sm leading-relaxed text-gray-300">{step.description}</p>
             </div>
           ))}
         </div>
