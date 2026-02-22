@@ -46,6 +46,7 @@ When implementing features from plans, use **subagent-driven development**:
 - **Summary** — What this PR does (1–2 sentences)
 - **Major updates** — Bullet list of significant changes (files, behavior, migrations)
 - **Checks** — Checklist; all must pass before merging:
+  - [ ] Unit tests added for new code (components, services, utils, hooks)
   - [ ] `npm test` passes
   - [ ] Ticket-specific test cases pass (if the plan defines them)
   - [ ] `npm run web:build` succeeds (if web changed)
@@ -71,6 +72,8 @@ Adds optional due_date to tasks. Users can set deadlines when creating/editing t
 ```
 
 ## Tests After Every Ticket
+
+**Add unit tests for all new code.** New components, services, utilities, and hooks should have corresponding test files (e.g. `*.test.ts`, `*.test.tsx` in `tests/unit/`).
 
 Run the full test suite after every ticket completes, before creating the PR:
 
