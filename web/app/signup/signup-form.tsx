@@ -1,6 +1,7 @@
 'use client';
 
 import { createClient } from '@/lib/supabase/client';
+import { friendlyAuthError } from '@shared/utils/authErrors';
 import Link from 'next/link';
 import { useState } from 'react';
 import { SiGithub, SiGoogle } from 'react-icons/si';
@@ -39,7 +40,7 @@ export default function SignupForm() {
     });
 
     if (error) {
-      setError(error.message);
+      setError(friendlyAuthError(error));
       setLoading(false);
       return;
     }
@@ -52,7 +53,7 @@ export default function SignupForm() {
         options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
       });
       if (otpError) {
-        setError(otpError.message);
+        setError(friendlyAuthError(otpError));
         setLoading(false);
         return;
       }

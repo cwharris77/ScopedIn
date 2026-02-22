@@ -1,4 +1,5 @@
-export * from "./accuracy";
+export * from './accuracy';
+export * from './authErrors';
 export * from "./dateRange";
 export * from "./fetchCompletedTasksInRange";
 export * from "./log-context";
