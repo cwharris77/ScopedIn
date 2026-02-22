@@ -92,7 +92,7 @@ describe('FilterBar', () => {
 
   it('renders search input with placeholder', () => {
     render(<FilterBar {...defaultProps()} />);
-    expect(screen.getByPlaceholderText('Search tasks...')).toBeInTheDocument();
+    expect(screen.getByPlaceholderText('Search tasks…')).toBeInTheDocument();
     expect(screen.getByLabelText('Search tasks by name or description')).toBeInTheDocument();
   });
 
@@ -100,7 +100,7 @@ describe('FilterBar', () => {
     const user = userEvent.setup();
     const props = defaultProps();
     render(<FilterBar {...props} />);
-    await user.type(screen.getByPlaceholderText('Search tasks...'), 'bug');
+    await user.type(screen.getByPlaceholderText('Search tasks…'), 'bug');
     expect(props.onSearchChange).toHaveBeenCalled();
   });
 

@@ -63,7 +63,7 @@ export default function AuthCallback() {
   return (
     <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', padding: 20 }}>
       <ActivityIndicator size="large" />
-      <Text style={{ marginTop: 20 }}>Completing sign in...</Text>
+      <Text style={{ marginTop: 20 }}>Completing sign in…</Text>
     </View>
   );
 }

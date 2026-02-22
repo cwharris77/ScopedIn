@@ -63,7 +63,7 @@ export default function SignUp() {
           style={[styles.button, loading && styles.buttonDisabled]}
           onPress={handleSignUp}
           disabled={loading}>
-          <Text style={styles.buttonText}>{loading ? 'Creating Account...' : 'Sign Up'}</Text>
+          <Text style={styles.buttonText}>{loading ? 'Creating Account…' : 'Sign Up'}</Text>
         </TouchableOpacity>
       </View>
 

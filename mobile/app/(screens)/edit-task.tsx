@@ -216,7 +216,7 @@ export default function EditTaskScreen() {
               <TextInput
                 value={description}
                 onChangeText={setDescription}
-                placeholder="Add details about your task..."
+                placeholder="Add details about your task…"
                 placeholderTextColor={Colors.textMuted}
                 style={[styles.textInput, styles.textArea]}
                 multiline
@@ -390,7 +390,7 @@ export default function EditTaskScreen() {
               ]}>
               <Ionicons name="checkmark-circle" size={24} color={Colors.white} />
               <Text style={styles.submitButtonText}>
-                {isSubmitting ? 'Saving...' : 'Save Changes'}
+                {isSubmitting ? 'Saving…' : 'Save Changes'}
               </Text>
             </Pressable>
           </ScrollView>

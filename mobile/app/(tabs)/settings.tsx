@@ -140,7 +140,7 @@ export default function SettingsTab() {
                     setAddingGoal(false);
                   }}
                   disabled={addingGoal}>
-                  <Text style={styles.addGoalText}>{addingGoal ? 'Adding...' : 'Add goal'}</Text>
+                  <Text style={styles.addGoalText}>{addingGoal ? 'Adding…' : 'Add goal'}</Text>
                 </Pressable>
               </View>
               {goals.map((g) => (

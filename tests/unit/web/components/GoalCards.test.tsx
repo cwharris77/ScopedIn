@@ -70,7 +70,7 @@ describe('GoalCards', () => {
     });
 
     render(<GoalCards />);
-    expect(screen.getByText('Loading goals...')).toBeInTheDocument();
+    expect(screen.getByText('Loading goals…')).toBeInTheDocument();
   });
 
   it('shows hint when no goals', () => {

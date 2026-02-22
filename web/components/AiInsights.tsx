@@ -55,7 +55,7 @@ export function AiInsights() {
       <div className="rounded-xl bg-background-secondary p-6">
         <div className="flex items-center gap-2">
           <Sparkles size={20} className="text-primary animate-pulse" />
-          <p className="text-text-secondary">Loading insights...</p>
+          <p className="text-text-secondary">Loading insights…</p>
         </div>
       </div>
     );

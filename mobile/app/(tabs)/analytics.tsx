@@ -207,7 +207,7 @@ export default function AnalyticsScreen() {
         {loading ? (
           <View style={styles.loadingCard}>
             <Ionicons name="sparkles" size={24} color={Colors.primary} />
-            <Text style={styles.loadingText}>Gemini is analyzing your scope...</Text>
+            <Text style={styles.loadingText}>Gemini is analyzing your scope…</Text>
           </View>
         ) : error ? (
           <View

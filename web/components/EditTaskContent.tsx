@@ -149,7 +149,7 @@ export default function EditTaskContent() {
   if (loading) {
     return (
       <div className="flex h-64 items-center justify-center">
-        <p className="text-text-muted">Loading...</p>
+        <p className="text-text-muted">Loading…</p>
       </div>
     );
   }
@@ -180,7 +180,7 @@ export default function EditTaskContent() {
           <input
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="border-border w-full rounded-lg border bg-background p-3 text-white focus:border-primary focus:outline-none"
+            className="border-border w-full rounded-lg border bg-background p-3 text-white outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/50"
           />
         </div>
 
@@ -191,7 +191,7 @@ export default function EditTaskContent() {
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             rows={3}
-            className="border-border w-full resize-none rounded-lg border bg-background p-3 text-white focus:border-primary focus:outline-none"
+            className="border-border w-full resize-none rounded-lg border bg-background p-3 text-white outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/50"
           />
         </div>
 
@@ -201,7 +201,7 @@ export default function EditTaskContent() {
           <button
             type="button"
             onClick={() => setProjectDropdownOpen((o) => !o)}
-            className="border-border placeholder-text-muted flex w-full items-center justify-between rounded-lg border bg-background px-3 py-2 text-left text-sm text-white outline-none focus:border-primary">
+            className="border-border placeholder-text-muted flex w-full items-center justify-between rounded-lg border bg-background px-3 py-2 text-left text-sm text-white outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/50">
             {(() => {
               const selected = projectId ? projects.find((p) => p.id === projectId) : null;
               return selected ? (
@@ -265,7 +265,7 @@ export default function EditTaskContent() {
             type="date"
             value={dueDate}
             onChange={(e) => setDueDate(e.target.value)}
-            className="border-border w-full rounded-lg border bg-background p-3 text-white focus:border-primary focus:outline-none"
+            className="border-border w-full rounded-lg border bg-background p-3 text-white outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/50"
           />
           {dueDate && (
             <button
@@ -306,7 +306,7 @@ export default function EditTaskContent() {
             onClick={handleSave}
             disabled={saving || !name.trim() || isDurationInvalid}
             className="hover:bg-primary-dark rounded-lg bg-primary px-6 py-2.5 font-semibold text-white transition disabled:opacity-50 w-1/3">
-            {saving ? 'Saving...' : 'Save Changes'}
+            {saving ? 'Saving…' : 'Save Changes'}
           </button>
           <Link
             href={tasksPath}

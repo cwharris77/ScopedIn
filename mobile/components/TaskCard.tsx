@@ -128,10 +128,7 @@ export function TaskCard({
           {tags.slice(0, 3).map((tag) => (
             <View
               key={tag.id}
-              style={[
-                styles.tagBadge,
-                { backgroundColor: `${tag.color || Colors.textMuted}20` },
-              ]}>
+              style={[styles.tagBadge, { backgroundColor: `${tag.color || Colors.textMuted}20` }]}>
               <Text style={[styles.tagText, { color: tag.color || Colors.textMuted }]}>
                 {tag.name}
               </Text>
