@@ -5,6 +5,7 @@ import { CompletionNotesModal } from '@/components/CompletionNotesModal';
 import { TasksCalendarView } from '@/components/TasksCalendarView';
 import { TasksListView } from '@/components/TasksListView';
 import { TASK_STATUS, type SortOption } from '@shared/constants';
+import { sortTasksByOption } from '@shared/utils/taskSort';
 import { useProjects } from '@shared/hooks/useProjects';
 import { useTags } from '@shared/hooks/useTags';
 import { useTasks } from '@shared/hooks/useTasks';
@@ -73,22 +74,7 @@ export function TasksPageContent() {
         return taskTags.some((tag) => selectedTagIds.has(tag.id));
       });
     }
-    return sortTasks(filtered);
-  };
-
-  const sortTasks = (taskList: Task[]) => {
-    return [...taskList].sort((a, b) => {
-      switch (sortOption) {
-        case 'newest':
-          return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
-        case 'oldest':
-          return new Date(a.created_at).getTime() - new Date(b.created_at).getTime();
-        case 'duration':
-          return (b.estimated_minutes || 0) - (a.estimated_minutes || 0);
-        default:
-          return 0;
-      }
-    });
+    return sortTasksByOption(filtered, sortOption);
   };
 
   const activeTasks = filterTasks(tasks.filter((t) => t.status !== TASK_STATUS.COMPLETED));

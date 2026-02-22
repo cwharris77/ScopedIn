@@ -1,6 +1,6 @@
 'use client';
 
-import { addTaskFormSchema } from '@shared/validation/taskForm';
+import { addTaskFormSchema, formStringsToEstimatedMinutes } from '@shared/validation/taskForm';
 import { useEffect, useRef, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { TaskPriority } from '@shared/constants';
@@ -72,10 +72,7 @@ export function AddTaskModal({ isOpen, onClose, onAdd }: AddTaskModalProps) {
       setSubmitError(msg);
       return;
     }
-    const estimatedMinutes =
-      (parseInt(hoursStr) || 0) * 60 +
-      (parseInt(minutesStr) || 30) +
-      Math.round((parseInt(secondsStr) || 0) / 60);
+    const estimatedMinutes = formStringsToEstimatedMinutes(hoursStr, minutesStr, secondsStr, 30);
     onAdd(
       {
         name: result.data.title,

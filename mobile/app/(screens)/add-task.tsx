@@ -8,7 +8,7 @@ import { ProjectPicker } from '@/components/ProjectPicker';
 import { TagChipPicker } from '@/components/TagChipPicker';
 import { Colors } from '@/constants/colors';
 import { TaskPriority, TaskPriorityName, TASK_STATUS } from '@/constants/tasks';
-import { addTaskFormSchema } from '@shared/validation/taskForm';
+import { addTaskFormSchema, formStringsToEstimatedMinutes } from '@shared/validation/taskForm';
 import { useTaskTags } from '@/contexts/TaskTagsContext';
 import { useTasks } from '@/contexts/TasksContext';
 import { Ionicons } from '@expo/vector-icons';
@@ -62,10 +62,12 @@ export default function AddTaskScreen() {
       return;
     }
 
-    const hours = parseInt(expectedHours) || 0;
-    const mins = parseInt(expectedMins) || 30;
-    const secs = parseInt(expectedSecs) || 0;
-    const totalMinutes = hours * 60 + mins + Math.round(secs / 60);
+    const totalMinutes = formStringsToEstimatedMinutes(
+      expectedHours,
+      expectedMins,
+      expectedSecs,
+      30
+    );
 
     setIsSubmitting(true);
     const { data, error } = await addTask({

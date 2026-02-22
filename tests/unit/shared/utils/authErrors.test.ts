@@ -1,4 +1,5 @@
-import { friendlyAuthError } from '@/utils/authErrors';
+import { describe, expect, it } from 'vitest';
+import { friendlyAuthError } from '@shared/utils/authErrors';
 
 describe('friendlyAuthError', () => {
   it('returns network message for "Network request failed"', () => {
@@ -50,11 +51,7 @@ describe('friendlyAuthError', () => {
   });
 
   it('handles null/undefined error', () => {
-    expect(friendlyAuthError(null)).toBe(
-      'Something went wrong. Please try again.'
-    );
-    expect(friendlyAuthError(undefined)).toBe(
-      'Something went wrong. Please try again.'
-    );
+    expect(friendlyAuthError(null)).toBe('Something went wrong. Please try again.');
+    expect(friendlyAuthError(undefined)).toBe('Something went wrong. Please try again.');
   });
 });
