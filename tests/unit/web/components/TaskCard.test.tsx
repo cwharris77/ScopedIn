@@ -15,6 +15,7 @@ const defaultHandlers = {
   onStart: vi.fn(),
   onPause: vi.fn(),
   onComplete: vi.fn(),
+  onReopen: vi.fn(),
   onDelete: vi.fn(),
 };
 
@@ -57,14 +58,24 @@ describe('TaskCard', () => {
   });
 
   describe('completed task', () => {
-    it('shows only Delete button', () => {
+    it('shows Reopen and Delete buttons', () => {
       const task = mockTask({ status: 'completed' });
       render(<TaskCard task={task} {...defaultHandlers} />);
 
+      expect(screen.getByTitle('Reopen')).toBeInTheDocument();
       expect(screen.getByTitle('Delete')).toBeInTheDocument();
       expect(screen.queryByTitle('Start')).not.toBeInTheDocument();
       expect(screen.queryByTitle('Pause')).not.toBeInTheDocument();
       expect(screen.queryByTitle('Complete')).not.toBeInTheDocument();
+    });
+
+    it('calls onReopen with task ID when Reopen clicked', async () => {
+      const user = userEvent.setup();
+      const task = mockTask({ id: 'task-xyz', status: 'completed' });
+      render(<TaskCard task={task} {...defaultHandlers} />);
+
+      await user.click(screen.getByTitle('Reopen'));
+      expect(defaultHandlers.onReopen).toHaveBeenCalledWith('task-xyz');
     });
 
     it('applies line-through to task name', () => {
