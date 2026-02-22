@@ -12,4 +12,4 @@
 - [x] Users should be able to mark completed tasks as in progress
 - [ ] Add notification / auto-pause when task is running for too long
 - [ ] Update mobile tags to match rounded outline of web and also update them to go under the title like web mobile screen
-- [ ] Align web and mobile edit task, web click task title, mobile click edit button
+- [x] Align web and mobile edit task, web click task title, mobile click edit button

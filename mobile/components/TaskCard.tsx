@@ -164,10 +164,16 @@ export function TaskCard({
         </View>
       </View>
 
-      {/* Title */}
-      <Text style={[styles.title, isCompleted && styles.titleCompleted]} numberOfLines={2}>
-        {task.name}
-      </Text>
+      {/* Title — tap to edit (aligned with web: click task title to edit) */}
+      <Pressable
+        onPress={handleEdit}
+        style={({ pressed }) => [pressed && styles.titlePressed]}
+        accessibilityRole="button"
+        accessibilityLabel={`Edit task: ${task.name}`}>
+        <Text style={[styles.title, isCompleted && styles.titleCompleted]} numberOfLines={2}>
+          {task.name}
+        </Text>
+      </Pressable>
 
       {task.due_date && (
         <Text style={styles.dueDate}>
@@ -361,6 +367,9 @@ const styles = StyleSheet.create({
     color: Colors.text,
     marginBottom: 16,
     letterSpacing: -0.5,
+  },
+  titlePressed: {
+    opacity: 0.7,
   },
   titleCompleted: {
     textDecorationLine: 'line-through',
