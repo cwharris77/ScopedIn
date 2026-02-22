@@ -1,0 +1,158 @@
+/**
+ * TaskCard header: title (tap to edit) + overflow menu
+ */
+
+import { Colors } from '@/constants/colors';
+import { Task } from '@/lib/supabase';
+import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
+import React, { useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import Popover, { PopoverPlacement } from 'react-native-popover-view';
+
+interface TaskCardHeaderProps {
+  task: Task;
+  isCompleted: boolean;
+  onReopen: (id: string) => void;
+  onDelete: (id: string) => void;
+}
+
+export function TaskCardHeader({ task, isCompleted, onReopen, onDelete }: TaskCardHeaderProps) {
+  const router = useRouter();
+  const [overflowOpen, setOverflowOpen] = useState(false);
+
+  const handleEdit = () => {
+    router.push(`/edit-task?id=${task.id}&name=${task.name}&priority=${task.priority}`);
+  };
+
+  return (
+    <View style={styles.headerRow}>
+      <Pressable
+        onPress={handleEdit}
+        style={({ pressed }) => [styles.titleWrap, pressed && styles.titlePressed]}
+        accessibilityRole="button"
+        accessibilityLabel={`Edit task: ${task.name}`}>
+        <Text style={[styles.title, isCompleted && styles.titleCompleted]} numberOfLines={2}>
+          {task.name}
+        </Text>
+      </Pressable>
+      <View style={styles.overflowWrap}>
+        <Popover
+          isVisible={overflowOpen}
+          onRequestClose={() => setOverflowOpen(false)}
+          from={
+            <Pressable
+              onPress={() => setOverflowOpen(!overflowOpen)}
+              style={styles.overflowTrigger}
+              accessibilityLabel="Task options"
+              accessibilityRole="button"
+              accessibilityState={{ expanded: overflowOpen }}>
+              <Ionicons name="ellipsis-horizontal" size={20} color={Colors.textMuted} />
+            </Pressable>
+          }
+          placement={PopoverPlacement.BOTTOM}
+          popoverStyle={styles.overflowPopover}
+          backgroundStyle={styles.overflowBackdrop}>
+          <Pressable
+            onPress={() => {
+              setOverflowOpen(false);
+              handleEdit();
+            }}
+            style={styles.overflowItem}
+            accessibilityLabel="Edit task">
+            <Ionicons name="pencil-outline" size={18} color={Colors.text} />
+            <Text style={styles.overflowItemText}>Edit</Text>
+          </Pressable>
+          {isCompleted && (
+            <Pressable
+              onPress={() => {
+                setOverflowOpen(false);
+                onReopen(task.id);
+              }}
+              style={styles.overflowItem}
+              accessibilityLabel="Reopen task">
+              <Ionicons name="refresh-outline" size={18} color={Colors.primary} />
+              <Text style={[styles.overflowItemText, { color: Colors.primary }]}>Reopen</Text>
+            </Pressable>
+          )}
+          <Pressable
+            onPress={() => {
+              setOverflowOpen(false);
+              onDelete(task.id);
+            }}
+            style={[styles.overflowItem, styles.overflowItemDanger]}
+            accessibilityLabel="Delete task">
+            <Ionicons name="trash-outline" size={18} color={Colors.danger} />
+            <Text style={[styles.overflowItemText, { color: Colors.danger }]}>Delete</Text>
+          </Pressable>
+        </Popover>
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  headerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+    marginBottom: 16,
+  },
+  titleWrap: {
+    flex: 1,
+    minWidth: 0,
+  },
+  overflowWrap: {
+    flexShrink: 0,
+    justifyContent: 'center',
+  },
+  overflowTrigger: {
+    padding: 12,
+    borderRadius: 12,
+    minWidth: 44,
+    minHeight: 44,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  overflowPopover: {
+    minWidth: 160,
+    borderRadius: 12,
+    backgroundColor: Colors.backgroundTertiary,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    overflow: 'hidden',
+  },
+  overflowBackdrop: {
+    backgroundColor: 'transparent',
+  },
+  overflowItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+  },
+  overflowItemText: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: Colors.text,
+  },
+  overflowItemDanger: {
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: Colors.border,
+  },
+  title: {
+    fontSize: 20,
+    fontWeight: '800',
+    color: Colors.text,
+    letterSpacing: -0.5,
+  },
+  titlePressed: {
+    opacity: 0.7,
+  },
+  titleCompleted: {
+    textDecorationLine: 'line-through',
+    color: Colors.textMuted,
+  },
+});
