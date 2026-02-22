@@ -1,14 +1,16 @@
 /**
  * Custom calendar view for mobile.
- * Month view: 7×5 grid + selected day's tasks. Day view: task list for selected date.
- * No sidebar (unlike web); full-width calendar with tasks below.
+ * Month view: full-screen 7×5 grid. Tap a day to enter day view.
+ * Day view: task list for selected date with back button to month.
  */
 
-import { getEventsForRange } from '@shared/services/calendar';
-import {
-  TaskPriorityValueName,
-  type TaskPriorityValue,
-} from '@shared/constants';
+import { Colors } from '@/constants/colors';
+import { PAGE_BOTTOM_PADDING } from '@/constants/layout';
+import { Ionicons } from '@expo/vector-icons';
+import { TaskPriorityValueName, type TaskPriorityValue } from '@shared/constants';
+import { getEventsForRange } from '@shared/services/calendar/service';
+import type { Task } from '@shared/types';
+import type { CalendarEvent } from '@shared/types/calendar';
 import { minutesToDisplay } from '@shared/utils/time';
 import {
   addDays,
@@ -26,28 +28,32 @@ import {
   subMonths,
 } from 'date-fns';
 import { useRouter } from 'expo-router';
-import React, { useCallback, useMemo, useState } from 'react';
-import { Ionicons } from '@expo/vector-icons';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
 import {
   Dimensions,
+  PanResponder,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
-import type { Task } from '@shared/types';
-import type { CalendarEvent } from '@shared/types/calendar';
-import { Colors } from '@/constants/colors';
-import { PAGE_BOTTOM_PADDING } from '@/constants/layout';
 
 const MONTHS = [
-  'January', 'February', 'March', 'April', 'May', 'June',
-  'July', 'August', 'September', 'October', 'November', 'December',
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
 ];
-const DAYS_FULL = [
-  'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday',
-];
+const DAYS_FULL = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 function toDateKey(d: Date): string {
@@ -87,14 +93,8 @@ export function CalendarView({ tasks, onTaskPress }: CalendarViewProps) {
   const [selectedDate, setSelectedDate] = useState(() => new Date(today));
   const [currentView, setCurrentView] = useState<'month' | 'day'>('month');
 
-  const rangeStart = useMemo(
-    () => new Date(viewYear, viewMonth - 1, 1),
-    [viewYear, viewMonth]
-  );
-  const rangeEnd = useMemo(
-    () => new Date(viewYear, viewMonth + 2, 0),
-    [viewYear, viewMonth]
-  );
+  const rangeStart = useMemo(() => new Date(viewYear, viewMonth - 1, 1), [viewYear, viewMonth]);
+  const rangeEnd = useMemo(() => new Date(viewYear, viewMonth + 2, 0), [viewYear, viewMonth]);
 
   const events = useMemo(
     () => getEventsForRange(tasks, rangeStart, rangeEnd),
@@ -126,10 +126,7 @@ export function CalendarView({ tasks, onTaskPress }: CalendarViewProps) {
     [eventsByDate, events, tasks]
   );
 
-  const selectedTasks = useMemo(
-    () => tasksForDate(selectedDate),
-    [tasksForDate, selectedDate]
-  );
+  const selectedTasks = useMemo(() => tasksForDate(selectedDate), [tasksForDate, selectedDate]);
 
   const monthDays = useMemo(() => {
     const start = startOfWeek(startOfMonth(new Date(viewYear, viewMonth, 1)));
@@ -138,8 +135,7 @@ export function CalendarView({ tasks, onTaskPress }: CalendarViewProps) {
   }, [viewYear, viewMonth]);
 
   const weekRows = useMemo(
-    () =>
-      Array.from({ length: 5 }, (_, i) => monthDays.slice(i * 7, i * 7 + 7)),
+    () => Array.from({ length: 5 }, (_, i) => monthDays.slice(i * 7, i * 7 + 7)),
     [monthDays]
   );
 
@@ -175,19 +171,40 @@ export function CalendarView({ tasks, onTaskPress }: CalendarViewProps) {
     setViewMonth(today.getMonth());
   }, [today]);
 
-  const handleDaySelect = useCallback((d: Date) => {
-    setSelectedDate(d);
-    const isOther = !isSameMonth(d, new Date(viewYear, viewMonth, 1));
-    if (isOther) {
-      setViewYear(d.getFullYear());
-      setViewMonth(d.getMonth());
-    }
-    setCurrentView('day');
-  }, [viewYear, viewMonth]);
+  const handleDaySelect = useCallback(
+    (d: Date) => {
+      setSelectedDate(d);
+      const isOther = !isSameMonth(d, new Date(viewYear, viewMonth, 1));
+      if (isOther) {
+        setViewYear(d.getFullYear());
+        setViewMonth(d.getMonth());
+      }
+      setCurrentView('day');
+    },
+    [viewYear, viewMonth]
+  );
 
   const handleBackToMonth = useCallback(() => {
     setCurrentView('month');
   }, []);
+
+  // Swipe left → next month, swipe right → prev month.
+  // Only activate when horizontal movement is dominant to avoid eating vertical scrolls.
+  const swipeHandlersRef = useRef({ handleNext, handlePrev });
+  swipeHandlersRef.current = { handleNext, handlePrev };
+
+  const monthSwipePan = useMemo(
+    () =>
+      PanResponder.create({
+        onMoveShouldSetPanResponder: (_, gs) =>
+          Math.abs(gs.dx) > Math.abs(gs.dy) && Math.abs(gs.dx) > 12,
+        onPanResponderRelease: (_, gs) => {
+          if (gs.dx < -48) swipeHandlersRef.current.handleNext();
+          else if (gs.dx > 48) swipeHandlersRef.current.handlePrev();
+        },
+      }),
+    []
+  );
 
   const handleTaskPress = useCallback(
     (task: Task) => {
@@ -207,13 +224,14 @@ export function CalendarView({ tasks, onTaskPress }: CalendarViewProps) {
       ? `${MONTHS[viewMonth]} ${viewYear}`
       : `${DAYS_FULL[selectedDate.getDay()]}, ${MONTHS[selectedDate.getMonth()]} ${selectedDate.getDate()}`;
 
+  // Cell sizing: fill screen width with 7 columns; cap height at 1.6× width so cells
+  // stay balanced rather than becoming tall portrait rectangles on large screens.
   const { width: screenWidth, height: screenHeight } = Dimensions.get('window');
-  const padding = 16;
-  const gap = 1;
-  const cellW = (screenWidth - padding * 2 - gap * 6) / 7;
-  const cellH = cellW;
-  const gridHeight = 5 * cellH + 4 * gap;
-  const tasksMinHeight = Math.max(200, screenHeight * 0.4);
+  const cellW = screenWidth / 7;
+  const maxCellH = Math.round(cellW * 1.6);
+  const availableH = screenHeight - 47 - 80 - 48 - 28 - PAGE_BOTTOM_PADDING;
+  const cellH = Math.min(Math.round(availableH / 5), maxCellH);
+  const gridHeight = 5 * cellH;
 
   return (
     <View style={styles.container}>
@@ -222,43 +240,27 @@ export function CalendarView({ tasks, onTaskPress }: CalendarViewProps) {
         {currentView === 'day' ? (
           <Pressable
             onPress={handleBackToMonth}
-            style={({ pressed }) => [
-              styles.backBtn,
-              pressed && styles.iconBtnPressed,
-            ]}
-            accessibilityLabel="Back to month"
-          >
+            style={({ pressed }) => [styles.backBtn, pressed && styles.iconBtnPressed]}
+            accessibilityLabel="Back to month">
             <Ionicons name="chevron-back" size={22} color={Colors.text} />
           </Pressable>
         ) : null}
         <View style={styles.toolbarNav}>
           <Pressable
             onPress={handlePrev}
-            style={({ pressed }) => [
-              styles.iconBtn,
-              pressed && styles.iconBtnPressed,
-            ]}
-            accessibilityLabel="Previous"
-          >
+            style={({ pressed }) => [styles.iconBtn, pressed && styles.iconBtnPressed]}
+            accessibilityLabel="Previous">
             <Text style={styles.iconBtnText}>‹</Text>
           </Pressable>
           <Pressable
             onPress={handleToday}
-            style={({ pressed }) => [
-              styles.todayBtn,
-              pressed && styles.todayBtnPressed,
-            ]}
-          >
+            style={({ pressed }) => [styles.todayBtn, pressed && styles.todayBtnPressed]}>
             <Text style={styles.todayBtnText}>Today</Text>
           </Pressable>
           <Pressable
             onPress={handleNext}
-            style={({ pressed }) => [
-              styles.iconBtn,
-              pressed && styles.iconBtnPressed,
-            ]}
-            accessibilityLabel="Next"
-          >
+            style={({ pressed }) => [styles.iconBtn, pressed && styles.iconBtnPressed]}
+            accessibilityLabel="Next">
             <Text style={styles.iconBtnText}>›</Text>
           </Pressable>
         </View>
@@ -268,29 +270,20 @@ export function CalendarView({ tasks, onTaskPress }: CalendarViewProps) {
       </View>
 
       {currentView === 'month' ? (
-        <View style={styles.monthView}>
-          {/* DOW header - match grid padding and cell width for alignment */}
-          <View style={[styles.dowHeader, { paddingHorizontal: padding }]}>
+        // Month view: calendar grid fills all remaining space; pan responder drives swipe nav
+        <View style={styles.monthView} {...monthSwipePan.panHandlers}>
+          <View style={styles.dowHeader}>
             {DOW.map((d) => (
-              <View key={d} style={[styles.dowCell, { width: cellW }]}>
+              <View key={d} style={styles.dowCell}>
                 <Text style={styles.dowText}>{d}</Text>
               </View>
             ))}
           </View>
-          {/* Grid - explicit 7×5 row layout for alignment with DOW header */}
-          <View
-            style={[
-              styles.grid,
-              { paddingHorizontal: padding, height: gridHeight },
-            ]}
-          >
+          <View style={[styles.grid, { height: gridHeight }]}>
             {weekRows.map((week, rowIdx) => (
-              <View key={rowIdx} style={[styles.gridRow, { gap }]}>
+              <View key={rowIdx} style={styles.gridRow}>
                 {week.map((d) => {
-                  const isOther = !isSameMonth(
-                    d,
-                    new Date(viewYear, viewMonth, 1)
-                  );
+                  const isOther = !isSameMonth(d, new Date(viewYear, viewMonth, 1));
                   const isSel = isSameDay(d, selectedDate);
                   const dayTasks = tasksForDate(d);
                   return (
@@ -299,27 +292,24 @@ export function CalendarView({ tasks, onTaskPress }: CalendarViewProps) {
                       onPress={() => handleDaySelect(d)}
                       style={({ pressed }) => [
                         styles.dayCell,
-                        { width: cellW, height: cellH },
+                        { height: cellH },
                         isSel && styles.dayCellSelected,
                         isOther && styles.dayCellOther,
                         pressed && styles.dayCellPressed,
-                      ]}
-                    >
+                      ]}>
                       <View style={styles.dayNumWrap}>
                         <View
                           style={[
                             styles.dayNum,
                             isToday(d) && styles.dayNumToday,
                             isSel && !isToday(d) && styles.dayNumSelected,
-                          ]}
-                        >
+                          ]}>
                           <Text
                             style={[
                               styles.dayNumText,
                               isToday(d) && styles.dayNumTextToday,
                               isSel && !isToday(d) && styles.dayNumTextSelected,
-                            ]}
-                          >
+                            ]}>
                             {d.getDate() === 1
                               ? `${format(d, 'MMM')} ${format(d, 'd')}`
                               : format(d, 'd')}
@@ -338,37 +328,21 @@ export function CalendarView({ tasks, onTaskPress }: CalendarViewProps) {
                             }}
                             style={[
                               styles.taskPill,
-                              {
-                                backgroundColor: `${PRIORITY_COLORS[prio]}30`,
-                              },
+                              { backgroundColor: `${PRIORITY_COLORS[prio]}30` },
                               isExternal && styles.taskPillExternal,
-                            ]}
-                          >
+                            ]}>
                             <View
-                              style={[
-                                styles.pillDot,
-                                {
-                                  backgroundColor: PRIORITY_COLORS[prio],
-                                },
-                              ]}
+                              style={[styles.pillDot, { backgroundColor: PRIORITY_COLORS[prio] }]}
                             />
-                            <Text
-                              style={styles.pillText}
-                              numberOfLines={1}
-                            >
+                            <Text style={styles.pillText} numberOfLines={1}>
                               {task.name}
                             </Text>
                           </Pressable>
                         );
                       })}
                       {dayTasks.length > 2 && (
-                        <Pressable
-                          onPress={() => handleDaySelect(d)}
-                          style={styles.moreLabel}
-                        >
-                          <Text style={styles.moreLabelText}>
-                            +{dayTasks.length - 2} more
-                          </Text>
+                        <Pressable onPress={() => handleDaySelect(d)} style={styles.moreLabel}>
+                          <Text style={styles.moreLabelText}>+{dayTasks.length - 2} more</Text>
                         </Pressable>
                       )}
                     </Pressable>
@@ -379,95 +353,64 @@ export function CalendarView({ tasks, onTaskPress }: CalendarViewProps) {
           </View>
         </View>
       ) : (
-        <View style={styles.dayView}>
-        <View style={styles.dailyHeader}>
-          <Text
-            style={[
-              styles.dailyDateBig,
-              isToday(selectedDate) && styles.dailyDateBigToday,
-            ]}
-          >
-            {isToday(selectedDate)
-              ? `${MONTHS[selectedDate.getMonth()]} ${selectedDate.getDate()}, ${selectedDate.getFullYear()}`
-              : `${MONTHS[selectedDate.getMonth()]} ${selectedDate.getDate()}, ${selectedDate.getFullYear()}`}
-          </Text>
-          <Text style={styles.dailyDateSub}>
-            {DAYS_FULL[selectedDate.getDay()]}
-            {isToday(selectedDate) ? ' — Today' : ''}
-          </Text>
-        </View>
-        </View>
-      )}
-
-      {/* Task list for selected day */}
-      <View style={[styles.tasksSectionWrapper, { minHeight: tasksMinHeight }]}>
-        <ScrollView
-          style={styles.tasksSection}
-          contentContainerStyle={styles.tasksContent}
-          showsVerticalScrollIndicator={false}
-        >
-        {selectedTasks.length === 0 ? (
-          <View style={styles.emptyState}>
-            <Text style={styles.emptyText}>
-              {currentView === 'day' ? 'No tasks scheduled.' : 'No tasks on this day'}
+        // Day view: date header + scrollable task list
+        <>
+          <View style={styles.dailyHeader}>
+            <Text style={[styles.dailyDateBig, isToday(selectedDate) && styles.dailyDateBigToday]}>
+              {`${MONTHS[selectedDate.getMonth()]} ${selectedDate.getDate()}, ${selectedDate.getFullYear()}`}
+            </Text>
+            <Text style={styles.dailyDateSub}>
+              {DAYS_FULL[selectedDate.getDay()]}
+              {isToday(selectedDate) ? ' — Today' : ''}
             </Text>
           </View>
-        ) : (
-          selectedTasks.map(({ task, event }) => {
-            const prio = priorityName(task.priority);
-            const source = sourceLabel(event.origin);
-            const est = task.estimated_minutes
-              ? minutesToDisplay(task.estimated_minutes)
-              : '—';
-            return (
-              <Pressable
-                key={task.id}
-                onPress={() => handleTaskPress(task)}
-                style={({ pressed }) => [
-                  styles.taskCard,
-                  pressed && styles.taskCardPressed,
-                ]}
-              >
-                <View
-                  style={[
-                    styles.taskPriorityBar,
-                    { backgroundColor: PRIORITY_COLORS[prio] },
-                  ]}
-                />
-                <View style={styles.taskBody}>
-                  <Text style={styles.taskTitle} numberOfLines={2}>
-                    {task.name}
-                  </Text>
-                  <View style={styles.taskTags}>
+          <ScrollView
+            style={styles.tasksSection}
+            contentContainerStyle={styles.tasksContent}
+            showsVerticalScrollIndicator={false}>
+            {selectedTasks.length === 0 ? (
+              <View style={styles.emptyState}>
+                <Text style={styles.emptyText}>No tasks scheduled for this day.</Text>
+              </View>
+            ) : (
+              selectedTasks.map(({ task, event }) => {
+                const prio = priorityName(task.priority);
+                const source = sourceLabel(event.origin);
+                const est = task.estimated_minutes ? minutesToDisplay(task.estimated_minutes) : '—';
+                return (
+                  <Pressable
+                    key={task.id}
+                    onPress={() => handleTaskPress(task)}
+                    style={({ pressed }) => [styles.taskCard, pressed && styles.taskCardPressed]}>
                     <View
-                      style={[
-                        styles.tag,
-                        { backgroundColor: `${PRIORITY_COLORS[prio]}25` },
-                      ]}
-                    >
-                      <Text
-                        style={[
-                          styles.tagText,
-                          { color: PRIORITY_COLORS[prio] },
-                        ]}
-                      >
-                        {prio.charAt(0).toUpperCase() + prio.slice(1)}
+                      style={[styles.taskPriorityBar, { backgroundColor: PRIORITY_COLORS[prio] }]}
+                    />
+                    <View style={styles.taskBody}>
+                      <Text style={styles.taskTitle} numberOfLines={2}>
+                        {task.name}
                       </Text>
-                    </View>
-                    {source && (
-                      <View style={styles.tagSource}>
-                        <Text style={styles.tagSourceText}>{source}</Text>
+                      <View style={styles.taskTags}>
+                        <View
+                          style={[styles.tag, { backgroundColor: `${PRIORITY_COLORS[prio]}25` }]}>
+                          <Text style={[styles.tagText, { color: PRIORITY_COLORS[prio] }]}>
+                            {prio.charAt(0).toUpperCase() + prio.slice(1)}
+                          </Text>
+                        </View>
+                        {source && (
+                          <View style={styles.tagSource}>
+                            <Text style={styles.tagSourceText}>{source}</Text>
+                          </View>
+                        )}
                       </View>
-                    )}
-                  </View>
-                </View>
-                <Text style={styles.taskTime}>~{est}</Text>
-              </Pressable>
-            );
-          })
-        )}
-        </ScrollView>
-      </View>
+                    </View>
+                    <Text style={styles.taskTime}>~{est}</Text>
+                  </Pressable>
+                );
+              })
+            )}
+          </ScrollView>
+        </>
+      )}
     </View>
   );
 }
@@ -476,7 +419,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     minHeight: 0,
-    paddingBottom: PAGE_BOTTOM_PADDING,
+    alignSelf: 'stretch',
   },
   toolbar: {
     flexDirection: 'row',
@@ -537,17 +480,22 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginRight: 4,
   },
+  // Month view: fills all space after toolbar
   monthView: {
-    flexShrink: 0,
+    flex: 1,
+    minHeight: 0,
+    alignSelf: 'stretch',
+    paddingBottom: PAGE_BOTTOM_PADDING,
   },
   dowHeader: {
     flexDirection: 'row',
-    gap: 1,
+    alignSelf: 'stretch',
     borderBottomWidth: 1,
     borderBottomColor: Colors.border,
     backgroundColor: Colors.backgroundSecondary,
   },
   dowCell: {
+    flex: 1,
     paddingVertical: 7,
     alignItems: 'center',
   },
@@ -556,20 +504,24 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: Colors.textMuted,
   },
+  // Grid: explicit height set via inline style (height: gridHeight)
   grid: {
     flexDirection: 'column',
-    gap: 1,
-    padding: 1,
+    alignSelf: 'stretch',
   },
   gridRow: {
     flexDirection: 'row',
+    alignSelf: 'stretch',
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: Colors.border,
   },
+  // dayCell: flex: 1 gives equal column width; height set via inline style (height: cellH)
   dayCell: {
-    padding: 4,
+    flex: 1,
+    padding: 3,
     overflow: 'hidden',
     borderRightWidth: StyleSheet.hairlineWidth,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderColor: Colors.border,
+    borderRightColor: Colors.border,
   },
   dayCellSelected: {
     backgroundColor: `${Colors.primary}18`,
@@ -626,6 +578,7 @@ const styles = StyleSheet.create({
     width: 5,
     height: 5,
     borderRadius: 2.5,
+    flexShrink: 0,
   },
   pillText: {
     fontSize: 10,
@@ -642,18 +595,16 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: Colors.textMuted,
   },
-  dayView: {
-    flexShrink: 0,
-  },
+  // Day view
   dailyHeader: {
     paddingHorizontal: 20,
-    paddingVertical: 12,
+    paddingVertical: 14,
     borderBottomWidth: 1,
     borderBottomColor: Colors.border,
     backgroundColor: Colors.backgroundSecondary,
   },
   dailyDateBig: {
-    fontSize: 32,
+    fontSize: 28,
     fontWeight: '300',
     color: Colors.text,
   },
@@ -665,18 +616,14 @@ const styles = StyleSheet.create({
     color: Colors.textMuted,
     marginTop: 3,
   },
-  tasksSectionWrapper: {
-    flex: 1,
-    minHeight: 0,
-  },
   tasksSection: {
     flex: 1,
   },
   tasksContent: {
     flexGrow: 1,
-    paddingHorizontal: 20,
+    paddingHorizontal: 16,
     paddingTop: 16,
-    paddingBottom: 24,
+    paddingBottom: PAGE_BOTTOM_PADDING,
   },
   emptyState: {
     flex: 1,
@@ -698,7 +645,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.backgroundSecondary,
     borderWidth: 1,
     borderColor: Colors.border,
-    marginBottom: 7,
+    marginBottom: 8,
   },
   taskCardPressed: {
     opacity: 0.9,
@@ -716,7 +663,7 @@ const styles = StyleSheet.create({
     minWidth: 0,
   },
   taskTitle: {
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '500',
     color: Colors.text,
     marginBottom: 5,

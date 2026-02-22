@@ -60,6 +60,7 @@ export function TasksCalendarView({
 const styles = StyleSheet.create({
   wrapper: {
     flex: 1,
+    alignSelf: 'stretch',
   },
   header: {
     flexDirection: 'row',
@@ -102,5 +103,6 @@ const styles = StyleSheet.create({
   content: {
     flex: 1,
     minHeight: 0,
+    alignSelf: 'stretch',
   },
 });

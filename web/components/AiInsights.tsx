@@ -3,7 +3,7 @@
 import { createClient } from '@/lib/supabase/client';
 import { TASK_STATUS } from '@shared/constants';
 import { useTasks } from '@shared/hooks/useTasks';
-import { AIAnalysis, analyzeTaskPerformance } from '@shared/services/geminiService';
+import { AIAnalysis, analyzeTaskPerformance } from '@shared/services/llm/service';
 import { logger } from '@shared/utils';
 import { Sparkles } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
