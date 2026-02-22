@@ -57,7 +57,7 @@ export function TaskCard({
       : task.actual_seconds || 0;
 
   return (
-    <div className="task-card-item bg-background-secondary hover:bg-background-tertiary group relative flex items-center gap-6 overflow-hidden rounded-xl p-5 transition">
+    <div className="task-card-item bg-background-secondary hover:bg-background-tertiary group relative flex flex-col gap-4 overflow-hidden rounded-xl p-5 transition">
       {/* Project color indicator */}
       {project && (
         <div
@@ -65,31 +65,33 @@ export function TaskCard({
           style={{ backgroundColor: project.color || '#087f8c' }}
         />
       )}
-      {/* Main info */}
-      <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-3">
+      {/* Main info - full width on mobile */}
+      <div className="min-w-0 flex-1 w-full">
+        <div className="flex flex-col gap-2 md:flex-row md:flex-wrap md:items-center md:gap-3">
           <Link
             href={`/tasks/${task.id}/edit?from=${fromView}`}
-            className={`truncate font-semibold transition hover:text-primary ${
+            className={`w-full break-words font-semibold transition hover:text-primary md:w-auto md:min-w-0 md:flex-1 ${
               isCompleted ? 'text-text-muted line-through hover:text-primary' : 'text-white'
             }`}>
             {task.name}
           </Link>
-          {tags &&
-            tags.length > 0 &&
-            tags.slice(0, 3).map((tag) => (
-              <span
-                key={tag.id}
-                className="shrink-0 rounded-full px-2.5 py-0.5 text-xs font-medium"
-                style={{
-                  backgroundColor: `${tag.color || '#6b7280'}20`,
-                  color: tag.color || '#6b7280',
-                }}>
-                {tag.name}
-              </span>
-            ))}
-          {tags && tags.length > 3 && (
-            <span className="text-text-muted shrink-0 text-xs">+{tags.length - 3}</span>
+          {tags && tags.length > 0 && (
+            <div className="flex w-fit flex-wrap gap-2 md:gap-3">
+              {tags.slice(0, 3).map((tag) => (
+                <span
+                  key={tag.id}
+                  className="shrink-0 rounded-full px-2.5 py-0.5 text-xs font-medium"
+                  style={{
+                    backgroundColor: `${tag.color || '#6b7280'}20`,
+                    color: tag.color || '#6b7280',
+                  }}>
+                  {tag.name}
+                </span>
+              ))}
+              {tags.length > 3 && (
+                <span className="text-text-muted shrink-0 text-xs">+{tags.length - 3}</span>
+              )}
+            </div>
           )}
         </div>
         <div className="text-text-muted mt-2 flex flex-wrap items-center gap-x-5 gap-y-1 text-xs">
@@ -119,9 +121,9 @@ export function TaskCard({
         </div>
       </div>
 
-      {/* Actions - compact horizontal row, Linear/Todoist style */}
+      {/* Actions - horizontal row at bottom */}
       {!isCompleted && (
-        <div className="flex shrink-0 items-center gap-1">
+        <div className="flex shrink-0 items-center justify-center gap-1">
           {isRunning ? (
             <button
               onClick={() => onPause(task.id)}
@@ -157,7 +159,7 @@ export function TaskCard({
       )}
 
       {isCompleted && (
-        <div className="flex shrink-0 items-center gap-1">
+        <div className="flex shrink-0 items-center justify-center gap-1">
           <button
             onClick={() => onDelete(task.id)}
             title="Delete"

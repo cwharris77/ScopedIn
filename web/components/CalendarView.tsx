@@ -550,11 +550,11 @@ export function CalendarView({ tasks, onEventClick }: CalendarViewProps) {
       {/* Modal */}
       {modalTask && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-sm"
           onClick={() => setModalTask(null)}
           role="presentation">
           <div
-            className="w-full max-w-md rounded-xl border border-border bg-background-secondary p-5 shadow-xl"
+            className="max-h-[85dvh] w-full max-w-md overflow-y-auto rounded-xl border border-border bg-background-secondary p-4 shadow-xl sm:p-5"
             onClick={(e) => e.stopPropagation()}
             role="dialog"
             aria-modal
