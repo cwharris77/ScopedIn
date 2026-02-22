@@ -12,7 +12,7 @@ import { addTaskFormSchema } from '@shared/validation/taskForm';
 import { useTaskTags } from '@/contexts/TaskTagsContext';
 import { useTasks } from '@/contexts/TasksContext';
 import { Ionicons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import {
   Alert,
@@ -28,6 +28,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function AddTaskScreen() {
   const router = useRouter();
+  const { due_date } = useLocalSearchParams<{ due_date?: string }>();
   const { addTask } = useTasks();
   const { setTaskTags } = useTaskTags();
 
@@ -39,7 +40,7 @@ export default function AddTaskScreen() {
   const [expectedMins, setExpectedMins] = useState('30');
   const [expectedSecs, setExpectedSecs] = useState('0');
   const [projectId, setProjectId] = useState<string | null>(null);
-  const [dueDate, setDueDate] = useState<string>('');
+  const [dueDate, setDueDate] = useState<string>(due_date ?? '');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleClose = () => {

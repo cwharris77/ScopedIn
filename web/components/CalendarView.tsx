@@ -1,32 +1,41 @@
 'use client';
 
-import {
-  addMonths,
-  subMonths,
-  format,
-  startOfMonth,
-  endOfMonth,
-  startOfWeek,
-  endOfWeek,
-  eachDayOfInterval,
-  isSameMonth,
-  isSameDay,
-  isToday,
-  getDay,
-  addDays,
-  subDays,
-} from 'date-fns';
-import { getEventsForRange } from '@shared/services/calendar';
 import { TaskPriorityValueName, type TaskPriorityValue } from '@shared/constants';
-import { minutesToDisplay } from '@shared/utils/time';
+import { getEventsForRange } from '@shared/services/calendar/service';
 import type { Task } from '@shared/types';
 import type { CalendarEvent } from '@shared/types/calendar';
-import { ChevronLeft, ChevronRight, PanelLeftClose, PanelLeft } from 'lucide-react';
+import { minutesToDisplay } from '@shared/utils/time';
+import {
+  addDays,
+  addMonths,
+  eachDayOfInterval,
+  endOfMonth,
+  endOfWeek,
+  format,
+  isSameDay,
+  isSameMonth,
+  isToday,
+  startOfMonth,
+  startOfWeek,
+  subDays,
+  subMonths,
+} from 'date-fns';
+import { ChevronLeft, ChevronRight, PanelLeft, PanelLeftClose } from 'lucide-react';
 import { useCallback, useMemo, useState } from 'react';
 
 const MONTHS = [
-  'January', 'February', 'March', 'April', 'May', 'June',
-  'July', 'August', 'September', 'October', 'November', 'December',
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
 ];
 const DAYS_FULL = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -63,14 +72,8 @@ export function CalendarView({ tasks, onEventClick }: CalendarViewProps) {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [modalTask, setModalTask] = useState<{ task: Task; event: CalendarEvent } | null>(null);
 
-  const rangeStart = useMemo(
-    () => new Date(viewYear, viewMonth - 1, 1),
-    [viewYear, viewMonth]
-  );
-  const rangeEnd = useMemo(
-    () => new Date(viewYear, viewMonth + 2, 0),
-    [viewYear, viewMonth]
-  );
+  const rangeStart = useMemo(() => new Date(viewYear, viewMonth - 1, 1), [viewYear, viewMonth]);
+  const rangeEnd = useMemo(() => new Date(viewYear, viewMonth + 2, 0), [viewYear, viewMonth]);
 
   const events = useMemo(
     () => getEventsForRange(tasks, rangeStart, rangeEnd),
@@ -136,14 +139,17 @@ export function CalendarView({ tasks, onEventClick }: CalendarViewProps) {
     setViewMonth(today.getMonth());
   }, [today]);
 
-  const handleDaySelect = useCallback((d: Date) => {
-    setSelectedDate(d);
-    const isOther = !isSameMonth(d, new Date(viewYear, viewMonth, 1));
-    if (isOther) {
-      setViewYear(d.getFullYear());
-      setViewMonth(d.getMonth());
-    }
-  }, [viewYear, viewMonth]);
+  const handleDaySelect = useCallback(
+    (d: Date) => {
+      setSelectedDate(d);
+      const isOther = !isSameMonth(d, new Date(viewYear, viewMonth, 1));
+      if (isOther) {
+        setViewYear(d.getFullYear());
+        setViewMonth(d.getMonth());
+      }
+    },
+    [viewYear, viewMonth]
+  );
 
   const handleTaskClick = useCallback((task: Task, event: CalendarEvent) => {
     setModalTask({ task, event });
@@ -184,8 +190,7 @@ export function CalendarView({ tasks, onEventClick }: CalendarViewProps) {
           onClick={() => setSidebarOpen((o) => !o)}
           className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-md text-text-secondary transition hover:bg-background-tertiary hover:text-text"
           title={sidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'}
-          aria-label={sidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'}
-        >
+          aria-label={sidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'}>
           {sidebarOpen ? <PanelLeftClose size={16} /> : <PanelLeft size={16} />}
         </button>
         <div className="h-4 w-px bg-border" />
@@ -194,23 +199,20 @@ export function CalendarView({ tasks, onEventClick }: CalendarViewProps) {
             type="button"
             onClick={handlePrev}
             className="flex h-7 w-7 items-center justify-center rounded-md text-text-secondary transition hover:bg-background-tertiary hover:text-text"
-            aria-label="Previous"
-          >
+            aria-label="Previous">
             <ChevronLeft size={18} />
           </button>
           <button
             type="button"
             onClick={handleToday}
-            className="rounded-md border border-border px-2.5 py-1 text-xs font-medium text-text-secondary transition hover:border-primary hover:text-primary-light"
-          >
+            className="rounded-md border border-border px-2.5 py-1 text-xs font-medium text-text-secondary transition hover:border-primary hover:text-primary-light">
             Today
           </button>
           <button
             type="button"
             onClick={handleNext}
             className="flex h-7 w-7 items-center justify-center rounded-md text-text-secondary transition hover:bg-background-tertiary hover:text-text"
-            aria-label="Next"
-          >
+            aria-label="Next">
             <ChevronRight size={18} />
           </button>
         </div>
@@ -227,8 +229,7 @@ export function CalendarView({ tasks, onEventClick }: CalendarViewProps) {
                 currentView === v
                   ? 'bg-primary text-white'
                   : 'text-text-muted hover:text-text-secondary'
-              }`}
-            >
+              }`}>
               {v === 'month' ? 'Month' : 'Day'}
             </button>
           ))}
@@ -241,8 +242,7 @@ export function CalendarView({ tasks, onEventClick }: CalendarViewProps) {
         <aside
           className={`flex flex-shrink-0 flex-col border-r border-border bg-background-secondary transition-[width] duration-200 ${
             sidebarOpen ? 'w-[210px]' : 'w-0 border-r-0 overflow-hidden'
-          }`}
-        >
+          }`}>
           {sidebarOpen && (
             <>
               {/* Mini month */}
@@ -261,8 +261,7 @@ export function CalendarView({ tasks, onEventClick }: CalendarViewProps) {
                           setViewYear((y) => y - 1);
                         } else setViewMonth(m);
                       }}
-                      className="flex h-[18px] w-[18px] items-center justify-center rounded text-xs text-text-muted transition hover:bg-background-tertiary hover:text-text"
-                    >
+                      className="flex h-[18px] w-[18px] items-center justify-center rounded text-xs text-text-muted transition hover:bg-background-tertiary hover:text-text">
                       ‹
                     </button>
                     <button
@@ -274,8 +273,7 @@ export function CalendarView({ tasks, onEventClick }: CalendarViewProps) {
                           setViewYear((y) => y + 1);
                         } else setViewMonth(m);
                       }}
-                      className="flex h-[18px] w-[18px] items-center justify-center rounded text-xs text-text-muted transition hover:bg-background-tertiary hover:text-text"
-                    >
+                      className="flex h-[18px] w-[18px] items-center justify-center rounded text-xs text-text-muted transition hover:bg-background-tertiary hover:text-text">
                       ›
                     </button>
                   </div>
@@ -284,8 +282,7 @@ export function CalendarView({ tasks, onEventClick }: CalendarViewProps) {
                   {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((d, i) => (
                     <div
                       key={i}
-                      className="pb-0.5 text-center text-[9px] font-semibold uppercase text-text-muted"
-                    >
+                      className="pb-0.5 text-center text-[9px] font-semibold uppercase text-text-muted">
                       {d}
                     </div>
                   ))}
@@ -309,9 +306,10 @@ export function CalendarView({ tasks, onEventClick }: CalendarViewProps) {
                                 : 'text-text-secondary hover:bg-background-tertiary hover:text-text'
                         } ${hasTasks ? 'after:absolute after:bottom-0.5 after:left-1/2 after:h-[3px] after:w-[3px] after:-translate-x-1/2 after:rounded-full after:bg-primary-light' : ''} ${
                           isTodayCell && hasTasks ? 'after:bg-white/70' : ''
-                        }`}
-                      >
-                        {d.getDate() === 1 ? `${format(d, 'MMM')} ${format(d, 'd')}` : format(d, 'd')}
+                        }`}>
+                        {d.getDate() === 1
+                          ? `${format(d, 'MMM')} ${format(d, 'd')}`
+                          : format(d, 'd')}
                       </button>
                     );
                   })}
@@ -323,8 +321,7 @@ export function CalendarView({ tasks, onEventClick }: CalendarViewProps) {
                   <span
                     className={`text-[34px] font-light leading-none ${
                       isToday(selectedDate) ? 'text-primary-light' : 'text-text'
-                    }`}
-                  >
+                    }`}>
                     {selectedDate.getDate()}
                   </span>
                   <div className="flex flex-col">
@@ -351,8 +348,7 @@ export function CalendarView({ tasks, onEventClick }: CalendarViewProps) {
                           key={task.id}
                           type="button"
                           onClick={() => handleTaskClick(task, event)}
-                          className="flex w-full items-start gap-1.5 rounded-lg border border-border bg-background-tertiary p-2 text-left transition hover:border-primary hover:bg-primary/10"
-                        >
+                          className="flex w-full items-start gap-1.5 rounded-lg border border-border bg-background-tertiary p-2 text-left transition hover:border-primary hover:bg-primary/10">
                           <span
                             className="mt-0.5 h-1.5 w-1.5 shrink-0 rounded-full"
                             style={{
@@ -395,8 +391,7 @@ export function CalendarView({ tasks, onEventClick }: CalendarViewProps) {
                 {DOW.map((d) => (
                   <div
                     key={d}
-                    className="py-1.5 text-center text-[11px] font-semibold uppercase tracking-wider text-text-muted"
-                  >
+                    className="py-1.5 text-center text-[11px] font-semibold uppercase tracking-wider text-text-muted">
                     {d}
                   </div>
                 ))}
@@ -406,8 +401,7 @@ export function CalendarView({ tasks, onEventClick }: CalendarViewProps) {
                 style={{
                   gridTemplateColumns: 'repeat(7, minmax(0, 1fr))',
                   gridTemplateRows: 'repeat(5, minmax(0, 1fr))',
-                }}
-              >
+                }}>
                 {monthDays.map((d) => {
                   const isOther = !isSameMonth(d, new Date(viewYear, viewMonth, 1));
                   const isSel = isSameDay(d, selectedDate);
@@ -426,8 +420,7 @@ export function CalendarView({ tasks, onEventClick }: CalendarViewProps) {
                       }}
                       className={`flex min-h-0 cursor-pointer flex-col gap-0.5 overflow-hidden border-r border-b border-border p-1 transition hover:bg-primary/5 ${
                         isSel ? 'bg-primary/10' : ''
-                      } ${isOther ? 'opacity-38' : ''}`}
-                    >
+                      } ${isOther ? 'opacity-38' : ''}`}>
                       <div className="flex shrink-0 flex-row items-center justify-center gap-0.5">
                         <span
                           className={`flex h-[22px] min-w-[22px] items-center justify-center rounded-full px-1.5 text-xs font-medium transition ${
@@ -436,8 +429,7 @@ export function CalendarView({ tasks, onEventClick }: CalendarViewProps) {
                               : isSel
                                 ? 'font-semibold text-primary-light'
                                 : 'text-text-secondary'
-                          }`}
-                        >
+                          }`}>
                           {d.getDate() === 1
                             ? `${format(d, 'MMM')} ${format(d, 'd')}`
                             : format(d, 'd')}
@@ -459,8 +451,7 @@ export function CalendarView({ tasks, onEventClick }: CalendarViewProps) {
                                 : prio === 'medium'
                                   ? 'bg-warning/20 text-warning/90'
                                   : 'bg-success/20 text-success/90'
-                            } ${isExternal ? 'border-l-2 border-primary-light' : ''}`}
-                          >
+                            } ${isExternal ? 'border-l-2 border-primary-light' : ''}`}>
                             <span
                               className={`h-1 w-1 shrink-0 rounded-full ${
                                 prio === 'high'
@@ -482,8 +473,7 @@ export function CalendarView({ tasks, onEventClick }: CalendarViewProps) {
                             handleDaySelect(d);
                             setCurrentView('day');
                           }}
-                          className="text-left text-[10px] font-semibold text-text-muted hover:text-primary-light"
-                        >
+                          className="text-left text-[10px] font-semibold text-text-muted hover:text-primary-light">
                           +{dayTasks.length - 3} more
                         </button>
                       )}
@@ -498,8 +488,7 @@ export function CalendarView({ tasks, onEventClick }: CalendarViewProps) {
                 <div
                   className={`text-[32px] font-light leading-none ${
                     isToday(selectedDate) ? 'text-primary-light' : 'text-text'
-                  }`}
-                >
+                  }`}>
                   {isToday(selectedDate) ? (
                     <>
                       <span className="text-primary-light">
@@ -532,8 +521,7 @@ export function CalendarView({ tasks, onEventClick }: CalendarViewProps) {
                           key={task.id}
                           type="button"
                           onClick={() => handleTaskClick(task, event)}
-                          className="flex items-center gap-3 rounded-xl border border-border bg-background-secondary px-4 py-3 text-left transition hover:border-primary hover:bg-primary/5"
-                        >
+                          className="flex items-center gap-3 rounded-xl border border-border bg-background-secondary px-4 py-3 text-left transition hover:border-primary hover:bg-primary/5">
                           <div
                             className={`h-8 min-w-[3px] shrink-0 rounded-sm ${
                               prio === 'high'
@@ -555,8 +543,7 @@ export function CalendarView({ tasks, onEventClick }: CalendarViewProps) {
                                     : prio === 'medium'
                                       ? 'bg-warning/15 text-warning/90'
                                       : 'bg-success/15 text-success/90'
-                                }`}
-                              >
+                                }`}>
                                 {prio.charAt(0).toUpperCase() + prio.slice(1)}
                               </span>
                               {source && (
@@ -585,15 +572,13 @@ export function CalendarView({ tasks, onEventClick }: CalendarViewProps) {
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 backdrop-blur-sm"
           onClick={() => setModalTask(null)}
-          role="presentation"
-        >
+          role="presentation">
           <div
             className="w-full max-w-md rounded-xl border border-border bg-background-secondary p-5 shadow-xl"
             onClick={(e) => e.stopPropagation()}
             role="dialog"
             aria-modal
-            aria-labelledby="modal-title"
-          >
+            aria-labelledby="modal-title">
             <div className="mb-3 flex items-start justify-between gap-3">
               <h2 id="modal-title" className="text-[17px] font-bold leading-snug text-text">
                 {modalTask.task.name}
@@ -602,8 +587,7 @@ export function CalendarView({ tasks, onEventClick }: CalendarViewProps) {
                 type="button"
                 onClick={() => setModalTask(null)}
                 className="flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-full border border-border bg-background-tertiary text-text-muted transition hover:border-primary hover:text-text"
-                aria-label="Close"
-              >
+                aria-label="Close">
                 ×
               </button>
             </div>
@@ -663,16 +647,14 @@ export function CalendarView({ tasks, onEventClick }: CalendarViewProps) {
               <button
                 type="button"
                 onClick={() => setModalTask(null)}
-                className="flex-1 rounded-lg border border-border bg-background-tertiary px-4 py-2 text-[13px] font-semibold text-text-secondary transition hover:border-primary hover:text-text"
-              >
+                className="flex-1 rounded-lg border border-border bg-background-tertiary px-4 py-2 text-[13px] font-semibold text-text-secondary transition hover:border-primary hover:text-text">
                 Close
               </button>
               {onEventClick && (
                 <button
                   type="button"
                   onClick={handleOpenTask}
-                  className="flex-1 rounded-lg bg-primary px-4 py-2 text-[13px] font-semibold text-white transition hover:bg-primary-light"
-                >
+                  className="flex-1 rounded-lg bg-primary px-4 py-2 text-[13px] font-semibold text-white transition hover:bg-primary-light">
                   Open Task
                 </button>
               )}
