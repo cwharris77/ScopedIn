@@ -72,12 +72,7 @@ export function AddTaskModal({ isOpen, onClose, onAdd }: AddTaskModalProps) {
       setSubmitError(msg);
       return;
     }
-    const estimatedMinutes = formStringsToEstimatedMinutes(
-      hoursStr,
-      minutesStr,
-      secondsStr,
-      30
-    );
+    const estimatedMinutes = formStringsToEstimatedMinutes(hoursStr, minutesStr, secondsStr, 30);
     onAdd(
       {
         name: result.data.title,

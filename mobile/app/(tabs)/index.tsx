@@ -1,4 +1,4 @@
-import { TasksCalendarView } from '@/components/TasksCalendarView';
+import { TasksCalendarView } from './_calendar/TasksCalendarView';
 import { TasksListView } from '@/components/TasksListView';
 import { CompletionNotesSheet } from '@/components/CompletionNotesSheet';
 import { Colors } from '@/constants/colors';

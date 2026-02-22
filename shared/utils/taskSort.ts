@@ -12,7 +12,7 @@ export function sortTasksByOption<T extends TaskLike>(
   tasks: T[],
   sortOption: SortOption
 ): T[] {
-  return tasks.toSorted((a, b) => {
+  return [...tasks].sort((a, b) => {
     switch (sortOption) {
       case 'newest':
         return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();

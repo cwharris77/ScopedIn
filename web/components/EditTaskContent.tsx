@@ -90,12 +90,7 @@ export default function EditTaskContent() {
     void fetchTask();
   }, [fetchTask]);
 
-  const estimated_minutes = formStringsToEstimatedMinutes(
-    hoursStr,
-    minutesStr,
-    secondsStr,
-    0
-  );
+  const estimated_minutes = formStringsToEstimatedMinutes(hoursStr, minutesStr, secondsStr, 0);
   const isDurationInvalid = estimated_minutes / 60 > 10;
 
   const handleSave = async () => {
