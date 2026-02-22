@@ -7,7 +7,7 @@
 - [ ] Make event colors customizable
 - [x] Add task search (filter tasks by name/description on list page)
 - [ ] Admin Panel
-- [ ] Filter by priority
+- [x] Filter by priority
 - [ ] Set up Sentry and PostHog
 - [ ] Users should be able to mark completed tasks as in progress
 - [ ] Add notification / auto-pause when task is running for too long

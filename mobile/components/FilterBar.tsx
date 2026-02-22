@@ -1,16 +1,15 @@
 /**
- * FilterBar — compact single-row toolbar with bottom sheet filter panel
+ * FilterBar — search, sort, and filter button with popover (matches web)
  */
 
 import { Dropdown } from '@/components/Dropdown';
 import { Colors } from '@/constants/colors';
-import { SORT_OPTIONS, SortOption } from '@/constants/tasks';
+import { SORT_OPTIONS, SortOption, type TaskPriorityName } from '@/constants/tasks';
 import { Project, Tag } from '@/lib/supabase';
 import { Ionicons } from '@expo/vector-icons';
-import React, { useState } from 'react';
+import React from 'react';
 import {
   Dimensions,
-  Modal,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -18,57 +17,79 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Popover, { PopoverPlacement } from 'react-native-popover-view';
+
+const PRIORITY_OPTIONS: TaskPriorityName[] = ['low', 'medium', 'high'];
+
+const PRIORITY_COLORS: Record<TaskPriorityName, string> = {
+  low: '#10b981',
+  medium: '#f59e0b',
+  high: '#EF4444',
+};
 
 interface FilterBarProps {
   tags: Tag[];
   selectedTagIds: Set<string>;
+  selectedProjectIds: Set<string>;
+  selectedPriorities: Set<TaskPriorityName>;
   searchQuery: string;
   onSearchChange: (query: string) => void;
   onTagToggle: (tagId: string) => void;
-  onClearTagFilters: () => void;
+  onProjectToggle: (projectId: string) => void;
+  onPriorityToggle: (priority: TaskPriorityName) => void;
+  onClearFilters: () => void;
   sortBy: SortOption;
   onSortChange: (sort: SortOption) => void;
   itemCount: number;
   projects: Project[];
-  selectedProjectId: string | null;
-  onProjectChange: (projectId: string | null) => void;
+  filterPopoverOpen?: boolean;
+  onFilterPopoverOpenChange?: (open: boolean) => void;
 }
 
 export function FilterBar({
   tags,
   selectedTagIds,
+  selectedProjectIds,
+  selectedPriorities,
   searchQuery,
   onSearchChange,
   onTagToggle,
-  onClearTagFilters,
+  onProjectToggle,
+  onPriorityToggle,
+  onClearFilters,
   sortBy,
   onSortChange,
   itemCount,
   projects,
-  selectedProjectId,
-  onProjectChange,
+  filterPopoverOpen,
+  onFilterPopoverOpenChange,
 }: FilterBarProps) {
-  const [sheetOpen, setSheetOpen] = useState(false);
-  const insets = useSafeAreaInsets();
-  const maxSheetHeight = Dimensions.get('window').height - insets.top - 40;
+  const [internalOpen, setInternalOpen] = React.useState(false);
+  const popoverMaxHeight = Dimensions.get('window').height * 0.5;
+
+  const isControlled = onFilterPopoverOpenChange != null;
+  const popoverOpen = isControlled ? (filterPopoverOpen ?? false) : internalOpen;
+  const setPopoverOpen = isControlled
+    ? (open: boolean) => onFilterPopoverOpenChange?.(open)
+    : setInternalOpen;
 
   const hasActiveFilters =
-    searchQuery.trim() !== '' || selectedProjectId !== null || selectedTagIds.size > 0;
+    searchQuery.trim() !== '' ||
+    selectedProjectIds.size > 0 ||
+    selectedTagIds.size > 0 ||
+    selectedPriorities.size > 0;
 
-  const activeProject = selectedProjectId ? projects.find((p) => p.id === selectedProjectId) : null;
-
+  const activeProjects = projects.filter((p) => selectedProjectIds.has(p.id));
   const activeTags = tags.filter((t) => selectedTagIds.has(t.id));
 
   const handleClearAll = () => {
-    onSearchChange('');
-    onProjectChange(null);
-    onClearTagFilters();
+    onClearFilters();
+    setPopoverOpen(false);
   };
 
   return (
     <View style={styles.container}>
-      {/* Search input */}
+      {/* Row 1: Search */}
       <View style={styles.searchRow}>
         <Ionicons
           name="search-outline"
@@ -86,44 +107,40 @@ export function FilterBar({
         />
       </View>
 
-      {/* Single compact toolbar row */}
+      {/* Row 2: Sort + active chips + Filter button */}
       <View style={styles.toolbar}>
-        {/* Sort dropdown — left */}
         <Dropdown
           value={sortBy}
           options={SORT_OPTIONS}
           onChange={onSortChange}
           icon="swap-vertical-outline"
         />
-
-        {/* Active filter chips — center */}
         {hasActiveFilters && (
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
             style={styles.chipsScroll}
             contentContainerStyle={styles.chipsContent}>
-            {activeProject && (
-              <Pressable
-                style={[
-                  styles.chip,
-                  { backgroundColor: `${activeProject.color || Colors.primary}30` },
-                ]}
-                onPress={() => onProjectChange(null)}>
-                <Text
-                  style={[styles.chipText, { color: activeProject.color || Colors.primary }]}
-                  numberOfLines={1}>
-                  {activeProject.name}
-                </Text>
-                <Ionicons name="close" size={12} color={activeProject.color || Colors.primary} />
-              </Pressable>
-            )}
+            {activeProjects.map((project) => {
+              const color = project.color || Colors.primary;
+              return (
+                <Pressable
+                  key={project.id}
+                  style={[styles.activeChip, { backgroundColor: `${color}30` }]}
+                  onPress={() => onProjectToggle(project.id)}>
+                  <Text style={[styles.chipText, { color }]} numberOfLines={1}>
+                    {project.name}
+                  </Text>
+                  <Ionicons name="close" size={12} color={color} />
+                </Pressable>
+              );
+            })}
             {activeTags.map((tag) => {
               const color = tag.color || Colors.primary;
               return (
                 <Pressable
                   key={tag.id}
-                  style={[styles.chip, { backgroundColor: `${color}30` }]}
+                  style={[styles.activeChip, { backgroundColor: `${color}30` }]}
                   onPress={() => onTagToggle(tag.id)}>
                   <Text style={[styles.chipText, { color }]} numberOfLines={1}>
                     {tag.name}
@@ -132,63 +149,90 @@ export function FilterBar({
                 </Pressable>
               );
             })}
+            {Array.from(selectedPriorities).map((p) => {
+              const color = PRIORITY_COLORS[p];
+              return (
+                <Pressable
+                  key={p}
+                  style={[styles.activeChip, { backgroundColor: `${color}30` }]}
+                  onPress={() => onPriorityToggle(p)}>
+                  <Text style={[styles.chipText, { color }]} numberOfLines={1}>
+                    {p.charAt(0).toUpperCase() + p.slice(1)}
+                  </Text>
+                  <Ionicons name="close" size={12} color={color} />
+                </Pressable>
+              );
+            })}
           </ScrollView>
         )}
-
-        {/* Spacer when no chips */}
         {!hasActiveFilters && <View style={{ flex: 1 }} />}
+        <Popover
+          isVisible={popoverOpen}
+          onRequestClose={() => setPopoverOpen(false)}
+          from={
+            <Pressable
+              style={styles.filterButton}
+              onPress={() => setPopoverOpen(!popoverOpen)}
+              accessibilityLabel="Open filters"
+              accessibilityState={{ expanded: popoverOpen }}>
+              <Ionicons name="funnel-outline" size={16} color={Colors.textSecondary} />
+              {hasActiveFilters && <View style={styles.badgeDot} />}
+            </Pressable>
+          }
+          placement={PopoverPlacement.BOTTOM}
+          popoverStyle={[styles.popover, { maxHeight: popoverMaxHeight }]}
+          backgroundStyle={styles.popoverBackdrop}>
+          <ScrollView
+            style={styles.popoverScroll}
+            showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled">
+            {/* Priority */}
+            <View style={styles.section}>
+              <Text style={styles.sectionTitle}>PRIORITY</Text>
+              <View style={styles.chipGrid}>
+                {PRIORITY_OPTIONS.map((p) => {
+                  const isActive = selectedPriorities.has(p);
+                  const color = PRIORITY_COLORS[p];
+                  return (
+                    <Pressable
+                      key={p}
+                      onPress={() => onPriorityToggle(p)}
+                      style={[
+                        styles.popoverChip,
+                        isActive
+                          ? { backgroundColor: color, borderColor: color }
+                          : { borderColor: `${color}60` },
+                      ]}>
+                      <View style={[styles.colorDot, { backgroundColor: color }]} />
+                      <Text style={[styles.popoverChipText, isActive && { color: Colors.white }]}>
+                        {p.charAt(0).toUpperCase() + p.slice(1)}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </View>
 
-        {/* Filter button — right */}
-        <View style={styles.rightGroup}>
-          <Pressable
-            style={styles.filterButton}
-            onPress={() => setSheetOpen(true)}
-            accessibilityLabel="Open filters">
-            <Ionicons name="funnel-outline" size={16} color={Colors.textSecondary} />
-            {hasActiveFilters && <View style={styles.badgeDot} />}
-          </Pressable>
-        </View>
-      </View>
-
-      {/* Bottom sheet filter panel */}
-      <Modal
-        visible={sheetOpen}
-        transparent
-        animationType="slide"
-        onRequestClose={() => setSheetOpen(false)}>
-        <Pressable style={styles.backdrop} onPress={() => setSheetOpen(false)}>
-          <Pressable
-            style={[
-              styles.sheet,
-              { maxHeight: maxSheetHeight, paddingBottom: Math.max(40, insets.bottom + 16) },
-            ]}
-            onPress={() => {}}>
-            {/* Handle bar */}
-            <View style={styles.handleBar} />
-
-            {/* Projects section */}
+            {/* Projects */}
             {projects.length > 0 && (
               <View style={styles.section}>
-                <View style={styles.sectionHeader}>
-                  <Ionicons name="folder-outline" size={14} color={Colors.textMuted} />
-                  <Text style={styles.sectionTitle}>Projects</Text>
-                </View>
+                <Text style={styles.sectionTitle}>PROJECTS</Text>
                 <View style={styles.chipGrid}>
                   {projects.map((project) => {
-                    const isActive = selectedProjectId === project.id;
+                    const isActive = selectedProjectIds.has(project.id);
                     const color = project.color || Colors.primary;
                     return (
                       <Pressable
                         key={project.id}
-                        onPress={() => onProjectChange(isActive ? null : project.id)}
+                        onPress={() => onProjectToggle(project.id)}
                         style={[
-                          styles.sheetChip,
+                          styles.popoverChip,
                           isActive
                             ? { backgroundColor: color, borderColor: color }
                             : { borderColor: `${color}60` },
                         ]}>
                         <View style={[styles.colorDot, { backgroundColor: color }]} />
-                        <Text style={[styles.sheetChipText, isActive && { color: Colors.white }]}>
+                        <Text style={[styles.popoverChipText, isActive && { color: Colors.white }]}>
                           {project.name}
                         </Text>
                       </Pressable>
@@ -198,13 +242,10 @@ export function FilterBar({
               </View>
             )}
 
-            {/* Tags section */}
+            {/* Tags */}
             {tags.length > 0 && (
               <View style={styles.section}>
-                <View style={styles.sectionHeader}>
-                  <Ionicons name="pricetag-outline" size={14} color={Colors.textMuted} />
-                  <Text style={styles.sectionTitle}>Tags</Text>
-                </View>
+                <Text style={styles.sectionTitle}>TAGS</Text>
                 <View style={styles.chipGrid}>
                   {tags.map((tag) => {
                     const isActive = selectedTagIds.has(tag.id);
@@ -214,13 +255,13 @@ export function FilterBar({
                         key={tag.id}
                         onPress={() => onTagToggle(tag.id)}
                         style={[
-                          styles.sheetChip,
+                          styles.popoverChip,
                           isActive
                             ? { backgroundColor: color, borderColor: color }
                             : { borderColor: `${color}60` },
                         ]}>
                         <View style={[styles.colorDot, { backgroundColor: color }]} />
-                        <Text style={[styles.sheetChipText, isActive && { color: Colors.white }]}>
+                        <Text style={[styles.popoverChipText, isActive && { color: Colors.white }]}>
                           {tag.name}
                         </Text>
                       </Pressable>
@@ -230,21 +271,19 @@ export function FilterBar({
               </View>
             )}
 
-            {/* Clear All button */}
+            {projects.length === 0 && tags.length === 0 && (
+              <Text style={styles.emptyText}>No projects or tags yet</Text>
+            )}
+
             {hasActiveFilters && (
-              <Pressable
-                style={styles.clearButton}
-                onPress={() => {
-                  handleClearAll();
-                  setSheetOpen(false);
-                }}>
+              <Pressable style={styles.clearButton} onPress={handleClearAll}>
                 <Ionicons name="close-circle-outline" size={16} color={Colors.danger} />
                 <Text style={styles.clearButtonText}>Clear All Filters</Text>
               </Pressable>
             )}
-          </Pressable>
-        </Pressable>
-      </Modal>
+          </ScrollView>
+        </Popover>
+      </View>
     </View>
   );
 }
@@ -286,7 +325,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 2,
   },
-  chip: {
+  activeChip: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
@@ -300,14 +339,9 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     flexShrink: 1,
   },
-  rightGroup: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
   filterButton: {
-    width: 32,
-    height: 32,
+    width: 36,
+    height: 36,
     borderRadius: 10,
     backgroundColor: Colors.backgroundSecondary,
     alignItems: 'center',
@@ -315,76 +349,66 @@ const styles = StyleSheet.create({
   },
   badgeDot: {
     position: 'absolute',
-    top: 5,
-    right: 5,
-    width: 7,
-    height: 7,
-    borderRadius: 3.5,
+    top: 4,
+    right: 4,
+    width: 6,
+    height: 6,
+    borderRadius: 3,
     backgroundColor: Colors.primary,
   },
-
-  // Bottom sheet styles
-  backdrop: {
-    flex: 1,
-    justifyContent: 'flex-end',
-    backgroundColor: 'rgba(0,0,0,0.5)',
-  },
-  sheet: {
+  popover: {
     backgroundColor: Colors.backgroundTertiary,
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
-    paddingHorizontal: 20,
-    paddingTop: 12,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    padding: 16,
+    width: 280,
   },
-  handleBar: {
-    width: 36,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: Colors.border,
-    alignSelf: 'center',
-    marginBottom: 20,
+  popoverBackdrop: {
+    backgroundColor: 'rgba(0,0,0,0.3)',
+  },
+  popoverScroll: {
+    maxHeight: 320,
   },
   section: {
-    marginBottom: 20,
-  },
-  sectionHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    marginBottom: 10,
+    marginBottom: 16,
   },
   sectionTitle: {
-    fontSize: 12,
+    fontSize: 11,
     fontWeight: '800',
     color: Colors.textMuted,
     textTransform: 'uppercase',
-    letterSpacing: 1,
+    letterSpacing: 0.5,
+    marginBottom: 8,
   },
   chipGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 8,
   },
-  sheetChip: {
+  popoverChip: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 20,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 16,
     backgroundColor: Colors.backgroundSecondary,
     borderWidth: 1,
-    borderColor: Colors.border,
   },
-  sheetChipText: {
+  popoverChipText: {
     fontSize: 13,
     fontWeight: '600',
     color: Colors.textSecondary,
   },
   colorDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+  },
+  emptyText: {
+    fontSize: 13,
+    color: Colors.textMuted,
   },
   clearButton: {
     flexDirection: 'row',

@@ -1,19 +1,24 @@
 'use client';
 
-import { SORT_OPTIONS, type SortOption } from '@shared/constants';
+import { PRIORITY_COLORS_HEX } from '@shared/constants/calendar';
+import { SORT_OPTIONS, type SortOption, type TaskPriorityName } from '@shared/constants';
 import { Project, Tag } from '@shared/types';
 import { ChevronDown, Filter, FolderOpen, Search, Tag as TagIconLucide, X } from 'lucide-react';
 import { useRef, useState } from 'react';
+
+const PRIORITY_OPTIONS: TaskPriorityName[] = ['low', 'medium', 'high'];
 
 interface FilterBarProps {
   tags: Tag[];
   projects: Project[];
   selectedTagIds: Set<string>;
-  selectedProjectId: string | null;
+  selectedProjectIds: Set<string>;
+  selectedPriorities: Set<TaskPriorityName>;
   searchQuery: string;
   onSearchChange: (query: string) => void;
   onTagToggle: (tagId: string) => void;
-  onProjectChange: (projectId: string | null) => void;
+  onProjectToggle: (projectId: string) => void;
+  onPriorityToggle: (priority: TaskPriorityName) => void;
   onClearFilters: () => void;
   sortOption: SortOption;
   onSortChange: (sort: SortOption) => void;
@@ -23,11 +28,13 @@ export function FilterBar({
   tags,
   projects,
   selectedTagIds,
-  selectedProjectId,
+  selectedProjectIds,
+  selectedPriorities,
   searchQuery,
   onSearchChange,
   onTagToggle,
-  onProjectChange,
+  onProjectToggle,
+  onPriorityToggle,
   onClearFilters,
   sortOption,
   onSortChange,
@@ -36,9 +43,12 @@ export function FilterBar({
   const panelRef = useRef<HTMLDivElement>(null);
 
   const hasActiveFilters =
-    searchQuery.trim() !== '' || selectedProjectId !== null || selectedTagIds.size > 0;
+    searchQuery.trim() !== '' ||
+    selectedProjectIds.size > 0 ||
+    selectedTagIds.size > 0 ||
+    selectedPriorities.size > 0;
 
-  const activeProject = selectedProjectId ? projects.find((p) => p.id === selectedProjectId) : null;
+  const activeProjects = projects.filter((p) => selectedProjectIds.has(p.id));
   const activeTags = tags.filter((t) => selectedTagIds.has(t.id));
 
   const handleClearAll = () => {
@@ -67,19 +77,20 @@ export function FilterBar({
         </div>
         {hasActiveFilters && (
           <div className="flex min-w-0 flex-wrap items-center gap-2">
-            {activeProject && (
-              <button
-                type="button"
-                onClick={() => onProjectChange(null)}
-                className="flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition hover:opacity-80"
-                style={{
-                  backgroundColor: `${activeProject.color || '#087f8c'}30`,
-                  color: activeProject.color || '#087f8c',
-                }}>
-                {activeProject.name}
-                <X size={12} />
-              </button>
-            )}
+            {activeProjects.map((project) => {
+              const color = project.color || '#087f8c';
+              return (
+                <button
+                  key={project.id}
+                  type="button"
+                  onClick={() => onProjectToggle(project.id)}
+                  className="flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition hover:opacity-80"
+                  style={{ backgroundColor: `${color}30`, color }}>
+                  {project.name}
+                  <X size={12} />
+                </button>
+              );
+            })}
             {activeTags.map((tag) => {
               const color = tag.color || '#087f8c';
               return (
@@ -90,6 +101,20 @@ export function FilterBar({
                   className="flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition hover:opacity-80"
                   style={{ backgroundColor: `${color}30`, color }}>
                   {tag.name}
+                  <X size={12} />
+                </button>
+              );
+            })}
+            {Array.from(selectedPriorities).map((p) => {
+              const color = PRIORITY_COLORS_HEX[p];
+              return (
+                <button
+                  key={p}
+                  type="button"
+                  onClick={() => onPriorityToggle(p)}
+                  className="flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition hover:opacity-80"
+                  style={{ backgroundColor: `${color}30`, color }}>
+                  {p.charAt(0).toUpperCase() + p.slice(1)}
                   <X size={12} />
                 </button>
               );
@@ -144,6 +169,39 @@ export function FilterBar({
                 onClick={() => setFilterOpen(false)}
               />
               <div className="border-border bg-background-secondary absolute right-0 top-full z-50 mt-1 w-72 rounded-xl border py-3 shadow-xl">
+                {/* Priority */}
+                <div className="px-4 pb-3">
+                  <div className="text-text-muted mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-wider">
+                    Priority
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {PRIORITY_OPTIONS.map((p) => {
+                      const isActive = selectedPriorities.has(p);
+                      const color = PRIORITY_COLORS_HEX[p];
+                      return (
+                        <button
+                          key={p}
+                          type="button"
+                          onClick={() => onPriorityToggle(p)}
+                          className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold capitalize transition ${
+                            isActive ? 'text-white' : 'border'
+                          }`}
+                          style={
+                            isActive
+                              ? { backgroundColor: color, borderColor: color }
+                              : { borderColor: `${color}60` }
+                          }>
+                          <span
+                            className="h-2 w-2 shrink-0 rounded-full"
+                            style={{ backgroundColor: color }}
+                          />
+                          {p}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
                 {/* Projects */}
                 {projects.length > 0 ? (
                   <div className="px-4 pb-3">
@@ -153,13 +211,13 @@ export function FilterBar({
                     </div>
                     <div className="flex flex-wrap gap-2">
                       {projects.map((project) => {
-                        const isActive = selectedProjectId === project.id;
+                        const isActive = selectedProjectIds.has(project.id);
                         const color = project.color || '#087f8c';
                         return (
                           <button
                             key={project.id}
                             type="button"
-                            onClick={() => onProjectChange(isActive ? null : project.id)}
+                            onClick={() => onProjectToggle(project.id)}
                             className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition ${
                               isActive ? 'text-white' : 'border'
                             }`}
