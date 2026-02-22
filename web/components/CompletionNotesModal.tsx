@@ -52,8 +52,8 @@ export function CompletionNotesModal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-      <div className="mx-4 max-w-md rounded-xl border border-border bg-background-secondary p-6">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+      <div className="max-h-[85dvh] w-full max-w-md overflow-y-auto rounded-xl border border-border bg-background-secondary p-4 sm:p-6">
         <div className="mb-4 flex items-center justify-between">
           <h3 className="text-lg font-semibold text-white">How did it go?</h3>
           <button

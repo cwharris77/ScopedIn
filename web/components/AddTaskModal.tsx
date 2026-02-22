@@ -101,9 +101,9 @@ export function AddTaskModal({ isOpen, onClose, onAdd }: AddTaskModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
       onClick={handleBackdropClick}>
-      <div className="bg-background-secondary w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl p-6 shadow-xl">
+      <div className="bg-background-secondary w-full max-w-md max-h-[85dvh] overflow-y-auto rounded-2xl p-4 shadow-xl sm:p-6">
         <div className="mb-6 flex items-center justify-between">
           <h2 className="text-lg font-bold text-white">Add Task</h2>
           <button
