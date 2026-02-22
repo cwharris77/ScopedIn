@@ -40,6 +40,7 @@ interface TasksListViewProps {
   onStart: (id: string) => void;
   onPause: (id: string) => void;
   onComplete: (id: string) => void;
+  onReopen: (id: string) => void;
   onDelete: (id: string) => void;
   onRefresh?: () => void;
   refreshing?: boolean;
@@ -71,6 +72,7 @@ export function TasksListView({
   onStart,
   onPause,
   onComplete,
+  onReopen,
   onDelete,
   onRefresh,
   refreshing = false,
@@ -130,6 +132,7 @@ export function TasksListView({
                 onStart={onStart}
                 onPause={onPause}
                 onComplete={onComplete}
+                onReopen={onReopen}
                 onDelete={onDelete}
               />
             </React.Fragment>
@@ -203,6 +206,7 @@ export function TasksListView({
             onStart={onStart}
             onPause={onPause}
             onComplete={onComplete}
+            onReopen={onReopen}
             onDelete={onDelete}
           />
         )}

@@ -8,15 +8,7 @@ import { SORT_OPTIONS, SortOption, type TaskPriorityName } from '@/constants/tas
 import { Project, Tag } from '@/lib/supabase';
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
-import {
-  Dimensions,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { Dimensions, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import Popover, { PopoverPlacement } from 'react-native-popover-view';
 
 const PRIORITY_OPTIONS: TaskPriorityName[] = ['low', 'medium', 'high'];

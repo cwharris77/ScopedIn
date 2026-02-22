@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { Project, Task, Tag } from '@shared/types';
 import { TASK_STATUS, TaskPriorityValueName, type TaskPriorityValue } from '@shared/constants';
 import { secondsToDisplay, minutesToDisplay } from '@shared/utils';
-import { Play, Pause, Check, Trash2, Clock } from 'lucide-react';
+import { Play, Pause, Check, Trash2, Clock, RotateCcw } from 'lucide-react';
 import Link from 'next/link';
 
 interface TaskCardProps {
@@ -14,6 +14,7 @@ interface TaskCardProps {
   onStart: (id: string) => void;
   onPause: (id: string) => void;
   onComplete: (id: string) => void;
+  onReopen: (id: string) => void;
   onDelete: (id: string) => void;
   /** Passed when navigating to edit, used for back navigation */
   fromView?: 'list' | 'calendar';
@@ -32,6 +33,7 @@ export function TaskCard({
   onStart,
   onPause,
   onComplete,
+  onReopen,
   onDelete,
   fromView = 'list',
 }: TaskCardProps) {
@@ -157,13 +159,22 @@ export function TaskCard({
                 </button>
               </>
             ) : (
-              <button
-                onClick={() => onDelete(task.id)}
-                title="Delete"
-                className="text-text-muted hover:text-danger flex items-center gap-1 rounded-md px-2 py-1 text-xs transition hover:bg-white/5 hover:text-danger">
-                <Trash2 size={14} />
-                Delete
-              </button>
+              <>
+                <button
+                  onClick={() => onReopen(task.id)}
+                  title="Reopen"
+                  className="text-text-muted hover:text-primary flex items-center gap-1 rounded-md px-2 py-1 text-xs transition hover:bg-white/5">
+                  <RotateCcw size={14} />
+                  Reopen
+                </button>
+                <button
+                  onClick={() => onDelete(task.id)}
+                  title="Delete"
+                  className="text-text-muted hover:text-danger flex items-center gap-1 rounded-md px-2 py-1 text-xs transition hover:bg-white/5 hover:text-danger">
+                  <Trash2 size={14} />
+                  Delete
+                </button>
+              </>
             )}
           </div>
         </div>

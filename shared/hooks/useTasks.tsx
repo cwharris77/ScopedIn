@@ -288,6 +288,52 @@ export function useTasks() {
     [tasks, fetchTasks]
   );
 
+  /**
+   * Mark a completed task as in progress (reopen)
+   */
+  const markTaskInProgress = useCallback(
+    async (id: string) => {
+      const task = tasks.find((t) => t.id === id);
+      if (!task) return { error: "Task not found" };
+      if (task.status !== TASK_STATUS.COMPLETED) return { error: "Task not completed" };
+
+      const updates = {
+        status: TASK_STATUS.PAUSED,
+        completed_at: null,
+      };
+
+      // Optimistic update
+      setTasks((prev) =>
+        prev.map((t) =>
+          t.id === id
+            ? {
+                ...t,
+                status: TASK_STATUS.PAUSED,
+                completed_at: null,
+              }
+            : t
+        )
+      );
+
+      const { data, error } = await supabase
+        .from("tasks")
+        .update(updates)
+        .eq("id", id)
+        .select()
+        .single();
+
+      if (error) {
+        console.error("Error marking task in progress:", error);
+        await fetchTasks();
+      } else if (data) {
+        setTasks((prev) => prev.map((t) => (t.id === id ? data : t)));
+      }
+
+      return { data, error };
+    },
+    [tasks, fetchTasks]
+  );
+
   return {
     tasks,
     loading,
@@ -299,6 +345,7 @@ export function useTasks() {
     startTask,
     pauseTask,
     completeTask,
+    markTaskInProgress,
     refetch: fetchTasks,
   };
 }

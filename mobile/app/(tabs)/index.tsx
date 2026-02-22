@@ -16,7 +16,8 @@ import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function HomeScreen() {
-  const { tasks, refetch, startTask, pauseTask, completeTask, deleteTask } = useTasks();
+  const { tasks, refetch, startTask, pauseTask, completeTask, markTaskInProgress, deleteTask } =
+    useTasks();
   const { projects } = useProjects();
   const { tags } = useTags();
   const { getTagsForTask } = useTaskTags();
@@ -154,6 +155,7 @@ export default function HomeScreen() {
             onStart={startTask}
             onPause={pauseTask}
             onComplete={handleCompleteClick}
+            onReopen={markTaskInProgress}
             onDelete={handleDeleteTask}
             onRefresh={handleRefresh}
             refreshing={refreshing}

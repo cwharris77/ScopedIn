@@ -25,6 +25,7 @@ export function TasksPageContent() {
     startTask,
     pauseTask,
     completeTask,
+    markTaskInProgress,
     deleteTask,
   } = useTasks();
 
@@ -213,6 +214,7 @@ export function TasksPageContent() {
           onStart={startTask}
           onPause={pauseTask}
           onComplete={handleCompleteClick}
+          onReopen={markTaskInProgress}
           onDelete={deleteTask}
           fromView={viewMode}
         />
