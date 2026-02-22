@@ -227,3 +227,14 @@ Overflow menu [⋮]: Edit | Delete | Reopen
 2. Remove Edit/Delete icons from meta row
 3. Keep Start/Pause + Finish at bottom
 4. Optionally add swipe-left for Delete (familiar pattern, leaves UI clean)
+
+---
+
+## Implemented (2026-02-22)
+
+**Problem:** Overflow (⋮) was on the same row as due date; looked awkward when no due date.
+
+**Solution (Apple-style):**
+- **Header row**: Title (tap to edit) + overflow (⋮) on same row, top-right. Overflow always in fixed, predictable position.
+- **Meta row conditional**: Only render when `due_date` OR `isRunning` OR `isPaused`. No more empty row with floating ellipsis.
+- **Touch target**: Overflow button 44×44pt (Apple HIG minimum).

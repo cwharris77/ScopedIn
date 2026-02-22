@@ -111,63 +111,20 @@ export function TaskCard({
         />
       )}
 
-      {/* Title — first on card, tap to edit (aligned with web) */}
-      <Pressable
-        onPress={handleEdit}
-        style={({ pressed }) => [pressed && styles.titlePressed]}
-        accessibilityRole="button"
-        accessibilityLabel={`Edit task: ${task.name}`}>
-        <Text style={[styles.title, isCompleted && styles.titleCompleted]} numberOfLines={2}>
-          {task.name}
-        </Text>
-      </Pressable>
-
-      {/* Tags — below title, rounded pill (aligned with web) */}
-      {tags && tags.length > 0 && (
-        <View style={styles.tagRow}>
-          {tags.slice(0, 3).map((tag) => (
-            <View
-              key={tag.id}
-              style={[styles.tagBadge, { backgroundColor: `${tag.color || Colors.textMuted}20` }]}>
-              <Text style={[styles.tagText, { color: tag.color || Colors.textMuted }]}>
-                {tag.name}
-              </Text>
-            </View>
-          ))}
-          {tags.length > 3 && (
-            <View style={styles.tagOverflow}>
-              <Text style={styles.tagOverflowText}>+{tags.length - 3}</Text>
-            </View>
-          )}
-        </View>
-      )}
-
-      {/* Meta row: due date, status badges, overflow menu (Edit/Delete/Reopen) */}
-      <View style={styles.metaRow}>
-        <View style={styles.metaLeft}>
-          {task.due_date && (
-            <Text style={styles.dueDate}>
-              Due{' '}
-              {new Date(task.due_date).toLocaleDateString('en-US', {
-                month: 'short',
-                day: 'numeric',
-              })}
-            </Text>
-          )}
-          {isRunning && (
-            <View style={styles.liveBadge}>
-              <View style={styles.liveDot} />
-              <Text style={styles.liveText}>LIVE</Text>
-            </View>
-          )}
-          {isPaused && (
-            <View style={styles.pausedBadge}>
-              <Text style={styles.pausedText}>Paused</Text>
-            </View>
-          )}
-        </View>
-        <Popover
-          isVisible={overflowOpen}
+      {/* Header row: Title (tap to edit) + Overflow menu (fixed trailing) — Apple-style */}
+      <View style={styles.headerRow}>
+        <Pressable
+          onPress={handleEdit}
+          style={({ pressed }) => [styles.titleWrap, pressed && styles.titlePressed]}
+          accessibilityRole="button"
+          accessibilityLabel={`Edit task: ${task.name}`}>
+          <Text style={[styles.title, isCompleted && styles.titleCompleted]} numberOfLines={2}>
+            {task.name}
+          </Text>
+        </Pressable>
+        <View style={styles.overflowWrap}>
+          <Popover
+            isVisible={overflowOpen}
           onRequestClose={() => setOverflowOpen(false)}
           from={
             <Pressable
@@ -214,8 +171,55 @@ export function TaskCard({
             <Ionicons name="trash-outline" size={18} color={Colors.danger} />
             <Text style={[styles.overflowItemText, { color: Colors.danger }]}>Delete</Text>
           </Pressable>
-        </Popover>
+          </Popover>
+        </View>
       </View>
+
+      {/* Tags — below title, rounded pill (aligned with web) */}
+      {tags && tags.length > 0 && (
+        <View style={styles.tagRow}>
+          {tags.slice(0, 3).map((tag) => (
+            <View
+              key={tag.id}
+              style={[styles.tagBadge, { backgroundColor: `${tag.color || Colors.textMuted}20` }]}>
+              <Text style={[styles.tagText, { color: tag.color || Colors.textMuted }]}>
+                {tag.name}
+              </Text>
+            </View>
+          ))}
+          {tags.length > 3 && (
+            <View style={styles.tagOverflow}>
+              <Text style={styles.tagOverflowText}>+{tags.length - 3}</Text>
+            </View>
+          )}
+        </View>
+      )}
+
+      {/* Meta row: due date, LIVE/Paused — only when content exists */}
+      {(task.due_date || isRunning || isPaused) && (
+        <View style={styles.metaRow}>
+          {task.due_date && (
+            <Text style={styles.dueDate}>
+              Due{' '}
+              {new Date(task.due_date).toLocaleDateString('en-US', {
+                month: 'short',
+                day: 'numeric',
+              })}
+            </Text>
+          )}
+          {isRunning && (
+            <View style={styles.liveBadge}>
+              <View style={styles.liveDot} />
+              <Text style={styles.liveText}>LIVE</Text>
+            </View>
+          )}
+          {isPaused && (
+            <View style={styles.pausedBadge}>
+              <Text style={styles.pausedText}>Paused</Text>
+            </View>
+          )}
+        </View>
+      )}
 
       {/* Time info grid */}
       <View style={[styles.timeGrid, isRunning && styles.timeGridRunning]}>
@@ -341,18 +345,27 @@ const styles = StyleSheet.create({
     opacity: 0.7,
     borderColor: Colors.border,
   },
+  headerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+    marginBottom: 16,
+  },
+  titleWrap: {
+    flex: 1,
+    minWidth: 0,
+  },
+  overflowWrap: {
+    flexShrink: 0,
+    justifyContent: 'center',
+  },
   metaRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 12,
-    minHeight: 24,
-  },
-  metaLeft: {
-    flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     gap: 8,
-    flex: 1,
+    marginBottom: 12,
   },
   liveBadge: {
     flexDirection: 'row',
@@ -388,8 +401,12 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
   },
   overflowTrigger: {
-    padding: 8,
+    padding: 12,
     borderRadius: 12,
+    minWidth: 44,
+    minHeight: 44,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   overflowPopover: {
     minWidth: 160,
@@ -422,7 +439,6 @@ const styles = StyleSheet.create({
     fontSize: 20,
     fontWeight: '800',
     color: Colors.text,
-    marginBottom: 16,
     letterSpacing: -0.5,
   },
   titlePressed: {
