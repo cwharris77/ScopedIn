@@ -1,5 +1,6 @@
 /**
- * Per-task scoping accuracy. Keep in sync with utils/accuracy.ts in the app.
+ * Duplicate of shared/utils/accuracy.ts — Deno edge functions cannot import from workspace.
+ * Keep in sync. Formula: (1 - |actual - expected| / expected) * 100, per task, averaged.
  */
 
 export interface TaskForAccuracy {
