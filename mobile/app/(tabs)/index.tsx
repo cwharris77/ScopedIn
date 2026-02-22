@@ -1,10 +1,10 @@
+import { CalendarView } from '@/components/CalendarView';
 import { CompletionNotesSheet } from '@/components/CompletionNotesSheet';
 import { FilterBar } from '@/components/FilterBar';
 import { TaskCard } from '@/components/TaskCard';
 import { Colors } from '@/constants/colors';
 import { PAGE_BOTTOM_PADDING } from '@/constants/layout';
 import { SortOption, TASK_STATUS } from '@/constants/tasks';
-import { isTaskInTodayView } from '@shared/utils/todayView';
 import { useProjects } from '@/contexts/ProjectsContext';
 import { useTags } from '@/contexts/TagsContext';
 import { useTaskTags } from '@/contexts/TaskTagsContext';
@@ -22,7 +22,7 @@ export default function HomeScreen() {
   const { getTagsForTask } = useTaskTags();
 
   // Filter & Sort State
-  const [viewMode, setViewMode] = useState<'today' | 'all'>('all');
+  const [viewMode, setViewMode] = useState<'calendar' | 'list'>('list');
   const [selectedTagIds, setSelectedTagIds] = useState<Set<string>>(new Set());
   const [sortBy, setSortBy] = useState<SortOption>('newest');
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
@@ -44,11 +44,6 @@ export default function HomeScreen() {
   // Process and filter tasks
   const processedTasks = useMemo(() => {
     let result = [...tasks];
-
-    // Filter by Today view
-    if (viewMode === 'today') {
-      result = result.filter(isTaskInTodayView);
-    }
 
     // Filter by selected project
     if (selectedProjectId) {
@@ -78,7 +73,7 @@ export default function HomeScreen() {
     });
 
     return result;
-  }, [tasks, viewMode, selectedTagIds, getTagsForTask, sortBy, selectedProjectId]);
+  }, [tasks, selectedTagIds, getTagsForTask, sortBy, selectedProjectId]);
 
   const projectMap = useMemo(() => {
     const map = new Map<string, Project>();
@@ -148,14 +143,6 @@ export default function HomeScreen() {
     </View>
   );
 
-  const renderTodayEmpty = () => (
-    <View style={styles.emptyState}>
-      <Ionicons name="calendar-outline" size={48} color={Colors.textMuted} />
-      <Text style={styles.emptyTitle}>Nothing due today</Text>
-      <Text style={styles.emptySubtitle}>Add a due date to prioritize</Text>
-    </View>
-  );
-
   const ListHeader = () => (
     <>
       {/* App Header */}
@@ -169,27 +156,36 @@ export default function HomeScreen() {
             MASTER YOUR ESTIMATION
           </Text>
         </View>
+        {/* View Toggle: Calendar | List */}
+        {tasks.length > 0 && (
+          <View style={styles.viewToggle}>
+            <Pressable
+              onPress={() => setViewMode('calendar')}
+              accessibilityRole="button"
+              accessibilityState={{ selected: viewMode === 'calendar' }}
+              accessibilityLabel="Calendar view"
+              style={[styles.viewToggleButton, viewMode === 'calendar' && styles.viewToggleActive]}>
+              <Ionicons
+                name="calendar-outline"
+                size={22}
+                color={viewMode === 'calendar' ? '#fff' : Colors.textMuted}
+              />
+            </Pressable>
+            <Pressable
+              onPress={() => setViewMode('list')}
+              accessibilityRole="button"
+              accessibilityState={{ selected: viewMode === 'list' }}
+              accessibilityLabel="List view"
+              style={[styles.viewToggleButton, viewMode === 'list' && styles.viewToggleActive]}>
+              <Ionicons
+                name="list-outline"
+                size={22}
+                color={viewMode === 'list' ? '#fff' : Colors.textMuted}
+              />
+            </Pressable>
+          </View>
+        )}
       </View>
-
-      {/* View Segment: Today | All */}
-      {tasks.length > 0 && (
-        <View style={styles.segmentRow}>
-          <Pressable
-            onPress={() => setViewMode('today')}
-            style={[styles.segmentButton, viewMode === 'today' && styles.segmentButtonActive]}>
-            <Text style={[styles.segmentText, viewMode === 'today' && styles.segmentTextActive]}>
-              Today
-            </Text>
-          </Pressable>
-          <Pressable
-            onPress={() => setViewMode('all')}
-            style={[styles.segmentButton, viewMode === 'all' && styles.segmentButtonActive]}>
-            <Text style={[styles.segmentText, viewMode === 'all' && styles.segmentTextActive]}>
-              All
-            </Text>
-          </Pressable>
-        </View>
-      )}
 
       {/* Filter Bar */}
       {tasks.length > 0 && (
@@ -209,13 +205,10 @@ export default function HomeScreen() {
 
       {/* Empty States */}
       {tasks.length === 0 && renderEmptyState()}
-      {tasks.length > 0 && processedTasks.length === 0 && viewMode === 'today' &&
-        renderTodayEmpty()}
-      {tasks.length > 0 && processedTasks.length === 0 && viewMode === 'all' &&
-        renderFilteredEmpty()}
+      {tasks.length > 0 && processedTasks.length === 0 && renderFilteredEmpty()}
 
       {/* Active Section Header */}
-      {activeTasks.length > 0 && renderSectionHeader('Active', activeTasks.length, true)}
+      {activeTasks.length > 0 && viewMode === 'list' && renderSectionHeader('Active', activeTasks.length, true)}
     </>
   );
 
@@ -246,8 +239,55 @@ export default function HomeScreen() {
 
   return (
     <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
-      <FlatList
-        data={activeTasks}
+      {viewMode === 'calendar' && tasks.length > 0 ? (
+        <View style={styles.calendarWrapper}>
+          <View style={styles.appHeader}>
+            <View style={styles.appTitleBlock}>
+              <Text style={styles.appTitle} numberOfLines={1}>
+                Scoped<Text style={{ color: Colors.primary }}>In</Text>
+              </Text>
+              <Text style={styles.appSubtitle} numberOfLines={1}>
+                MASTER YOUR ESTIMATION
+              </Text>
+            </View>
+            <View style={styles.viewToggle}>
+              <Pressable
+                onPress={() => setViewMode('calendar')}
+                accessibilityRole="button"
+                accessibilityState={{ selected: true }}
+                accessibilityLabel="Calendar view"
+                style={[styles.viewToggleButton, styles.viewToggleActive]}>
+                <Ionicons name="calendar-outline" size={22} color="#fff" />
+              </Pressable>
+              <Pressable
+                onPress={() => setViewMode('list')}
+                accessibilityRole="button"
+                accessibilityState={{ selected: false }}
+                accessibilityLabel="List view"
+                style={styles.viewToggleButton}>
+                <Ionicons name="list-outline" size={22} color={Colors.textMuted} />
+              </Pressable>
+            </View>
+          </View>
+          <FilterBar
+            tags={tags}
+            selectedTagIds={selectedTagIds}
+            onTagToggle={handleTagToggle}
+            onClearTagFilters={() => setSelectedTagIds(new Set())}
+            sortBy={sortBy}
+            onSortChange={setSortBy}
+            itemCount={processedTasks.length}
+            projects={projects}
+            selectedProjectId={selectedProjectId}
+            onProjectChange={setSelectedProjectId}
+          />
+          <View style={styles.calendarContent}>
+            <CalendarView tasks={processedTasks} />
+          </View>
+        </View>
+      ) : (
+        <FlatList
+          data={activeTasks}
         renderItem={({ item }) => (
           <TaskCard
             task={item}
@@ -272,7 +312,8 @@ export default function HomeScreen() {
           />
         }
         showsVerticalScrollIndicator={false}
-      />
+        />
+      )}
       {completingTask && (
         <CompletionNotesSheet
           task={completingTask.task}
@@ -289,6 +330,13 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: Colors.background,
+  },
+  calendarWrapper: {
+    flex: 1,
+  },
+  calendarContent: {
+    flex: 1,
+    minHeight: 0,
   },
   listContent: {
     paddingBottom: PAGE_BOTTOM_PADDING, // Space for tab bar
@@ -318,30 +366,18 @@ const styles = StyleSheet.create({
     letterSpacing: 2,
     textTransform: 'uppercase',
   },
-  segmentRow: {
+  viewToggle: {
     flexDirection: 'row',
-    marginHorizontal: 20,
-    marginBottom: 12,
     backgroundColor: Colors.backgroundSecondary,
-    borderRadius: 12,
+    borderRadius: 10,
     padding: 4,
   },
-  segmentButton: {
-    flex: 1,
-    paddingVertical: 10,
-    borderRadius: 10,
-    alignItems: 'center',
+  viewToggleButton: {
+    padding: 8,
+    borderRadius: 8,
   },
-  segmentButtonActive: {
+  viewToggleActive: {
     backgroundColor: Colors.primary,
-  },
-  segmentText: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: Colors.textMuted,
-  },
-  segmentTextActive: {
-    color: Colors.white,
   },
   sectionHeader: {
     flexDirection: 'row',

@@ -1,18 +1,19 @@
 'use client';
 
 import { AddTaskModal } from '@/components/AddTaskModal';
+import { CalendarView } from '@/components/CalendarView';
 import { CompletionNotesModal } from '@/components/CompletionNotesModal';
 import { FilterBar } from '@/components/FilterBar';
 import { TaskCard } from '@/components/TaskCard';
 import { TASK_STATUS, type SortOption } from '@shared/constants';
-import { isTaskInTodayView } from '@shared/utils/todayView';
 import { useProjects } from '@shared/hooks/useProjects';
 import { useTags } from '@shared/hooks/useTags';
 import { useTasks } from '@shared/hooks/useTasks';
 import { useTaskTags } from '@shared/hooks/useTaskTags';
 import { Task, TaskInsert } from '@shared/types';
-import { Plus } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { Calendar, List, Plus } from 'lucide-react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { useEffect, useMemo, useState } from 'react';
 
 export function TasksPageContent() {
   const {
@@ -31,22 +32,39 @@ export function TasksPageContent() {
 
   const projectMap = useMemo(() => new Map(projects.map((p) => [p.id, p])), [projects]);
 
-  const [viewMode, setViewMode] = useState<'today' | 'all'>('all');
+  const searchParams = useSearchParams();
+  const viewFromUrl = (searchParams.get('view') as 'calendar' | 'list') || 'list';
+  const [viewMode, setViewMode] = useState<'calendar' | 'list'>(viewFromUrl);
+
+  useEffect(() => {
+    setViewMode(viewFromUrl);
+  }, [viewFromUrl]);
   const [selectedTagIds, setSelectedTagIds] = useState<Set<string>>(new Set());
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
   const [sortOption, setSortOption] = useState<SortOption>('newest');
   const [showAddModal, setShowAddModal] = useState(false);
   const [addModalKey, setAddModalKey] = useState(0);
   const [completingTask, setCompletingTask] = useState<{ id: string; task: Task } | null>(null);
+  const router = useRouter();
 
   const loading = tasksLoading || tagsLoading || taskTagsLoading;
+
+  const handleCalendarEventClick = (event: { taskId?: string }) => {
+    if (event.taskId) router.push(`/tasks/${event.taskId}/edit?from=${viewMode}`);
+  };
+
+  const handleViewModeChange = (mode: 'calendar' | 'list') => {
+    setViewMode(mode);
+    const params = new URLSearchParams(searchParams.toString());
+    if (mode === 'list') params.delete('view');
+    else params.set('view', mode);
+    const qs = params.toString();
+    router.replace(qs ? `/?${qs}` : '/', { scroll: false });
+  };
 
   // Filter and sort logic
   const filterTasks = (taskList: Task[]) => {
     let filtered = taskList;
-    if (viewMode === 'today') {
-      filtered = filtered.filter(isTaskInTodayView);
-    }
     if (selectedProjectId) {
       filtered = filtered.filter((t) => t.project_id === selectedProjectId);
     }
@@ -119,42 +137,46 @@ export function TasksPageContent() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl">
+    <div className="mx-auto flex min-h-[calc(100vh-4rem)] max-w-7xl w-full flex-col">
       <div className="mb-6 flex items-center justify-between">
         <h1 className="pageheader">Tasks</h1>
-        <button
-          onClick={() => {
-            setAddModalKey((k) => k + 1);
-            setShowAddModal(true);
-          }}
-          className="hover:bg-primary-light flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white transition">
-          <Plus size={18} />
-          Add Task
-        </button>
-      </div>
-
-      {/* View Segment: Today | All */}
-      <div className="bg-background-secondary mb-4 flex rounded-xl p-1">
-        <button
-          type="button"
-          onClick={() => setViewMode('today')}
-          className={`flex-1 rounded-lg px-4 py-2 text-sm font-bold transition ${
-            viewMode === 'today'
-              ? 'bg-primary text-white'
-              : 'text-text-muted hover:text-text'
-          }`}>
-          Today
-        </button>
-        <button
-          type="button"
-          onClick={() => setViewMode('all')}
-          className={`flex-1 rounded-lg px-4 py-2 text-sm font-bold transition ${
-            viewMode === 'all'
-              ? 'bg-primary text-white'
-              : 'text-text-muted hover:text-text'
-          }`}>
-          All
-        </button>
+        <div className="flex items-center gap-2">
+          <div className="bg-background-secondary flex rounded-lg p-1">
+            <button
+              type="button"
+              onClick={() => handleViewModeChange('calendar')}
+              aria-pressed={viewMode === 'calendar'}
+              title="Calendar"
+              className={`rounded-md p-2 transition ${
+                viewMode === 'calendar'
+                  ? 'bg-primary text-white'
+                  : 'text-text-muted hover:text-text'
+              }`}>
+              <Calendar size={18} />
+            </button>
+            <button
+              type="button"
+              onClick={() => handleViewModeChange('list')}
+              aria-pressed={viewMode === 'list'}
+              title="List"
+              className={`rounded-md p-2 transition ${
+                viewMode === 'list'
+                  ? 'bg-primary text-white'
+                  : 'text-text-muted hover:text-text'
+              }`}>
+              <List size={18} />
+            </button>
+          </div>
+          <button
+            onClick={() => {
+              setAddModalKey((k) => k + 1);
+              setShowAddModal(true);
+            }}
+            className="hover:bg-primary-light flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white transition">
+            <Plus size={18} />
+            Add Task
+          </button>
+        </div>
       </div>
 
       <FilterBar
@@ -169,56 +191,64 @@ export function TasksPageContent() {
         onSortChange={setSortOption}
       />
 
-      {/* Active Tasks */}
-      <section className="mt-6">
-        <h2 className="text-text-muted mb-3 text-sm font-semibold uppercase tracking-wider">
-          Active ({activeTasks.length})
-        </h2>
-        {activeTasks.length === 0 ? (
-          <p className="bg-background-secondary text-text-muted rounded-xl p-6 text-center text-sm">
-            {viewMode === 'today'
-              ? 'Nothing due today. Add a due date to prioritize.'
-              : 'No active tasks. Add one to get started!'}
-          </p>
-        ) : (
-          <div className="space-y-4">
-            {activeTasks.map((task) => (
-              <TaskCard
-                key={task.id}
-                task={task}
-                project={task.project_id ? (projectMap.get(task.project_id) ?? null) : null}
-                tags={tagsByTaskId.get(task.id)}
-                onStart={startTask}
-                onPause={pauseTask}
-                onComplete={handleCompleteClick}
-                onDelete={deleteTask}
-              />
-            ))}
-          </div>
-        )}
-      </section>
+      {viewMode === 'calendar' ? (
+        <div className="mt-6 flex flex-1 flex-col min-h-0">
+          <CalendarView tasks={filterTasks(tasks)} onEventClick={handleCalendarEventClick} />
+        </div>
+      ) : (
+        <>
+          {/* Active Tasks */}
+          <section className="mt-6">
+            <h2 className="text-text-muted mb-3 text-sm font-semibold uppercase tracking-wider">
+              Active ({activeTasks.length})
+            </h2>
+            {activeTasks.length === 0 ? (
+              <p className="bg-background-secondary text-text-muted rounded-xl p-6 text-center text-sm">
+                No active tasks. Add one to get started!
+              </p>
+            ) : (
+              <div className="space-y-4">
+                {activeTasks.map((task) => (
+                  <TaskCard
+                    key={task.id}
+                    task={task}
+                    project={task.project_id ? (projectMap.get(task.project_id) ?? null) : null}
+                    tags={tagsByTaskId.get(task.id)}
+                    onStart={startTask}
+                    onPause={pauseTask}
+                    onComplete={handleCompleteClick}
+                    onDelete={deleteTask}
+                    fromView={viewMode}
+                  />
+                ))}
+              </div>
+            )}
+          </section>
 
-      {/* Completed Tasks */}
-      {completedTasks.length > 0 && (
-        <section className="mt-8">
-          <h2 className="text-text-muted mb-3 text-sm font-semibold uppercase tracking-wider">
-            Completed ({completedTasks.length})
-          </h2>
-          <div className="space-y-4">
-            {completedTasks.map((task) => (
-              <TaskCard
-                key={task.id}
-                task={task}
-                project={task.project_id ? (projectMap.get(task.project_id) ?? null) : null}
-                tags={tagsByTaskId.get(task.id)}
-                onStart={startTask}
-                onPause={pauseTask}
-                onComplete={handleCompleteClick}
-                onDelete={deleteTask}
-              />
-            ))}
-          </div>
-        </section>
+          {/* Completed Tasks */}
+          {completedTasks.length > 0 && (
+            <section className="mt-8">
+              <h2 className="text-text-muted mb-3 text-sm font-semibold uppercase tracking-wider">
+                Completed ({completedTasks.length})
+              </h2>
+              <div className="space-y-4">
+                {completedTasks.map((task) => (
+                  <TaskCard
+                    key={task.id}
+                    task={task}
+                    project={task.project_id ? (projectMap.get(task.project_id) ?? null) : null}
+                    tags={tagsByTaskId.get(task.id)}
+                    onStart={startTask}
+                    onPause={pauseTask}
+                    onComplete={handleCompleteClick}
+                    onDelete={deleteTask}
+                    fromView={viewMode}
+                  />
+                ))}
+              </div>
+            </section>
+          )}
+        </>
       )}
 
       {showAddModal && (

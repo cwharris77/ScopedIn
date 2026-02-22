@@ -1,6 +1,9 @@
 /**
  * Today View utilities — determines if a task should appear in the "Today" view.
  * A task is shown if it's running OR has a due date that is today or overdue.
+ *
+ * Note: The Calendar | List view uses getEventsForRange from the calendar service.
+ * This util remains for potential "today count" badges or other filtering.
  */
 
 export function isTaskInTodayView(task: {
