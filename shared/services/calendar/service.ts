@@ -8,7 +8,21 @@ import {
   isSameDay,
   isWithinInterval,
 } from 'date-fns';
-import { TaskPriorityValueName, type TaskPriorityValue } from '@shared/constants';
+import {
+  MONTH_DATA,
+  MONTH_NAMES,
+  DAY_NAMES_FULL,
+  DAY_NAMES_SHORT,
+  DOW_LABELS,
+  END_YEAR,
+  ORIGIN_COLORS,
+  PRIORITY_COLORS_HEX,
+  START_YEAR,
+  TOTAL_MONTHS,
+  MONTH_GRID_LAYOUT,
+  TaskPriorityValueName,
+  type TaskPriorityValue,
+} from '@shared/constants';
 import type { CalendarEvent, EventOrigin } from '@shared/types/calendar';
 
 export type TaskForCalendar = {
@@ -107,21 +121,18 @@ export function getMonthGridRange(year: number, month: number): { start: Date; e
   };
 }
 
-/** Month names for display (January, February, ...). */
-export const MONTH_NAMES = [
-  'January', 'February', 'March', 'April', 'May', 'June',
-  'July', 'August', 'September', 'October', 'November', 'December',
-] as const;
+/** Re-export calendar constants for consumers importing from service. */
+export {
+  DAY_NAMES_FULL,
+  DAY_NAMES_SHORT,
+  DOW_LABELS,
+  MONTH_DATA,
+  MONTH_NAMES,
+  START_YEAR,
+  END_YEAR,
+  TOTAL_MONTHS,
+} from '@shared/constants';
 
-/** Full day names for display (Sunday, Monday, ...). */
-export const DAY_NAMES_FULL = [
-  'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday',
-] as const;
-
-/** Short day names for grid headers (Sun, Mon, ...). */
-export const DAY_NAMES_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const;
-
-/** Re-export for convenience */
 export { isSameDay, startOfDay };
 
 /**
@@ -152,13 +163,6 @@ export function getSourceLabel(origin: EventOrigin): string | null {
   if (origin === 'apple') return 'Apple';
   return null;
 }
-
-/** Hex colors for priority styling — matches theme (low/medium/high). */
-const PRIORITY_COLORS_HEX: Record<'low' | 'medium' | 'high', string> = {
-  low: '#10b981',
-  medium: '#f59e0b',
-  high: '#EF4444',
-};
 
 /**
  * Get hex color for priority. Use for calendar pills, badges, inline styles.
@@ -203,18 +207,7 @@ export function getTasksForDate<T extends TaskForCalendar>(
 
 // --- Mobile virtualization (FlatList month scrolling) ---
 
-const _baseYear = new Date().getFullYear();
-export const START_YEAR = _baseYear - 10;
-export const END_YEAR = _baseYear + 10;
-export const TOTAL_MONTHS = (END_YEAR - START_YEAR + 1) * 12;
-export const DOW_LABELS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'] as const;
-
-/** Matches monthSubheading: fontSize 16 (~20 line) + marginBottom 8 */
-const SUBHEADING_HEIGHT = 28;
-/** Matches weekRow: paddingVertical 10*2 + dayNum 32 + border ~1 */
-const WEEK_ROW_HEIGHT = 53;
-/** Matches monthSection marginBottom */
-const MONTH_SECTION_MARGIN = 24;
+const { SUBHEADING_HEIGHT, WEEK_ROW_HEIGHT, MONTH_SECTION_MARGIN } = MONTH_GRID_LAYOUT;
 
 export function monthIndexToDate(monthIndex: number): Date {
   const year = START_YEAR + Math.floor(monthIndex / 12);
@@ -267,18 +260,6 @@ export function getMonthItemLayout(
   const length = getMonthHeight(index);
   return { length, offset, index };
 }
-
-export const MONTH_DATA = Array.from({ length: TOTAL_MONTHS }, (_, i) => ({
-  monthIndex: i,
-}));
-
-/** Default colors by origin — tasks created in ScopedIn vs imported from Google/Outlook. */
-const ORIGIN_COLORS: Record<EventOrigin, string> = {
-  scopedin: '#087f8c', // ScopedIn primary
-  google: '#4285f4',
-  outlook: '#0078d4',
-  apple: '#555555',
-};
 
 /**
  * Get default color for event by origin. Use for calendar styling and notification badges.
