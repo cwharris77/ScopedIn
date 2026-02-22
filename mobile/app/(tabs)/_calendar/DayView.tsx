@@ -11,7 +11,10 @@ import React from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { Task } from '@shared/types';
 import type { CalendarEvent } from '@shared/types/calendar';
-import { PRIORITY_COLORS, priorityName } from './utils';
+import {
+  getPriorityColor,
+  getPriorityName,
+} from '@shared/services/calendar/service';
 
 export type DayViewProps = {
   selectedDate: Date;
@@ -61,8 +64,7 @@ export function DayView({
                 style={[
                   styles.taskPbar,
                   {
-                    backgroundColor:
-                      PRIORITY_COLORS[priorityName(task.priority)],
+                    backgroundColor: getPriorityColor(task.priority),
                   },
                 ]}
               />
@@ -74,24 +76,24 @@ export function DayView({
                   <View
                     style={[
                       styles.taskBadge,
-                      priorityName(task.priority) === 'high' &&
+                      getPriorityName(task.priority) === 'high' &&
                         styles.taskBadgeHigh,
-                      priorityName(task.priority) === 'medium' &&
+                      getPriorityName(task.priority) === 'medium' &&
                         styles.taskBadgeMed,
-                      priorityName(task.priority) === 'low' &&
+                      getPriorityName(task.priority) === 'low' &&
                         styles.taskBadgeLow,
                     ]}>
                     <Text
                       style={[
                         styles.taskBadgeText,
-                        priorityName(task.priority) === 'high' &&
+                        getPriorityName(task.priority) === 'high' &&
                           styles.taskBadgeTextHigh,
-                        priorityName(task.priority) === 'medium' &&
+                        getPriorityName(task.priority) === 'medium' &&
                           styles.taskBadgeTextMed,
-                        priorityName(task.priority) === 'low' &&
+                        getPriorityName(task.priority) === 'low' &&
                           styles.taskBadgeTextLow,
                       ]}>
-                      {priorityName(task.priority)}
+                      {getPriorityName(task.priority)}
                     </Text>
                   </View>
                   {task.estimated_minutes != null && (

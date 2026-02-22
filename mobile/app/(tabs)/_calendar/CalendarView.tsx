@@ -5,7 +5,6 @@
 
 import { Colors } from '@/constants/colors';
 import { PAGE_BOTTOM_PADDING } from '@/constants/layout';
-import { getEventsForRange } from '@shared/services/calendar/service';
 import type { Task } from '@shared/types';
 import type { CalendarEvent } from '@shared/types/calendar';
 import { endOfMonth, format } from 'date-fns';
@@ -28,12 +27,15 @@ import {
   dateToMonthIndex,
   END_YEAR,
   getCumulativeOffset,
+  getEventsForRange,
   getMonthItemLayout,
+  groupEventsByDate,
+  getTasksForDate,
   monthIndexToDate,
   MONTH_DATA,
   START_YEAR,
   toDateKey,
-} from './utils';
+} from '@shared/services/calendar/service';
 
 export type CalendarViewProps = {
   tasks: Task[];
@@ -67,29 +69,11 @@ export function CalendarView({ tasks, onTaskPress }: CalendarViewProps) {
     [tasks, rangeStart, rangeEnd]
   );
 
-  const eventsByDate = useMemo(() => {
-    const m = new Map<string, CalendarEvent[]>();
-    for (const evt of events) {
-      const key = toDateKey(evt.start);
-      const arr = m.get(key) ?? [];
-      arr.push(evt);
-      m.set(key, arr);
-    }
-    return m;
-  }, [events]);
+  const eventsByDate = useMemo(() => groupEventsByDate(events), [events]);
 
   const tasksForDate = useCallback(
-    (d: Date) => {
-      const evts = eventsByDate.get(toDateKey(d)) ?? [];
-      return evts
-        .map((evt) => tasks.find((t) => t.id === evt.taskId))
-        .filter((t): t is Task => t != null)
-        .map((task) => {
-          const evt = events.find((ev: CalendarEvent) => ev.taskId === task.id)!;
-          return { task, event: evt };
-        });
-    },
-    [eventsByDate, events, tasks]
+    (d: Date) => getTasksForDate(tasks, events, d),
+    [tasks, events]
   );
 
   const handleDaySelect = useCallback((d: Date) => {

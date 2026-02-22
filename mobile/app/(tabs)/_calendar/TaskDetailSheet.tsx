@@ -16,7 +16,11 @@ import {
 } from 'react-native';
 import type { Task } from '@shared/types';
 import type { CalendarEvent } from '@shared/types/calendar';
-import { priorityName, PRIORITY_COLORS, sourceLabel } from './utils';
+import {
+  getPriorityColor,
+  getPriorityName,
+  getSourceLabel,
+} from '@shared/services/calendar/service';
 
 export type TaskDetailSheetProps = {
   task: Task;
@@ -55,7 +59,7 @@ export function TaskDetailSheet({
             <View
               style={[
                 styles.pbar,
-                { backgroundColor: PRIORITY_COLORS[priorityName(task.priority)] },
+                { backgroundColor: getPriorityColor(task.priority) },
               ]}
             />
             <Text style={styles.title} numberOfLines={2}>
@@ -65,27 +69,27 @@ export function TaskDetailSheet({
               <View
                 style={[
                   styles.badge,
-                  priorityName(task.priority) === 'high' && styles.badgeHigh,
-                  priorityName(task.priority) === 'medium' && styles.badgeMedium,
-                  priorityName(task.priority) === 'low' && styles.badgeLow,
+                  getPriorityName(task.priority) === 'high' && styles.badgeHigh,
+                  getPriorityName(task.priority) === 'medium' && styles.badgeMedium,
+                  getPriorityName(task.priority) === 'low' && styles.badgeLow,
                 ]}>
                 <Text
                   style={[
                     styles.badgeText,
-                    priorityName(task.priority) === 'high' &&
+                    getPriorityName(task.priority) === 'high' &&
                       styles.badgeTextHigh,
-                    priorityName(task.priority) === 'medium' &&
+                    getPriorityName(task.priority) === 'medium' &&
                       styles.badgeTextMedium,
-                    priorityName(task.priority) === 'low' && styles.badgeTextLow,
+                    getPriorityName(task.priority) === 'low' && styles.badgeTextLow,
                   ]}>
-                  {priorityName(task.priority).charAt(0).toUpperCase()}
-                  {priorityName(task.priority).slice(1)} priority
+                  {getPriorityName(task.priority).charAt(0).toUpperCase()}
+                  {getPriorityName(task.priority).slice(1)} priority
                 </Text>
               </View>
               <View style={[styles.badge, styles.badgeSource]}>
                 <Text style={styles.badgeSourceText}>
-                  {sourceLabel(event.origin)
-                    ? `From ${sourceLabel(event.origin)}`
+                  {getSourceLabel(event.origin)
+                    ? `From ${getSourceLabel(event.origin)}`
                     : 'ScopedIn'}
                 </Text>
               </View>

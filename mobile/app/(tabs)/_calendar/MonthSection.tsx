@@ -9,11 +9,10 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { Task } from '@shared/types';
 import type { CalendarEvent } from '@shared/types/calendar';
 import {
+  getPriorityColor,
   monthIndexToDate,
-  PRIORITY_COLORS,
-  priorityName,
   toDateKey,
-} from './utils';
+} from '@shared/services/calendar/service';
 
 export type MonthSectionProps = {
   monthIndex: number;
@@ -110,16 +109,14 @@ export const MonthSection = memo(function MonthSection({
                           style={[
                             styles.eventPill,
                             {
-                              backgroundColor: `${PRIORITY_COLORS[priorityName(task.priority)]}30`,
+                              backgroundColor: `${getPriorityColor(task.priority)}30`,
                             },
                           ]}>
                           <Text
                             style={[
                               styles.eventPillText,
                               {
-                                color: PRIORITY_COLORS[
-                                  priorityName(task.priority)
-                                ],
+                                color: getPriorityColor(task.priority),
                               },
                             ]}
                             numberOfLines={1}>

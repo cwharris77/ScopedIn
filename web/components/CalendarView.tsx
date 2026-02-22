@@ -1,7 +1,13 @@
 'use client';
 
-import { TaskPriorityValueName, type TaskPriorityValue } from '@shared/constants';
-import { getEventsForRange } from '@shared/services/calendar/service';
+import {
+  getEventsForRange,
+  getPriorityName,
+  getSourceLabel,
+  getTasksForDate,
+  groupEventsByDate,
+  toDateKey,
+} from '@shared/services/calendar/service';
 import type { Task } from '@shared/types';
 import type { CalendarEvent } from '@shared/types/calendar';
 import { minutesToDisplay } from '@shared/utils/time';
@@ -40,24 +46,6 @@ const MONTHS = [
 const DAYS_FULL = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
-function toDateKey(d: Date): string {
-  return format(d, 'yyyy-MM-dd');
-}
-
-function priorityName(priority: number | null | undefined): 'low' | 'medium' | 'high' {
-  if (priority == null) return 'medium';
-  const name = TaskPriorityValueName[priority as TaskPriorityValue];
-  return (name ?? 'medium') as 'low' | 'medium' | 'high';
-}
-
-function sourceLabel(origin: CalendarEvent['origin']): string | null {
-  if (origin === 'scopedin') return null;
-  if (origin === 'google') return 'Google Cal';
-  if (origin === 'outlook') return 'Outlook';
-  if (origin === 'apple') return 'Apple';
-  return null;
-}
-
 type CalendarViewProps = {
   tasks: Task[];
   onEventClick?: (event: CalendarEvent) => void;
@@ -80,29 +68,11 @@ export function CalendarView({ tasks, onEventClick }: CalendarViewProps) {
     [tasks, rangeStart, rangeEnd]
   );
 
-  const eventsByDate = useMemo(() => {
-    const m = new Map<string, CalendarEvent[]>();
-    for (const evt of events) {
-      const key = toDateKey(evt.start);
-      const arr = m.get(key) ?? [];
-      arr.push(evt);
-      m.set(key, arr);
-    }
-    return m;
-  }, [events]);
+  const eventsByDate = useMemo(() => groupEventsByDate(events), [events]);
 
   const tasksForDate = useCallback(
-    (d: Date) => {
-      const evts = eventsByDate.get(toDateKey(d)) ?? [];
-      return evts
-        .map((e) => tasks.find((t) => t.id === e.taskId))
-        .filter((t): t is Task => t != null)
-        .map((task) => {
-          const evt = events.find((e) => e.taskId === task.id)!;
-          return { task, event: evt };
-        });
-    },
-    [eventsByDate, events, tasks]
+    (d: Date) => getTasksForDate(tasks, events, d),
+    [tasks, events]
   );
 
   const selectedTasks = useMemo(() => tasksForDate(selectedDate), [tasksForDate, selectedDate]);
@@ -338,11 +308,11 @@ export function CalendarView({ tasks, onEventClick }: CalendarViewProps) {
                 ) : (
                   <div className="space-y-1.5">
                     {selectedTasks.map(({ task, event }) => {
-                      const prio = priorityName(task.priority);
+                      const prio = getPriorityName(task.priority);
                       const est = task.estimated_minutes
                         ? minutesToDisplay(task.estimated_minutes)
                         : '—';
-                      const source = sourceLabel(event.origin);
+                      const source = getSourceLabel(event.origin);
                       return (
                         <button
                           key={task.id}
@@ -436,7 +406,7 @@ export function CalendarView({ tasks, onEventClick }: CalendarViewProps) {
                         </span>
                       </div>
                       {dayTasks.slice(0, 3).map(({ task, event }) => {
-                        const prio = priorityName(task.priority);
+                        const prio = getPriorityName(task.priority);
                         const isExternal = event.origin !== 'scopedin';
                         return (
                           <div
@@ -511,8 +481,8 @@ export function CalendarView({ tasks, onEventClick }: CalendarViewProps) {
                 ) : (
                   <div className="flex flex-col gap-2">
                     {selectedTasks.map(({ task, event }) => {
-                      const prio = priorityName(task.priority);
-                      const source = sourceLabel(event.origin);
+                      const prio = getPriorityName(task.priority);
+                      const source = getSourceLabel(event.origin);
                       const est = task.estimated_minutes
                         ? minutesToDisplay(task.estimated_minutes)
                         : '—';
@@ -595,9 +565,9 @@ export function CalendarView({ tasks, onEventClick }: CalendarViewProps) {
               className="mb-4 h-[3px] rounded-sm"
               style={{
                 backgroundColor:
-                  priorityName(modalTask.task.priority) === 'high'
+                  getPriorityName(modalTask.task.priority) === 'high'
                     ? 'var(--color-danger)'
-                    : priorityName(modalTask.task.priority) === 'medium'
+                    : getPriorityName(modalTask.task.priority) === 'medium'
                       ? 'var(--color-warning)'
                       : 'var(--color-success)',
               }}
