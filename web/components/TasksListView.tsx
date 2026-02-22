@@ -14,6 +14,8 @@ interface TasksListViewProps {
   projectMap: Map<string, Project>;
   selectedTagIds: Set<string>;
   selectedProjectId: string | null;
+  searchQuery: string;
+  onSearchChange: (query: string) => void;
   sortOption: SortOption;
   onTagToggle: (tagId: string) => void;
   onProjectChange: (projectId: string | null) => void;
@@ -38,6 +40,8 @@ export function TasksListView({
   projectMap,
   selectedTagIds,
   selectedProjectId,
+  searchQuery,
+  onSearchChange,
   sortOption,
   onTagToggle,
   onProjectChange,
@@ -56,6 +60,8 @@ export function TasksListView({
         projects={projects}
         selectedTagIds={selectedTagIds}
         selectedProjectId={selectedProjectId}
+        searchQuery={searchQuery}
+        onSearchChange={onSearchChange}
         onTagToggle={onTagToggle}
         onProjectChange={onProjectChange}
         onClearFilters={onClearFilters}

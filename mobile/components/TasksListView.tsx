@@ -24,10 +24,13 @@ interface TasksListViewProps {
   projectMap: Map<string, Project>;
   selectedTagIds: Set<string>;
   selectedProjectId: string | null;
+  searchQuery: string;
+  onSearchChange: (query: string) => void;
   sortBy: SortOption;
   onTagToggle: (tagId: string) => void;
   onProjectChange: (projectId: string | null) => void;
   onClearTagFilters: () => void;
+  onClearAllFilters?: () => void;
   onSortChange: (sort: SortOption) => void;
   onViewModeChange: (mode: 'calendar') => void;
   onStart: (id: string) => void;
@@ -48,10 +51,13 @@ export function TasksListView({
   projectMap,
   selectedTagIds,
   selectedProjectId,
+  searchQuery,
+  onSearchChange,
   sortBy,
   onTagToggle,
   onProjectChange,
   onClearTagFilters,
+  onClearAllFilters,
   onSortChange,
   onViewModeChange,
   onStart,
@@ -84,7 +90,7 @@ export function TasksListView({
     <View style={styles.emptyState}>
       <Ionicons name="filter-outline" size={48} color={Colors.textMuted} />
       <Text style={styles.emptyTitle}>No tasks match filter</Text>
-      <Pressable onPress={onClearTagFilters}>
+      <Pressable onPress={onClearAllFilters ?? onClearTagFilters}>
         <Text style={styles.resetFilter}>Reset Filter</Text>
       </Pressable>
     </View>
@@ -127,6 +133,8 @@ export function TasksListView({
         <FilterBar
           tags={tags}
           selectedTagIds={selectedTagIds}
+          searchQuery={searchQuery}
+          onSearchChange={onSearchChange}
           onTagToggle={onTagToggle}
           onClearTagFilters={onClearTagFilters}
           sortBy={sortBy}
