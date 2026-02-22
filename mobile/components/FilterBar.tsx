@@ -4,7 +4,7 @@
 
 import { Dropdown } from '@/components/Dropdown';
 import { Colors } from '@/constants/colors';
-import { SORT_OPTIONS, SortOption } from '@/constants/tasks';
+import { SORT_OPTIONS, SortOption, type TaskPriorityName } from '@/constants/tasks';
 import { Project, Tag } from '@/lib/supabase';
 import { Ionicons } from '@expo/vector-icons';
 import React, { useState } from 'react';
@@ -20,12 +20,22 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+const PRIORITY_OPTIONS: TaskPriorityName[] = ['low', 'medium', 'high'];
+
+const PRIORITY_COLORS: Record<TaskPriorityName, string> = {
+  low: '#10b981',
+  medium: '#f59e0b',
+  high: '#EF4444',
+};
+
 interface FilterBarProps {
   tags: Tag[];
   selectedTagIds: Set<string>;
+  selectedPriority: TaskPriorityName | null;
   searchQuery: string;
   onSearchChange: (query: string) => void;
   onTagToggle: (tagId: string) => void;
+  onPriorityChange: (priority: TaskPriorityName | null) => void;
   onClearTagFilters: () => void;
   sortBy: SortOption;
   onSortChange: (sort: SortOption) => void;
@@ -38,9 +48,11 @@ interface FilterBarProps {
 export function FilterBar({
   tags,
   selectedTagIds,
+  selectedPriority,
   searchQuery,
   onSearchChange,
   onTagToggle,
+  onPriorityChange,
   onClearTagFilters,
   sortBy,
   onSortChange,
@@ -54,7 +66,10 @@ export function FilterBar({
   const maxSheetHeight = Dimensions.get('window').height - insets.top - 40;
 
   const hasActiveFilters =
-    searchQuery.trim() !== '' || selectedProjectId !== null || selectedTagIds.size > 0;
+    searchQuery.trim() !== '' ||
+    selectedProjectId !== null ||
+    selectedTagIds.size > 0 ||
+    selectedPriority !== null;
 
   const activeProject = selectedProjectId ? projects.find((p) => p.id === selectedProjectId) : null;
 
@@ -63,6 +78,7 @@ export function FilterBar({
   const handleClearAll = () => {
     onSearchChange('');
     onProjectChange(null);
+    onPriorityChange(null);
     onClearTagFilters();
   };
 
@@ -132,6 +148,18 @@ export function FilterBar({
                 </Pressable>
               );
             })}
+            {selectedPriority && (
+              <Pressable
+                style={[styles.chip, { backgroundColor: `${PRIORITY_COLORS[selectedPriority]}30` }]}
+                onPress={() => onPriorityChange(null)}>
+                <Text
+                  style={[styles.chipText, { color: PRIORITY_COLORS[selectedPriority] }]}
+                  numberOfLines={1}>
+                  {selectedPriority.charAt(0).toUpperCase() + selectedPriority.slice(1)}
+                </Text>
+                <Ionicons name="close" size={12} color={PRIORITY_COLORS[selectedPriority]} />
+              </Pressable>
+            )}
           </ScrollView>
         )}
 
@@ -165,6 +193,36 @@ export function FilterBar({
             onPress={() => {}}>
             {/* Handle bar */}
             <View style={styles.handleBar} />
+
+            {/* Priority section */}
+            <View style={styles.section}>
+              <View style={styles.sectionHeader}>
+                <Ionicons name="flag-outline" size={14} color={Colors.textMuted} />
+                <Text style={styles.sectionTitle}>Priority</Text>
+              </View>
+              <View style={styles.chipGrid}>
+                {PRIORITY_OPTIONS.map((p) => {
+                  const isActive = selectedPriority === p;
+                  const color = PRIORITY_COLORS[p];
+                  return (
+                    <Pressable
+                      key={p}
+                      onPress={() => onPriorityChange(isActive ? null : p)}
+                      style={[
+                        styles.sheetChip,
+                        isActive
+                          ? { backgroundColor: color, borderColor: color }
+                          : { borderColor: `${color}60` },
+                      ]}>
+                      <View style={[styles.colorDot, { backgroundColor: color }]} />
+                      <Text style={[styles.sheetChipText, isActive && { color: Colors.white }]}>
+                        {p.charAt(0).toUpperCase() + p.slice(1)}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </View>
 
             {/* Projects section */}
             {projects.length > 0 && (

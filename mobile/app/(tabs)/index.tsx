@@ -2,7 +2,8 @@ import { TasksCalendarView } from './_calendar/TasksCalendarView';
 import { TasksListView } from '@/components/TasksListView';
 import { CompletionNotesSheet } from '@/components/CompletionNotesSheet';
 import { Colors } from '@/constants/colors';
-import { SortOption, TASK_STATUS } from '@/constants/tasks';
+import { SortOption, TASK_STATUS, type TaskPriorityName } from '@/constants/tasks';
+import { filterTasksByPriority } from '@shared/utils/taskFilters';
 import { filterTasksBySearchQuery } from '@shared/utils/taskSearch';
 import { sortTasksByOption } from '@shared/utils/taskSort';
 import { useProjects } from '@/contexts/ProjectsContext';
@@ -22,6 +23,7 @@ export default function HomeScreen() {
 
   const [viewMode, setViewMode] = useState<'calendar' | 'list'>('list');
   const [selectedTagIds, setSelectedTagIds] = useState<Set<string>>(new Set());
+  const [selectedPriority, setSelectedPriority] = useState<TaskPriorityName | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState<SortOption>('newest');
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
@@ -51,8 +53,17 @@ export default function HomeScreen() {
         return taskTags.some((tag) => selectedTagIds.has(tag.id));
       });
     }
+    result = filterTasksByPriority(result, selectedPriority);
     return sortTasksByOption(result, sortBy);
-  }, [tasks, searchQuery, selectedTagIds, getTagsForTask, sortBy, selectedProjectId]);
+  }, [
+    tasks,
+    searchQuery,
+    selectedTagIds,
+    selectedPriority,
+    getTagsForTask,
+    sortBy,
+    selectedProjectId,
+  ]);
 
   const projectMap = useMemo(() => {
     const map = new Map<string, Project>();
@@ -101,15 +112,18 @@ export default function HomeScreen() {
             projectMap={projectMap}
             selectedTagIds={selectedTagIds}
             selectedProjectId={selectedProjectId}
+            selectedPriority={selectedPriority}
             searchQuery={searchQuery}
             onSearchChange={setSearchQuery}
             sortBy={sortBy}
             onTagToggle={handleTagToggle}
             onProjectChange={setSelectedProjectId}
+            onPriorityChange={setSelectedPriority}
             onClearTagFilters={() => setSelectedTagIds(new Set())}
             onClearAllFilters={() => {
               setSearchQuery('');
               setSelectedProjectId(null);
+              setSelectedPriority(null);
               setSelectedTagIds(new Set());
             }}
             onSortChange={setSortBy}

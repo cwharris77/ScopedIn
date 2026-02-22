@@ -24,9 +24,11 @@ const defaultProps = {
   projects: [],
   selectedTagIds: new Set<string>(),
   selectedProjectId: null as string | null,
+  selectedPriority: null as 'low' | 'medium' | 'high' | null,
   searchQuery: '',
   onSearchChange: jest.fn(),
   onTagToggle: jest.fn(),
+  onPriorityChange: jest.fn(),
   onClearTagFilters: jest.fn(),
   onProjectChange: jest.fn(),
   sortBy: 'newest' as const,
@@ -65,18 +67,21 @@ describe('FilterBar', () => {
     expect(onTagToggle).toHaveBeenCalledWith('tag-1');
   });
 
-  it('calls onSearchChange, onProjectChange, onClearTagFilters when Clear All Filters is pressed', () => {
+  it('calls onSearchChange, onProjectChange, onPriorityChange, onClearTagFilters when Clear All Filters is pressed', () => {
     const onSearchChange = jest.fn();
     const onClearTagFilters = jest.fn();
     const onProjectChange = jest.fn();
+    const onPriorityChange = jest.fn();
     render(
       <FilterBar
         {...defaultProps}
         selectedTagIds={new Set(['tag-1'])}
+        selectedPriority="high"
         searchQuery="test"
         onSearchChange={onSearchChange}
         onClearTagFilters={onClearTagFilters}
         onProjectChange={onProjectChange}
+        onPriorityChange={onPriorityChange}
       />
     );
 
@@ -86,6 +91,7 @@ describe('FilterBar', () => {
     expect(onSearchChange).toHaveBeenCalledWith('');
     expect(onClearTagFilters).toHaveBeenCalled();
     expect(onProjectChange).toHaveBeenCalledWith(null);
+    expect(onPriorityChange).toHaveBeenCalledWith(null);
   });
 
   it('shows active project chip and calls onProjectChange(null) when tapped', () => {
@@ -137,6 +143,16 @@ describe('FilterBar', () => {
 
     fireEvent.press(screen.getByText('Alpha'));
     expect(onProjectChange).toHaveBeenCalledWith('proj-1');
+  });
+
+  it('shows priority filter and calls onPriorityChange when priority is pressed', () => {
+    const onPriorityChange = jest.fn();
+    render(<FilterBar {...defaultProps} onPriorityChange={onPriorityChange} />);
+
+    fireEvent.press(screen.getByLabelText('Open filters'));
+    expect(screen.getByText('Priority')).toBeOnTheScreen();
+    fireEvent.press(screen.getByText('High'));
+    expect(onPriorityChange).toHaveBeenCalledWith('high');
   });
 
   it('deselects project when tapping active project in sheet', () => {

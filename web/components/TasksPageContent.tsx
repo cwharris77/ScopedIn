@@ -4,7 +4,8 @@ import { AddTaskModal } from '@/components/AddTaskModal';
 import { CompletionNotesModal } from '@/components/CompletionNotesModal';
 import { TasksCalendarView } from '@/components/TasksCalendarView';
 import { TasksListView } from '@/components/TasksListView';
-import { TASK_STATUS, type SortOption } from '@shared/constants';
+import { TASK_STATUS, type SortOption, type TaskPriorityName } from '@shared/constants';
+import { filterTasksByPriority } from '@shared/utils/taskFilters';
 import { filterTasksBySearchQuery } from '@shared/utils/taskSearch';
 import { sortTasksByOption } from '@shared/utils/taskSort';
 import { useProjects } from '@shared/hooks/useProjects';
@@ -42,6 +43,7 @@ export function TasksPageContent() {
   }, [viewFromUrl]);
   const [selectedTagIds, setSelectedTagIds] = useState<Set<string>>(new Set());
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
+  const [selectedPriority, setSelectedPriority] = useState<TaskPriorityName | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [sortOption, setSortOption] = useState<SortOption>('newest');
   const [showAddModal, setShowAddModal] = useState(false);
@@ -76,6 +78,7 @@ export function TasksPageContent() {
         return taskTags.some((tag) => selectedTagIds.has(tag.id));
       });
     }
+    filtered = filterTasksByPriority(filtered, selectedPriority);
     return sortTasksByOption(filtered, sortOption);
   };
 
@@ -103,6 +106,7 @@ export function TasksPageContent() {
     setSearchQuery('');
     setSelectedTagIds(new Set());
     setSelectedProjectId(null);
+    setSelectedPriority(null);
   };
 
   const handleCompleteClick = (id: string) => {
@@ -179,11 +183,13 @@ export function TasksPageContent() {
           projectMap={projectMap}
           selectedTagIds={selectedTagIds}
           selectedProjectId={selectedProjectId}
+          selectedPriority={selectedPriority}
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
           sortOption={sortOption}
           onTagToggle={handleTagToggle}
           onProjectChange={setSelectedProjectId}
+          onPriorityChange={setSelectedPriority}
           onClearFilters={handleClearFilters}
           onSortChange={setSortOption}
           onStart={startTask}

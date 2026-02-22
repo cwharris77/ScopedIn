@@ -2,7 +2,7 @@
 
 import { FilterBar } from '@/components/FilterBar';
 import { TaskCard } from '@/components/TaskCard';
-import type { SortOption } from '@shared/constants';
+import type { SortOption, TaskPriorityName } from '@shared/constants';
 import type { Project, Tag, Task } from '@shared/types';
 
 interface TasksListViewProps {
@@ -14,11 +14,13 @@ interface TasksListViewProps {
   projectMap: Map<string, Project>;
   selectedTagIds: Set<string>;
   selectedProjectId: string | null;
+  selectedPriority: TaskPriorityName | null;
   searchQuery: string;
   onSearchChange: (query: string) => void;
   sortOption: SortOption;
   onTagToggle: (tagId: string) => void;
   onProjectChange: (projectId: string | null) => void;
+  onPriorityChange: (priority: TaskPriorityName | null) => void;
   onClearFilters: () => void;
   onSortChange: (sort: SortOption) => void;
   onStart: (id: string) => void;
@@ -40,11 +42,13 @@ export function TasksListView({
   projectMap,
   selectedTagIds,
   selectedProjectId,
+  selectedPriority,
   searchQuery,
   onSearchChange,
   sortOption,
   onTagToggle,
   onProjectChange,
+  onPriorityChange,
   onClearFilters,
   onSortChange,
   onStart,
@@ -60,10 +64,12 @@ export function TasksListView({
         projects={projects}
         selectedTagIds={selectedTagIds}
         selectedProjectId={selectedProjectId}
+        selectedPriority={selectedPriority}
         searchQuery={searchQuery}
         onSearchChange={onSearchChange}
         onTagToggle={onTagToggle}
         onProjectChange={onProjectChange}
+        onPriorityChange={onPriorityChange}
         onClearFilters={onClearFilters}
         sortOption={sortOption}
         onSortChange={onSortChange}

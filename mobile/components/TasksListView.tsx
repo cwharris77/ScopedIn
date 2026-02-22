@@ -6,7 +6,7 @@ import { FilterBar } from '@/components/FilterBar';
 import { TaskCard } from '@/components/TaskCard';
 import { Colors } from '@/constants/colors';
 import { PAGE_BOTTOM_PADDING } from '@/constants/layout';
-import { SortOption } from '@/constants/tasks';
+import { SortOption, type TaskPriorityName } from '@/constants/tasks';
 import type { Project, Tag, Task } from '@/lib/supabase';
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
@@ -24,11 +24,13 @@ interface TasksListViewProps {
   projectMap: Map<string, Project>;
   selectedTagIds: Set<string>;
   selectedProjectId: string | null;
+  selectedPriority: TaskPriorityName | null;
   searchQuery: string;
   onSearchChange: (query: string) => void;
   sortBy: SortOption;
   onTagToggle: (tagId: string) => void;
   onProjectChange: (projectId: string | null) => void;
+  onPriorityChange: (priority: TaskPriorityName | null) => void;
   onClearTagFilters: () => void;
   onClearAllFilters?: () => void;
   onSortChange: (sort: SortOption) => void;
@@ -51,11 +53,13 @@ export function TasksListView({
   projectMap,
   selectedTagIds,
   selectedProjectId,
+  selectedPriority,
   searchQuery,
   onSearchChange,
   sortBy,
   onTagToggle,
   onProjectChange,
+  onPriorityChange,
   onClearTagFilters,
   onClearAllFilters,
   onSortChange,
@@ -133,9 +137,11 @@ export function TasksListView({
         <FilterBar
           tags={tags}
           selectedTagIds={selectedTagIds}
+          selectedPriority={selectedPriority}
           searchQuery={searchQuery}
           onSearchChange={onSearchChange}
           onTagToggle={onTagToggle}
+          onPriorityChange={onPriorityChange}
           onClearTagFilters={onClearTagFilters}
           sortBy={sortBy}
           onSortChange={onSortChange}

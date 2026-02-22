@@ -12,10 +12,12 @@ const defaultProps = () => ({
   projects: [],
   selectedTagIds: new Set<string>(),
   selectedProjectId: null as string | null,
+  selectedPriority: null as 'low' | 'medium' | 'high' | null,
   searchQuery: '',
   onSearchChange: vi.fn(),
   onTagToggle: vi.fn(),
   onProjectChange: vi.fn(),
+  onPriorityChange: vi.fn(),
   onClearFilters: vi.fn(),
   sortOption: 'newest' as const,
   onSortChange: vi.fn(),
@@ -111,5 +113,16 @@ describe('FilterBar', () => {
     await user.click(screen.getByRole('button', { name: 'Open filters' }));
     expect(screen.getByText('Projects')).toBeInTheDocument();
     expect(screen.getByText('Work')).toBeInTheDocument();
+  });
+
+  it('shows priority filter and calls onPriorityChange when priority is clicked', async () => {
+    const user = userEvent.setup();
+    const props = defaultProps();
+    render(<FilterBar {...props} />);
+
+    await user.click(screen.getByRole('button', { name: 'Open filters' }));
+    expect(screen.getByText('Priority')).toBeInTheDocument();
+    await user.click(screen.getByText('high'));
+    expect(props.onPriorityChange).toHaveBeenCalledWith('high');
   });
 });
