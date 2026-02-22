@@ -5,20 +5,12 @@
 
 import { Colors } from '@/constants/colors';
 import { PAGE_BOTTOM_PADDING } from '@/constants/layout';
-import { getEventsForRange } from '@shared/services/calendar/service';
 import type { Task } from '@shared/types';
 import type { CalendarEvent } from '@shared/types/calendar';
 import { endOfMonth, format } from 'date-fns';
 import { useRouter } from 'expo-router';
 import React, { useCallback, useMemo, useRef, useState } from 'react';
-import {
-  FlatList,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-  type ListRenderItemInfo,
-} from 'react-native';
+import { FlatList, Pressable, StyleSheet, Text, View, type ListRenderItemInfo } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { DayView } from './DayView';
 import { MonthSection } from './MonthSection';
@@ -28,12 +20,15 @@ import {
   dateToMonthIndex,
   END_YEAR,
   getCumulativeOffset,
+  getEventsForRange,
   getMonthItemLayout,
+  groupEventsByDate,
+  getTasksForDate,
   monthIndexToDate,
   MONTH_DATA,
   START_YEAR,
   toDateKey,
-} from './utils';
+} from '@shared/services/calendar/service';
 
 export type CalendarViewProps = {
   tasks: Task[];
@@ -52,45 +47,19 @@ export function CalendarView({ tasks, onTaskPress }: CalendarViewProps) {
     event: CalendarEvent;
   } | null>(null);
   const [visibleMonthIdx, setVisibleMonthIdx] = useState(todayMonthIndex);
-  const [calendarViewMode, setCalendarViewMode] = useState<'month' | 'day'>(
-    'month'
-  );
+  const [calendarViewMode, setCalendarViewMode] = useState<'month' | 'day'>('month');
 
   const rangeStart = useMemo(() => new Date(START_YEAR, 0, 1), []);
-  const rangeEnd = useMemo(
-    () => endOfMonth(new Date(END_YEAR, 11, 1)),
-    []
-  );
+  const rangeEnd = useMemo(() => endOfMonth(new Date(END_YEAR, 11, 1)), []);
 
   const events = useMemo(
     () => getEventsForRange(tasks, rangeStart, rangeEnd),
     [tasks, rangeStart, rangeEnd]
   );
 
-  const eventsByDate = useMemo(() => {
-    const m = new Map<string, CalendarEvent[]>();
-    for (const evt of events) {
-      const key = toDateKey(evt.start);
-      const arr = m.get(key) ?? [];
-      arr.push(evt);
-      m.set(key, arr);
-    }
-    return m;
-  }, [events]);
+  const eventsByDate = useMemo(() => groupEventsByDate(events), [events]);
 
-  const tasksForDate = useCallback(
-    (d: Date) => {
-      const evts = eventsByDate.get(toDateKey(d)) ?? [];
-      return evts
-        .map((evt) => tasks.find((t) => t.id === evt.taskId))
-        .filter((t): t is Task => t != null)
-        .map((task) => {
-          const evt = events.find((ev: CalendarEvent) => ev.taskId === task.id)!;
-          return { task, event: evt };
-        });
-    },
-    [eventsByDate, events, tasks]
-  );
+  const tasksForDate = useCallback((d: Date) => getTasksForDate(tasks, events, d), [tasks, events]);
 
   const handleDaySelect = useCallback((d: Date) => {
     setSelectedDate(d);
@@ -131,8 +100,7 @@ export function CalendarView({ tasks, onTaskPress }: CalendarViewProps) {
       if (first) setVisibleMonthIdx(first.item.monthIndex);
     }
   ).current;
-  const viewabilityConfig = useRef({ viewAreaCoveragePercentThreshold: 10 })
-    .current;
+  const viewabilityConfig = useRef({ viewAreaCoveragePercentThreshold: 10 }).current;
 
   const handleTodayPress = useCallback(() => {
     setSelectedDate(new Date(today));
@@ -145,10 +113,7 @@ export function CalendarView({ tasks, onTaskPress }: CalendarViewProps) {
     setCalendarViewMode('month');
   }, []);
 
-  const selectedDayTasks = useMemo(
-    () => tasksForDate(selectedDate),
-    [tasksForDate, selectedDate]
-  );
+  const selectedDayTasks = useMemo(() => tasksForDate(selectedDate), [tasksForDate, selectedDate]);
 
   const todayKey = toDateKey(today);
   const [isTodayPressed, setIsTodayPressed] = useState(false);
@@ -173,10 +138,7 @@ export function CalendarView({ tasks, onTaskPress }: CalendarViewProps) {
         <>
           <View style={styles.topBar}>
             <Pressable
-              style={({ pressed }) => [
-                styles.yearPill,
-                pressed && styles.yearPillPressed,
-              ]}
+              style={({ pressed }) => [styles.yearPill, pressed && styles.yearPillPressed]}
               onPress={() => {}}
               accessibilityLabel={`Year ${displayYear}`}>
               <Text style={styles.yearPillText}>{displayYear}</Text>
@@ -210,10 +172,7 @@ export function CalendarView({ tasks, onTaskPress }: CalendarViewProps) {
             keyExtractor={(item) => item.monthIndex.toString()}
             renderItem={renderMonthItem}
             style={styles.scrollView}
-            contentContainerStyle={[
-              styles.scrollContent,
-              { paddingBottom: PAGE_BOTTOM_PADDING },
-            ]}
+            contentContainerStyle={[styles.scrollContent, { paddingBottom: PAGE_BOTTOM_PADDING }]}
             showsVerticalScrollIndicator={false}
             initialScrollIndex={todayMonthIndex}
             initialNumToRender={6}

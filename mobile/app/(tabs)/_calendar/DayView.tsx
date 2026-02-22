@@ -11,7 +11,7 @@ import React from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { Task } from '@shared/types';
 import type { CalendarEvent } from '@shared/types/calendar';
-import { PRIORITY_COLORS, priorityName } from './utils';
+import { getPriorityColor, getPriorityName } from '@shared/services/calendar/service';
 
 export type DayViewProps = {
   selectedDate: Date;
@@ -20,12 +20,7 @@ export type DayViewProps = {
   onTaskPress: (task: Task, event: CalendarEvent) => void;
 };
 
-export function DayView({
-  selectedDate,
-  tasks,
-  onBack,
-  onTaskPress,
-}: DayViewProps) {
+export function DayView({ selectedDate, tasks, onBack, onTaskPress }: DayViewProps) {
   return (
     <>
       <View style={styles.header}>
@@ -39,10 +34,7 @@ export function DayView({
       </View>
       <ScrollView
         style={styles.scroll}
-        contentContainerStyle={[
-          styles.content,
-          { paddingBottom: PAGE_BOTTOM_PADDING + 80 },
-        ]}
+        contentContainerStyle={[styles.content, { paddingBottom: PAGE_BOTTOM_PADDING + 80 }]}
         showsVerticalScrollIndicator={false}>
         {tasks.length === 0 ? (
           <View style={styles.empty}>
@@ -53,16 +45,12 @@ export function DayView({
             <Pressable
               key={task.id}
               onPress={() => onTaskPress(task, event)}
-              style={({ pressed }) => [
-                styles.taskCard,
-                pressed && styles.taskCardPressed,
-              ]}>
+              style={({ pressed }) => [styles.taskCard, pressed && styles.taskCardPressed]}>
               <View
                 style={[
                   styles.taskPbar,
                   {
-                    backgroundColor:
-                      PRIORITY_COLORS[priorityName(task.priority)],
+                    backgroundColor: getPriorityColor(task.priority),
                   },
                 ]}
               />
@@ -74,30 +62,22 @@ export function DayView({
                   <View
                     style={[
                       styles.taskBadge,
-                      priorityName(task.priority) === 'high' &&
-                        styles.taskBadgeHigh,
-                      priorityName(task.priority) === 'medium' &&
-                        styles.taskBadgeMed,
-                      priorityName(task.priority) === 'low' &&
-                        styles.taskBadgeLow,
+                      getPriorityName(task.priority) === 'high' && styles.taskBadgeHigh,
+                      getPriorityName(task.priority) === 'medium' && styles.taskBadgeMed,
+                      getPriorityName(task.priority) === 'low' && styles.taskBadgeLow,
                     ]}>
                     <Text
                       style={[
                         styles.taskBadgeText,
-                        priorityName(task.priority) === 'high' &&
-                          styles.taskBadgeTextHigh,
-                        priorityName(task.priority) === 'medium' &&
-                          styles.taskBadgeTextMed,
-                        priorityName(task.priority) === 'low' &&
-                          styles.taskBadgeTextLow,
+                        getPriorityName(task.priority) === 'high' && styles.taskBadgeTextHigh,
+                        getPriorityName(task.priority) === 'medium' && styles.taskBadgeTextMed,
+                        getPriorityName(task.priority) === 'low' && styles.taskBadgeTextLow,
                       ]}>
-                      {priorityName(task.priority)}
+                      {getPriorityName(task.priority)}
                     </Text>
                   </View>
                   {task.estimated_minutes != null && (
-                    <Text style={styles.taskTime}>
-                      {minutesToDisplay(task.estimated_minutes)}
-                    </Text>
+                    <Text style={styles.taskTime}>{minutesToDisplay(task.estimated_minutes)}</Text>
                   )}
                 </View>
               </View>

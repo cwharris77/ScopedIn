@@ -129,10 +129,7 @@ export default function HomeScreen() {
           <View
             style={[styles.viewPane, viewMode !== 'calendar' && styles.viewPaneHidden]}
             pointerEvents={viewMode === 'calendar' ? 'auto' : 'none'}>
-            <TasksCalendarView
-              tasks={tasks}
-              onViewModeChange={() => setViewMode('list')}
-            />
+            <TasksCalendarView tasks={tasks} onViewModeChange={() => setViewMode('list')} />
           </View>
         )}
       </View>

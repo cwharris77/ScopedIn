@@ -9,11 +9,10 @@ const POSTHOG_KEY = process.env.NEXT_PUBLIC_POSTHOG_KEY;
 const POSTHOG_HOST = process.env.NEXT_PUBLIC_POSTHOG_HOST || 'https://us.i.posthog.com';
 
 function usePostHogInit() {
-  const [ready, setReady] = useState(false);
+  const [ready, setReady] = useState(() => !POSTHOG_KEY || typeof window === 'undefined');
 
   useEffect(() => {
     if (!POSTHOG_KEY || typeof window === 'undefined') {
-      setReady(true);
       return;
     }
     const init = () => {
@@ -26,8 +25,11 @@ function usePostHogInit() {
       setReady(true);
     };
     if ('requestIdleCallback' in window) {
-      (window as Window & { requestIdleCallback: (cb: () => void, opts?: { timeout: number }) => void })
-        .requestIdleCallback(init, { timeout: 2000 });
+      (
+        window as Window & {
+          requestIdleCallback: (cb: () => void, opts?: { timeout: number }) => void;
+        }
+      ).requestIdleCallback(init, { timeout: 2000 });
     } else {
       setTimeout(init, 0);
     }
