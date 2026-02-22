@@ -27,8 +27,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const DOW_LABELS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 
-const START_YEAR = 1901;
-const END_YEAR = 3099;
+const _baseYear = new Date().getFullYear();
+const START_YEAR = _baseYear - 10;
+const END_YEAR = _baseYear + 10;
 const TOTAL_MONTHS = (END_YEAR - START_YEAR + 1) * 12;
 
 function monthIndexToDate(monthIndex: number): Date {
@@ -369,7 +370,7 @@ export function CalendarView({ tasks, onTaskPress }: CalendarViewProps) {
         </View>
       </View>
 
-      {/* Virtualized month list: 1901–3099 */}
+      {/* Virtualized month list: 10 years back and forward */}
       <FlatList
         ref={listRef}
         data={MONTH_DATA}
@@ -378,7 +379,7 @@ export function CalendarView({ tasks, onTaskPress }: CalendarViewProps) {
         style={styles.scrollView}
         contentContainerStyle={[styles.scrollContent, { paddingBottom: PAGE_BOTTOM_PADDING }]}
         showsVerticalScrollIndicator={false}
-        initialScrollIndex={Math.max(0, todayMonthIndex - 2)}
+        initialScrollIndex={todayMonthIndex}
         initialNumToRender={6}
         maxToRenderPerBatch={4}
         windowSize={7}
