@@ -1,9 +1,9 @@
 import {
   analyzeTaskPerformance,
   type AIAnalysis,
-} from "@shared/services/geminiService";
+} from "@shared/services/llm/service";
 import { describe, expect, it, vi } from "vitest";
-import { mockSupabaseClient } from "../../../helpers/mocks";
+import { mockSupabaseClient } from "../../../../helpers/mocks";
 
 describe("analyzeTaskPerformance", () => {
   it("returns AIAnalysis data on success", async () => {
@@ -45,7 +45,7 @@ describe("analyzeTaskPerformance", () => {
 
     const client = mockSupabaseClient();
     client.functions.invoke.mockImplementation(
-      () => new Promise(() => {}), // never resolves
+      () => new Promise(() => {}) // never resolves
     );
 
     const promise = analyzeTaskPerformance(client, 100);
