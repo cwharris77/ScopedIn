@@ -10,8 +10,7 @@ type Segment = 'projects' | 'tags';
 export default function ManagePage() {
   const searchParams = useSearchParams();
   const segmentParam = searchParams.get('segment');
-  const segment: Segment =
-    segmentParam === 'tags' ? 'tags' : 'projects';
+  const segment: Segment = segmentParam === 'tags' ? 'tags' : 'projects';
 
   return (
     <div className="mx-auto max-w-4xl">
@@ -23,18 +22,14 @@ export default function ManagePage() {
         <Link
           href="/manage?segment=projects"
           className={`flex flex-1 items-center justify-center rounded-lg px-4 py-2.5 text-sm font-bold transition ${
-            segment === 'projects'
-              ? 'bg-primary text-white'
-              : 'text-text-muted hover:text-white'
+            segment === 'projects' ? 'bg-primary text-white' : 'text-text-muted hover:text-white'
           }`}>
           Projects
         </Link>
         <Link
           href="/manage?segment=tags"
           className={`flex flex-1 items-center justify-center rounded-lg px-4 py-2.5 text-sm font-bold transition ${
-            segment === 'tags'
-              ? 'bg-primary text-white'
-              : 'text-text-muted hover:text-white'
+            segment === 'tags' ? 'bg-primary text-white' : 'text-text-muted hover:text-white'
           }`}>
           Tags
         </Link>

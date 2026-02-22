@@ -10,11 +10,12 @@ alwaysApply: true
 1. `git checkout main && git pull`
 2. `git checkout -b feat/ticket-name`
 3. Implement ticket (subagent-driven); **first commit message becomes the PR title** — make it descriptive (e.g. `feat: add due dates to tasks`)
-4. Run `npm test` and ticket-specific tests — must pass
-5. Create PR with title = first commit, fill description (summary, major updates, checks checklist)
-6. Wait for PR checks to pass — `gh pr checks` to see status
-7. Merge PR — **always squash and merge**: `gh pr merge --squash --delete-branch`
-8. Go to step 1 for next ticket
+4. Run `npm run fix-all` — format and lint before committing
+5. Run `npm test` and ticket-specific tests — must pass
+6. Create PR with title = first commit, fill description (summary, major updates, checks checklist)
+7. Wait for PR checks to pass — `gh pr checks` to see status
+8. Merge PR — **always squash and merge**: `gh pr merge --squash --delete-branch`
+9. Go to step 1 for next ticket
 
 ## Subagent-Driven Development
 
@@ -34,7 +35,7 @@ When implementing features from plans, use **subagent-driven development**:
 ## One Ticket per PR
 
 - Implement **1 ticket per PR** — one branch, one PR, one merge
-- After completing a ticket: run tests, create PR, then switch to a new branch for the next ticket
+- After completing a ticket: run `npm run fix-all`, run tests, create PR, then switch to a new branch for the next ticket
 - If PR checks pass, merge it before starting the next ticket
 
 ## PR Title and Description
@@ -46,6 +47,7 @@ When implementing features from plans, use **subagent-driven development**:
 - **Summary** — What this PR does (1–2 sentences)
 - **Major updates** — Bullet list of significant changes (files, behavior, migrations)
 - **Checks** — Checklist; all must pass before merging:
+  - [ ] `npm run fix-all` passes (format + lint)
   - [ ] Unit tests added for new code (components, services, utils, hooks)
   - [ ] `npm test` passes
   - [ ] Ticket-specific test cases pass (if the plan defines them)
@@ -65,6 +67,7 @@ Adds optional due_date to tasks. Users can set deadlines when creating/editing t
 - Shared: due_date in types, ISO format for persistence
 
 ## Checks
+- [x] npm run fix-all passes
 - [x] npm test passes
 - [x] Ticket-specific test cases pass
 - [x] npm run web:build succeeds
@@ -75,13 +78,14 @@ Adds optional due_date to tasks. Users can set deadlines when creating/editing t
 
 **Add unit tests for all new code.** New components, services, utilities, and hooks should have corresponding test files (e.g. `*.test.ts`, `*.test.tsx` in `tests/unit/`).
 
-Run the full test suite after every ticket completes, before creating the PR:
+Run `fix-all` and the full test suite after every ticket completes, before creating the PR:
 
 ```bash
+npm run fix-all
 npm test
 ```
 
-Do not create a PR until tests pass. If the ticket plan defines specific test cases, run those as well.
+Do not create a PR until fix-all and tests pass. If the ticket plan defines specific test cases, run those as well.
 
 ## Business Logic vs Components
 

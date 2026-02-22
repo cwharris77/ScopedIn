@@ -8,12 +8,7 @@ import React, { memo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { Task } from '@shared/types';
 import type { CalendarEvent } from '@shared/types/calendar';
-import {
-  monthIndexToDate,
-  PRIORITY_COLORS,
-  priorityName,
-  toDateKey,
-} from './utils';
+import { getPriorityColor, monthIndexToDate, toDateKey } from '@shared/services/calendar/service';
 
 export type MonthSectionProps = {
   monthIndex: number;
@@ -39,10 +34,7 @@ export const MonthSection = memo(function MonthSection({
   const monthLast = endOfMonth(monthStart);
   const daysInMonth = eachDayOfInterval({ start: monthFirst, end: monthLast });
   const startDow = monthFirst.getDay();
-  const cells: (Date | null)[] = [
-    ...Array.from({ length: startDow }, () => null),
-    ...daysInMonth,
-  ];
+  const cells: (Date | null)[] = [...Array.from({ length: startDow }, () => null), ...daysInMonth];
   const paddedLength = Math.ceil(cells.length / 7) * 7;
   while (cells.length < paddedLength) {
     cells.push(null);
@@ -63,9 +55,7 @@ export const MonthSection = memo(function MonthSection({
           ]}>
           {week.map((d, cellIdx) => {
             if (d == null) {
-              return (
-                <View key={`empty-${rowIdx}-${cellIdx}`} style={styles.dayCell} />
-              );
+              return <View key={`empty-${rowIdx}-${cellIdx}`} style={styles.dayCell} />;
             }
             const key = toDateKey(d);
             const isTodayCell = key === todayKey;
@@ -73,10 +63,7 @@ export const MonthSection = memo(function MonthSection({
             const dayTasks = tasksForDate(d);
 
             return (
-              <Pressable
-                key={key}
-                onPress={() => onDaySelect(d)}
-                style={styles.dayCell}>
+              <Pressable key={key} onPress={() => onDaySelect(d)} style={styles.dayCell}>
                 <View
                   style={[
                     styles.dayNum,
@@ -87,9 +74,7 @@ export const MonthSection = memo(function MonthSection({
                     style={[
                       styles.dayNumText,
                       isTodayCell && styles.dayNumTextToday,
-                      isSelected &&
-                        !isTodayCell &&
-                        styles.dayNumTextSelected,
+                      isSelected && !isTodayCell && styles.dayNumTextSelected,
                     ]}>
                     {d.getDate()}
                   </Text>
@@ -98,9 +83,7 @@ export const MonthSection = memo(function MonthSection({
                   <View style={styles.eventPills}>
                     {dayTasks.length > 2 ? (
                       <View style={styles.eventPillCount}>
-                        <Text style={styles.eventPillCountText}>
-                          {dayTasks.length} Tasks
-                        </Text>
+                        <Text style={styles.eventPillCountText}>{dayTasks.length} Tasks</Text>
                       </View>
                     ) : (
                       dayTasks.map(({ task, event }) => (
@@ -110,16 +93,14 @@ export const MonthSection = memo(function MonthSection({
                           style={[
                             styles.eventPill,
                             {
-                              backgroundColor: `${PRIORITY_COLORS[priorityName(task.priority)]}30`,
+                              backgroundColor: `${getPriorityColor(task.priority)}30`,
                             },
                           ]}>
                           <Text
                             style={[
                               styles.eventPillText,
                               {
-                                color: PRIORITY_COLORS[
-                                  priorityName(task.priority)
-                                ],
+                                color: getPriorityColor(task.priority),
                               },
                             ]}
                             numberOfLines={1}>

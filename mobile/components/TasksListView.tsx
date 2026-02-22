@@ -10,14 +10,7 @@ import { SortOption } from '@/constants/tasks';
 import type { Project, Tag, Task } from '@/lib/supabase';
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
-import {
-  FlatList,
-  Pressable,
-  RefreshControl,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 
 type GetTagsForTask = (taskId: string) => Tag[];
 
@@ -146,7 +139,10 @@ export function TasksListView({
       )}
 
       {allTasksCount === 0 && renderEmptyState()}
-      {allTasksCount > 0 && activeTasks.length === 0 && completedTasks.length === 0 && renderFilteredEmpty()}
+      {allTasksCount > 0 &&
+        activeTasks.length === 0 &&
+        completedTasks.length === 0 &&
+        renderFilteredEmpty()}
       {activeTasks.length > 0 && renderSectionHeader('Active', activeTasks.length)}
     </>
   );

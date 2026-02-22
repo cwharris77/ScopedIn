@@ -1,12 +1,28 @@
 import {
   endOfMonth,
   endOfWeek,
+  format,
   startOfDay,
   startOfMonth,
   startOfWeek,
   isSameDay,
   isWithinInterval,
 } from 'date-fns';
+import {
+  MONTH_DATA,
+  MONTH_NAMES,
+  DAY_NAMES_FULL,
+  DAY_NAMES_SHORT,
+  DOW_LABELS,
+  END_YEAR,
+  ORIGIN_COLORS,
+  PRIORITY_COLORS_HEX,
+  START_YEAR,
+  TOTAL_MONTHS,
+  MONTH_GRID_LAYOUT,
+  TaskPriorityValueName,
+  type TaskPriorityValue,
+} from '@shared/constants';
 import type { CalendarEvent, EventOrigin } from '@shared/types/calendar';
 
 export type TaskForCalendar = {
@@ -92,16 +108,158 @@ export function getMonthRange(date: Date): { start: Date; end: Date } {
   };
 }
 
-/** Re-export for convenience */
+/**
+ * Get date range for a month calendar grid (includes surrounding week padding).
+ * Used by web and mobile for rendering the month view.
+ */
+export function getMonthGridRange(year: number, month: number): { start: Date; end: Date } {
+  const monthStart = startOfMonth(new Date(year, month, 1));
+  const monthEnd = endOfMonth(new Date(year, month, 1));
+  return {
+    start: startOfWeek(monthStart),
+    end: endOfWeek(monthEnd),
+  };
+}
+
+/** Re-export calendar constants for consumers importing from service. */
+export {
+  DAY_NAMES_FULL,
+  DAY_NAMES_SHORT,
+  DOW_LABELS,
+  MONTH_DATA,
+  MONTH_NAMES,
+  START_YEAR,
+  END_YEAR,
+  TOTAL_MONTHS,
+} from '@shared/constants';
+
 export { isSameDay, startOfDay };
 
-/** Default colors by origin — tasks created in ScopedIn vs imported from Google/Outlook. */
-const ORIGIN_COLORS: Record<EventOrigin, string> = {
-  scopedin: '#087f8c', // ScopedIn primary
-  google: '#4285f4',
-  outlook: '#0078d4',
-  apple: '#555555',
-};
+/**
+ * Format date as YYYY-MM-DD key for grouping events by day.
+ */
+export function toDateKey(d: Date): string {
+  return format(d, 'yyyy-MM-dd');
+}
+
+/**
+ * Map task priority value (1/5/10) to display name. Used by calendar views for styling.
+ */
+export function getPriorityName(
+  priority: number | null | undefined
+): 'low' | 'medium' | 'high' {
+  if (priority == null) return 'medium';
+  const name = TaskPriorityValueName[priority as TaskPriorityValue];
+  return (name ?? 'medium') as 'low' | 'medium' | 'high';
+}
+
+/**
+ * Get display label for event origin. Returns null for scopedin (omit "ScopedIn" badge).
+ */
+export function getSourceLabel(origin: EventOrigin): string | null {
+  if (origin === 'scopedin') return null;
+  if (origin === 'google') return 'Google Cal';
+  if (origin === 'outlook') return 'Outlook';
+  if (origin === 'apple') return 'Apple';
+  return null;
+}
+
+/**
+ * Get hex color for priority. Use for calendar pills, badges, inline styles.
+ */
+export function getPriorityColor(priority: number | null | undefined): string {
+  return PRIORITY_COLORS_HEX[getPriorityName(priority)];
+}
+
+/**
+ * Group calendar events by date key (YYYY-MM-DD). Used by web and mobile calendar views.
+ */
+export function groupEventsByDate(
+  events: CalendarEvent[]
+): Map<string, CalendarEvent[]> {
+  const m = new Map<string, CalendarEvent[]>();
+  for (const evt of events) {
+    const key = toDateKey(evt.start);
+    const arr = m.get(key) ?? [];
+    arr.push(evt);
+    m.set(key, arr);
+  }
+  return m;
+}
+
+/**
+ * Get tasks with their events for a specific date. Filters tasks that have events on that day.
+ */
+export function getTasksForDate<T extends TaskForCalendar>(
+  tasks: T[],
+  events: CalendarEvent[],
+  date: Date
+): { task: T; event: CalendarEvent }[] {
+  const key = toDateKey(date);
+  const evts = events.filter((e) => toDateKey(e.start) === key);
+  return evts
+    .map((evt) => {
+      const task = tasks.find((t) => t.id === evt.taskId);
+      return task ? { task, event: evt } : null;
+    })
+    .filter((x): x is { task: T; event: CalendarEvent } => x != null);
+}
+
+// --- Mobile virtualization (FlatList month scrolling) ---
+
+const { SUBHEADING_HEIGHT, WEEK_ROW_HEIGHT, MONTH_SECTION_MARGIN } = MONTH_GRID_LAYOUT;
+
+export function monthIndexToDate(monthIndex: number): Date {
+  const year = START_YEAR + Math.floor(monthIndex / 12);
+  const month = monthIndex % 12;
+  return new Date(year, month, 1);
+}
+
+export function dateToMonthIndex(d: Date): number {
+  return (d.getFullYear() - START_YEAR) * 12 + d.getMonth();
+}
+
+export function getWeeksInMonth(year: number, month: number): number {
+  const first = new Date(year, month, 1);
+  const last = new Date(year, month + 1, 0);
+  const startDow = first.getDay();
+  const days = last.getDate();
+  const cells = startDow + days;
+  return Math.ceil(cells / 7);
+}
+
+const monthHeightCache: number[] = [];
+
+export function getMonthHeight(monthIndex: number): number {
+  if (monthHeightCache[monthIndex] != null) {
+    return monthHeightCache[monthIndex];
+  }
+  const d = monthIndexToDate(monthIndex);
+  const weeks = getWeeksInMonth(d.getFullYear(), d.getMonth());
+  const h = SUBHEADING_HEIGHT + weeks * WEEK_ROW_HEIGHT + MONTH_SECTION_MARGIN;
+  monthHeightCache[monthIndex] = h;
+  return h;
+}
+
+const offsetCache: number[] = [0];
+
+export function getCumulativeOffset(index: number): number {
+  if (index <= 0) return 0;
+  while (offsetCache.length <= index) {
+    const i = offsetCache.length - 1;
+    offsetCache.push(offsetCache[i] + getMonthHeight(i));
+  }
+  return offsetCache[index];
+}
+
+export function getMonthItemLayout(
+  _data: ArrayLike<{ monthIndex: number }> | null | undefined,
+  index: number
+): { length: number; offset: number; index: number } {
+  const offset = getCumulativeOffset(index);
+  const length = getMonthHeight(index);
+  return { length, offset, index };
+}
 
 /**
  * Get default color for event by origin. Use for calendar styling and notification badges.
