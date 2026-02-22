@@ -15,6 +15,8 @@ interface TaskCardProps {
   onPause: (id: string) => void;
   onComplete: (id: string) => void;
   onDelete: (id: string) => void;
+  /** Passed when navigating to edit, used for back navigation */
+  fromView?: 'list' | 'calendar';
 }
 
 const priorityTextColors: Record<string, string> = {
@@ -31,6 +33,7 @@ export function TaskCard({
   onPause,
   onComplete,
   onDelete,
+  fromView = 'list',
 }: TaskCardProps) {
   const priorityName = TaskPriorityValueName[task.priority as TaskPriorityValue] || 'low';
   const isRunning = task.status === TASK_STATUS.RUNNING;
@@ -66,7 +69,7 @@ export function TaskCard({
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-3">
           <Link
-            href={`/tasks/${task.id}/edit`}
+            href={`/tasks/${task.id}/edit?from=${fromView}`}
             className={`truncate font-semibold transition hover:text-primary ${
               isCompleted ? 'text-text-muted line-through hover:text-primary' : 'text-white'
             }`}>
