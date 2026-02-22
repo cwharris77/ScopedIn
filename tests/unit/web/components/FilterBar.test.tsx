@@ -12,6 +12,8 @@ const defaultProps = () => ({
   projects: [],
   selectedTagIds: new Set<string>(),
   selectedProjectId: null as string | null,
+  searchQuery: '',
+  onSearchChange: vi.fn(),
   onTagToggle: vi.fn(),
   onProjectChange: vi.fn(),
   onClearFilters: vi.fn(),
@@ -84,6 +86,20 @@ describe('FilterBar', () => {
       'aria-expanded',
       'false'
     );
+  });
+
+  it('renders search input with placeholder', () => {
+    render(<FilterBar {...defaultProps()} />);
+    expect(screen.getByPlaceholderText('Search tasks...')).toBeInTheDocument();
+    expect(screen.getByLabelText('Search tasks by name or description')).toBeInTheDocument();
+  });
+
+  it('calls onSearchChange when typing in search input', async () => {
+    const user = userEvent.setup();
+    const props = defaultProps();
+    render(<FilterBar {...props} />);
+    await user.type(screen.getByPlaceholderText('Search tasks...'), 'bug');
+    expect(props.onSearchChange).toHaveBeenCalled();
   });
 
   it('shows project filter when projects are provided', async () => {

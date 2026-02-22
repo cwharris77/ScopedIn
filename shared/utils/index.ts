@@ -6,6 +6,7 @@ export * from "./log-context";
 export * from "./logger";
 export * from "./time";
 export * from './taskSort';
+export * from './taskSearch';
 export * from './todayView';
 export * from "./trends";
 export * from "./weeklyDigest";

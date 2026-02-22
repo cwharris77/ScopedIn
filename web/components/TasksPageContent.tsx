@@ -5,6 +5,7 @@ import { CompletionNotesModal } from '@/components/CompletionNotesModal';
 import { TasksCalendarView } from '@/components/TasksCalendarView';
 import { TasksListView } from '@/components/TasksListView';
 import { TASK_STATUS, type SortOption } from '@shared/constants';
+import { filterTasksBySearchQuery } from '@shared/utils/taskSearch';
 import { sortTasksByOption } from '@shared/utils/taskSort';
 import { useProjects } from '@shared/hooks/useProjects';
 import { useTags } from '@shared/hooks/useTags';
@@ -41,6 +42,7 @@ export function TasksPageContent() {
   }, [viewFromUrl]);
   const [selectedTagIds, setSelectedTagIds] = useState<Set<string>>(new Set());
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState('');
   const [sortOption, setSortOption] = useState<SortOption>('newest');
   const [showAddModal, setShowAddModal] = useState(false);
   const [addModalKey, setAddModalKey] = useState(0);
@@ -64,7 +66,7 @@ export function TasksPageContent() {
 
   // Filter and sort logic
   const filterTasks = (taskList: Task[]) => {
-    let filtered = taskList;
+    let filtered = filterTasksBySearchQuery(taskList, searchQuery);
     if (selectedProjectId) {
       filtered = filtered.filter((t) => t.project_id === selectedProjectId);
     }
@@ -98,6 +100,7 @@ export function TasksPageContent() {
   };
 
   const handleClearFilters = () => {
+    setSearchQuery('');
     setSelectedTagIds(new Set());
     setSelectedProjectId(null);
   };
@@ -176,6 +179,8 @@ export function TasksPageContent() {
           projectMap={projectMap}
           selectedTagIds={selectedTagIds}
           selectedProjectId={selectedProjectId}
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
           sortOption={sortOption}
           onTagToggle={handleTagToggle}
           onProjectChange={setSelectedProjectId}

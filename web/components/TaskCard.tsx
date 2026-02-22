@@ -70,7 +70,7 @@ export function TaskCard({
         <div className="flex flex-col gap-2 md:flex-row md:flex-wrap md:items-center md:gap-3">
           <Link
             href={`/tasks/${task.id}/edit?from=${fromView}`}
-            className={`w-full break-words font-semibold transition hover:text-primary md:w-auto md:min-w-0 md:flex-1 ${
+            className={`w-full break-words font-semibold transition hover:text-primary min-w-0 md:w-auto ${
               isCompleted ? 'text-text-muted line-through hover:text-primary' : 'text-white'
             }`}>
             {task.name}
@@ -94,81 +94,80 @@ export function TaskCard({
             </div>
           )}
         </div>
-        <div className="text-text-muted mt-2 flex flex-wrap items-center gap-x-5 gap-y-1 text-xs">
-          <span className={`shrink-0 font-medium capitalize ${priorityTextColors[priorityName]}`}>
-            Priority: {priorityName}
-          </span>
-          <span className="flex items-center gap-1 shrink-0">
-            <Clock size={12} />
-            Est: {minutesToDisplay(task.estimated_minutes)}
-          </span>
-          {task.due_date && (
-            <span className="shrink-0">
-              Due{' '}
-              {new Date(task.due_date).toLocaleDateString('en-US', {
-                month: 'short',
-                day: 'numeric',
-              })}
+        {/* Meta + Actions: stacked on mobile (actions left), same row on large (actions right) */}
+        <div className="text-text-muted mt-2 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs">
+            <span className={`shrink-0 font-medium capitalize ${priorityTextColors[priorityName]}`}>
+              Priority: {priorityName}
             </span>
-          )}
-          {elapsed > 0 && <span>Elapsed: {secondsToDisplay(elapsed)}</span>}
-          {isRunning && (
-            <span className="flex items-center gap-1 text-primary">
-              <span className="inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-primary" />
-              Running
+            <span className="flex shrink-0 items-center gap-1">
+              <Clock size={12} />
+              Est: {minutesToDisplay(task.estimated_minutes)}
             </span>
-          )}
+            {task.due_date && (
+              <span className="shrink-0">
+                Due{' '}
+                {new Date(task.due_date).toLocaleDateString('en-US', {
+                  month: 'short',
+                  day: 'numeric',
+                })}
+              </span>
+            )}
+            {elapsed > 0 && <span>Elapsed: {secondsToDisplay(elapsed)}</span>}
+            {isRunning && (
+              <span className="flex items-center gap-1 text-primary">
+                <span className="inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-primary" />
+                Running
+              </span>
+            )}
+          </div>
+          <div className="flex w-full shrink-0 items-center justify-start gap-1 md:w-auto md:justify-end">
+            {!isCompleted ? (
+              <>
+                {isRunning ? (
+                  <button
+                    onClick={() => onPause(task.id)}
+                    title="Pause"
+                    className="text-text-muted hover:text-warning flex items-center gap-1 rounded-md px-2 py-1 text-xs transition hover:bg-white/5">
+                    <Pause size={14} />
+                    Pause
+                  </button>
+                ) : (
+                  <button
+                    onClick={() => onStart(task.id)}
+                    title="Start"
+                    className="text-text-muted hover:text-primary flex items-center gap-1 rounded-md px-2 py-1 text-xs transition hover:bg-white/5">
+                    <Play size={14} />
+                    Start
+                  </button>
+                )}
+                <button
+                  onClick={() => onComplete(task.id)}
+                  title="Complete"
+                  className="text-text-muted hover:text-success flex items-center gap-1 rounded-md px-2 py-1 text-xs transition hover:bg-white/5">
+                  <Check size={14} />
+                  Complete
+                </button>
+                <button
+                  onClick={() => onDelete(task.id)}
+                  title="Delete"
+                  className="text-text-muted hover:text-danger flex items-center gap-1 rounded-md px-2 py-1 text-xs transition hover:bg-white/5 hover:text-danger">
+                  <Trash2 size={14} />
+                  Delete
+                </button>
+              </>
+            ) : (
+              <button
+                onClick={() => onDelete(task.id)}
+                title="Delete"
+                className="text-text-muted hover:text-danger flex items-center gap-1 rounded-md px-2 py-1 text-xs transition hover:bg-white/5 hover:text-danger">
+                <Trash2 size={14} />
+                Delete
+              </button>
+            )}
+          </div>
         </div>
       </div>
-
-      {/* Actions - horizontal row at bottom */}
-      {!isCompleted && (
-        <div className="flex shrink-0 items-center justify-center gap-1">
-          {isRunning ? (
-            <button
-              onClick={() => onPause(task.id)}
-              title="Pause"
-              className="text-text-muted hover:text-warning flex items-center gap-1 rounded-md px-2 py-1 text-xs transition hover:bg-white/5">
-              <Pause size={14} />
-              Pause
-            </button>
-          ) : (
-            <button
-              onClick={() => onStart(task.id)}
-              title="Start"
-              className="text-text-muted hover:text-primary flex items-center gap-1 rounded-md px-2 py-1 text-xs transition hover:bg-white/5">
-              <Play size={14} />
-              Start
-            </button>
-          )}
-          <button
-            onClick={() => onComplete(task.id)}
-            title="Complete"
-            className="text-text-muted hover:text-success flex items-center gap-1 rounded-md px-2 py-1 text-xs transition hover:bg-white/5">
-            <Check size={14} />
-            Complete
-          </button>
-          <button
-            onClick={() => onDelete(task.id)}
-            title="Delete"
-            className="text-text-muted hover:text-danger flex items-center gap-1 rounded-md px-2 py-1 text-xs transition hover:bg-white/5 hover:text-danger">
-            <Trash2 size={14} />
-            Delete
-          </button>
-        </div>
-      )}
-
-      {isCompleted && (
-        <div className="flex shrink-0 items-center justify-center gap-1">
-          <button
-            onClick={() => onDelete(task.id)}
-            title="Delete"
-            className="text-text-muted hover:text-danger flex items-center gap-1 rounded-md px-2 py-1 text-xs transition hover:bg-white/5 hover:text-danger">
-            <Trash2 size={14} />
-            Delete
-          </button>
-        </div>
-      )}
     </div>
   );
 }
