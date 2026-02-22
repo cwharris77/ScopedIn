@@ -268,3 +268,30 @@ export function getMonthItemLayout(
 export function getEventSourceColor(event: { origin: EventOrigin }): string {
   return ORIGIN_COLORS[event.origin] ?? ORIGIN_COLORS.scopedin;
 }
+
+export type CalendarEventColorMode = 'priority' | 'project' | 'origin';
+
+export type GetEventColorOptions = {
+  mode: CalendarEventColorMode;
+  projectMap?: Map<string, { color: string | null }>;
+};
+
+/**
+ * Get event color based on user-selected mode. Use for customizable calendar event colors.
+ * - priority: use task priority (low/medium/high)
+ * - project: use project color when available, else priority
+ * - origin: use event origin (scopedin/google/outlook/apple)
+ */
+export function getEventColor(
+  event: { origin: EventOrigin },
+  task: { project_id?: string | null; priority?: number | null },
+  options: GetEventColorOptions
+): string {
+  const { mode, projectMap } = options;
+  if (mode === 'origin') return getEventSourceColor(event);
+  if (mode === 'project' && task.project_id && projectMap) {
+    const project = projectMap.get(task.project_id);
+    if (project?.color) return project.color;
+  }
+  return getPriorityColor(task.priority);
+}

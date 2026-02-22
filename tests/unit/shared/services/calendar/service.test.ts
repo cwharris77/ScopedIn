@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   dateToMonthIndex,
+  getEventColor,
   getEventSourceColor,
   getEventsForRange,
   getMonthGridRange,
@@ -361,5 +362,73 @@ describe('getEventSourceColor', () => {
     expect(getEventSourceColor({ origin: 'google' })).toBe('#4285f4');
     expect(getEventSourceColor({ origin: 'outlook' })).toBe('#0078d4');
     expect(getEventSourceColor({ origin: 'apple' })).toBe('#555555');
+  });
+});
+
+describe('getEventColor', () => {
+  const projectMap = new Map<string, { color: string | null }>([
+    ['proj-1', { color: '#ff5500' }],
+    ['proj-2', { color: null }],
+    ['proj-3', { color: '#00aa00' }],
+  ]);
+
+  it('returns priority color when mode is priority', () => {
+    expect(
+      getEventColor(
+        { origin: 'scopedin' },
+        { project_id: 'proj-1', priority: TaskPriority.high },
+        { mode: 'priority', projectMap }
+      )
+    ).toBe('#EF4444');
+  });
+
+  it('returns origin color when mode is origin', () => {
+    expect(
+      getEventColor(
+        { origin: 'google' },
+        { project_id: 'proj-1', priority: TaskPriority.high },
+        { mode: 'origin', projectMap }
+      )
+    ).toBe('#4285f4');
+  });
+
+  it('returns project color when mode is project and task has project with color', () => {
+    expect(
+      getEventColor(
+        { origin: 'scopedin' },
+        { project_id: 'proj-1', priority: TaskPriority.high },
+        { mode: 'project', projectMap }
+      )
+    ).toBe('#ff5500');
+  });
+
+  it('falls back to priority when mode is project but project has no color', () => {
+    expect(
+      getEventColor(
+        { origin: 'scopedin' },
+        { project_id: 'proj-2', priority: TaskPriority.low },
+        { mode: 'project', projectMap }
+      )
+    ).toBe('#10b981');
+  });
+
+  it('falls back to priority when mode is project but task has no project_id', () => {
+    expect(
+      getEventColor(
+        { origin: 'scopedin' },
+        { project_id: null, priority: TaskPriority.medium },
+        { mode: 'project', projectMap }
+      )
+    ).toBe('#f59e0b');
+  });
+
+  it('falls back to priority when mode is project but project not in map', () => {
+    expect(
+      getEventColor(
+        { origin: 'scopedin' },
+        { project_id: 'unknown', priority: TaskPriority.high },
+        { mode: 'project', projectMap }
+      )
+    ).toBe('#EF4444');
   });
 });

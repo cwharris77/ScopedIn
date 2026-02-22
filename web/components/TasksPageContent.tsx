@@ -4,6 +4,7 @@ import { AddTaskModal } from '@/components/AddTaskModal';
 import { CompletionNotesModal } from '@/components/CompletionNotesModal';
 import { TasksCalendarView } from '@/components/TasksCalendarView';
 import { TasksListView } from '@/components/TasksListView';
+import { useCalendarColorMode } from '@shared/hooks/useCalendarColorMode';
 import { TASK_STATUS, type SortOption, type TaskPriorityName } from '@shared/constants';
 import { filterTasksByPriority } from '@shared/utils/taskFilters';
 import { filterTasksBySearchQuery } from '@shared/utils/taskSearch';
@@ -31,6 +32,14 @@ export function TasksPageContent() {
 
   const { projects } = useProjects();
   const { tags, loading: tagsLoading } = useTags();
+  const [calendarColorMode, setCalendarColorMode] = useCalendarColorMode({
+    getItem: (key) =>
+      Promise.resolve(typeof window !== 'undefined' ? localStorage.getItem(key) : null),
+    setItem: (key, value) => {
+      if (typeof window !== 'undefined') localStorage.setItem(key, value);
+      return Promise.resolve();
+    },
+  });
   const { tagsByTaskId, setTaskTags, loading: taskTagsLoading } = useTaskTags();
 
   const projectMap = useMemo(() => new Map(projects.map((p) => [p.id, p])), [projects]);
@@ -192,7 +201,13 @@ export function TasksPageContent() {
 
       {viewMode === 'calendar' ? (
         <div className="mt-6 flex flex-1 flex-col min-h-0">
-          <TasksCalendarView tasks={tasks} onEventClick={handleCalendarEventClick} />
+          <TasksCalendarView
+            tasks={tasks}
+            projects={projects}
+            colorMode={calendarColorMode}
+            onColorModeChange={setCalendarColorMode}
+            onEventClick={handleCalendarEventClick}
+          />
         </div>
       ) : (
         <TasksListView

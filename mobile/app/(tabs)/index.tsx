@@ -2,6 +2,8 @@ import { TasksCalendarView } from './_calendar/TasksCalendarView';
 import { TasksListView } from '@/components/TasksListView';
 import { CompletionNotesSheet } from '@/components/CompletionNotesSheet';
 import { Colors } from '@/constants/colors';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useCalendarColorMode } from '@shared/hooks/useCalendarColorMode';
 import { SortOption, TASK_STATUS, type TaskPriorityName } from '@/constants/tasks';
 import { filterTasksByPriority } from '@shared/utils/taskFilters';
 import { filterTasksBySearchQuery } from '@shared/utils/taskSearch';
@@ -20,6 +22,10 @@ export default function HomeScreen() {
     useTasks();
   const { projects } = useProjects();
   const { tags } = useTags();
+  const [calendarColorMode, setCalendarColorMode] = useCalendarColorMode({
+    getItem: (key) => AsyncStorage.getItem(key),
+    setItem: (key, value) => AsyncStorage.setItem(key, value),
+  });
   const { getTagsForTask } = useTaskTags();
 
   const [viewMode, setViewMode] = useState<'calendar' | 'list'>('list');
@@ -166,7 +172,13 @@ export default function HomeScreen() {
           <View
             style={[styles.viewPane, viewMode !== 'calendar' && styles.viewPaneHidden]}
             pointerEvents={viewMode === 'calendar' ? 'auto' : 'none'}>
-            <TasksCalendarView tasks={tasks} onViewModeChange={() => setViewMode('list')} />
+            <TasksCalendarView
+              tasks={tasks}
+              projects={projects}
+              colorMode={calendarColorMode}
+              onColorModeChange={setCalendarColorMode}
+              onViewModeChange={() => setViewMode('list')}
+            />
           </View>
         )}
       </View>

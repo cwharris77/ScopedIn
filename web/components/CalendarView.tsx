@@ -4,9 +4,9 @@ import {
   DAY_NAMES_FULL,
   DAY_NAMES_SHORT,
   DOW_LABELS,
+  getEventColor,
   getEventsForRange,
   getMonthGridRange,
-  getPriorityColor,
   getPriorityName,
   getSourceLabel,
   getTasksForDate,
@@ -14,7 +14,8 @@ import {
   MONTH_NAMES,
   toDateKey,
 } from '@shared/services/calendar/service';
-import type { Task } from '@shared/types';
+import type { Project, Task } from '@shared/types';
+import type { CalendarEventColorMode } from '@shared/hooks/useCalendarColorMode';
 import type { CalendarEvent } from '@shared/types/calendar';
 import { minutesToDisplay } from '@shared/utils/time';
 import {
@@ -28,22 +29,43 @@ import {
   subDays,
   subMonths,
 } from 'date-fns';
-import { ChevronLeft, ChevronRight, PanelLeft, PanelLeftClose } from 'lucide-react';
-import { useCallback, useMemo, useState } from 'react';
+import {
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  PanelLeft,
+  PanelLeftClose,
+  Palette,
+} from 'lucide-react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 
 type CalendarViewProps = {
   tasks: Task[];
+  projects?: Project[];
+  colorMode?: CalendarEventColorMode;
+  onColorModeChange?: (mode: CalendarEventColorMode) => void;
   onEventClick?: (event: CalendarEvent) => void;
 };
 
-export function CalendarView({ tasks, onEventClick }: CalendarViewProps) {
+export function CalendarView({
+  tasks,
+  projects = [],
+  colorMode = 'priority',
+  onColorModeChange,
+  onEventClick,
+}: CalendarViewProps) {
   const today = useMemo(() => new Date(), []);
   const [viewYear, setViewYear] = useState(today.getFullYear());
   const [viewMonth, setViewMonth] = useState(today.getMonth());
   const [selectedDate, setSelectedDate] = useState(() => new Date(today));
   const [currentView, setCurrentView] = useState<'month' | 'day'>('month');
   const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [colorPickerOpen, setColorPickerOpen] = useState(false);
+  const colorPickerRef = useRef<HTMLDivElement>(null);
   const [modalTask, setModalTask] = useState<{ task: Task; event: CalendarEvent } | null>(null);
+
+  const projectMap = useMemo(() => new Map(projects.map((p) => [p.id, p])), [projects]);
+  const colorOptions = useMemo(() => ({ mode: colorMode, projectMap }), [colorMode, projectMap]);
 
   const rangeStart = useMemo(() => new Date(viewYear, viewMonth - 1, 1), [viewYear, viewMonth]);
   const rangeEnd = useMemo(() => new Date(viewYear, viewMonth + 2, 0), [viewYear, viewMonth]);
@@ -179,20 +201,61 @@ export function CalendarView({ tasks, onEventClick }: CalendarViewProps) {
         <span className="min-w-0 flex-1 text-[15px] font-semibold tracking-tight text-text">
           {toolbarLabel}
         </span>
-        <div className="flex rounded-lg border border-border bg-background-tertiary p-0.5">
-          {(['month', 'day'] as const).map((v) => (
-            <button
-              key={v}
-              type="button"
-              onClick={() => setCurrentView(v)}
-              className={`rounded-md px-3 py-1 text-xs font-medium transition ${
-                currentView === v
-                  ? 'bg-primary text-white'
-                  : 'text-text-muted hover:text-text-secondary'
-              }`}>
-              {v === 'month' ? 'Month' : 'Day'}
-            </button>
-          ))}
+        <div className="flex items-center gap-2">
+          {onColorModeChange && (
+            <div className="relative" ref={colorPickerRef}>
+              <button
+                type="button"
+                onClick={() => setColorPickerOpen((o) => !o)}
+                className="flex items-center gap-1.5 rounded-lg border border-border bg-background-tertiary px-2.5 py-1.5 text-xs font-medium text-text-secondary transition hover:bg-background hover:text-text"
+                aria-expanded={colorPickerOpen}
+                aria-haspopup="listbox"
+                aria-label="Event color mode">
+                <Palette size={14} />
+                <span className="capitalize">{colorMode}</span>
+                <ChevronDown size={12} className="text-text-muted" />
+              </button>
+              {colorPickerOpen && (
+                <div
+                  className="absolute right-0 top-full z-50 mt-1 min-w-[120px] rounded-lg border border-border bg-background-secondary py-1 shadow-lg"
+                  role="listbox">
+                  {(['priority', 'project', 'origin'] as const).map((m) => (
+                    <button
+                      key={m}
+                      type="button"
+                      role="option"
+                      aria-selected={colorMode === m}
+                      onClick={() => {
+                        onColorModeChange(m);
+                        setColorPickerOpen(false);
+                      }}
+                      className={`w-full px-3 py-1.5 text-left text-xs font-medium capitalize transition ${
+                        colorMode === m
+                          ? 'bg-primary/20 text-primary-light'
+                          : 'text-text-secondary hover:bg-background-tertiary hover:text-text'
+                      }`}>
+                      {m}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+          <div className="flex rounded-lg border border-border bg-background-tertiary p-0.5">
+            {(['month', 'day'] as const).map((v) => (
+              <button
+                key={v}
+                type="button"
+                onClick={() => setCurrentView(v)}
+                className={`rounded-md px-3 py-1 text-xs font-medium transition ${
+                  currentView === v
+                    ? 'bg-primary text-white'
+                    : 'text-text-muted hover:text-text-secondary'
+                }`}>
+                {v === 'month' ? 'Month' : 'Day'}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
@@ -338,7 +401,9 @@ export function CalendarView({ tasks, onEventClick }: CalendarViewProps) {
                           className="flex w-full items-start gap-1.5 rounded-lg border border-border bg-background-tertiary p-2 text-left transition hover:border-primary hover:bg-primary/10">
                           <span
                             className="mt-0.5 h-1.5 w-1.5 shrink-0 rounded-full"
-                            style={{ backgroundColor: getPriorityColor(task.priority) }}
+                            style={{
+                              backgroundColor: getEventColor(event, task, colorOptions),
+                            }}
                           />
                           <div className="min-w-0 flex-1">
                             <div className="truncate text-[11px] font-medium text-text">
@@ -416,7 +481,7 @@ export function CalendarView({ tasks, onEventClick }: CalendarViewProps) {
                         </span>
                       </div>
                       {dayTasks.slice(0, 3).map(({ task, event }) => {
-                        const prio = getPriorityName(task.priority);
+                        const color = getEventColor(event, task, colorOptions);
                         const isExternal = event.origin !== 'scopedin';
                         return (
                           <div
@@ -426,20 +491,15 @@ export function CalendarView({ tasks, onEventClick }: CalendarViewProps) {
                               handleTaskClick(task, event);
                             }}
                             className={`flex cursor-pointer items-center gap-1 rounded px-1 py-0.5 text-[10px] font-medium transition hover:brightness-125 ${
-                              prio === 'high'
-                                ? 'bg-danger/20 text-danger/90'
-                                : prio === 'medium'
-                                  ? 'bg-warning/20 text-warning/90'
-                                  : 'bg-success/20 text-success/90'
-                            } ${isExternal ? 'border-l-2 border-primary-light' : ''}`}>
+                              isExternal ? 'border-l-2 border-primary-light' : ''
+                            }`}
+                            style={{
+                              backgroundColor: `${color}33`,
+                              color: color,
+                            }}>
                             <span
-                              className={`h-1 w-1 shrink-0 rounded-full ${
-                                prio === 'high'
-                                  ? 'bg-danger'
-                                  : prio === 'medium'
-                                    ? 'bg-warning'
-                                    : 'bg-success'
-                              }`}
+                              className="h-1 w-1 shrink-0 rounded-full"
+                              style={{ backgroundColor: color }}
                             />
                             <span className="min-w-0 truncate">{task.name}</span>
                           </div>
@@ -491,7 +551,7 @@ export function CalendarView({ tasks, onEventClick }: CalendarViewProps) {
                 ) : (
                   <div className="flex flex-col gap-2">
                     {selectedTasks.map(({ task, event }) => {
-                      const prio = getPriorityName(task.priority);
+                      const color = getEventColor(event, task, colorOptions);
                       const source = getSourceLabel(event.origin);
                       const est = task.estimated_minutes
                         ? minutesToDisplay(task.estimated_minutes)
@@ -503,13 +563,8 @@ export function CalendarView({ tasks, onEventClick }: CalendarViewProps) {
                           onClick={() => handleTaskClick(task, event)}
                           className="flex items-center gap-3 rounded-xl border border-border bg-background-secondary px-4 py-3 text-left transition hover:border-primary hover:bg-primary/5">
                           <div
-                            className={`h-8 min-w-[3px] shrink-0 rounded-sm ${
-                              prio === 'high'
-                                ? 'bg-danger'
-                                : prio === 'medium'
-                                  ? 'bg-warning'
-                                  : 'bg-success'
-                            }`}
+                            className="h-8 min-w-[3px] shrink-0 rounded-sm"
+                            style={{ backgroundColor: color }}
                           />
                           <div className="min-w-0 flex-1">
                             <div className="mb-1 text-[13px] font-medium text-text">
@@ -517,14 +572,17 @@ export function CalendarView({ tasks, onEventClick }: CalendarViewProps) {
                             </div>
                             <div className="flex flex-wrap items-center gap-1">
                               <span
-                                className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-                                  prio === 'high'
-                                    ? 'bg-danger/15 text-danger/90'
-                                    : prio === 'medium'
-                                      ? 'bg-warning/15 text-warning/90'
-                                      : 'bg-success/15 text-success/90'
-                                }`}>
-                                {prio.charAt(0).toUpperCase() + prio.slice(1)}
+                                className="rounded-full px-2 py-0.5 text-[10px] font-semibold"
+                                style={{
+                                  backgroundColor: `${color}26`,
+                                  color: color,
+                                }}>
+                                {colorMode === 'priority'
+                                  ? getPriorityName(task.priority).charAt(0).toUpperCase() +
+                                    getPriorityName(task.priority).slice(1)
+                                  : colorMode === 'project' && task.project_id
+                                    ? 'Project'
+                                    : (source ?? 'ScopedIn')}
                               </span>
                               {source && (
                                 <span className="rounded-full bg-primary/20 px-2 py-0.5 text-[10px] font-semibold text-primary-light">
@@ -573,7 +631,9 @@ export function CalendarView({ tasks, onEventClick }: CalendarViewProps) {
             </div>
             <div
               className="mb-4 h-[3px] rounded-sm"
-              style={{ backgroundColor: getPriorityColor(modalTask.task.priority) }}
+              style={{
+                backgroundColor: getEventColor(modalTask.event, modalTask.task, colorOptions),
+              }}
             />
             <div className="space-y-3">
               <div className="flex gap-2">
