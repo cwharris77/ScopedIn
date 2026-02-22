@@ -88,6 +88,10 @@ export default function HomeScreen() {
     setCompletingTask(null);
   };
 
+  const handleDeleteTask = async (id: string) => {
+    await deleteTask(id);
+  };
+
   return (
     <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
       {viewMode === 'calendar' && tasks.length > 0 ? (
@@ -115,7 +119,7 @@ export default function HomeScreen() {
           onStart={startTask}
           onPause={pauseTask}
           onComplete={handleCompleteClick}
-          onDelete={deleteTask}
+          onDelete={handleDeleteTask}
           onRefresh={handleRefresh}
           refreshing={refreshing}
         />

@@ -179,10 +179,12 @@ export function TasksPageContent() {
       </div>
 
       {viewMode === 'calendar' ? (
-        <TasksCalendarView
-          tasks={tasks}
-          onEventClick={handleCalendarEventClick}
-        />
+        <div className="mt-6 flex flex-1 flex-col min-h-0">
+          <TasksCalendarView
+            tasks={tasks}
+            onEventClick={handleCalendarEventClick}
+          />
+        </div>
       ) : (
         <TasksListView
           activeTasks={activeTasks}
