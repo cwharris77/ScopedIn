@@ -9,6 +9,7 @@ import { useTaskTags } from '@/contexts/TaskTagsContext';
 import { useTasks } from '@/contexts/TasksContext';
 import { Project } from '@/lib/supabase';
 import React, { useMemo, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function HomeScreen() {
@@ -94,36 +95,47 @@ export default function HomeScreen() {
 
   return (
     <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
-      {viewMode === 'calendar' && tasks.length > 0 ? (
-        <TasksCalendarView
-          tasks={tasks}
-          onViewModeChange={() => setViewMode('list')}
-        />
-      ) : (
-        <TasksListView
-          activeTasks={activeTasks}
-          completedTasks={completedTasks}
-          allTasksCount={tasks.length}
-          tags={tags}
-          projects={projects}
-          getTagsForTask={getTagsForTask}
-          projectMap={projectMap}
-          selectedTagIds={selectedTagIds}
-          selectedProjectId={selectedProjectId}
-          sortBy={sortBy}
-          onTagToggle={handleTagToggle}
-          onProjectChange={setSelectedProjectId}
-          onClearTagFilters={() => setSelectedTagIds(new Set())}
-          onSortChange={setSortBy}
-          onViewModeChange={() => setViewMode('calendar')}
-          onStart={startTask}
-          onPause={pauseTask}
-          onComplete={handleCompleteClick}
-          onDelete={handleDeleteTask}
-          onRefresh={handleRefresh}
-          refreshing={refreshing}
-        />
-      )}
+      <View style={styles.viewContainer}>
+        {/* List view — keep mounted, hide when calendar shown to avoid bump on switch */}
+        <View
+          style={[styles.viewPane, viewMode !== 'list' && styles.viewPaneHidden]}
+          pointerEvents={viewMode === 'list' ? 'auto' : 'none'}>
+          <TasksListView
+            activeTasks={activeTasks}
+            completedTasks={completedTasks}
+            allTasksCount={tasks.length}
+            tags={tags}
+            projects={projects}
+            getTagsForTask={getTagsForTask}
+            projectMap={projectMap}
+            selectedTagIds={selectedTagIds}
+            selectedProjectId={selectedProjectId}
+            sortBy={sortBy}
+            onTagToggle={handleTagToggle}
+            onProjectChange={setSelectedProjectId}
+            onClearTagFilters={() => setSelectedTagIds(new Set())}
+            onSortChange={setSortBy}
+            onViewModeChange={() => setViewMode('calendar')}
+            onStart={startTask}
+            onPause={pauseTask}
+            onComplete={handleCompleteClick}
+            onDelete={handleDeleteTask}
+            onRefresh={handleRefresh}
+            refreshing={refreshing}
+          />
+        </View>
+        {/* Calendar view — mount when tasks exist so it initializes in background */}
+        {tasks.length > 0 && (
+          <View
+            style={[styles.viewPane, viewMode !== 'calendar' && styles.viewPaneHidden]}
+            pointerEvents={viewMode === 'calendar' ? 'auto' : 'none'}>
+            <TasksCalendarView
+              tasks={tasks}
+              onViewModeChange={() => setViewMode('list')}
+            />
+          </View>
+        )}
+      </View>
       {completingTask && (
         <CompletionNotesSheet
           task={completingTask.task}
@@ -136,9 +148,19 @@ export default function HomeScreen() {
   );
 }
 
-const styles = {
+const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: Colors.background,
   },
-};
+  viewContainer: {
+    flex: 1,
+    position: 'relative',
+  },
+  viewPane: {
+    ...StyleSheet.absoluteFillObject,
+  },
+  viewPaneHidden: {
+    opacity: 0,
+  },
+});
