@@ -8,12 +8,23 @@ import { SORT_OPTIONS, SortOption } from '@/constants/tasks';
 import { Project, Tag } from '@/lib/supabase';
 import { Ionicons } from '@expo/vector-icons';
 import React, { useState } from 'react';
-import { Dimensions, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import {
+  Dimensions,
+  Modal,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 interface FilterBarProps {
   tags: Tag[];
   selectedTagIds: Set<string>;
+  searchQuery: string;
+  onSearchChange: (query: string) => void;
   onTagToggle: (tagId: string) => void;
   onClearTagFilters: () => void;
   sortBy: SortOption;
@@ -27,6 +38,8 @@ interface FilterBarProps {
 export function FilterBar({
   tags,
   selectedTagIds,
+  searchQuery,
+  onSearchChange,
   onTagToggle,
   onClearTagFilters,
   sortBy,
@@ -40,19 +53,39 @@ export function FilterBar({
   const insets = useSafeAreaInsets();
   const maxSheetHeight = Dimensions.get('window').height - insets.top - 40;
 
-  const hasActiveFilters = selectedProjectId !== null || selectedTagIds.size > 0;
+  const hasActiveFilters =
+    searchQuery.trim() !== '' || selectedProjectId !== null || selectedTagIds.size > 0;
 
   const activeProject = selectedProjectId ? projects.find((p) => p.id === selectedProjectId) : null;
 
   const activeTags = tags.filter((t) => selectedTagIds.has(t.id));
 
   const handleClearAll = () => {
+    onSearchChange('');
     onProjectChange(null);
     onClearTagFilters();
   };
 
   return (
     <View style={styles.container}>
+      {/* Search input */}
+      <View style={styles.searchRow}>
+        <Ionicons
+          name="search-outline"
+          size={16}
+          color={Colors.textMuted}
+          style={styles.searchIcon}
+        />
+        <TextInput
+          value={searchQuery}
+          onChangeText={onSearchChange}
+          placeholder="Search tasks..."
+          placeholderTextColor={Colors.textMuted}
+          accessibilityLabel="Search tasks by name or description"
+          style={styles.searchInput}
+        />
+      </View>
+
       {/* Single compact toolbar row */}
       <View style={styles.toolbar}>
         {/* Sort dropdown — left */}
@@ -220,6 +253,25 @@ const styles = StyleSheet.create({
   container: {
     paddingHorizontal: 16,
     paddingVertical: 8,
+  },
+  searchRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: Colors.backgroundSecondary,
+    borderRadius: 10,
+    marginBottom: 8,
+    borderWidth: 1,
+    borderColor: Colors.border,
+  },
+  searchIcon: {
+    marginLeft: 12,
+  },
+  searchInput: {
+    flex: 1,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    fontSize: 14,
+    color: Colors.text,
   },
   toolbar: {
     flexDirection: 'row',

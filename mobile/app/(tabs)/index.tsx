@@ -3,6 +3,7 @@ import { TasksListView } from '@/components/TasksListView';
 import { CompletionNotesSheet } from '@/components/CompletionNotesSheet';
 import { Colors } from '@/constants/colors';
 import { SortOption, TASK_STATUS } from '@/constants/tasks';
+import { filterTasksBySearchQuery } from '@shared/utils/taskSearch';
 import { sortTasksByOption } from '@shared/utils/taskSort';
 import { useProjects } from '@/contexts/ProjectsContext';
 import { useTags } from '@/contexts/TagsContext';
@@ -21,6 +22,7 @@ export default function HomeScreen() {
 
   const [viewMode, setViewMode] = useState<'calendar' | 'list'>('list');
   const [selectedTagIds, setSelectedTagIds] = useState<Set<string>>(new Set());
+  const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState<SortOption>('newest');
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
@@ -39,7 +41,7 @@ export default function HomeScreen() {
   };
 
   const processedTasks = useMemo(() => {
-    let result = [...tasks];
+    let result = filterTasksBySearchQuery(tasks, searchQuery);
     if (selectedProjectId) {
       result = result.filter((t) => t.project_id === selectedProjectId);
     }
@@ -50,7 +52,7 @@ export default function HomeScreen() {
       });
     }
     return sortTasksByOption(result, sortBy);
-  }, [tasks, selectedTagIds, getTagsForTask, sortBy, selectedProjectId]);
+  }, [tasks, searchQuery, selectedTagIds, getTagsForTask, sortBy, selectedProjectId]);
 
   const projectMap = useMemo(() => {
     const map = new Map<string, Project>();
@@ -99,10 +101,17 @@ export default function HomeScreen() {
             projectMap={projectMap}
             selectedTagIds={selectedTagIds}
             selectedProjectId={selectedProjectId}
+            searchQuery={searchQuery}
+            onSearchChange={setSearchQuery}
             sortBy={sortBy}
             onTagToggle={handleTagToggle}
             onProjectChange={setSelectedProjectId}
             onClearTagFilters={() => setSelectedTagIds(new Set())}
+            onClearAllFilters={() => {
+              setSearchQuery('');
+              setSelectedProjectId(null);
+              setSelectedTagIds(new Set());
+            }}
             onSortChange={setSortBy}
             onViewModeChange={() => setViewMode('calendar')}
             onStart={startTask}

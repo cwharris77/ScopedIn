@@ -24,6 +24,8 @@ const defaultProps = {
   projects: [],
   selectedTagIds: new Set<string>(),
   selectedProjectId: null as string | null,
+  searchQuery: '',
+  onSearchChange: jest.fn(),
   onTagToggle: jest.fn(),
   onClearTagFilters: jest.fn(),
   onProjectChange: jest.fn(),
@@ -33,6 +35,12 @@ const defaultProps = {
 };
 
 describe('FilterBar', () => {
+  it('renders search input with placeholder', () => {
+    render(<FilterBar {...defaultProps} />);
+    expect(screen.getByPlaceholderText('Search tasks...')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Search tasks by name or description')).toBeOnTheScreen();
+  });
+
   it('renders sort dropdown with selected option', () => {
     render(<FilterBar {...defaultProps} />);
     expect(screen.getByText('Newest First')).toBeOnTheScreen();
@@ -57,13 +65,16 @@ describe('FilterBar', () => {
     expect(onTagToggle).toHaveBeenCalledWith('tag-1');
   });
 
-  it('calls onClearTagFilters when Clear All Filters is pressed', () => {
+  it('calls onSearchChange, onProjectChange, onClearTagFilters when Clear All Filters is pressed', () => {
+    const onSearchChange = jest.fn();
     const onClearTagFilters = jest.fn();
     const onProjectChange = jest.fn();
     render(
       <FilterBar
         {...defaultProps}
         selectedTagIds={new Set(['tag-1'])}
+        searchQuery="test"
+        onSearchChange={onSearchChange}
         onClearTagFilters={onClearTagFilters}
         onProjectChange={onProjectChange}
       />
@@ -72,6 +83,7 @@ describe('FilterBar', () => {
     fireEvent.press(screen.getByLabelText('Open filters'));
     fireEvent.press(screen.getByText('Clear All Filters'));
 
+    expect(onSearchChange).toHaveBeenCalledWith('');
     expect(onClearTagFilters).toHaveBeenCalled();
     expect(onProjectChange).toHaveBeenCalledWith(null);
   });
