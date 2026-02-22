@@ -67,26 +67,34 @@ export function CalendarView({ tasks, onEventClick }: CalendarViewProps) {
       const d = subMonths(new Date(viewYear, viewMonth, 1), 1);
       setViewYear(d.getFullYear());
       setViewMonth(d.getMonth());
+      const newMonthStart = new Date(d.getFullYear(), d.getMonth(), 1);
+      setSelectedDate(
+        isSameMonth(today, newMonthStart) ? new Date(today) : new Date(d.getFullYear(), d.getMonth(), 1)
+      );
     } else {
       const next = subDays(selectedDate, 1);
       setSelectedDate(next);
       setViewYear(next.getFullYear());
       setViewMonth(next.getMonth());
     }
-  }, [currentView, viewYear, viewMonth, selectedDate]);
+  }, [currentView, viewYear, viewMonth, selectedDate, today]);
 
   const handleNext = useCallback(() => {
     if (currentView === 'month') {
       const d = addMonths(new Date(viewYear, viewMonth, 1), 1);
       setViewYear(d.getFullYear());
       setViewMonth(d.getMonth());
+      const newMonthStart = new Date(d.getFullYear(), d.getMonth(), 1);
+      setSelectedDate(
+        isSameMonth(today, newMonthStart) ? new Date(today) : new Date(d.getFullYear(), d.getMonth(), 1)
+      );
     } else {
       const next = addDays(selectedDate, 1);
       setSelectedDate(next);
       setViewYear(next.getFullYear());
       setViewMonth(next.getMonth());
     }
-  }, [currentView, viewYear, viewMonth, selectedDate]);
+  }, [currentView, viewYear, viewMonth, selectedDate, today]);
 
   const handleToday = useCallback(() => {
     setSelectedDate(new Date(today));
@@ -210,7 +218,21 @@ export function CalendarView({ tasks, onEventClick }: CalendarViewProps) {
                         if (m < 0) {
                           setViewMonth(11);
                           setViewYear((y) => y - 1);
-                        } else setViewMonth(m);
+                          const newMonthStart = new Date(viewYear - 1, 11, 1);
+                          setSelectedDate(
+                            isSameMonth(today, newMonthStart)
+                              ? new Date(today)
+                              : new Date(viewYear - 1, 11, 1)
+                          );
+                        } else {
+                          setViewMonth(m);
+                          const newMonthStart = new Date(viewYear, m, 1);
+                          setSelectedDate(
+                            isSameMonth(today, newMonthStart)
+                              ? new Date(today)
+                              : new Date(viewYear, m, 1)
+                          );
+                        }
                       }}
                       className="flex h-[18px] w-[18px] items-center justify-center rounded text-xs text-text-muted transition hover:bg-background-tertiary hover:text-text">
                       ‹
@@ -222,7 +244,21 @@ export function CalendarView({ tasks, onEventClick }: CalendarViewProps) {
                         if (m > 11) {
                           setViewMonth(0);
                           setViewYear((y) => y + 1);
-                        } else setViewMonth(m);
+                          const newMonthStart = new Date(viewYear + 1, 0, 1);
+                          setSelectedDate(
+                            isSameMonth(today, newMonthStart)
+                              ? new Date(today)
+                              : new Date(viewYear + 1, 0, 1)
+                          );
+                        } else {
+                          setViewMonth(m);
+                          const newMonthStart = new Date(viewYear, m, 1);
+                          setSelectedDate(
+                            isSameMonth(today, newMonthStart)
+                              ? new Date(today)
+                              : new Date(viewYear, m, 1)
+                          );
+                        }
                       }}
                       className="flex h-[18px] w-[18px] items-center justify-center rounded text-xs text-text-muted transition hover:bg-background-tertiary hover:text-text">
                       ›
