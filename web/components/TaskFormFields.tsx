@@ -66,39 +66,43 @@ export function TaskFormFields({
       {/* Tags */}
       <div>
         <label className="text-text-secondary mb-2 block text-sm">Tags</label>
-        <div className="flex flex-wrap gap-2">
-          {tags.map((tag) => {
-            const isSelected = selectedTagIds.has(tag.id);
-            return (
-              <button
-                key={tag.id}
-                type="button"
-                onClick={() => {
-                  onSelectedTagIdsChange(
-                    (() => {
-                      const next = new Set(selectedTagIds);
-                      if (next.has(tag.id)) next.delete(tag.id);
-                      else next.add(tag.id);
-                      return next;
-                    })()
-                  );
-                }}
-                className={`rounded-full px-3 py-1 text-sm font-medium transition ${
-                  isSelected
-                    ? 'text-white'
-                    : 'bg-background-tertiary text-text-secondary hover:text-white'
-                }`}
-                style={isSelected ? { backgroundColor: tag.color || '#087f8c' } : undefined}>
-                {tag.name}
-              </button>
-            );
-          })}
-          <TagCreatePopover
-            onTagCreated={(tag) => {
-              onTagsChange([...tags, tag].sort((a, b) => a.name.localeCompare(b.name)));
-              onSelectedTagIdsChange(new Set([...selectedTagIds, tag.id]));
-            }}
-          />
+        <div className="flex items-start gap-2">
+          <div className="flex min-w-0 flex-1 flex-wrap gap-2">
+            {tags.map((tag) => {
+              const isSelected = selectedTagIds.has(tag.id);
+              return (
+                <button
+                  key={tag.id}
+                  type="button"
+                  onClick={() => {
+                    onSelectedTagIdsChange(
+                      (() => {
+                        const next = new Set(selectedTagIds);
+                        if (next.has(tag.id)) next.delete(tag.id);
+                        else next.add(tag.id);
+                        return next;
+                      })()
+                    );
+                  }}
+                  className={`rounded-full px-3 py-1 text-sm font-medium transition ${
+                    isSelected
+                      ? 'text-white'
+                      : 'bg-background-tertiary text-text-secondary hover:text-white'
+                  }`}
+                  style={isSelected ? { backgroundColor: tag.color || '#087f8c' } : undefined}>
+                  {tag.name}
+                </button>
+              );
+            })}
+          </div>
+          <div className="flex-shrink-0">
+            <TagCreatePopover
+              onTagCreated={(tag) => {
+                onTagsChange([...tags, tag].toSorted((a, b) => a.name.localeCompare(b.name)));
+                onSelectedTagIdsChange(new Set([...selectedTagIds, tag.id]));
+              }}
+            />
+          </div>
         </div>
       </div>
 
