@@ -1,10 +1,9 @@
 'use client';
 
 import { AddTaskModal } from '@/components/AddTaskModal';
-import { CalendarView } from '@/components/CalendarView';
 import { CompletionNotesModal } from '@/components/CompletionNotesModal';
-import { FilterBar } from '@/components/FilterBar';
-import { TaskCard } from '@/components/TaskCard';
+import { TasksCalendarView } from '@/components/TasksCalendarView';
+import { TasksListView } from '@/components/TasksListView';
 import { TASK_STATUS, type SortOption } from '@shared/constants';
 import { useProjects } from '@shared/hooks/useProjects';
 import { useTags } from '@shared/hooks/useTags';
@@ -179,76 +178,32 @@ export function TasksPageContent() {
         </div>
       </div>
 
-      <FilterBar
-        tags={tags}
-        projects={projects}
-        selectedTagIds={selectedTagIds}
-        selectedProjectId={selectedProjectId}
-        onTagToggle={handleTagToggle}
-        onProjectChange={setSelectedProjectId}
-        onClearFilters={handleClearFilters}
-        sortOption={sortOption}
-        onSortChange={setSortOption}
-      />
-
       {viewMode === 'calendar' ? (
-        <div className="mt-6 flex flex-1 flex-col min-h-0">
-          <CalendarView tasks={filterTasks(tasks)} onEventClick={handleCalendarEventClick} />
-        </div>
+        <TasksCalendarView
+          tasks={tasks}
+          onEventClick={handleCalendarEventClick}
+        />
       ) : (
-        <>
-          {/* Active Tasks */}
-          <section className="mt-6">
-            <h2 className="text-text-muted mb-3 text-sm font-semibold uppercase tracking-wider">
-              Active ({activeTasks.length})
-            </h2>
-            {activeTasks.length === 0 ? (
-              <p className="bg-background-secondary text-text-muted rounded-xl p-6 text-center text-sm">
-                No active tasks. Add one to get started!
-              </p>
-            ) : (
-              <div className="space-y-4">
-                {activeTasks.map((task) => (
-                  <TaskCard
-                    key={task.id}
-                    task={task}
-                    project={task.project_id ? (projectMap.get(task.project_id) ?? null) : null}
-                    tags={tagsByTaskId.get(task.id)}
-                    onStart={startTask}
-                    onPause={pauseTask}
-                    onComplete={handleCompleteClick}
-                    onDelete={deleteTask}
-                    fromView={viewMode}
-                  />
-                ))}
-              </div>
-            )}
-          </section>
-
-          {/* Completed Tasks */}
-          {completedTasks.length > 0 && (
-            <section className="mt-8">
-              <h2 className="text-text-muted mb-3 text-sm font-semibold uppercase tracking-wider">
-                Completed ({completedTasks.length})
-              </h2>
-              <div className="space-y-4">
-                {completedTasks.map((task) => (
-                  <TaskCard
-                    key={task.id}
-                    task={task}
-                    project={task.project_id ? (projectMap.get(task.project_id) ?? null) : null}
-                    tags={tagsByTaskId.get(task.id)}
-                    onStart={startTask}
-                    onPause={pauseTask}
-                    onComplete={handleCompleteClick}
-                    onDelete={deleteTask}
-                    fromView={viewMode}
-                  />
-                ))}
-              </div>
-            </section>
-          )}
-        </>
+        <TasksListView
+          activeTasks={activeTasks}
+          completedTasks={completedTasks}
+          tags={tags}
+          projects={projects}
+          tagsByTaskId={tagsByTaskId}
+          projectMap={projectMap}
+          selectedTagIds={selectedTagIds}
+          selectedProjectId={selectedProjectId}
+          sortOption={sortOption}
+          onTagToggle={handleTagToggle}
+          onProjectChange={setSelectedProjectId}
+          onClearFilters={handleClearFilters}
+          onSortChange={setSortOption}
+          onStart={startTask}
+          onPause={pauseTask}
+          onComplete={handleCompleteClick}
+          onDelete={deleteTask}
+          fromView={viewMode}
+        />
       )}
 
       {showAddModal && (

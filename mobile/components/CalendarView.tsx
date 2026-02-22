@@ -1,6 +1,7 @@
 /**
- * Custom calendar view matching the web mockup design.
- * Month view: grid + selected day's tasks. Day view: task list for selected date.
+ * Custom calendar view for mobile.
+ * Month view: 7×5 grid + selected day's tasks. Day view: task list for selected date.
+ * No sidebar (unlike web); full-width calendar with tasks below.
  */
 
 import { getEventsForRange } from '@shared/services/calendar';
@@ -136,6 +137,12 @@ export function CalendarView({ tasks, onTaskPress }: CalendarViewProps) {
     return eachDayOfInterval({ start, end }).slice(0, 35);
   }, [viewYear, viewMonth]);
 
+  const weekRows = useMemo(
+    () =>
+      Array.from({ length: 5 }, (_, i) => monthDays.slice(i * 7, i * 7 + 7)),
+    [monthDays]
+  );
+
   const handlePrev = useCallback(() => {
     if (currentView === 'month') {
       const d = subMonths(new Date(viewYear, viewMonth, 1), 1);
@@ -200,12 +207,13 @@ export function CalendarView({ tasks, onTaskPress }: CalendarViewProps) {
       ? `${MONTHS[viewMonth]} ${viewYear}`
       : `${DAYS_FULL[selectedDate.getDay()]}, ${MONTHS[selectedDate.getMonth()]} ${selectedDate.getDate()}`;
 
-  const { width: screenWidth } = Dimensions.get('window');
+  const { width: screenWidth, height: screenHeight } = Dimensions.get('window');
   const padding = 16;
   const gap = 1;
   const cellW = (screenWidth - padding * 2 - gap * 6) / 7;
   const cellH = cellW;
-  const gridHeight = 5 * cellH;
+  const gridHeight = 5 * cellH + 4 * gap;
+  const tasksMinHeight = Math.max(200, screenHeight * 0.4);
 
   return (
     <View style={styles.container}>
@@ -261,102 +269,113 @@ export function CalendarView({ tasks, onTaskPress }: CalendarViewProps) {
 
       {currentView === 'month' ? (
         <View style={styles.monthView}>
-          {/* DOW header */}
-          <View style={styles.dowHeader}>
+          {/* DOW header - match grid padding and cell width for alignment */}
+          <View style={[styles.dowHeader, { paddingHorizontal: padding }]}>
             {DOW.map((d) => (
-              <View key={d} style={styles.dowCell}>
+              <View key={d} style={[styles.dowCell, { width: cellW }]}>
                 <Text style={styles.dowText}>{d}</Text>
               </View>
             ))}
           </View>
-          {/* Grid */}
+          {/* Grid - explicit 7×5 row layout for alignment with DOW header */}
           <View
             style={[
               styles.grid,
               { paddingHorizontal: padding, height: gridHeight },
             ]}
           >
-            {monthDays.map((d) => {
-              const isOther = !isSameMonth(d, new Date(viewYear, viewMonth, 1));
-              const isSel = isSameDay(d, selectedDate);
-              const dayTasks = tasksForDate(d);
-              return (
-                <Pressable
-                  key={d.toISOString()}
-                  onPress={() => handleDaySelect(d)}
-                  style={({ pressed }) => [
-                    styles.dayCell,
-                    { width: cellW, height: cellH },
-                    isSel && styles.dayCellSelected,
-                    isOther && styles.dayCellOther,
-                    pressed && styles.dayCellPressed,
-                  ]}
-                >
-                  <View style={styles.dayNumWrap}>
-                    <View
-                      style={[
-                        styles.dayNum,
-                        isToday(d) && styles.dayNumToday,
-                        isSel && !isToday(d) && styles.dayNumSelected,
+            {weekRows.map((week, rowIdx) => (
+              <View key={rowIdx} style={[styles.gridRow, { gap }]}>
+                {week.map((d) => {
+                  const isOther = !isSameMonth(
+                    d,
+                    new Date(viewYear, viewMonth, 1)
+                  );
+                  const isSel = isSameDay(d, selectedDate);
+                  const dayTasks = tasksForDate(d);
+                  return (
+                    <Pressable
+                      key={d.toISOString()}
+                      onPress={() => handleDaySelect(d)}
+                      style={({ pressed }) => [
+                        styles.dayCell,
+                        { width: cellW, height: cellH },
+                        isSel && styles.dayCellSelected,
+                        isOther && styles.dayCellOther,
+                        pressed && styles.dayCellPressed,
                       ]}
                     >
-                      <Text
-                        style={[
-                          styles.dayNumText,
-                          isToday(d) && styles.dayNumTextToday,
-                          isSel && !isToday(d) && styles.dayNumTextSelected,
-                        ]}
-                      >
-                        {d.getDate() === 1
-                          ? `${format(d, 'MMM')} ${format(d, 'd')}`
-                          : format(d, 'd')}
-                      </Text>
-                    </View>
-                  </View>
-                  {dayTasks.slice(0, 2).map(({ task, event }) => {
-                    const prio = priorityName(task.priority);
-                    const isExternal = event.origin !== 'scopedin';
-                    return (
-                      <Pressable
-                        key={task.id}
-                        onPress={(e) => {
-                          e.stopPropagation();
-                          handleTaskPress(task);
-                        }}
-                        style={[
-                          styles.taskPill,
-                          { backgroundColor: `${PRIORITY_COLORS[prio]}30` },
-                          isExternal && styles.taskPillExternal,
-                        ]}
-                      >
+                      <View style={styles.dayNumWrap}>
                         <View
                           style={[
-                            styles.pillDot,
-                            { backgroundColor: PRIORITY_COLORS[prio] },
+                            styles.dayNum,
+                            isToday(d) && styles.dayNumToday,
+                            isSel && !isToday(d) && styles.dayNumSelected,
                           ]}
-                        />
-                        <Text
-                          style={styles.pillText}
-                          numberOfLines={1}
                         >
-                          {task.name}
-                        </Text>
-                      </Pressable>
-                    );
-                  })}
-                  {dayTasks.length > 2 && (
-                    <Pressable
-                      onPress={() => handleDaySelect(d)}
-                      style={styles.moreLabel}
-                    >
-                      <Text style={styles.moreLabelText}>
-                        +{dayTasks.length - 2} more
-                      </Text>
+                          <Text
+                            style={[
+                              styles.dayNumText,
+                              isToday(d) && styles.dayNumTextToday,
+                              isSel && !isToday(d) && styles.dayNumTextSelected,
+                            ]}
+                          >
+                            {d.getDate() === 1
+                              ? `${format(d, 'MMM')} ${format(d, 'd')}`
+                              : format(d, 'd')}
+                          </Text>
+                        </View>
+                      </View>
+                      {dayTasks.slice(0, 2).map(({ task, event }) => {
+                        const prio = priorityName(task.priority);
+                        const isExternal = event.origin !== 'scopedin';
+                        return (
+                          <Pressable
+                            key={task.id}
+                            onPress={(e) => {
+                              e.stopPropagation();
+                              handleTaskPress(task);
+                            }}
+                            style={[
+                              styles.taskPill,
+                              {
+                                backgroundColor: `${PRIORITY_COLORS[prio]}30`,
+                              },
+                              isExternal && styles.taskPillExternal,
+                            ]}
+                          >
+                            <View
+                              style={[
+                                styles.pillDot,
+                                {
+                                  backgroundColor: PRIORITY_COLORS[prio],
+                                },
+                              ]}
+                            />
+                            <Text
+                              style={styles.pillText}
+                              numberOfLines={1}
+                            >
+                              {task.name}
+                            </Text>
+                          </Pressable>
+                        );
+                      })}
+                      {dayTasks.length > 2 && (
+                        <Pressable
+                          onPress={() => handleDaySelect(d)}
+                          style={styles.moreLabel}
+                        >
+                          <Text style={styles.moreLabelText}>
+                            +{dayTasks.length - 2} more
+                          </Text>
+                        </Pressable>
+                      )}
                     </Pressable>
-                  )}
-                </Pressable>
-              );
-            })}
+                  );
+                })}
+              </View>
+            ))}
           </View>
         </View>
       ) : (
@@ -381,15 +400,18 @@ export function CalendarView({ tasks, onTaskPress }: CalendarViewProps) {
       )}
 
       {/* Task list for selected day */}
-      <ScrollView
-        style={styles.tasksSection}
-        contentContainerStyle={styles.tasksContent}
-        showsVerticalScrollIndicator={false}
-      >
+      <View style={[styles.tasksSectionWrapper, { minHeight: tasksMinHeight }]}>
+        <ScrollView
+          style={styles.tasksSection}
+          contentContainerStyle={styles.tasksContent}
+          showsVerticalScrollIndicator={false}
+        >
         {selectedTasks.length === 0 ? (
-          <Text style={styles.emptyText}>
-            {currentView === 'day' ? 'No tasks scheduled.' : 'No tasks on this day'}
-          </Text>
+          <View style={styles.emptyState}>
+            <Text style={styles.emptyText}>
+              {currentView === 'day' ? 'No tasks scheduled.' : 'No tasks on this day'}
+            </Text>
+          </View>
         ) : (
           selectedTasks.map(({ task, event }) => {
             const prio = priorityName(task.priority);
@@ -444,7 +466,8 @@ export function CalendarView({ tasks, onTaskPress }: CalendarViewProps) {
             );
           })
         )}
-      </ScrollView>
+        </ScrollView>
+      </View>
     </View>
   );
 }
@@ -452,6 +475,7 @@ export function CalendarView({ tasks, onTaskPress }: CalendarViewProps) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    minHeight: 0,
     paddingBottom: PAGE_BOTTOM_PADDING,
   },
   toolbar: {
@@ -514,17 +538,16 @@ const styles = StyleSheet.create({
     marginRight: 4,
   },
   monthView: {
-    flex: 1,
-    minHeight: 0,
+    flexShrink: 0,
   },
   dowHeader: {
     flexDirection: 'row',
+    gap: 1,
     borderBottomWidth: 1,
     borderBottomColor: Colors.border,
     backgroundColor: Colors.backgroundSecondary,
   },
   dowCell: {
-    flex: 1,
     paddingVertical: 7,
     alignItems: 'center',
   },
@@ -534,10 +557,12 @@ const styles = StyleSheet.create({
     color: Colors.textMuted,
   },
   grid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
+    flexDirection: 'column',
     gap: 1,
     padding: 1,
+  },
+  gridRow: {
+    flexDirection: 'row',
   },
   dayCell: {
     padding: 4,
@@ -618,8 +643,7 @@ const styles = StyleSheet.create({
     color: Colors.textMuted,
   },
   dayView: {
-    flex: 1,
-    minHeight: 0,
+    flexShrink: 0,
   },
   dailyHeader: {
     paddingHorizontal: 20,
@@ -641,13 +665,23 @@ const styles = StyleSheet.create({
     color: Colors.textMuted,
     marginTop: 3,
   },
+  tasksSectionWrapper: {
+    flex: 1,
+    minHeight: 0,
+  },
   tasksSection: {
     flex: 1,
   },
   tasksContent: {
+    flexGrow: 1,
     paddingHorizontal: 20,
     paddingTop: 16,
     paddingBottom: 24,
+  },
+  emptyState: {
+    flex: 1,
+    justifyContent: 'center',
+    minHeight: 120,
   },
   emptyText: {
     fontSize: 13,

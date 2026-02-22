@@ -1,0 +1,313 @@
+/**
+ * List view for tasks — includes FilterBar (sort + filters). Calendar view has no filters.
+ */
+
+import { FilterBar } from '@/components/FilterBar';
+import { TaskCard } from '@/components/TaskCard';
+import { Colors } from '@/constants/colors';
+import { PAGE_BOTTOM_PADDING } from '@/constants/layout';
+import { SortOption } from '@/constants/tasks';
+import type { Project, Tag, Task } from '@/lib/supabase';
+import { Ionicons } from '@expo/vector-icons';
+import React from 'react';
+import {
+  FlatList,
+  Pressable,
+  RefreshControl,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
+
+type GetTagsForTask = (taskId: string) => Tag[];
+
+interface TasksListViewProps {
+  activeTasks: Task[];
+  completedTasks: Task[];
+  allTasksCount: number;
+  tags: Tag[];
+  projects: Project[];
+  getTagsForTask: GetTagsForTask;
+  projectMap: Map<string, Project>;
+  selectedTagIds: Set<string>;
+  selectedProjectId: string | null;
+  sortBy: SortOption;
+  onTagToggle: (tagId: string) => void;
+  onProjectChange: (projectId: string | null) => void;
+  onClearTagFilters: () => void;
+  onSortChange: (sort: SortOption) => void;
+  onViewModeChange: (mode: 'calendar') => void;
+  onStart: (id: string) => void;
+  onPause: (id: string) => void;
+  onComplete: (id: string) => void;
+  onDelete: (id: string) => void;
+  onRefresh?: () => void;
+  refreshing?: boolean;
+}
+
+export function TasksListView({
+  activeTasks,
+  completedTasks,
+  allTasksCount,
+  tags,
+  projects,
+  getTagsForTask,
+  projectMap,
+  selectedTagIds,
+  selectedProjectId,
+  sortBy,
+  onTagToggle,
+  onProjectChange,
+  onClearTagFilters,
+  onSortChange,
+  onViewModeChange,
+  onStart,
+  onPause,
+  onComplete,
+  onDelete,
+  onRefresh,
+  refreshing = false,
+}: TasksListViewProps) {
+  const renderSectionHeader = (title: string, count: number) => (
+    <View style={styles.sectionHeader}>
+      <Text style={styles.sectionTitle}>{title}</Text>
+      <View style={styles.countBadge}>
+        <Text style={styles.countText}>{count}</Text>
+      </View>
+    </View>
+  );
+
+  const renderEmptyState = () => (
+    <View style={styles.emptyState}>
+      <View style={styles.emptyIcon}>
+        <Ionicons name="time-outline" size={48} color={Colors.textMuted} />
+      </View>
+      <Text style={styles.emptyTitle}>Your timeline is empty</Text>
+      <Text style={styles.emptySubtitle}>Add a task to start tracking</Text>
+    </View>
+  );
+
+  const renderFilteredEmpty = () => (
+    <View style={styles.emptyState}>
+      <Ionicons name="filter-outline" size={48} color={Colors.textMuted} />
+      <Text style={styles.emptyTitle}>No tasks match filter</Text>
+      <Pressable onPress={onClearTagFilters}>
+        <Text style={styles.resetFilter}>Reset Filter</Text>
+      </Pressable>
+    </View>
+  );
+
+  const ListHeaderComponent = () => (
+    <>
+      <View style={styles.header}>
+        <View style={styles.titleBlock}>
+          <Text style={styles.title} numberOfLines={1}>
+            Scoped<Text style={{ color: Colors.primary }}>In</Text>
+          </Text>
+          <Text style={styles.subtitle} numberOfLines={1}>
+            MASTER YOUR ESTIMATION
+          </Text>
+        </View>
+        {allTasksCount > 0 && (
+          <View style={styles.viewToggle}>
+            <Pressable
+              onPress={() => onViewModeChange('calendar')}
+              accessibilityRole="button"
+              accessibilityState={{ selected: false }}
+              accessibilityLabel="Calendar view"
+              style={styles.toggleButton}>
+              <Ionicons name="calendar-outline" size={22} color={Colors.textMuted} />
+            </Pressable>
+            <Pressable
+              onPress={() => {}}
+              accessibilityRole="button"
+              accessibilityState={{ selected: true }}
+              accessibilityLabel="List view"
+              style={[styles.toggleButton, styles.toggleActive]}>
+              <Ionicons name="list-outline" size={22} color="#fff" />
+            </Pressable>
+          </View>
+        )}
+      </View>
+
+      {allTasksCount > 0 && (
+        <FilterBar
+          tags={tags}
+          selectedTagIds={selectedTagIds}
+          onTagToggle={onTagToggle}
+          onClearTagFilters={onClearTagFilters}
+          sortBy={sortBy}
+          onSortChange={onSortChange}
+          itemCount={activeTasks.length + completedTasks.length}
+          projects={projects}
+          selectedProjectId={selectedProjectId}
+          onProjectChange={onProjectChange}
+        />
+      )}
+
+      {allTasksCount === 0 && renderEmptyState()}
+      {allTasksCount > 0 && activeTasks.length === 0 && completedTasks.length === 0 && renderFilteredEmpty()}
+      {activeTasks.length > 0 && renderSectionHeader('Active', activeTasks.length)}
+    </>
+  );
+
+  const ListFooterComponent = () => (
+    <>
+      {completedTasks.length > 0 && (
+        <>
+          {renderSectionHeader('Completed', completedTasks.length)}
+          {completedTasks.map((task, index) => (
+            <React.Fragment key={task.id}>
+              {index > 0 && <View style={styles.separator} />}
+              <TaskCard
+                task={task}
+                project={task.project_id ? projectMap.get(task.project_id) : null}
+                tags={getTagsForTask(task.id)}
+                onStart={onStart}
+                onPause={onPause}
+                onComplete={onComplete}
+                onDelete={onDelete}
+              />
+            </React.Fragment>
+          ))}
+        </>
+      )}
+    </>
+  );
+
+  return (
+    <FlatList
+      data={activeTasks}
+      renderItem={({ item }) => (
+        <TaskCard
+          task={item}
+          project={item.project_id ? projectMap.get(item.project_id) : null}
+          tags={getTagsForTask(item.id)}
+          onStart={onStart}
+          onPause={onPause}
+          onComplete={onComplete}
+          onDelete={onDelete}
+        />
+      )}
+      keyExtractor={(item) => item.id}
+      ListHeaderComponent={ListHeaderComponent}
+      ListFooterComponent={ListFooterComponent}
+      contentContainerStyle={styles.listContent}
+      ItemSeparatorComponent={() => <View style={styles.separator} />}
+      refreshControl={
+        onRefresh ? (
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            tintColor={Colors.primary}
+          />
+        ) : undefined
+      }
+      showsVerticalScrollIndicator={false}
+    />
+  );
+}
+
+const styles = StyleSheet.create({
+  header: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 20,
+    paddingVertical: 16,
+  },
+  titleBlock: {
+    flex: 1,
+    minWidth: 0,
+    marginRight: 12,
+  },
+  title: {
+    fontSize: 28,
+    fontWeight: '900',
+    color: Colors.text,
+    letterSpacing: -1,
+  },
+  subtitle: {
+    fontSize: 10,
+    fontWeight: '600',
+    color: Colors.textMuted,
+    letterSpacing: 2,
+    textTransform: 'uppercase',
+  },
+  viewToggle: {
+    flexDirection: 'row',
+    backgroundColor: Colors.backgroundSecondary,
+    borderRadius: 10,
+    padding: 4,
+  },
+  toggleButton: {
+    padding: 8,
+    borderRadius: 8,
+  },
+  toggleActive: {
+    backgroundColor: Colors.primary,
+  },
+  listContent: {
+    paddingBottom: PAGE_BOTTOM_PADDING,
+  },
+  sectionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 20,
+    paddingTop: 24,
+    paddingBottom: 12,
+    gap: 8,
+  },
+  sectionTitle: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: Colors.text,
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
+  },
+  countBadge: {
+    backgroundColor: `${Colors.primary}30`,
+    paddingHorizontal: 10,
+    paddingVertical: 3,
+    borderRadius: 12,
+  },
+  countText: {
+    fontSize: 10,
+    fontWeight: '700',
+    color: Colors.primary,
+  },
+  separator: {
+    height: 12,
+  },
+  emptyState: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 60,
+    opacity: 0.6,
+  },
+  emptyIcon: {
+    width: 80,
+    height: 80,
+    backgroundColor: Colors.backgroundSecondary,
+    borderRadius: 40,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 16,
+  },
+  emptyTitle: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: Colors.text,
+    marginBottom: 4,
+  },
+  emptySubtitle: {
+    fontSize: 14,
+    color: Colors.textMuted,
+  },
+  resetFilter: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: Colors.primary,
+    marginTop: 12,
+  },
+});
