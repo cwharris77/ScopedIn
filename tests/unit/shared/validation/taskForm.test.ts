@@ -1,4 +1,25 @@
-import { addTaskFormSchema, editTaskFormSchema, MAX_ESTIMATED_HOURS } from '@shared/validation/taskForm';
+import {
+  addTaskFormSchema,
+  editTaskFormSchema,
+  formStringsToEstimatedMinutes,
+  MAX_ESTIMATED_HOURS,
+} from '@shared/validation/taskForm';
+
+describe('formStringsToEstimatedMinutes', () => {
+  it('uses default minutes when minutesStr is empty', () => {
+    expect(formStringsToEstimatedMinutes('0', '', '0', 30)).toBe(30);
+    expect(formStringsToEstimatedMinutes('0', '', '0', 0)).toBe(0);
+  });
+
+  it('parses valid numbers', () => {
+    expect(formStringsToEstimatedMinutes('1', '30', '0', 0)).toBe(90);
+    expect(formStringsToEstimatedMinutes('0', '45', '30', 0)).toBe(46); // 45 + round(30/60)
+  });
+
+  it('handles invalid strings with defaults', () => {
+    expect(formStringsToEstimatedMinutes('x', '30', '', 30)).toBe(30);
+  });
+});
 
 describe('taskForm validation', () => {
   describe('addTaskFormSchema', () => {

@@ -22,7 +22,6 @@ import {
   getCumulativeOffset,
   getEventsForRange,
   getMonthItemLayout,
-  groupEventsByDate,
   getTasksForDate,
   monthIndexToDate,
   MONTH_DATA,
@@ -56,8 +55,6 @@ export function CalendarView({ tasks, onTaskPress }: CalendarViewProps) {
     () => getEventsForRange(tasks, rangeStart, rangeEnd),
     [tasks, rangeStart, rangeEnd]
   );
-
-  const eventsByDate = useMemo(() => groupEventsByDate(events), [events]);
 
   const tasksForDate = useCallback((d: Date) => getTasksForDate(tasks, events, d), [tasks, events]);
 
@@ -289,3 +286,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
   },
 });
+
+export default CalendarView;

@@ -1,15 +1,29 @@
 ---
-description: Use subagent-driven development; avoid worktrees; business logic in utils; colocate tab-specific code
+description: Use subagent-driven development; invoke .agents/skills during implementation; avoid worktrees; business logic in utils; colocate tab-specific code
 alwaysApply: true
 ---
 
 # Development Workflow
 
+## Skills During Development
+
+**Invoke `.agents/skills` before and during implementation.** Use the Skill tool to load each relevant skill and follow its guidance.
+
+- **When implementing any ticket:** Check which skills apply; load them via the Skill tool before touching code.
+- **When implementing from a plan:** Follow the plan's per-task skill checkpoints. Plans list skills with `@` syntax (e.g. `@vercel-react-best-practices`).
+- **Skill mapping:**
+  - Web/Next.js — `.agents/skills/vercel-react-best-practices/SKILL.md`
+  - Mobile/React Native — `.agents/skills/vercel-react-native-skills/SKILL.md`
+  - Components, hooks, APIs — `.agents/skills/vercel-composition-patterns/SKILL.md`
+  - UI, styling — `.agents/skills/scopedin-brand-guidelines/SKILL.md`
+  - UX, accessibility — `.agents/skills/web-design-guidelines/SKILL.md`
+- **Superpowers:** Use test-driven-development (write tests first), verification-before-completion (run fix-all + tests before claiming done).
+
 ## Per-Ticket Flow
 
 1. `git checkout main && git pull`
 2. `git checkout -b feat/ticket-name`
-3. Implement ticket (subagent-driven); **first commit message becomes the PR title** — make it descriptive (e.g. `feat: add due dates to tasks`)
+3. Implement ticket (subagent-driven); invoke relevant skills from `.agents/skills` before coding; **first commit message becomes the PR title** — make it descriptive (e.g. `feat: add due dates to tasks`)
 4. Run `npm run fix-all` — format and lint before committing
 5. Run `npm test` and ticket-specific tests — must pass
 6. Create PR with title = first commit, fill description (summary, major updates, checks checklist)
@@ -22,6 +36,7 @@ alwaysApply: true
 When implementing features from plans, use **subagent-driven development**:
 
 - Dispatch a fresh subagent per task
+- **Each subagent must invoke relevant `.agents/skills`** before implementation (see Skills During Development above)
 - Two-stage review after each task: spec compliance, then code quality
 - Mark tasks complete in TodoWrite
 - Use finishing-a-development-branch when done

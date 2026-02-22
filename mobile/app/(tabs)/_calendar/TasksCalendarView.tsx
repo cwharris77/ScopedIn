@@ -2,7 +2,7 @@
  * Calendar view for tasks — no sort/filter bar (those are for list view only).
  */
 
-import { CalendarView } from '@/app/(tabs)/_calendar';
+import { CalendarView } from './CalendarView';
 import { Colors } from '@/constants/colors';
 import type { Task } from '@shared/types';
 import { Ionicons } from '@expo/vector-icons';
@@ -106,3 +106,5 @@ const styles = StyleSheet.create({
     alignSelf: 'stretch',
   },
 });
+
+export default TasksCalendarView;

@@ -1,6 +1,6 @@
 'use client';
 
-import { editTaskFormSchema } from '@shared/validation/taskForm';
+import { editTaskFormSchema, formStringsToEstimatedMinutes } from '@shared/validation/taskForm';
 import { createClient } from '@/lib/supabase/client';
 import { Project, Tag, Task } from '@shared/types';
 import {
@@ -90,10 +90,7 @@ export default function EditTaskContent() {
     void fetchTask();
   }, [fetchTask]);
 
-  const estimated_minutes =
-    (parseInt(hoursStr) || 0) * 60 +
-    (parseInt(minutesStr) || 0) +
-    Math.round((parseInt(secondsStr) || 0) / 60);
+  const estimated_minutes = formStringsToEstimatedMinutes(hoursStr, minutesStr, secondsStr, 0);
   const isDurationInvalid = estimated_minutes / 60 > 10;
 
   const handleSave = async () => {
