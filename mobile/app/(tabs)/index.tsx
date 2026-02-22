@@ -27,6 +27,7 @@ export default function HomeScreen() {
   const [selectedPriorities, setSelectedPriorities] = useState<Set<TaskPriorityName>>(new Set());
   const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState<SortOption>('newest');
+  const [filterPopoverOpen, setFilterPopoverOpen] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [completingTask, setCompletingTask] = useState<{
     id: string;
@@ -146,6 +147,8 @@ export default function HomeScreen() {
             onPriorityToggle={handlePriorityToggle}
             onClearFilters={handleClearAllFilters}
             onClearAllFilters={handleClearAllFilters}
+            filterPopoverOpen={filterPopoverOpen}
+            onFilterPopoverOpenChange={setFilterPopoverOpen}
             onSortChange={setSortBy}
             onViewModeChange={() => setViewMode('calendar')}
             onStart={startTask}

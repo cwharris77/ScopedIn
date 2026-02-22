@@ -2,6 +2,22 @@ import { render, screen } from '@testing-library/react-native';
 import { fireEvent } from '@testing-library/react-native';
 import { FilterBar } from '@/components/FilterBar';
 
+jest.mock('react-native-popover-view', () => {
+  const React = require('react');
+  const { View } = require('react-native');
+  return {
+    __esModule: true,
+    default: ({ children, isVisible, from }: { children: React.ReactNode; isVisible?: boolean; from: React.ReactElement }) =>
+      React.createElement(
+        View,
+        { testID: 'popover-wrapper' },
+        from,
+        isVisible ? React.createElement(View, { testID: 'filter-popover' }, children) : null
+      ),
+    PopoverPlacement: { BOTTOM: 'bottom' },
+  };
+});
+
 const createTag = (id: string, name: string) => ({
   id,
   user_id: 'u1',
@@ -48,7 +64,7 @@ describe('FilterBar', () => {
     expect(screen.getByText('Newest First')).toBeOnTheScreen();
   });
 
-  it('opens filter sheet when filter button is pressed', () => {
+  it('opens filter popover and shows tags when filter button is pressed', () => {
     render(<FilterBar {...defaultProps} />);
 
     fireEvent.press(screen.getByLabelText('Open filters'));
@@ -57,7 +73,7 @@ describe('FilterBar', () => {
     expect(screen.getByText('Feature')).toBeOnTheScreen();
   });
 
-  it('calls onTagToggle when tag is pressed in sheet', () => {
+  it('calls onTagToggle when tag is pressed in popover', () => {
     const onTagToggle = jest.fn();
     render(<FilterBar {...defaultProps} onTagToggle={onTagToggle} />);
 
@@ -116,7 +132,7 @@ describe('FilterBar', () => {
     expect(onTagToggle).toHaveBeenCalledWith('tag-1');
   });
 
-  it('shows projects section in sheet and toggles project selection', () => {
+  it('shows projects section and toggles project selection', () => {
     const onProjectToggle = jest.fn();
     render(
       <FilterBar
@@ -128,7 +144,7 @@ describe('FilterBar', () => {
     );
 
     fireEvent.press(screen.getByLabelText('Open filters'));
-    expect(screen.getByText('Projects')).toBeOnTheScreen();
+    expect(screen.getByText('PROJECTS')).toBeOnTheScreen();
     expect(screen.getByText('Alpha')).toBeOnTheScreen();
     expect(screen.getByText('Beta')).toBeOnTheScreen();
 
@@ -141,12 +157,12 @@ describe('FilterBar', () => {
     render(<FilterBar {...defaultProps} onPriorityToggle={onPriorityToggle} />);
 
     fireEvent.press(screen.getByLabelText('Open filters'));
-    expect(screen.getByText('Priority')).toBeOnTheScreen();
+    expect(screen.getByText('PRIORITY')).toBeOnTheScreen();
     fireEvent.press(screen.getByText('High'));
     expect(onPriorityToggle).toHaveBeenCalledWith('high');
   });
 
-  it('deselects project when tapping active project in sheet', () => {
+  it('deselects project when tapping active project in popover', () => {
     const onProjectToggle = jest.fn();
     render(
       <FilterBar
