@@ -119,7 +119,7 @@ export function CalendarView({ tasks, onEventClick }: CalendarViewProps) {
 
   const monthDays = useMemo(() => {
     const { start, end } = getMonthGridRange(viewYear, viewMonth);
-    return eachDayOfInterval({ start, end }).slice(0, 35);
+    return eachDayOfInterval({ start, end });
   }, [viewYear, viewMonth]);
 
   const miniDays = useMemo(() => {
@@ -344,7 +344,7 @@ export function CalendarView({ tasks, onEventClick }: CalendarViewProps) {
                 className="grid min-h-0 flex-1 gap-0 overflow-hidden"
                 style={{
                   gridTemplateColumns: 'repeat(7, minmax(0, 1fr))',
-                  gridTemplateRows: 'repeat(5, minmax(0, 1fr))',
+                  gridTemplateRows: `repeat(${Math.ceil(monthDays.length / 7)}, minmax(0, 1fr))`,
                 }}>
                 {monthDays.map((d) => {
                   const isOther = !isSameMonth(d, new Date(viewYear, viewMonth, 1));
