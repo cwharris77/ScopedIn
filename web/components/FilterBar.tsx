@@ -12,13 +12,13 @@ interface FilterBarProps {
   tags: Tag[];
   projects: Project[];
   selectedTagIds: Set<string>;
-  selectedProjectId: string | null;
-  selectedPriority: TaskPriorityName | null;
+  selectedProjectIds: Set<string>;
+  selectedPriorities: Set<TaskPriorityName>;
   searchQuery: string;
   onSearchChange: (query: string) => void;
   onTagToggle: (tagId: string) => void;
-  onProjectChange: (projectId: string | null) => void;
-  onPriorityChange: (priority: TaskPriorityName | null) => void;
+  onProjectToggle: (projectId: string) => void;
+  onPriorityToggle: (priority: TaskPriorityName) => void;
   onClearFilters: () => void;
   sortOption: SortOption;
   onSortChange: (sort: SortOption) => void;
@@ -28,13 +28,13 @@ export function FilterBar({
   tags,
   projects,
   selectedTagIds,
-  selectedProjectId,
-  selectedPriority,
+  selectedProjectIds,
+  selectedPriorities,
   searchQuery,
   onSearchChange,
   onTagToggle,
-  onProjectChange,
-  onPriorityChange,
+  onProjectToggle,
+  onPriorityToggle,
   onClearFilters,
   sortOption,
   onSortChange,
@@ -44,11 +44,11 @@ export function FilterBar({
 
   const hasActiveFilters =
     searchQuery.trim() !== '' ||
-    selectedProjectId !== null ||
+    selectedProjectIds.size > 0 ||
     selectedTagIds.size > 0 ||
-    selectedPriority !== null;
+    selectedPriorities.size > 0;
 
-  const activeProject = selectedProjectId ? projects.find((p) => p.id === selectedProjectId) : null;
+  const activeProjects = projects.filter((p) => selectedProjectIds.has(p.id));
   const activeTags = tags.filter((t) => selectedTagIds.has(t.id));
 
   const handleClearAll = () => {
@@ -77,19 +77,20 @@ export function FilterBar({
         </div>
         {hasActiveFilters && (
           <div className="flex min-w-0 flex-wrap items-center gap-2">
-            {activeProject && (
-              <button
-                type="button"
-                onClick={() => onProjectChange(null)}
-                className="flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition hover:opacity-80"
-                style={{
-                  backgroundColor: `${activeProject.color || '#087f8c'}30`,
-                  color: activeProject.color || '#087f8c',
-                }}>
-                {activeProject.name}
-                <X size={12} />
-              </button>
-            )}
+            {activeProjects.map((project) => {
+              const color = project.color || '#087f8c';
+              return (
+                <button
+                  key={project.id}
+                  type="button"
+                  onClick={() => onProjectToggle(project.id)}
+                  className="flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition hover:opacity-80"
+                  style={{ backgroundColor: `${color}30`, color }}>
+                  {project.name}
+                  <X size={12} />
+                </button>
+              );
+            })}
             {activeTags.map((tag) => {
               const color = tag.color || '#087f8c';
               return (
@@ -104,19 +105,20 @@ export function FilterBar({
                 </button>
               );
             })}
-            {selectedPriority && (
-              <button
-                type="button"
-                onClick={() => onPriorityChange(null)}
-                className="flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition hover:opacity-80"
-                style={{
-                  backgroundColor: `${PRIORITY_COLORS_HEX[selectedPriority]}30`,
-                  color: PRIORITY_COLORS_HEX[selectedPriority],
-                }}>
-                {selectedPriority.charAt(0).toUpperCase() + selectedPriority.slice(1)}
-                <X size={12} />
-              </button>
-            )}
+            {Array.from(selectedPriorities).map((p) => {
+              const color = PRIORITY_COLORS_HEX[p];
+              return (
+                <button
+                  key={p}
+                  type="button"
+                  onClick={() => onPriorityToggle(p)}
+                  className="flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition hover:opacity-80"
+                  style={{ backgroundColor: `${color}30`, color }}>
+                  {p.charAt(0).toUpperCase() + p.slice(1)}
+                  <X size={12} />
+                </button>
+              );
+            })}
           </div>
         )}
       </div>
@@ -174,13 +176,13 @@ export function FilterBar({
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {PRIORITY_OPTIONS.map((p) => {
-                      const isActive = selectedPriority === p;
+                      const isActive = selectedPriorities.has(p);
                       const color = PRIORITY_COLORS_HEX[p];
                       return (
                         <button
                           key={p}
                           type="button"
-                          onClick={() => onPriorityChange(isActive ? null : p)}
+                          onClick={() => onPriorityToggle(p)}
                           className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold capitalize transition ${
                             isActive ? 'text-white' : 'border'
                           }`}
@@ -209,13 +211,13 @@ export function FilterBar({
                     </div>
                     <div className="flex flex-wrap gap-2">
                       {projects.map((project) => {
-                        const isActive = selectedProjectId === project.id;
+                        const isActive = selectedProjectIds.has(project.id);
                         const color = project.color || '#087f8c';
                         return (
                           <button
                             key={project.id}
                             type="button"
-                            onClick={() => onProjectChange(isActive ? null : project.id)}
+                            onClick={() => onProjectToggle(project.id)}
                             className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition ${
                               isActive ? 'text-white' : 'border'
                             }`}

@@ -1,24 +1,22 @@
-import { TaskPriority, type TaskPriorityName } from '@shared/constants';
+import { type TaskPriorityName } from '@shared/constants';
+import { getPriorityName } from '@shared/services/calendar/service';
 
 export interface TaskWithPriority {
   priority?: number | null;
   [key: string]: unknown;
 }
 
-const MEDIUM_VALUE = TaskPriority.medium;
-
 /**
- * Filter tasks by priority. When filter is null, returns all tasks.
+ * Filter tasks by priority. When selectedPriorities is empty, returns all tasks.
  * Treats null/undefined priority as medium (consistent with getPriorityName).
  */
 export function filterTasksByPriority<T extends TaskWithPriority>(
   tasks: T[],
-  priority: TaskPriorityName | null
+  selectedPriorities: ReadonlySet<TaskPriorityName>
 ): T[] {
-  if (!priority) return tasks;
-  const value = TaskPriority[priority];
+  if (selectedPriorities.size === 0) return tasks;
   return tasks.filter((t) => {
-    const p = t.priority ?? MEDIUM_VALUE;
-    return p === value;
+    const name = getPriorityName(t.priority) as TaskPriorityName;
+    return selectedPriorities.has(name);
   });
 }

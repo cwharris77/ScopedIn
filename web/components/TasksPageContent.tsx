@@ -42,8 +42,8 @@ export function TasksPageContent() {
     setViewMode(viewFromUrl);
   }, [viewFromUrl]);
   const [selectedTagIds, setSelectedTagIds] = useState<Set<string>>(new Set());
-  const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
-  const [selectedPriority, setSelectedPriority] = useState<TaskPriorityName | null>(null);
+  const [selectedProjectIds, setSelectedProjectIds] = useState<Set<string>>(new Set());
+  const [selectedPriorities, setSelectedPriorities] = useState<Set<TaskPriorityName>>(new Set());
   const [searchQuery, setSearchQuery] = useState('');
   const [sortOption, setSortOption] = useState<SortOption>('newest');
   const [showAddModal, setShowAddModal] = useState(false);
@@ -69,8 +69,8 @@ export function TasksPageContent() {
   // Filter and sort logic
   const filterTasks = (taskList: Task[]) => {
     let filtered = filterTasksBySearchQuery(taskList, searchQuery);
-    if (selectedProjectId) {
-      filtered = filtered.filter((t) => t.project_id === selectedProjectId);
+    if (selectedProjectIds.size > 0) {
+      filtered = filtered.filter((t) => t.project_id && selectedProjectIds.has(t.project_id));
     }
     if (selectedTagIds.size > 0) {
       filtered = filtered.filter((t) => {
@@ -78,7 +78,7 @@ export function TasksPageContent() {
         return taskTags.some((tag) => selectedTagIds.has(tag.id));
       });
     }
-    filtered = filterTasksByPriority(filtered, selectedPriority);
+    filtered = filterTasksByPriority(filtered, selectedPriorities);
     return sortTasksByOption(filtered, sortOption);
   };
 
@@ -102,11 +102,29 @@ export function TasksPageContent() {
     });
   };
 
+  const handleProjectToggle = (projectId: string) => {
+    setSelectedProjectIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(projectId)) next.delete(projectId);
+      else next.add(projectId);
+      return next;
+    });
+  };
+
+  const handlePriorityToggle = (priority: TaskPriorityName) => {
+    setSelectedPriorities((prev) => {
+      const next = new Set(prev);
+      if (next.has(priority)) next.delete(priority);
+      else next.add(priority);
+      return next;
+    });
+  };
+
   const handleClearFilters = () => {
     setSearchQuery('');
     setSelectedTagIds(new Set());
-    setSelectedProjectId(null);
-    setSelectedPriority(null);
+    setSelectedProjectIds(new Set());
+    setSelectedPriorities(new Set());
   };
 
   const handleCompleteClick = (id: string) => {
@@ -182,14 +200,14 @@ export function TasksPageContent() {
           tagsByTaskId={tagsByTaskId}
           projectMap={projectMap}
           selectedTagIds={selectedTagIds}
-          selectedProjectId={selectedProjectId}
-          selectedPriority={selectedPriority}
+          selectedProjectIds={selectedProjectIds}
+          selectedPriorities={selectedPriorities}
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
           sortOption={sortOption}
           onTagToggle={handleTagToggle}
-          onProjectChange={setSelectedProjectId}
-          onPriorityChange={setSelectedPriority}
+          onProjectToggle={handleProjectToggle}
+          onPriorityToggle={handlePriorityToggle}
           onClearFilters={handleClearFilters}
           onSortChange={setSortOption}
           onStart={startTask}

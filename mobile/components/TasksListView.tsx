@@ -23,15 +23,15 @@ interface TasksListViewProps {
   getTagsForTask: GetTagsForTask;
   projectMap: Map<string, Project>;
   selectedTagIds: Set<string>;
-  selectedProjectId: string | null;
-  selectedPriority: TaskPriorityName | null;
+  selectedProjectIds: Set<string>;
+  selectedPriorities: Set<TaskPriorityName>;
   searchQuery: string;
   onSearchChange: (query: string) => void;
   sortBy: SortOption;
   onTagToggle: (tagId: string) => void;
-  onProjectChange: (projectId: string | null) => void;
-  onPriorityChange: (priority: TaskPriorityName | null) => void;
-  onClearTagFilters: () => void;
+  onProjectToggle: (projectId: string) => void;
+  onPriorityToggle: (priority: TaskPriorityName) => void;
+  onClearFilters: () => void;
   onClearAllFilters?: () => void;
   onSortChange: (sort: SortOption) => void;
   onViewModeChange: (mode: 'calendar') => void;
@@ -52,15 +52,15 @@ export function TasksListView({
   getTagsForTask,
   projectMap,
   selectedTagIds,
-  selectedProjectId,
-  selectedPriority,
+  selectedProjectIds,
+  selectedPriorities,
   searchQuery,
   onSearchChange,
   sortBy,
   onTagToggle,
-  onProjectChange,
-  onPriorityChange,
-  onClearTagFilters,
+  onProjectToggle,
+  onPriorityToggle,
+  onClearFilters,
   onClearAllFilters,
   onSortChange,
   onViewModeChange,
@@ -94,7 +94,7 @@ export function TasksListView({
     <View style={styles.emptyState}>
       <Ionicons name="filter-outline" size={48} color={Colors.textMuted} />
       <Text style={styles.emptyTitle}>No tasks match filter</Text>
-      <Pressable onPress={onClearAllFilters ?? onClearTagFilters}>
+      <Pressable onPress={onClearAllFilters ?? onClearFilters}>
         <Text style={styles.resetFilter}>Reset Filter</Text>
       </Pressable>
     </View>
@@ -137,18 +137,18 @@ export function TasksListView({
         <FilterBar
           tags={tags}
           selectedTagIds={selectedTagIds}
-          selectedPriority={selectedPriority}
+          selectedProjectIds={selectedProjectIds}
+          selectedPriorities={selectedPriorities}
           searchQuery={searchQuery}
           onSearchChange={onSearchChange}
           onTagToggle={onTagToggle}
-          onPriorityChange={onPriorityChange}
-          onClearTagFilters={onClearTagFilters}
+          onProjectToggle={onProjectToggle}
+          onPriorityToggle={onPriorityToggle}
+          onClearFilters={onClearFilters}
           sortBy={sortBy}
           onSortChange={onSortChange}
           itemCount={activeTasks.length + completedTasks.length}
           projects={projects}
-          selectedProjectId={selectedProjectId}
-          onProjectChange={onProjectChange}
         />
       )}
 

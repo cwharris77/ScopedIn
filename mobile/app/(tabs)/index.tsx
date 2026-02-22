@@ -23,10 +23,10 @@ export default function HomeScreen() {
 
   const [viewMode, setViewMode] = useState<'calendar' | 'list'>('list');
   const [selectedTagIds, setSelectedTagIds] = useState<Set<string>>(new Set());
-  const [selectedPriority, setSelectedPriority] = useState<TaskPriorityName | null>(null);
+  const [selectedProjectIds, setSelectedProjectIds] = useState<Set<string>>(new Set());
+  const [selectedPriorities, setSelectedPriorities] = useState<Set<TaskPriorityName>>(new Set());
   const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState<SortOption>('newest');
-  const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [completingTask, setCompletingTask] = useState<{
     id: string;
@@ -42,10 +42,35 @@ export default function HomeScreen() {
     });
   };
 
+  const handleProjectToggle = (projectId: string) => {
+    setSelectedProjectIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(projectId)) next.delete(projectId);
+      else next.add(projectId);
+      return next;
+    });
+  };
+
+  const handlePriorityToggle = (priority: TaskPriorityName) => {
+    setSelectedPriorities((prev) => {
+      const next = new Set(prev);
+      if (next.has(priority)) next.delete(priority);
+      else next.add(priority);
+      return next;
+    });
+  };
+
+  const handleClearAllFilters = () => {
+    setSearchQuery('');
+    setSelectedProjectIds(new Set());
+    setSelectedPriorities(new Set());
+    setSelectedTagIds(new Set());
+  };
+
   const processedTasks = useMemo(() => {
     let result = filterTasksBySearchQuery(tasks, searchQuery);
-    if (selectedProjectId) {
-      result = result.filter((t) => t.project_id === selectedProjectId);
+    if (selectedProjectIds.size > 0) {
+      result = result.filter((t) => t.project_id && selectedProjectIds.has(t.project_id));
     }
     if (selectedTagIds.size > 0) {
       result = result.filter((t) => {
@@ -53,16 +78,16 @@ export default function HomeScreen() {
         return taskTags.some((tag) => selectedTagIds.has(tag.id));
       });
     }
-    result = filterTasksByPriority(result, selectedPriority);
+    result = filterTasksByPriority(result, selectedPriorities);
     return sortTasksByOption(result, sortBy);
   }, [
     tasks,
     searchQuery,
     selectedTagIds,
-    selectedPriority,
+    selectedProjectIds,
+    selectedPriorities,
     getTagsForTask,
     sortBy,
-    selectedProjectId,
   ]);
 
   const projectMap = useMemo(() => {
@@ -111,21 +136,16 @@ export default function HomeScreen() {
             getTagsForTask={getTagsForTask}
             projectMap={projectMap}
             selectedTagIds={selectedTagIds}
-            selectedProjectId={selectedProjectId}
-            selectedPriority={selectedPriority}
+            selectedProjectIds={selectedProjectIds}
+            selectedPriorities={selectedPriorities}
             searchQuery={searchQuery}
             onSearchChange={setSearchQuery}
             sortBy={sortBy}
             onTagToggle={handleTagToggle}
-            onProjectChange={setSelectedProjectId}
-            onPriorityChange={setSelectedPriority}
-            onClearTagFilters={() => setSelectedTagIds(new Set())}
-            onClearAllFilters={() => {
-              setSearchQuery('');
-              setSelectedProjectId(null);
-              setSelectedPriority(null);
-              setSelectedTagIds(new Set());
-            }}
+            onProjectToggle={handleProjectToggle}
+            onPriorityToggle={handlePriorityToggle}
+            onClearFilters={handleClearAllFilters}
+            onClearAllFilters={handleClearAllFilters}
             onSortChange={setSortBy}
             onViewModeChange={() => setViewMode('calendar')}
             onStart={startTask}

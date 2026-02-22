@@ -31,35 +31,35 @@ const PRIORITY_COLORS: Record<TaskPriorityName, string> = {
 interface FilterBarProps {
   tags: Tag[];
   selectedTagIds: Set<string>;
-  selectedPriority: TaskPriorityName | null;
+  selectedProjectIds: Set<string>;
+  selectedPriorities: Set<TaskPriorityName>;
   searchQuery: string;
   onSearchChange: (query: string) => void;
   onTagToggle: (tagId: string) => void;
-  onPriorityChange: (priority: TaskPriorityName | null) => void;
-  onClearTagFilters: () => void;
+  onProjectToggle: (projectId: string) => void;
+  onPriorityToggle: (priority: TaskPriorityName) => void;
+  onClearFilters: () => void;
   sortBy: SortOption;
   onSortChange: (sort: SortOption) => void;
   itemCount: number;
   projects: Project[];
-  selectedProjectId: string | null;
-  onProjectChange: (projectId: string | null) => void;
 }
 
 export function FilterBar({
   tags,
   selectedTagIds,
-  selectedPriority,
+  selectedProjectIds,
+  selectedPriorities,
   searchQuery,
   onSearchChange,
   onTagToggle,
-  onPriorityChange,
-  onClearTagFilters,
+  onProjectToggle,
+  onPriorityToggle,
+  onClearFilters,
   sortBy,
   onSortChange,
   itemCount,
   projects,
-  selectedProjectId,
-  onProjectChange,
 }: FilterBarProps) {
   const [sheetOpen, setSheetOpen] = useState(false);
   const insets = useSafeAreaInsets();
@@ -67,19 +67,15 @@ export function FilterBar({
 
   const hasActiveFilters =
     searchQuery.trim() !== '' ||
-    selectedProjectId !== null ||
+    selectedProjectIds.size > 0 ||
     selectedTagIds.size > 0 ||
-    selectedPriority !== null;
+    selectedPriorities.size > 0;
 
-  const activeProject = selectedProjectId ? projects.find((p) => p.id === selectedProjectId) : null;
-
+  const activeProjects = projects.filter((p) => selectedProjectIds.has(p.id));
   const activeTags = tags.filter((t) => selectedTagIds.has(t.id));
 
   const handleClearAll = () => {
-    onSearchChange('');
-    onProjectChange(null);
-    onPriorityChange(null);
-    onClearTagFilters();
+    onClearFilters();
   };
 
   return (
@@ -119,21 +115,20 @@ export function FilterBar({
             showsHorizontalScrollIndicator={false}
             style={styles.chipsScroll}
             contentContainerStyle={styles.chipsContent}>
-            {activeProject && (
-              <Pressable
-                style={[
-                  styles.chip,
-                  { backgroundColor: `${activeProject.color || Colors.primary}30` },
-                ]}
-                onPress={() => onProjectChange(null)}>
-                <Text
-                  style={[styles.chipText, { color: activeProject.color || Colors.primary }]}
-                  numberOfLines={1}>
-                  {activeProject.name}
-                </Text>
-                <Ionicons name="close" size={12} color={activeProject.color || Colors.primary} />
-              </Pressable>
-            )}
+            {activeProjects.map((project) => {
+              const color = project.color || Colors.primary;
+              return (
+                <Pressable
+                  key={project.id}
+                  style={[styles.chip, { backgroundColor: `${color}30` }]}
+                  onPress={() => onProjectToggle(project.id)}>
+                  <Text style={[styles.chipText, { color }]} numberOfLines={1}>
+                    {project.name}
+                  </Text>
+                  <Ionicons name="close" size={12} color={color} />
+                </Pressable>
+              );
+            })}
             {activeTags.map((tag) => {
               const color = tag.color || Colors.primary;
               return (
@@ -148,18 +143,20 @@ export function FilterBar({
                 </Pressable>
               );
             })}
-            {selectedPriority && (
-              <Pressable
-                style={[styles.chip, { backgroundColor: `${PRIORITY_COLORS[selectedPriority]}30` }]}
-                onPress={() => onPriorityChange(null)}>
-                <Text
-                  style={[styles.chipText, { color: PRIORITY_COLORS[selectedPriority] }]}
-                  numberOfLines={1}>
-                  {selectedPriority.charAt(0).toUpperCase() + selectedPriority.slice(1)}
-                </Text>
-                <Ionicons name="close" size={12} color={PRIORITY_COLORS[selectedPriority]} />
-              </Pressable>
-            )}
+            {Array.from(selectedPriorities).map((p) => {
+              const color = PRIORITY_COLORS[p];
+              return (
+                <Pressable
+                  key={p}
+                  style={[styles.chip, { backgroundColor: `${color}30` }]}
+                  onPress={() => onPriorityToggle(p)}>
+                  <Text style={[styles.chipText, { color }]} numberOfLines={1}>
+                    {p.charAt(0).toUpperCase() + p.slice(1)}
+                  </Text>
+                  <Ionicons name="close" size={12} color={color} />
+                </Pressable>
+              );
+            })}
           </ScrollView>
         )}
 
@@ -202,12 +199,12 @@ export function FilterBar({
               </View>
               <View style={styles.chipGrid}>
                 {PRIORITY_OPTIONS.map((p) => {
-                  const isActive = selectedPriority === p;
+                  const isActive = selectedPriorities.has(p);
                   const color = PRIORITY_COLORS[p];
                   return (
                     <Pressable
                       key={p}
-                      onPress={() => onPriorityChange(isActive ? null : p)}
+                      onPress={() => onPriorityToggle(p)}
                       style={[
                         styles.sheetChip,
                         isActive
@@ -233,12 +230,12 @@ export function FilterBar({
                 </View>
                 <View style={styles.chipGrid}>
                   {projects.map((project) => {
-                    const isActive = selectedProjectId === project.id;
+                    const isActive = selectedProjectIds.has(project.id);
                     const color = project.color || Colors.primary;
                     return (
                       <Pressable
                         key={project.id}
-                        onPress={() => onProjectChange(isActive ? null : project.id)}
+                        onPress={() => onProjectToggle(project.id)}
                         style={[
                           styles.sheetChip,
                           isActive

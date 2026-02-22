@@ -13,14 +13,14 @@ interface TasksListViewProps {
   tagsByTaskId: Map<string, Tag[]>;
   projectMap: Map<string, Project>;
   selectedTagIds: Set<string>;
-  selectedProjectId: string | null;
-  selectedPriority: TaskPriorityName | null;
+  selectedProjectIds: Set<string>;
+  selectedPriorities: Set<TaskPriorityName>;
   searchQuery: string;
   onSearchChange: (query: string) => void;
   sortOption: SortOption;
   onTagToggle: (tagId: string) => void;
-  onProjectChange: (projectId: string | null) => void;
-  onPriorityChange: (priority: TaskPriorityName | null) => void;
+  onProjectToggle: (projectId: string) => void;
+  onPriorityToggle: (priority: TaskPriorityName) => void;
   onClearFilters: () => void;
   onSortChange: (sort: SortOption) => void;
   onStart: (id: string) => void;
@@ -41,14 +41,14 @@ export function TasksListView({
   tagsByTaskId,
   projectMap,
   selectedTagIds,
-  selectedProjectId,
-  selectedPriority,
+  selectedProjectIds,
+  selectedPriorities,
   searchQuery,
   onSearchChange,
   sortOption,
   onTagToggle,
-  onProjectChange,
-  onPriorityChange,
+  onProjectToggle,
+  onPriorityToggle,
   onClearFilters,
   onSortChange,
   onStart,
@@ -63,13 +63,13 @@ export function TasksListView({
         tags={tags}
         projects={projects}
         selectedTagIds={selectedTagIds}
-        selectedProjectId={selectedProjectId}
-        selectedPriority={selectedPriority}
+        selectedProjectIds={selectedProjectIds}
+        selectedPriorities={selectedPriorities}
         searchQuery={searchQuery}
         onSearchChange={onSearchChange}
         onTagToggle={onTagToggle}
-        onProjectChange={onProjectChange}
-        onPriorityChange={onPriorityChange}
+        onProjectToggle={onProjectToggle}
+        onPriorityToggle={onPriorityToggle}
         onClearFilters={onClearFilters}
         sortOption={sortOption}
         onSortChange={onSortChange}
