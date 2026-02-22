@@ -2,7 +2,8 @@ import { TasksCalendarView } from './_calendar/TasksCalendarView';
 import { TasksListView } from '@/components/TasksListView';
 import { CompletionNotesSheet } from '@/components/CompletionNotesSheet';
 import { Colors } from '@/constants/colors';
-import { SortOption, TASK_STATUS } from '@/constants/tasks';
+import { SortOption, TASK_STATUS, type TaskPriorityName } from '@/constants/tasks';
+import { filterTasksByPriority } from '@shared/utils/taskFilters';
 import { filterTasksBySearchQuery } from '@shared/utils/taskSearch';
 import { sortTasksByOption } from '@shared/utils/taskSort';
 import { useProjects } from '@/contexts/ProjectsContext';
@@ -22,9 +23,11 @@ export default function HomeScreen() {
 
   const [viewMode, setViewMode] = useState<'calendar' | 'list'>('list');
   const [selectedTagIds, setSelectedTagIds] = useState<Set<string>>(new Set());
+  const [selectedProjectIds, setSelectedProjectIds] = useState<Set<string>>(new Set());
+  const [selectedPriorities, setSelectedPriorities] = useState<Set<TaskPriorityName>>(new Set());
   const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState<SortOption>('newest');
-  const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
+  const [filterPopoverOpen, setFilterPopoverOpen] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [completingTask, setCompletingTask] = useState<{
     id: string;
@@ -40,10 +43,35 @@ export default function HomeScreen() {
     });
   };
 
+  const handleProjectToggle = (projectId: string) => {
+    setSelectedProjectIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(projectId)) next.delete(projectId);
+      else next.add(projectId);
+      return next;
+    });
+  };
+
+  const handlePriorityToggle = (priority: TaskPriorityName) => {
+    setSelectedPriorities((prev) => {
+      const next = new Set(prev);
+      if (next.has(priority)) next.delete(priority);
+      else next.add(priority);
+      return next;
+    });
+  };
+
+  const handleClearAllFilters = () => {
+    setSearchQuery('');
+    setSelectedProjectIds(new Set());
+    setSelectedPriorities(new Set());
+    setSelectedTagIds(new Set());
+  };
+
   const processedTasks = useMemo(() => {
     let result = filterTasksBySearchQuery(tasks, searchQuery);
-    if (selectedProjectId) {
-      result = result.filter((t) => t.project_id === selectedProjectId);
+    if (selectedProjectIds.size > 0) {
+      result = result.filter((t) => t.project_id && selectedProjectIds.has(t.project_id));
     }
     if (selectedTagIds.size > 0) {
       result = result.filter((t) => {
@@ -51,8 +79,17 @@ export default function HomeScreen() {
         return taskTags.some((tag) => selectedTagIds.has(tag.id));
       });
     }
+    result = filterTasksByPriority(result, selectedPriorities);
     return sortTasksByOption(result, sortBy);
-  }, [tasks, searchQuery, selectedTagIds, getTagsForTask, sortBy, selectedProjectId]);
+  }, [
+    tasks,
+    searchQuery,
+    selectedTagIds,
+    selectedProjectIds,
+    selectedPriorities,
+    getTagsForTask,
+    sortBy,
+  ]);
 
   const projectMap = useMemo(() => {
     const map = new Map<string, Project>();
@@ -100,18 +137,18 @@ export default function HomeScreen() {
             getTagsForTask={getTagsForTask}
             projectMap={projectMap}
             selectedTagIds={selectedTagIds}
-            selectedProjectId={selectedProjectId}
+            selectedProjectIds={selectedProjectIds}
+            selectedPriorities={selectedPriorities}
             searchQuery={searchQuery}
             onSearchChange={setSearchQuery}
             sortBy={sortBy}
             onTagToggle={handleTagToggle}
-            onProjectChange={setSelectedProjectId}
-            onClearTagFilters={() => setSelectedTagIds(new Set())}
-            onClearAllFilters={() => {
-              setSearchQuery('');
-              setSelectedProjectId(null);
-              setSelectedTagIds(new Set());
-            }}
+            onProjectToggle={handleProjectToggle}
+            onPriorityToggle={handlePriorityToggle}
+            onClearFilters={handleClearAllFilters}
+            onClearAllFilters={handleClearAllFilters}
+            filterPopoverOpen={filterPopoverOpen}
+            onFilterPopoverOpenChange={setFilterPopoverOpen}
             onSortChange={setSortBy}
             onViewModeChange={() => setViewMode('calendar')}
             onStart={startTask}

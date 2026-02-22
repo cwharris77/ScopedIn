@@ -6,7 +6,7 @@ import { FilterBar } from '@/components/FilterBar';
 import { TaskCard } from '@/components/TaskCard';
 import { Colors } from '@/constants/colors';
 import { PAGE_BOTTOM_PADDING } from '@/constants/layout';
-import { SortOption } from '@/constants/tasks';
+import { SortOption, type TaskPriorityName } from '@/constants/tasks';
 import type { Project, Tag, Task } from '@/lib/supabase';
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
@@ -23,14 +23,18 @@ interface TasksListViewProps {
   getTagsForTask: GetTagsForTask;
   projectMap: Map<string, Project>;
   selectedTagIds: Set<string>;
-  selectedProjectId: string | null;
+  selectedProjectIds: Set<string>;
+  selectedPriorities: Set<TaskPriorityName>;
   searchQuery: string;
   onSearchChange: (query: string) => void;
   sortBy: SortOption;
   onTagToggle: (tagId: string) => void;
-  onProjectChange: (projectId: string | null) => void;
-  onClearTagFilters: () => void;
+  onProjectToggle: (projectId: string) => void;
+  onPriorityToggle: (priority: TaskPriorityName) => void;
+  onClearFilters: () => void;
   onClearAllFilters?: () => void;
+  filterPopoverOpen?: boolean;
+  onFilterPopoverOpenChange?: (open: boolean) => void;
   onSortChange: (sort: SortOption) => void;
   onViewModeChange: (mode: 'calendar') => void;
   onStart: (id: string) => void;
@@ -50,14 +54,18 @@ export function TasksListView({
   getTagsForTask,
   projectMap,
   selectedTagIds,
-  selectedProjectId,
+  selectedProjectIds,
+  selectedPriorities,
   searchQuery,
   onSearchChange,
   sortBy,
   onTagToggle,
-  onProjectChange,
-  onClearTagFilters,
+  onProjectToggle,
+  onPriorityToggle,
+  onClearFilters,
   onClearAllFilters,
+  filterPopoverOpen,
+  onFilterPopoverOpenChange,
   onSortChange,
   onViewModeChange,
   onStart,
@@ -90,14 +98,49 @@ export function TasksListView({
     <View style={styles.emptyState}>
       <Ionicons name="filter-outline" size={48} color={Colors.textMuted} />
       <Text style={styles.emptyTitle}>No tasks match filter</Text>
-      <Pressable onPress={onClearAllFilters ?? onClearTagFilters}>
+      <Pressable onPress={onClearAllFilters ?? onClearFilters}>
         <Text style={styles.resetFilter}>Reset Filter</Text>
       </Pressable>
     </View>
   );
 
-  const ListHeaderComponent = () => (
+  const listHeaderContent = (
     <>
+      {allTasksCount === 0 && renderEmptyState()}
+      {allTasksCount > 0 &&
+        activeTasks.length === 0 &&
+        completedTasks.length === 0 &&
+        renderFilteredEmpty()}
+      {activeTasks.length > 0 && renderSectionHeader('Active', activeTasks.length)}
+    </>
+  );
+
+  const ListFooterComponent = () => (
+    <>
+      {completedTasks.length > 0 && (
+        <>
+          {renderSectionHeader('Completed', completedTasks.length)}
+          {completedTasks.map((task, index) => (
+            <React.Fragment key={task.id}>
+              {index > 0 && <View style={styles.separator} />}
+              <TaskCard
+                task={task}
+                project={task.project_id ? projectMap.get(task.project_id) : null}
+                tags={getTagsForTask(task.id)}
+                onStart={onStart}
+                onPause={onPause}
+                onComplete={onComplete}
+                onDelete={onDelete}
+              />
+            </React.Fragment>
+          ))}
+        </>
+      )}
+    </>
+  );
+
+  return (
+    <View style={styles.listWrapper}>
       <View style={styles.header}>
         <View style={styles.titleBlock}>
           <Text style={styles.title} numberOfLines={1}>
@@ -133,86 +176,61 @@ export function TasksListView({
         <FilterBar
           tags={tags}
           selectedTagIds={selectedTagIds}
+          selectedProjectIds={selectedProjectIds}
+          selectedPriorities={selectedPriorities}
           searchQuery={searchQuery}
           onSearchChange={onSearchChange}
           onTagToggle={onTagToggle}
-          onClearTagFilters={onClearTagFilters}
+          onProjectToggle={onProjectToggle}
+          onPriorityToggle={onPriorityToggle}
+          onClearFilters={onClearFilters}
+          filterPopoverOpen={filterPopoverOpen}
+          onFilterPopoverOpenChange={onFilterPopoverOpenChange}
           sortBy={sortBy}
           onSortChange={onSortChange}
           itemCount={activeTasks.length + completedTasks.length}
           projects={projects}
-          selectedProjectId={selectedProjectId}
-          onProjectChange={onProjectChange}
         />
       )}
 
-      {allTasksCount === 0 && renderEmptyState()}
-      {allTasksCount > 0 &&
-        activeTasks.length === 0 &&
-        completedTasks.length === 0 &&
-        renderFilteredEmpty()}
-      {activeTasks.length > 0 && renderSectionHeader('Active', activeTasks.length)}
-    </>
-  );
-
-  const ListFooterComponent = () => (
-    <>
-      {completedTasks.length > 0 && (
-        <>
-          {renderSectionHeader('Completed', completedTasks.length)}
-          {completedTasks.map((task, index) => (
-            <React.Fragment key={task.id}>
-              {index > 0 && <View style={styles.separator} />}
-              <TaskCard
-                task={task}
-                project={task.project_id ? projectMap.get(task.project_id) : null}
-                tags={getTagsForTask(task.id)}
-                onStart={onStart}
-                onPause={onPause}
-                onComplete={onComplete}
-                onDelete={onDelete}
-              />
-            </React.Fragment>
-          ))}
-        </>
-      )}
-    </>
-  );
-
-  return (
-    <FlatList
-      data={activeTasks}
-      renderItem={({ item }) => (
-        <TaskCard
-          task={item}
-          project={item.project_id ? projectMap.get(item.project_id) : null}
-          tags={getTagsForTask(item.id)}
-          onStart={onStart}
-          onPause={onPause}
-          onComplete={onComplete}
-          onDelete={onDelete}
-        />
-      )}
-      keyExtractor={(item) => item.id}
-      ListHeaderComponent={ListHeaderComponent}
-      ListFooterComponent={ListFooterComponent}
-      contentContainerStyle={styles.listContent}
-      ItemSeparatorComponent={() => <View style={styles.separator} />}
-      refreshControl={
-        onRefresh ? (
-          <RefreshControl
-            refreshing={refreshing}
-            onRefresh={onRefresh}
-            tintColor={Colors.primary}
+      <FlatList
+        data={activeTasks}
+        renderItem={({ item }) => (
+          <TaskCard
+            task={item}
+            project={item.project_id ? projectMap.get(item.project_id) : null}
+            tags={getTagsForTask(item.id)}
+            onStart={onStart}
+            onPause={onPause}
+            onComplete={onComplete}
+            onDelete={onDelete}
           />
-        ) : undefined
-      }
-      showsVerticalScrollIndicator={false}
-    />
+        )}
+        keyExtractor={(item) => item.id}
+        ListHeaderComponent={listHeaderContent}
+        ListFooterComponent={ListFooterComponent}
+        contentContainerStyle={styles.listContent}
+        ItemSeparatorComponent={() => <View style={styles.separator} />}
+        refreshControl={
+          onRefresh ? (
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={onRefresh}
+              tintColor={Colors.primary}
+            />
+          ) : undefined
+        }
+        showsVerticalScrollIndicator={false}
+        style={styles.flatList}
+      />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  listWrapper: {
+    flex: 1,
+  },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -253,6 +271,9 @@ const styles = StyleSheet.create({
   },
   listContent: {
     paddingBottom: PAGE_BOTTOM_PADDING,
+  },
+  flatList: {
+    flex: 1,
   },
   sectionHeader: {
     flexDirection: 'row',

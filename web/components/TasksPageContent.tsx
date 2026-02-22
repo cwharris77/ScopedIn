@@ -4,7 +4,8 @@ import { AddTaskModal } from '@/components/AddTaskModal';
 import { CompletionNotesModal } from '@/components/CompletionNotesModal';
 import { TasksCalendarView } from '@/components/TasksCalendarView';
 import { TasksListView } from '@/components/TasksListView';
-import { TASK_STATUS, type SortOption } from '@shared/constants';
+import { TASK_STATUS, type SortOption, type TaskPriorityName } from '@shared/constants';
+import { filterTasksByPriority } from '@shared/utils/taskFilters';
 import { filterTasksBySearchQuery } from '@shared/utils/taskSearch';
 import { sortTasksByOption } from '@shared/utils/taskSort';
 import { useProjects } from '@shared/hooks/useProjects';
@@ -41,7 +42,8 @@ export function TasksPageContent() {
     setViewMode(viewFromUrl);
   }, [viewFromUrl]);
   const [selectedTagIds, setSelectedTagIds] = useState<Set<string>>(new Set());
-  const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
+  const [selectedProjectIds, setSelectedProjectIds] = useState<Set<string>>(new Set());
+  const [selectedPriorities, setSelectedPriorities] = useState<Set<TaskPriorityName>>(new Set());
   const [searchQuery, setSearchQuery] = useState('');
   const [sortOption, setSortOption] = useState<SortOption>('newest');
   const [showAddModal, setShowAddModal] = useState(false);
@@ -67,8 +69,8 @@ export function TasksPageContent() {
   // Filter and sort logic
   const filterTasks = (taskList: Task[]) => {
     let filtered = filterTasksBySearchQuery(taskList, searchQuery);
-    if (selectedProjectId) {
-      filtered = filtered.filter((t) => t.project_id === selectedProjectId);
+    if (selectedProjectIds.size > 0) {
+      filtered = filtered.filter((t) => t.project_id && selectedProjectIds.has(t.project_id));
     }
     if (selectedTagIds.size > 0) {
       filtered = filtered.filter((t) => {
@@ -76,6 +78,7 @@ export function TasksPageContent() {
         return taskTags.some((tag) => selectedTagIds.has(tag.id));
       });
     }
+    filtered = filterTasksByPriority(filtered, selectedPriorities);
     return sortTasksByOption(filtered, sortOption);
   };
 
@@ -99,10 +102,29 @@ export function TasksPageContent() {
     });
   };
 
+  const handleProjectToggle = (projectId: string) => {
+    setSelectedProjectIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(projectId)) next.delete(projectId);
+      else next.add(projectId);
+      return next;
+    });
+  };
+
+  const handlePriorityToggle = (priority: TaskPriorityName) => {
+    setSelectedPriorities((prev) => {
+      const next = new Set(prev);
+      if (next.has(priority)) next.delete(priority);
+      else next.add(priority);
+      return next;
+    });
+  };
+
   const handleClearFilters = () => {
     setSearchQuery('');
     setSelectedTagIds(new Set());
-    setSelectedProjectId(null);
+    setSelectedProjectIds(new Set());
+    setSelectedPriorities(new Set());
   };
 
   const handleCompleteClick = (id: string) => {
@@ -178,12 +200,14 @@ export function TasksPageContent() {
           tagsByTaskId={tagsByTaskId}
           projectMap={projectMap}
           selectedTagIds={selectedTagIds}
-          selectedProjectId={selectedProjectId}
+          selectedProjectIds={selectedProjectIds}
+          selectedPriorities={selectedPriorities}
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
           sortOption={sortOption}
           onTagToggle={handleTagToggle}
-          onProjectChange={setSelectedProjectId}
+          onProjectToggle={handleProjectToggle}
+          onPriorityToggle={handlePriorityToggle}
           onClearFilters={handleClearFilters}
           onSortChange={setSortOption}
           onStart={startTask}
