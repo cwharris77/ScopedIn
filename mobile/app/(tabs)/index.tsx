@@ -3,6 +3,7 @@ import { TasksListView } from '@/components/TasksListView';
 import { CompletionNotesSheet } from '@/components/CompletionNotesSheet';
 import { Colors } from '@/constants/colors';
 import { SortOption, TASK_STATUS } from '@/constants/tasks';
+import { sortTasksByOption } from '@shared/utils/taskSort';
 import { useProjects } from '@/contexts/ProjectsContext';
 import { useTags } from '@/contexts/TagsContext';
 import { useTaskTags } from '@/contexts/TaskTagsContext';
@@ -48,19 +49,7 @@ export default function HomeScreen() {
         return taskTags.some((tag) => selectedTagIds.has(tag.id));
       });
     }
-    result.sort((a, b) => {
-      if (sortBy === 'newest') {
-        return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
-      }
-      if (sortBy === 'oldest') {
-        return new Date(a.created_at).getTime() - new Date(b.created_at).getTime();
-      }
-      if (sortBy === 'duration') {
-        return (b.estimated_minutes || 0) - (a.estimated_minutes || 0);
-      }
-      return 0;
-    });
-    return result;
+    return sortTasksByOption(result, sortBy);
   }, [tasks, selectedTagIds, getTagsForTask, sortBy, selectedProjectId]);
 
   const projectMap = useMemo(() => {
