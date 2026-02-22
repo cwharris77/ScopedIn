@@ -159,9 +159,7 @@ export function TasksPageContent() {
               aria-pressed={viewMode === 'list'}
               title="List"
               className={`rounded-md p-2 transition ${
-                viewMode === 'list'
-                  ? 'bg-primary text-white'
-                  : 'text-text-muted hover:text-text'
+                viewMode === 'list' ? 'bg-primary text-white' : 'text-text-muted hover:text-text'
               }`}>
               <List size={18} />
             </button>
@@ -180,10 +178,7 @@ export function TasksPageContent() {
 
       {viewMode === 'calendar' ? (
         <div className="mt-6 flex flex-1 flex-col min-h-0">
-          <TasksCalendarView
-            tasks={tasks}
-            onEventClick={handleCalendarEventClick}
-          />
+          <TasksCalendarView tasks={tasks} onEventClick={handleCalendarEventClick} />
         </div>
       ) : (
         <TasksListView

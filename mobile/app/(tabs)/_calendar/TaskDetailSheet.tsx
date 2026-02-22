@@ -6,14 +6,7 @@ import { Colors } from '@/constants/colors';
 import { minutesToDisplay } from '@shared/utils/time';
 import { format } from 'date-fns';
 import React from 'react';
-import {
-  Modal,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { Task } from '@shared/types';
 import type { CalendarEvent } from '@shared/types/calendar';
 import {
@@ -40,11 +33,7 @@ export function TaskDetailSheet({
   bottomInset,
 }: TaskDetailSheetProps) {
   return (
-    <Modal
-      visible={visible}
-      transparent
-      animationType="slide"
-      onRequestClose={onClose}>
+    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <Pressable style={styles.overlay} onPress={onClose}>
         <Pressable
           style={[styles.sheet, { paddingBottom: Math.max(16, bottomInset + 16) }]}
@@ -56,12 +45,7 @@ export function TaskDetailSheet({
             style={styles.scroll}
             contentContainerStyle={styles.scrollContent}
             showsVerticalScrollIndicator={false}>
-            <View
-              style={[
-                styles.pbar,
-                { backgroundColor: getPriorityColor(task.priority) },
-              ]}
-            />
+            <View style={[styles.pbar, { backgroundColor: getPriorityColor(task.priority) }]} />
             <Text style={styles.title} numberOfLines={2}>
               {task.name}
             </Text>
@@ -76,10 +60,8 @@ export function TaskDetailSheet({
                 <Text
                   style={[
                     styles.badgeText,
-                    getPriorityName(task.priority) === 'high' &&
-                      styles.badgeTextHigh,
-                    getPriorityName(task.priority) === 'medium' &&
-                      styles.badgeTextMedium,
+                    getPriorityName(task.priority) === 'high' && styles.badgeTextHigh,
+                    getPriorityName(task.priority) === 'medium' && styles.badgeTextMedium,
                     getPriorityName(task.priority) === 'low' && styles.badgeTextLow,
                   ]}>
                   {getPriorityName(task.priority).charAt(0).toUpperCase()}
@@ -101,10 +83,7 @@ export function TaskDetailSheet({
                 <Text style={styles.fieldLabel}>Date</Text>
                 <Text style={styles.fieldVal}>
                   {task.due_date
-                    ? format(
-                        new Date(task.due_date + 'T12:00:00'),
-                        'EEEE, MMMM d, yyyy'
-                      )
+                    ? format(new Date(task.due_date + 'T12:00:00'), 'EEEE, MMMM d, yyyy')
                     : '—'}
                 </Text>
               </View>
@@ -114,9 +93,7 @@ export function TaskDetailSheet({
               <View>
                 <Text style={styles.fieldLabel}>Estimated</Text>
                 <Text style={styles.fieldVal}>
-                  {task.estimated_minutes
-                    ? minutesToDisplay(task.estimated_minutes)
-                    : '—'}
+                  {task.estimated_minutes ? minutesToDisplay(task.estimated_minutes) : '—'}
                 </Text>
               </View>
             </View>
@@ -133,10 +110,7 @@ export function TaskDetailSheet({
           <View style={styles.footer}>
             <Pressable
               onPress={onOpenTask}
-              style={({ pressed }) => [
-                styles.btn,
-                pressed && styles.btnPressed,
-              ]}>
+              style={({ pressed }) => [styles.btn, pressed && styles.btnPressed]}>
               <Text style={styles.btnText}>Open Task →</Text>
             </Pressable>
           </View>

@@ -3,7 +3,8 @@
 import dynamic from 'next/dynamic';
 
 const SpeedInsightsClient = dynamic(
-  () => import('@/components/SpeedInsightsClient').then((m) => ({ default: m.SpeedInsightsClient })),
+  () =>
+    import('@/components/SpeedInsightsClient').then((m) => ({ default: m.SpeedInsightsClient })),
   { ssr: false }
 );
 

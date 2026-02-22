@@ -55,10 +55,7 @@ export function CalendarView({ tasks, onEventClick }: CalendarViewProps) {
 
   const eventsByDate = useMemo(() => groupEventsByDate(events), [events]);
 
-  const tasksForDate = useCallback(
-    (d: Date) => getTasksForDate(tasks, events, d),
-    [tasks, events]
-  );
+  const tasksForDate = useCallback((d: Date) => getTasksForDate(tasks, events, d), [tasks, events]);
 
   const selectedTasks = useMemo(() => tasksForDate(selectedDate), [tasksForDate, selectedDate]);
 
@@ -69,7 +66,9 @@ export function CalendarView({ tasks, onEventClick }: CalendarViewProps) {
       setViewMonth(d.getMonth());
       const newMonthStart = new Date(d.getFullYear(), d.getMonth(), 1);
       setSelectedDate(
-        isSameMonth(today, newMonthStart) ? new Date(today) : new Date(d.getFullYear(), d.getMonth(), 1)
+        isSameMonth(today, newMonthStart)
+          ? new Date(today)
+          : new Date(d.getFullYear(), d.getMonth(), 1)
       );
     } else {
       const next = subDays(selectedDate, 1);
@@ -86,7 +85,9 @@ export function CalendarView({ tasks, onEventClick }: CalendarViewProps) {
       setViewMonth(d.getMonth());
       const newMonthStart = new Date(d.getFullYear(), d.getMonth(), 1);
       setSelectedDate(
-        isSameMonth(today, newMonthStart) ? new Date(today) : new Date(d.getFullYear(), d.getMonth(), 1)
+        isSameMonth(today, newMonthStart)
+          ? new Date(today)
+          : new Date(d.getFullYear(), d.getMonth(), 1)
       );
     } else {
       const next = addDays(selectedDate, 1);
@@ -325,7 +326,6 @@ export function CalendarView({ tasks, onEventClick }: CalendarViewProps) {
                 ) : (
                   <div className="space-y-1.5">
                     {selectedTasks.map(({ task, event }) => {
-                      const prio = getPriorityName(task.priority);
                       const est = task.estimated_minutes
                         ? minutesToDisplay(task.estimated_minutes)
                         : '—';
@@ -584,8 +584,8 @@ export function CalendarView({ tasks, onEventClick }: CalendarViewProps) {
                   </div>
                   <div className="text-[13px] text-text-secondary">
                     {DAY_NAMES_FULL[modalTask.event.start.getDay()]},{' '}
-                    {MONTH_NAMES[modalTask.event.start.getMonth()]} {modalTask.event.start.getDate()}
-                    , {modalTask.event.start.getFullYear()}
+                    {MONTH_NAMES[modalTask.event.start.getMonth()]}{' '}
+                    {modalTask.event.start.getDate()}, {modalTask.event.start.getFullYear()}
                   </div>
                 </div>
               </div>
