@@ -42,7 +42,7 @@ export function FilterBar({
   };
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-4 md:flex-row md:flex-wrap md:items-center md:justify-between md:gap-4">
       {/* Sort by */}
       <div className="flex shrink-0 items-center gap-1.5">
         <span className="text-text-muted shrink-0 text-sm">Sort by</span>
