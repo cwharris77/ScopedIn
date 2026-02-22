@@ -21,7 +21,7 @@ export function GoalCards() {
       <div className="rounded-xl bg-background-secondary p-4 min-h-0">
         <div className="flex items-center gap-2">
           <Target size={20} className="text-primary animate-pulse" />
-          <p className="text-text-secondary text-sm">Loading goals...</p>
+          <p className="text-text-secondary text-sm">Loading goals…</p>
         </div>
       </div>
     );

@@ -144,7 +144,7 @@ export function TaskFormFields({
               onBlur={() =>
                 onHoursChange(String(Math.min(10, Math.max(0, parseInt(hoursStr) || 0))))
               }
-              className="w-25 bg-transparent text-center text-3xl font-bold text-white outline-none placeholder:text-text-muted"
+              className="w-25 bg-transparent text-center text-3xl font-bold text-white outline-none focus-visible:ring-2 focus-visible:ring-primary/50 placeholder:text-text-muted"
             />
           </div>
           <div
@@ -180,7 +180,7 @@ export function TaskFormFields({
                   )
                 )
               }
-              className="w-25 bg-transparent text-center text-3xl font-bold text-white outline-none placeholder:text-text-muted"
+              className="w-25 bg-transparent text-center text-3xl font-bold text-white outline-none focus-visible:ring-2 focus-visible:ring-primary/50 placeholder:text-text-muted"
             />
           </div>
           <div
@@ -200,7 +200,7 @@ export function TaskFormFields({
               onBlur={() =>
                 onSecondsChange(String(Math.min(59, Math.max(0, parseInt(secondsStr) || 0))))
               }
-              className="w-25 bg-transparent text-center text-3xl font-bold text-white outline-none placeholder:text-text-muted"
+              className="w-25 bg-transparent text-center text-3xl font-bold text-white outline-none focus-visible:ring-2 focus-visible:ring-primary/50 placeholder:text-text-muted"
             />
           </div>
         </div>
@@ -237,7 +237,7 @@ export function TaskFormFields({
                     String(Math.min(10, Math.max(0, parseInt(actualHoursStr) || 0)))
                   )
                 }
-                className="w-25 bg-transparent text-center text-3xl font-bold text-white outline-none placeholder:text-text-muted"
+                className="w-25 bg-transparent text-center text-3xl font-bold text-white outline-none focus-visible:ring-2 focus-visible:ring-primary/50 placeholder:text-text-muted"
               />
             </div>
             <div className="border-border flex flex-1 flex-col items-center rounded-xl border bg-background px-3 py-2">
@@ -256,7 +256,7 @@ export function TaskFormFields({
                     String(Math.min(59, Math.max(0, parseInt(actualMinutesStr) || 0)))
                   )
                 }
-                className="w-25 bg-transparent text-center text-3xl font-bold text-white outline-none placeholder:text-text-muted"
+                className="w-25 bg-transparent text-center text-3xl font-bold text-white outline-none focus-visible:ring-2 focus-visible:ring-primary/50 placeholder:text-text-muted"
               />
             </div>
             <div className="border-border flex flex-1 flex-col items-center rounded-xl border bg-background px-3 py-2">
@@ -275,7 +275,7 @@ export function TaskFormFields({
                     String(Math.min(59, Math.max(0, parseInt(actualSecondsStr) || 0)))
                   )
                 }
-                className="w-25 bg-transparent text-center text-3xl font-bold text-white outline-none placeholder:text-text-muted"
+                className="w-25 bg-transparent text-center text-3xl font-bold text-white outline-none focus-visible:ring-2 focus-visible:ring-primary/50 placeholder:text-text-muted"
               />
             </div>
           </div>

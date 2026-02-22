@@ -121,7 +121,7 @@ export default function SettingsContent() {
                 }}
                 disabled={addingGoal}
                 className="rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white hover:bg-primary/90 disabled:opacity-50">
-                {addingGoal ? 'Adding...' : 'Add goal'}
+                {addingGoal ? 'Adding…' : 'Add goal'}
               </button>
             </div>
             {goals.map((g) => (
@@ -203,7 +203,7 @@ export default function SettingsContent() {
               onClick={handleDeleteAccount}
               disabled={deleting}
               className="rounded-lg bg-danger px-4 py-2 text-sm font-medium text-white hover:bg-danger/80 transition disabled:opacity-50">
-              {deleting ? 'Deleting...' : 'Yes, delete my account'}
+              {deleting ? 'Deleting…' : 'Yes, delete my account'}
             </button>
             <button
               onClick={() => setShowConfirm(false)}

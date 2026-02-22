@@ -107,8 +107,10 @@ export function AddTaskModal({ isOpen, onClose, onAdd }: AddTaskModalProps) {
         <div className="mb-6 flex items-center justify-between">
           <h2 className="text-lg font-bold text-white">Add Task</h2>
           <button
+            type="button"
             onClick={onClose}
-            className="text-text-secondary rounded-lg p-1 transition hover:text-white">
+            aria-label="Close modal"
+            className="text-text-secondary rounded-lg p-1 transition hover:text-white focus-visible:ring-2 focus-visible:ring-primary/50">
             <X size={20} />
           </button>
         </div>
@@ -123,7 +125,7 @@ export function AddTaskModal({ isOpen, onClose, onAdd }: AddTaskModalProps) {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="What needs to be done?"
-              className="border-border placeholder-text-muted w-full rounded-lg border bg-background px-3 py-2 text-sm text-white outline-none focus:border-primary"
+              className="border-border placeholder-text-muted w-full rounded-lg border bg-background px-3 py-2 text-sm text-white outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/50"
             />
           </div>
 
@@ -137,7 +139,7 @@ export function AddTaskModal({ isOpen, onClose, onAdd }: AddTaskModalProps) {
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Add details (optional)"
               rows={3}
-              className="border-border placeholder-text-muted w-full resize-none rounded-lg border bg-background px-3 py-2 text-sm text-white outline-none focus:border-primary"
+              className="border-border placeholder-text-muted w-full resize-none rounded-lg border bg-background px-3 py-2 text-sm text-white outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/50"
             />
           </div>
 
@@ -147,7 +149,7 @@ export function AddTaskModal({ isOpen, onClose, onAdd }: AddTaskModalProps) {
             <button
               type="button"
               onClick={() => setProjectDropdownOpen((o) => !o)}
-              className="border-border placeholder-text-muted flex w-full items-center justify-between rounded-lg border bg-background px-3 py-2 text-left text-sm text-white outline-none focus:border-primary">
+              className="border-border placeholder-text-muted flex w-full items-center justify-between rounded-lg border bg-background px-3 py-2 text-left text-sm text-white outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/50">
               {selectedProject ? (
                 <span className="flex items-center gap-2">
                   <span
@@ -210,7 +212,7 @@ export function AddTaskModal({ isOpen, onClose, onAdd }: AddTaskModalProps) {
               type="date"
               value={dueDate}
               onChange={(e) => setDueDate(e.target.value)}
-              className="border-border placeholder-text-muted w-full rounded-lg border bg-background px-3 py-2 text-sm text-white outline-none focus:border-primary"
+              className="border-border placeholder-text-muted w-full rounded-lg border bg-background px-3 py-2 text-sm text-white outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/50"
             />
           </div>
 

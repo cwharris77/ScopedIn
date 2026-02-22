@@ -20,7 +20,7 @@ module.exports = {
     "mobile/components/MilestoneCallouts.tsx",
     "mobile/components/PriorityPicker.tsx",
     "mobile/components/SegmentPicker.tsx",
-    "mobile/components/TaskCard.tsx",
+    "mobile/components/TaskCard/**/*.tsx",
     "mobile/constants/layout.ts",
     "mobile/lib/cn.ts",
     "mobile/services/**/*.ts",

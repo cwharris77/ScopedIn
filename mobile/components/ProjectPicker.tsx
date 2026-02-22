@@ -17,7 +17,12 @@ export function ProjectPicker({ value, onChange }: ProjectPickerProps) {
 
   return (
     <>
-      <Pressable style={styles.trigger} onPress={() => setOpen(true)}>
+      <Pressable
+        style={styles.trigger}
+        onPress={() => setOpen(true)}
+        accessibilityRole="button"
+        accessibilityLabel={selectedProject ? `Project: ${selectedProject.name}` : 'Select project'}
+        accessibilityState={{ expanded: open }}>
         <View style={styles.triggerContent}>
           {selectedProject ? (
             <>
@@ -46,7 +51,10 @@ export function ProjectPicker({ value, onChange }: ProjectPickerProps) {
                   onChange(null);
                   setOpen(false);
                 }}
-                style={[styles.option, value === null && styles.optionSelected]}>
+                style={[styles.option, value === null && styles.optionSelected]}
+                accessibilityRole="button"
+                accessibilityLabel="No project"
+                accessibilityState={{ selected: value === null }}>
                 <View style={styles.optionContent}>
                   <View style={[styles.colorDot, { backgroundColor: Colors.textMuted }]} />
                   <Text style={[styles.optionText, value === null && styles.optionTextSelected]}>
@@ -66,7 +74,10 @@ export function ProjectPicker({ value, onChange }: ProjectPickerProps) {
                       onChange(project.id);
                       setOpen(false);
                     }}
-                    style={[styles.option, isSelected && styles.optionSelected]}>
+                    style={[styles.option, isSelected && styles.optionSelected]}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Project: ${project.name}`}
+                    accessibilityState={{ selected: isSelected }}>
                     <View style={styles.optionContent}>
                       <View
                         style={[

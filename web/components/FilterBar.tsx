@@ -70,9 +70,9 @@ export function FilterBar({
             type="search"
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="Search tasks..."
+            placeholder="Search tasks…"
             aria-label="Search tasks by name or description"
-            className="border-border bg-background-secondary text-text-primary placeholder:text-text-muted w-full rounded-lg border pl-9 pr-3 py-1.5 text-sm outline-none focus:border-primary"
+            className="border-border bg-background-secondary text-text-primary placeholder:text-text-muted w-full rounded-lg border pl-9 pr-3 py-1.5 text-sm outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/50"
           />
         </div>
         {hasActiveFilters && (
@@ -131,7 +131,7 @@ export function FilterBar({
             <select
               value={sortOption}
               onChange={(e) => onSortChange(e.target.value as SortOption)}
-              className="border-border bg-background-secondary text-text-primary w-max min-w-0 appearance-none rounded-lg border py-1.5 pl-2.5 pr-8 text-sm outline-none focus:border-primary">
+              className="border-border bg-background-secondary text-text-primary w-max min-w-0 appearance-none rounded-lg border py-1.5 pl-2.5 pr-8 text-sm outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/50">
               {SORT_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
                   {opt.label}

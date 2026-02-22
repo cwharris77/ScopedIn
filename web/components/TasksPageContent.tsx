@@ -157,6 +157,7 @@ export function TasksPageContent() {
               type="button"
               onClick={() => handleViewModeChange('calendar')}
               aria-pressed={viewMode === 'calendar'}
+              aria-label="Switch to calendar view"
               title="Calendar"
               className={`rounded-md p-2 transition ${
                 viewMode === 'calendar'
@@ -169,6 +170,7 @@ export function TasksPageContent() {
               type="button"
               onClick={() => handleViewModeChange('list')}
               aria-pressed={viewMode === 'list'}
+              aria-label="Switch to list view"
               title="List"
               className={`rounded-md p-2 transition ${
                 viewMode === 'list' ? 'bg-primary text-white' : 'text-text-muted hover:text-text'

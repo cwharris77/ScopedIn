@@ -92,7 +92,7 @@ export function FilterBar({
         <TextInput
           value={searchQuery}
           onChangeText={onSearchChange}
-          placeholder="Search tasks..."
+          placeholder="Search tasks…"
           placeholderTextColor={Colors.textMuted}
           accessibilityLabel="Search tasks by name or description"
           style={styles.searchInput}

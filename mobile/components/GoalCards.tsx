@@ -24,7 +24,7 @@ export function GoalCards() {
           <Ionicons name="flag" size={20} color={Colors.primary} />
           <Text style={styles.title}>Goals</Text>
         </View>
-        <Text style={styles.loadingText}>Loading goals...</Text>
+        <Text style={styles.loadingText}>Loading goals…</Text>
       </View>
     );
   }

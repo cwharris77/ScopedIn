@@ -101,36 +101,54 @@ export default function SignupForm() {
         <p className="text-text-muted mb-8">Create your account</p>
 
         <form onSubmit={handleSignup} className="space-y-4">
+          <label htmlFor="signup-email" className="sr-only">
+            Email
+          </label>
           <input
+            id="signup-email"
             type="email"
+            name="email"
+            autoComplete="email"
             placeholder="Email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
-            className="w-full rounded-lg bg-background p-3 text-white border border-border focus:border-primary focus:outline-none"
+            className="w-full rounded-lg bg-background p-3 text-white border border-border outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/50"
           />
+          <label htmlFor="signup-password" className="sr-only">
+            Password
+          </label>
           <input
+            id="signup-password"
             type="password"
+            name="new-password"
+            autoComplete="new-password"
             placeholder="Password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
-            className="w-full rounded-lg bg-background p-3 text-white border border-border focus:border-primary focus:outline-none"
+            className="w-full rounded-lg bg-background p-3 text-white border border-border outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/50"
           />
+          <label htmlFor="signup-confirm" className="sr-only">
+            Confirm password
+          </label>
           <input
+            id="signup-confirm"
             type="password"
+            name="confirm-password"
+            autoComplete="new-password"
             placeholder="Confirm password"
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
             required
-            className="w-full rounded-lg bg-background p-3 text-white border border-border focus:border-primary focus:outline-none"
+            className="w-full rounded-lg bg-background p-3 text-white border border-border outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/50"
           />
           {error && <p className="text-danger text-sm">{error}</p>}
           <button
             type="submit"
             disabled={loading}
             className="w-full rounded-lg bg-primary p-3 text-white font-semibold hover:bg-primary-dark transition disabled:opacity-50">
-            {loading ? 'Creating account...' : 'Sign Up'}
+            {loading ? 'Creating account…' : 'Sign Up'}
           </button>
         </form>
 

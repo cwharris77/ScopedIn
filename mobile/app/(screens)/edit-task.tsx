@@ -171,7 +171,11 @@ export default function EditTaskScreen() {
       <SafeAreaView style={styles.errorContainer}>
         <Ionicons name="alert-circle-outline" size={48} color={Colors.textMuted} />
         <Text style={styles.errorText}>Task not found</Text>
-        <Pressable style={styles.backButton} onPress={handleClose}>
+        <Pressable
+          style={styles.backButton}
+          onPress={handleClose}
+          accessibilityRole="button"
+          accessibilityLabel="Go back">
           <Text style={styles.backButtonText}>Go Back</Text>
         </Pressable>
       </SafeAreaView>
@@ -185,7 +189,11 @@ export default function EditTaskScreen() {
         style={styles.keyboardView}>
         {/* Header */}
         <View style={styles.header}>
-          <Pressable onPress={handleClose} style={styles.closeButton}>
+          <Pressable
+            onPress={handleClose}
+            style={styles.closeButton}
+            accessibilityRole="button"
+            accessibilityLabel="Close">
             <Ionicons name="chevron-back" size={24} color={Colors.text} />
           </Pressable>
           <Text style={styles.headerTitle}>Edit Task</Text>
@@ -207,6 +215,7 @@ export default function EditTaskScreen() {
                 placeholder="e.g. Design System Sync"
                 placeholderTextColor={Colors.textMuted}
                 style={styles.textInput}
+                accessibilityLabel="Task title"
               />
             </View>
 
@@ -216,12 +225,13 @@ export default function EditTaskScreen() {
               <TextInput
                 value={description}
                 onChangeText={setDescription}
-                placeholder="Add details about your task..."
+                placeholder="Add details about your task…"
                 placeholderTextColor={Colors.textMuted}
                 style={[styles.textInput, styles.textArea]}
                 multiline
                 numberOfLines={4}
                 textAlignVertical="top"
+                accessibilityLabel="Task description"
               />
             </View>
 
@@ -252,6 +262,7 @@ export default function EditTaskScreen() {
                 placeholder="YYYY-MM-DD"
                 placeholderTextColor={Colors.textMuted}
                 style={styles.textInput}
+                accessibilityLabel="Due date, optional"
               />
             </View>
 
@@ -273,6 +284,7 @@ export default function EditTaskScreen() {
                     keyboardType="number-pad"
                     style={styles.durationInput}
                     maxLength={2}
+                    accessibilityLabel="Estimated hours"
                   />
                   <Text style={styles.durationLabel}>HRS</Text>
                 </View>
@@ -290,6 +302,7 @@ export default function EditTaskScreen() {
                     keyboardType="number-pad"
                     style={styles.durationInput}
                     maxLength={2}
+                    accessibilityLabel="Estimated minutes"
                   />
                   <Text style={styles.durationLabel}>MINS</Text>
                 </View>
@@ -307,6 +320,7 @@ export default function EditTaskScreen() {
                     keyboardType="number-pad"
                     style={styles.durationInput}
                     maxLength={2}
+                    accessibilityLabel="Estimated seconds"
                   />
                   <Text style={styles.durationLabel}>SECS</Text>
                 </View>
@@ -340,6 +354,7 @@ export default function EditTaskScreen() {
                     keyboardType="number-pad"
                     style={styles.durationInput}
                     maxLength={2}
+                    accessibilityLabel="Elapsed hours"
                   />
                   <Text style={styles.durationLabel}>HRS</Text>
                 </View>
@@ -357,6 +372,7 @@ export default function EditTaskScreen() {
                     keyboardType="number-pad"
                     style={styles.durationInput}
                     maxLength={2}
+                    accessibilityLabel="Elapsed minutes"
                   />
                   <Text style={styles.durationLabel}>MINS</Text>
                 </View>
@@ -374,6 +390,7 @@ export default function EditTaskScreen() {
                     keyboardType="number-pad"
                     style={styles.durationInput}
                     maxLength={2}
+                    accessibilityLabel="Elapsed seconds"
                   />
                   <Text style={styles.durationLabel}>SECS</Text>
                 </View>
@@ -387,10 +404,15 @@ export default function EditTaskScreen() {
               style={[
                 styles.submitButton,
                 (isSubmitting || isDurationInvalid) && styles.submitButtonDisabled,
-              ]}>
+              ]}
+              accessibilityRole="button"
+              accessibilityLabel={isSubmitting ? 'Saving…' : 'Save Changes'}
+              accessibilityState={{
+                disabled: isSubmitting || isDurationInvalid,
+              }}>
               <Ionicons name="checkmark-circle" size={24} color={Colors.white} />
               <Text style={styles.submitButtonText}>
-                {isSubmitting ? 'Saving...' : 'Save Changes'}
+                {isSubmitting ? 'Saving…' : 'Save Changes'}
               </Text>
             </Pressable>
           </ScrollView>
