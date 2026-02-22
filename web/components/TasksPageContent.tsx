@@ -12,7 +12,8 @@ import { useTasks } from '@shared/hooks/useTasks';
 import { useTaskTags } from '@shared/hooks/useTaskTags';
 import { Task, TaskInsert } from '@shared/types';
 import { Calendar, List, Plus } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { useEffect, useMemo, useState } from 'react';
 
 export function TasksPageContent() {
   const {
@@ -31,15 +32,35 @@ export function TasksPageContent() {
 
   const projectMap = useMemo(() => new Map(projects.map((p) => [p.id, p])), [projects]);
 
-  const [viewMode, setViewMode] = useState<'calendar' | 'list'>('list');
+  const searchParams = useSearchParams();
+  const viewFromUrl = (searchParams.get('view') as 'calendar' | 'list') || 'list';
+  const [viewMode, setViewMode] = useState<'calendar' | 'list'>(viewFromUrl);
+
+  useEffect(() => {
+    setViewMode(viewFromUrl);
+  }, [viewFromUrl]);
   const [selectedTagIds, setSelectedTagIds] = useState<Set<string>>(new Set());
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
   const [sortOption, setSortOption] = useState<SortOption>('newest');
   const [showAddModal, setShowAddModal] = useState(false);
   const [addModalKey, setAddModalKey] = useState(0);
   const [completingTask, setCompletingTask] = useState<{ id: string; task: Task } | null>(null);
+  const router = useRouter();
 
   const loading = tasksLoading || tagsLoading || taskTagsLoading;
+
+  const handleCalendarEventClick = (event: { taskId?: string }) => {
+    if (event.taskId) router.push(`/tasks/${event.taskId}/edit?from=${viewMode}`);
+  };
+
+  const handleViewModeChange = (mode: 'calendar' | 'list') => {
+    setViewMode(mode);
+    const params = new URLSearchParams(searchParams.toString());
+    if (mode === 'list') params.delete('view');
+    else params.set('view', mode);
+    const qs = params.toString();
+    router.replace(qs ? `/?${qs}` : '/', { scroll: false });
+  };
 
   // Filter and sort logic
   const filterTasks = (taskList: Task[]) => {
@@ -116,14 +137,14 @@ export function TasksPageContent() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl">
+    <div className="mx-auto flex min-h-[calc(100vh-4rem)] max-w-7xl w-full flex-col">
       <div className="mb-6 flex items-center justify-between">
         <h1 className="pageheader">Tasks</h1>
         <div className="flex items-center gap-2">
           <div className="bg-background-secondary flex rounded-lg p-1">
             <button
               type="button"
-              onClick={() => setViewMode('calendar')}
+              onClick={() => handleViewModeChange('calendar')}
               aria-pressed={viewMode === 'calendar'}
               title="Calendar"
               className={`rounded-md p-2 transition ${
@@ -135,7 +156,7 @@ export function TasksPageContent() {
             </button>
             <button
               type="button"
-              onClick={() => setViewMode('list')}
+              onClick={() => handleViewModeChange('list')}
               aria-pressed={viewMode === 'list'}
               title="List"
               className={`rounded-md p-2 transition ${
@@ -171,8 +192,8 @@ export function TasksPageContent() {
       />
 
       {viewMode === 'calendar' ? (
-        <div className="mt-6">
-          <CalendarView tasks={filterTasks(tasks)} />
+        <div className="mt-6 flex flex-1 flex-col min-h-0">
+          <CalendarView tasks={filterTasks(tasks)} onEventClick={handleCalendarEventClick} />
         </div>
       ) : (
         <>
@@ -197,6 +218,7 @@ export function TasksPageContent() {
                     onPause={pauseTask}
                     onComplete={handleCompleteClick}
                     onDelete={deleteTask}
+                    fromView={viewMode}
                   />
                 ))}
               </div>
@@ -220,6 +242,7 @@ export function TasksPageContent() {
                     onPause={pauseTask}
                     onComplete={handleCompleteClick}
                     onDelete={deleteTask}
+                    fromView={viewMode}
                   />
                 ))}
               </div>

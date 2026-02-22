@@ -10,13 +10,16 @@ import {
 } from '@shared/utils/time';
 import { ArrowLeft, ChevronDown } from 'lucide-react';
 import Link from 'next/link';
-import { useParams, useRouter } from 'next/navigation';
+import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { TaskFormFields } from './TaskFormFields';
 
 export default function EditTaskContent() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const fromView = (searchParams.get('from') as 'list' | 'calendar') || 'list';
+  const tasksPath = fromView === 'calendar' ? '/?view=calendar' : '/';
   const supabase = createClient();
 
   const [task, setTask] = useState<Task | null>(null);
@@ -142,7 +145,7 @@ export default function EditTaskContent() {
         .insert(tagIds.map((tagId) => ({ task_id: task.id, tag_id: tagId })));
     }
 
-    router.push('/');
+    router.push(tasksPath);
     router.refresh();
   };
 
@@ -165,7 +168,7 @@ export default function EditTaskContent() {
   return (
     <div className="mx-auto max-w-2xl">
       <Link
-        href="/"
+        href={tasksPath}
         className="text-text-secondary mb-6 flex items-center gap-2 transition hover:text-white">
         <ArrowLeft size={20} />
         Back to tasks
@@ -309,7 +312,7 @@ export default function EditTaskContent() {
             {saving ? 'Saving...' : 'Save Changes'}
           </button>
           <Link
-            href="/"
+            href={tasksPath}
             className="border-border text-text-secondary rounded-lg border px-6 py-2.5 transition hover:text-white w-1/3 flex items-center justify-center">
             Cancel
           </Link>

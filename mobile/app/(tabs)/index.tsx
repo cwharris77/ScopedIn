@@ -240,7 +240,7 @@ export default function HomeScreen() {
   return (
     <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
       {viewMode === 'calendar' && tasks.length > 0 ? (
-        <>
+        <View style={styles.calendarWrapper}>
           <View style={styles.appHeader}>
             <View style={styles.appTitleBlock}>
               <Text style={styles.appTitle} numberOfLines={1}>
@@ -281,16 +281,10 @@ export default function HomeScreen() {
             selectedProjectId={selectedProjectId}
             onProjectChange={setSelectedProjectId}
           />
-          <CalendarView
-            tasks={processedTasks}
-            projectMap={projectMap}
-            getTagsForTask={getTagsForTask}
-            onStartTask={handleStartTask}
-            onPauseTask={handlePauseTask}
-            onCompleteClick={handleCompleteClick}
-            onDeleteTask={handleDeleteTask}
-          />
-        </>
+          <View style={styles.calendarContent}>
+            <CalendarView tasks={processedTasks} />
+          </View>
+        </View>
       ) : (
         <FlatList
           data={activeTasks}
@@ -336,6 +330,13 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: Colors.background,
+  },
+  calendarWrapper: {
+    flex: 1,
+  },
+  calendarContent: {
+    flex: 1,
+    minHeight: 0,
   },
   listContent: {
     paddingBottom: PAGE_BOTTOM_PADDING, // Space for tab bar
