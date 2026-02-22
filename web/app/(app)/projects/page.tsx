@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation';
 
 export default function ProjectsPage() {
-  redirect('/manage?segment=projects');
+  redirect('/admin?segment=projects');
 }

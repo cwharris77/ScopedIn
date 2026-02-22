@@ -5,7 +5,7 @@
 
 import { Colors } from '@/constants/colors';
 import { PAGE_BOTTOM_PADDING } from '@/constants/layout';
-import type { Task , Project } from '@shared/types';
+import type { Task, Project } from '@shared/types';
 import type { CalendarEvent } from '@shared/types/calendar';
 import { endOfMonth, format } from 'date-fns';
 import { useRouter } from 'expo-router';

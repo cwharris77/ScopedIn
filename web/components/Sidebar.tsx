@@ -1,16 +1,15 @@
 'use client';
 
 import { createClient } from '@/lib/supabase/client';
-import { BarChart3, FolderOpen, LayoutDashboard, LogOut, Settings, X } from 'lucide-react';
+import { BarChart3, LayoutDashboard, LogOut, Settings, X } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 const navItems = [
   { href: '/', label: 'Tasks', icon: LayoutDashboard },
-  { href: '/manage', label: 'Manage', icon: FolderOpen },
+  { href: '/admin', label: 'Admin', icon: Settings },
   { href: '/analytics', label: 'Analytics', icon: BarChart3 },
-  { href: '/settings', label: 'Settings', icon: Settings },
 ];
 
 interface SidebarProps {
