@@ -44,7 +44,18 @@ function RootLayoutNav() {
 
   useEffect(() => {
     if (posthog) {
-      logger.addEventReporter((name, props) => posthog!.capture(name, props));
+      logger.addEventReporter((name, props) => {
+        const safe =
+          props && typeof props === 'object'
+            ? Object.fromEntries(
+                Object.entries(props).filter(
+                  (entry): entry is [string, string | number | boolean | null] =>
+                    entry[1] !== undefined
+                )
+              )
+            : undefined;
+        posthog!.capture(name, safe);
+      });
       logger.info('Logger integration initialized on Mobile');
     }
   }, []);

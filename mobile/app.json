@@ -49,7 +49,6 @@
         "tinted": "./assets/icons/ios-tinted.png"
       },
       "bundleIdentifier": "com.cwharris77.ScopedIn",
-      "associatedDomains": ["applinks:scopedin.app"],
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
         "NSUserTrackingUsageDescription": "This identifier will be used to deliver personalized productivity insights."

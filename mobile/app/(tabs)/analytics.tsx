@@ -10,7 +10,7 @@ import { useTasks } from '@/contexts/TasksContext';
 import { supabase } from '@/lib/supabase';
 import { calculatePerTaskAccuracy } from '@/utils/accuracy';
 import { Ionicons } from '@expo/vector-icons';
-import { AIAnalysis, analyzeTaskPerformance } from '@shared/services/geminiService';
+import { AIAnalysis, analyzeTaskPerformance } from '@shared/services/llm/service';
 import React, { useCallback, useEffect, useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
