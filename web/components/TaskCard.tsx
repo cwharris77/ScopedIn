@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { Project, Task, Tag } from '@shared/types';
 import { TASK_STATUS, TaskPriorityValueName, type TaskPriorityValue } from '@shared/constants';
 import { secondsToDisplay, minutesToDisplay } from '@shared/utils';
-import { Play, Pause, Check, Trash2, Clock, RotateCcw } from 'lucide-react';
+import { Play, Pause, Check, Trash2, Clock, RotateCcw, Pencil } from 'lucide-react';
 import Link from 'next/link';
 
 interface TaskCardProps {
@@ -124,6 +124,14 @@ export function TaskCard({
             )}
           </div>
           <div className="flex w-full shrink-0 items-center justify-start gap-1 md:w-auto md:justify-end">
+            <Link
+              href={`/tasks/${task.id}/edit?from=${fromView}`}
+              title="Edit task"
+              aria-label={`Edit task: ${task.name}`}
+              className="text-text-muted hover:text-primary flex items-center gap-1 rounded-md px-2 py-1 text-xs transition hover:bg-white/5">
+              <Pencil size={14} />
+              Edit
+            </Link>
             {!isCompleted ? (
               <>
                 {isRunning ? (
