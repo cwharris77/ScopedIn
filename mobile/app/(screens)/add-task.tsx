@@ -98,7 +98,11 @@ export default function AddTaskScreen() {
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       {/* Header */}
       <View style={styles.header}>
-        <Pressable onPress={handleClose} style={styles.closeButton}>
+        <Pressable
+          onPress={handleClose}
+          style={styles.closeButton}
+          accessibilityRole="button"
+          accessibilityLabel="Close">
           <Ionicons name="chevron-back" size={24} color={Colors.text} />
         </Pressable>
         <Text style={styles.headerTitle}>New Task</Text>
@@ -123,6 +127,7 @@ export default function AddTaskScreen() {
               placeholder="e.g. Design System Sync"
               placeholderTextColor={Colors.textMuted}
               style={styles.textInput}
+              accessibilityLabel="Task title"
             />
           </View>
 
@@ -138,6 +143,7 @@ export default function AddTaskScreen() {
               multiline
               numberOfLines={4}
               textAlignVertical="top"
+              accessibilityLabel="Task description"
             />
           </View>
 
@@ -168,6 +174,7 @@ export default function AddTaskScreen() {
               placeholder="YYYY-MM-DD"
               placeholderTextColor={Colors.textMuted}
               style={styles.textInput}
+              accessibilityLabel="Due date, optional"
             />
           </View>
 
@@ -189,6 +196,7 @@ export default function AddTaskScreen() {
                   keyboardType="number-pad"
                   style={styles.durationInput}
                   maxLength={2}
+                  accessibilityLabel="Estimated hours"
                 />
                 <Text style={styles.durationLabel}>HRS</Text>
               </View>
@@ -206,6 +214,7 @@ export default function AddTaskScreen() {
                   keyboardType="number-pad"
                   style={styles.durationInput}
                   maxLength={2}
+                  accessibilityLabel="Estimated minutes"
                 />
                 <Text style={styles.durationLabel}>MINS</Text>
               </View>
@@ -223,6 +232,7 @@ export default function AddTaskScreen() {
                   keyboardType="number-pad"
                   style={styles.durationInput}
                   maxLength={2}
+                  accessibilityLabel="Estimated seconds"
                 />
                 <Text style={styles.durationLabel}>SECS</Text>
               </View>
@@ -254,7 +264,12 @@ export default function AddTaskScreen() {
                 style={[
                   styles.submitButton,
                   (isSubmitting || isDurationInvalid) && styles.submitButtonDisabled,
-                ]}>
+                ]}
+                accessibilityRole="button"
+                accessibilityLabel={isSubmitting ? 'Creating task…' : 'Initialize Task'}
+                accessibilityState={{
+                  disabled: isSubmitting || isDurationInvalid,
+                }}>
                 <Ionicons name="checkmark-circle" size={24} color={Colors.white} />
                 <Text style={styles.submitButtonText}>
                   {isSubmitting ? 'Creating…' : 'Initialize Task'}

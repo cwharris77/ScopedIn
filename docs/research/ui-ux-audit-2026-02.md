@@ -16,6 +16,15 @@
 | focus-visible | Inputs with outline-none | Add focus-visible:ring-2 ✓ |
 | aria-label on icon buttons | TasksPageContent, AddTaskModal | Add aria-label ✓ |
 
+### Mobile — Implemented ✓
+
+| Issue | Location | Fix |
+|-------|----------|-----|
+| accessibilityLabel on TextInputs | Auth (index, sign-up, password), add-task, edit-task, settings | Add accessibilityLabel ✓ |
+| autoComplete | Auth email, password, new-password | Add autoComplete ✓ |
+| accessibilityRole + accessibilityState | Buttons, links, pickers, settings | accessibilityRole="button"/"link", accessibilityState ✓ |
+| Picker components | PriorityPicker, ProjectPicker, TagChipPicker | accessibilityLabel, accessibilityState on all options ✓ |
+
 ### Medium Priority (Deferred)
 
 | Issue | Location |

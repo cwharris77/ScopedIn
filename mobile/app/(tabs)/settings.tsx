@@ -98,7 +98,10 @@ export default function SettingsTab() {
               <View style={styles.goalsRow}>
                 <Pressable
                   style={[styles.goalTypeBtn, newGoalType === 'accuracy' && styles.goalTypeActive]}
-                  onPress={() => setNewGoalType('accuracy')}>
+                  onPress={() => setNewGoalType('accuracy')}
+                  accessibilityRole="button"
+                  accessibilityLabel="Goal type: Accuracy percentage"
+                  accessibilityState={{ selected: newGoalType === 'accuracy' }}>
                   <Text
                     style={
                       newGoalType === 'accuracy' ? styles.goalTypeTextActive : styles.goalTypeText
@@ -108,7 +111,10 @@ export default function SettingsTab() {
                 </Pressable>
                 <Pressable
                   style={[styles.goalTypeBtn, newGoalType === 'cadence' && styles.goalTypeActive]}
-                  onPress={() => setNewGoalType('cadence')}>
+                  onPress={() => setNewGoalType('cadence')}
+                  accessibilityRole="button"
+                  accessibilityLabel="Goal type: Tasks per week"
+                  accessibilityState={{ selected: newGoalType === 'cadence' }}>
                   <Text
                     style={
                       newGoalType === 'cadence' ? styles.goalTypeTextActive : styles.goalTypeText
@@ -125,6 +131,11 @@ export default function SettingsTab() {
                   placeholder={newGoalType === 'accuracy' ? '85' : '5'}
                   placeholderTextColor={Colors.textMuted}
                   style={styles.goalInput}
+                  accessibilityLabel={
+                    newGoalType === 'accuracy'
+                      ? 'Goal value, accuracy percentage'
+                      : 'Goal value, tasks per week'
+                  }
                 />
                 <Pressable
                   style={[styles.addGoalBtn, addingGoal && styles.addGoalBtnDisabled]}
@@ -139,7 +150,10 @@ export default function SettingsTab() {
                     });
                     setAddingGoal(false);
                   }}
-                  disabled={addingGoal}>
+                  disabled={addingGoal}
+                  accessibilityRole="button"
+                  accessibilityLabel={addingGoal ? 'Adding goal…' : 'Add goal'}
+                  accessibilityState={{ disabled: addingGoal }}>
                   <Text style={styles.addGoalText}>{addingGoal ? 'Adding…' : 'Add goal'}</Text>
                 </Pressable>
               </View>
@@ -150,7 +164,11 @@ export default function SettingsTab() {
                       ? `${g.target_value}% accuracy`
                       : `${g.target_value} tasks/week`}
                   </Text>
-                  <Pressable onPress={() => deactivateGoal(g.id)} hitSlop={12}>
+                  <Pressable
+                    onPress={() => deactivateGoal(g.id)}
+                    hitSlop={12}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Remove goal: ${g.type === 'accuracy' ? `${g.target_value}% accuracy` : `${g.target_value} tasks per week`}`}>
                     <Text style={styles.removeGoalText}>Remove</Text>
                   </Pressable>
                 </View>
@@ -174,7 +192,9 @@ export default function SettingsTab() {
           <View style={styles.card}>
             <Pressable
               style={styles.row}
-              onPress={() => Linking.openURL('https://scopedin.app/privacy')}>
+              onPress={() => Linking.openURL('https://scopedin.app/privacy')}
+              accessibilityRole="link"
+              accessibilityLabel="Privacy Policy">
               <Ionicons name="shield-outline" size={20} color={Colors.textSecondary} />
               <Text style={styles.rowText}>Privacy Policy</Text>
               <Ionicons name="open-outline" size={16} color={Colors.textMuted} />
@@ -182,7 +202,9 @@ export default function SettingsTab() {
             <View style={styles.divider} />
             <Pressable
               style={styles.row}
-              onPress={() => Linking.openURL('https://scopedin.app/terms')}>
+              onPress={() => Linking.openURL('https://scopedin.app/terms')}
+              accessibilityRole="link"
+              accessibilityLabel="Terms of Service">
               <Ionicons name="document-text-outline" size={20} color={Colors.textSecondary} />
               <Text style={styles.rowText}>Terms of Service</Text>
               <Ionicons name="open-outline" size={16} color={Colors.textMuted} />
@@ -193,7 +215,11 @@ export default function SettingsTab() {
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Actions</Text>
           <View style={styles.card}>
-            <Pressable style={styles.row} onPress={handleSignOut}>
+            <Pressable
+              style={styles.row}
+              onPress={handleSignOut}
+              accessibilityRole="button"
+              accessibilityLabel="Log out">
               <Ionicons name="log-out-outline" size={20} color={Colors.textSecondary} />
               <Text style={styles.rowText}>Log Out</Text>
             </Pressable>
@@ -203,7 +229,13 @@ export default function SettingsTab() {
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Danger Zone</Text>
           <View style={styles.card}>
-            <Pressable style={styles.row} onPress={handleDeleteAccount} disabled={deleting}>
+            <Pressable
+              style={styles.row}
+              onPress={handleDeleteAccount}
+              disabled={deleting}
+              accessibilityRole="button"
+              accessibilityLabel={deleting ? 'Deleting account…' : 'Delete account'}
+              accessibilityState={{ disabled: deleting }}>
               <Ionicons name="trash-outline" size={20} color={Colors.danger} />
               {deleting ? (
                 <ActivityIndicator size="small" color={Colors.danger} style={{ marginLeft: 12 }} />

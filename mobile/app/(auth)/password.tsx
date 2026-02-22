@@ -58,16 +58,24 @@ export default function AuthPassword() {
           value={password}
           onChangeText={setPassword}
           secureTextEntry
+          autoComplete="password"
+          accessibilityLabel="Password"
         />
 
         <TouchableOpacity
           style={[styles.button, loading && styles.buttonDisabled]}
           onPress={handleSignIn}
-          disabled={loading}>
+          disabled={loading}
+          accessibilityRole="button"
+          accessibilityLabel={loading ? 'Signing in…' : 'Sign In'}
+          accessibilityState={{ disabled: loading }}>
           <Text style={styles.buttonText}>{loading ? 'Signing In…' : 'Sign In'}</Text>
         </TouchableOpacity>
 
-        <TouchableOpacity onPress={handleSignInWithLink}>
+        <TouchableOpacity
+          onPress={handleSignInWithLink}
+          accessibilityRole="button"
+          accessibilityLabel={hasSentLink ? 'Resend sign-in link' : 'Sign in with link'}>
           <Text style={styles.linkText}>{hasSentLink ? 'Resend link' : 'Sign in with link'}</Text>
         </TouchableOpacity>
       </View>

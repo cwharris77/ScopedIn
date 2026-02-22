@@ -68,7 +68,13 @@ export function PriorityPicker({ value, onChange }: PriorityPickerProps) {
       {PRIORITIES.map((p) => {
         const isActive = p.value === value;
         return (
-          <Pressable key={p.value} style={styles.segment} onPress={() => onChange(p.value)}>
+          <Pressable
+            key={p.value}
+            style={styles.segment}
+            onPress={() => onChange(p.value)}
+            accessibilityRole="button"
+            accessibilityLabel={`Priority: ${p.label}`}
+            accessibilityState={{ selected: isActive }}>
             {/* <Ionicons name={p.icon} size={16} color={isActive ? Colors.white : Colors.textMuted} /> */}
             <Text style={[styles.segmentText, isActive && styles.segmentTextActive]}>
               {p.label}

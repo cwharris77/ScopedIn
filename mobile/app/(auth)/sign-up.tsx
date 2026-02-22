@@ -49,6 +49,8 @@ export default function SignUp() {
           onChangeText={setEmail}
           autoCapitalize="none"
           keyboardType="email-address"
+          autoComplete="email"
+          accessibilityLabel="Email"
         />
         <TextInput
           style={styles.input}
@@ -57,18 +59,26 @@ export default function SignUp() {
           value={password}
           onChangeText={setPassword}
           secureTextEntry
+          autoComplete="new-password"
+          accessibilityLabel="Password"
         />
 
         <TouchableOpacity
           style={[styles.button, loading && styles.buttonDisabled]}
           onPress={handleSignUp}
-          disabled={loading}>
+          disabled={loading}
+          accessibilityRole="button"
+          accessibilityLabel={loading ? 'Creating account…' : 'Sign Up'}
+          accessibilityState={{ disabled: loading }}>
           <Text style={styles.buttonText}>{loading ? 'Creating Account…' : 'Sign Up'}</Text>
         </TouchableOpacity>
       </View>
 
       <Link href="/(auth)" asChild>
-        <TouchableOpacity style={styles.linkButton}>
+        <TouchableOpacity
+          style={styles.linkButton}
+          accessibilityRole="link"
+          accessibilityLabel="Already have an account? Sign In">
           <Text style={styles.linkText}>Already have an account? Sign In</Text>
         </TouchableOpacity>
       </Link>
