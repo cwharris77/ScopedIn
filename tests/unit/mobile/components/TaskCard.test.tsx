@@ -18,6 +18,7 @@ describe("TaskCard", () => {
     onStart: jest.fn(),
     onPause: jest.fn(),
     onComplete: jest.fn(),
+    onReopen: jest.fn(),
     onDelete: jest.fn(),
   };
 
@@ -78,7 +79,7 @@ describe("TaskCard", () => {
   });
 
   describe("completed status", () => {
-    it("shows line-through style and variance text, no action buttons", () => {
+    it("shows Reopen button and variance text", () => {
       const task = mockTask({
         status: "completed",
         estimated_minutes: 30,
@@ -86,7 +87,7 @@ describe("TaskCard", () => {
       });
       render(<TaskCard task={task} {...defaultHandlers} />);
 
-      // No action buttons
+      expect(screen.getByText("Reopen")).toBeOnTheScreen();
       expect(screen.queryByText("Start")).toBeNull();
       expect(screen.queryByText("Pause")).toBeNull();
       expect(screen.queryByText("Finish")).toBeNull();
@@ -179,6 +180,14 @@ describe("TaskCard", () => {
 
       fireEvent.press(screen.getByText("Finish"));
       expect(defaultHandlers.onComplete).toHaveBeenCalledWith(task.id);
+    });
+
+    it("Reopen button calls onReopen with task.id", () => {
+      const task = mockTask({ id: "task-reopen", status: "completed" });
+      render(<TaskCard task={task} {...defaultHandlers} />);
+
+      fireEvent.press(screen.getByText("Reopen"));
+      expect(defaultHandlers.onReopen).toHaveBeenCalledWith("task-reopen");
     });
   });
 

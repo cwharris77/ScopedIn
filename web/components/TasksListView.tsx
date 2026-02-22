@@ -26,6 +26,7 @@ interface TasksListViewProps {
   onStart: (id: string) => void;
   onPause: (id: string) => void;
   onComplete: (id: string) => void;
+  onReopen: (id: string) => void;
   onDelete: (id: string) => void;
   fromView: 'calendar' | 'list';
 }
@@ -54,6 +55,7 @@ export function TasksListView({
   onStart,
   onPause,
   onComplete,
+  onReopen,
   onDelete,
   fromView,
 }: TasksListViewProps) {
@@ -95,6 +97,7 @@ export function TasksListView({
                 onStart={onStart}
                 onPause={onPause}
                 onComplete={onComplete}
+                onReopen={onReopen}
                 onDelete={onDelete}
                 fromView={fromView}
               />
@@ -119,6 +122,7 @@ export function TasksListView({
                 onStart={onStart}
                 onPause={onPause}
                 onComplete={onComplete}
+                onReopen={onReopen}
                 onDelete={onDelete}
                 fromView={fromView}
               />

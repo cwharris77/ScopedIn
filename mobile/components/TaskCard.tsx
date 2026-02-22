@@ -24,6 +24,7 @@ interface TaskCardProps {
   onStart: (id: string) => void;
   onPause: (id: string) => void;
   onComplete: (id: string) => void;
+  onReopen: (id: string) => void;
   onDelete: (id: string) => void;
 }
 
@@ -34,6 +35,7 @@ export function TaskCard({
   onStart,
   onPause,
   onComplete,
+  onReopen,
   onDelete,
 }: TaskCardProps) {
   const router = useRouter();
@@ -252,15 +254,24 @@ export function TaskCard({
         </View>
       )}
 
-      {/* Completed variance */}
+      {/* Completed variance and Reopen */}
       {isCompleted && (
-        <View style={styles.varianceRow}>
-          <View style={[styles.varianceDot, { backgroundColor: getVarianceColor() }]} />
-          <Text style={[styles.varianceText, { color: getVarianceColor() }]}>
-            {isOver
-              ? `Over by ${formatTime(variance * 1000)}`
-              : `Efficient: Ahead by ${formatTime(Math.abs(variance) * 1000)}`}
-          </Text>
+        <View style={styles.completedFooter}>
+          <View style={styles.varianceRow}>
+            <View style={[styles.varianceDot, { backgroundColor: getVarianceColor() }]} />
+            <Text style={[styles.varianceText, { color: getVarianceColor() }]}>
+              {isOver
+                ? `Over by ${formatTime(variance * 1000)}`
+                : `Efficient: Ahead by ${formatTime(Math.abs(variance) * 1000)}`}
+            </Text>
+          </View>
+          <Pressable
+            onPress={() => onReopen(task.id)}
+            style={styles.reopenButton}
+            accessibilityLabel="Reopen task">
+            <Ionicons name="refresh-outline" size={18} color={Colors.primary} />
+            <Text style={styles.reopenText}>Reopen</Text>
+          </Pressable>
         </View>
       )}
     </View>
@@ -449,11 +460,29 @@ const styles = StyleSheet.create({
   completeButtonTextPressed: {
     color: Colors.success,
   },
+  completedFooter: {
+    marginTop: 8,
+    gap: 12,
+  },
   varianceRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingTop: 8,
     gap: 8,
+  },
+  reopenButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    alignSelf: 'flex-start',
+    borderRadius: 12,
+    backgroundColor: `${Colors.primary}20`,
+  },
+  reopenText: {
+    fontSize: 14,
+    fontWeight: '800',
+    color: Colors.primary,
   },
   varianceDot: {
     width: 8,
