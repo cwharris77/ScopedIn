@@ -1,11 +1,17 @@
 'use client';
 
 import {
+  DAY_NAMES_FULL,
+  DAY_NAMES_SHORT,
+  DOW_LABELS,
   getEventsForRange,
+  getMonthGridRange,
+  getPriorityColor,
   getPriorityName,
   getSourceLabel,
   getTasksForDate,
   groupEventsByDate,
+  MONTH_NAMES,
   toDateKey,
 } from '@shared/services/calendar/service';
 import type { Task } from '@shared/types';
@@ -15,36 +21,15 @@ import {
   addDays,
   addMonths,
   eachDayOfInterval,
-  endOfMonth,
-  endOfWeek,
   format,
   isSameDay,
   isSameMonth,
   isToday,
-  startOfMonth,
-  startOfWeek,
   subDays,
   subMonths,
 } from 'date-fns';
 import { ChevronLeft, ChevronRight, PanelLeft, PanelLeftClose } from 'lucide-react';
 import { useCallback, useMemo, useState } from 'react';
-
-const MONTHS = [
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December',
-];
-const DAYS_FULL = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 type CalendarViewProps = {
   tasks: Task[];
@@ -132,24 +117,20 @@ export function CalendarView({ tasks, onEventClick }: CalendarViewProps) {
     }
   }, [modalTask, onEventClick]);
 
-  // Month grid: 5 weeks only (35 days) for compact view
   const monthDays = useMemo(() => {
-    const start = startOfWeek(startOfMonth(new Date(viewYear, viewMonth, 1)));
-    const end = endOfWeek(endOfMonth(new Date(viewYear, viewMonth, 31)));
+    const { start, end } = getMonthGridRange(viewYear, viewMonth);
     return eachDayOfInterval({ start, end }).slice(0, 35);
   }, [viewYear, viewMonth]);
 
-  // Mini month: same logic for sidebar
   const miniDays = useMemo(() => {
-    const start = startOfWeek(startOfMonth(new Date(viewYear, viewMonth, 1)));
-    const end = endOfWeek(endOfMonth(new Date(viewYear, viewMonth, 31)));
+    const { start, end } = getMonthGridRange(viewYear, viewMonth);
     return eachDayOfInterval({ start, end });
   }, [viewYear, viewMonth]);
 
   const toolbarLabel =
     currentView === 'month'
-      ? `${MONTHS[viewMonth]} ${viewYear}`
-      : `${DAYS_FULL[selectedDate.getDay()]}, ${MONTHS[selectedDate.getMonth()]} ${selectedDate.getDate()}`;
+      ? `${MONTH_NAMES[viewMonth]} ${viewYear}`
+      : `${DAY_NAMES_FULL[selectedDate.getDay()]}, ${MONTH_NAMES[selectedDate.getMonth()]} ${selectedDate.getDate()}`;
 
   return (
     <div className="calendar-mockup flex min-h-[calc(100vh-14rem)] flex-1 flex-col overflow-hidden rounded-xl border border-border bg-background">
@@ -219,7 +200,7 @@ export function CalendarView({ tasks, onEventClick }: CalendarViewProps) {
               <div className="border-b border-border px-3 pb-2 pt-3">
                 <div className="mb-2 flex items-center justify-between">
                   <span className="text-[11px] font-semibold uppercase tracking-wider text-text-secondary">
-                    {MONTHS[viewMonth].slice(0, 3)} {viewYear}
+                    {MONTH_NAMES[viewMonth].slice(0, 3)} {viewYear}
                   </span>
                   <div className="flex gap-0.5">
                     <button
@@ -249,7 +230,7 @@ export function CalendarView({ tasks, onEventClick }: CalendarViewProps) {
                   </div>
                 </div>
                 <div className="grid grid-cols-7 gap-px">
-                  {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((d, i) => (
+                  {DOW_LABELS.map((d, i) => (
                     <div
                       key={i}
                       className="pb-0.5 text-center text-[9px] font-semibold uppercase text-text-muted">
@@ -296,10 +277,10 @@ export function CalendarView({ tasks, onEventClick }: CalendarViewProps) {
                   </span>
                   <div className="flex flex-col">
                     <span className="text-[11px] font-semibold uppercase tracking-wider text-text-secondary">
-                      {DAYS_FULL[selectedDate.getDay()]}
+                      {DAY_NAMES_FULL[selectedDate.getDay()]}
                     </span>
                     <span className="text-[10px] text-text-muted">
-                      {MONTHS[selectedDate.getMonth()]} {selectedDate.getFullYear()}
+                      {MONTH_NAMES[selectedDate.getMonth()]} {selectedDate.getFullYear()}
                     </span>
                   </div>
                 </div>
@@ -321,14 +302,7 @@ export function CalendarView({ tasks, onEventClick }: CalendarViewProps) {
                           className="flex w-full items-start gap-1.5 rounded-lg border border-border bg-background-tertiary p-2 text-left transition hover:border-primary hover:bg-primary/10">
                           <span
                             className="mt-0.5 h-1.5 w-1.5 shrink-0 rounded-full"
-                            style={{
-                              backgroundColor:
-                                prio === 'high'
-                                  ? 'var(--color-danger)'
-                                  : prio === 'medium'
-                                    ? 'var(--color-warning)'
-                                    : 'var(--color-success)',
-                            }}
+                            style={{ backgroundColor: getPriorityColor(task.priority) }}
                           />
                           <div className="min-w-0 flex-1">
                             <div className="truncate text-[11px] font-medium text-text">
@@ -358,7 +332,7 @@ export function CalendarView({ tasks, onEventClick }: CalendarViewProps) {
           {currentView === 'month' ? (
             <>
               <div className="grid grid-cols-7 border-b border-border bg-background-secondary">
-                {DOW.map((d) => (
+                {DAY_NAMES_SHORT.map((d) => (
                   <div
                     key={d}
                     className="py-1.5 text-center text-[11px] font-semibold uppercase tracking-wider text-text-muted">
@@ -462,16 +436,16 @@ export function CalendarView({ tasks, onEventClick }: CalendarViewProps) {
                   {isToday(selectedDate) ? (
                     <>
                       <span className="text-primary-light">
-                        {MONTHS[selectedDate.getMonth()]} {selectedDate.getDate()}
+                        {MONTH_NAMES[selectedDate.getMonth()]} {selectedDate.getDate()}
                       </span>
                       , {selectedDate.getFullYear()}
                     </>
                   ) : (
-                    `${MONTHS[selectedDate.getMonth()]} ${selectedDate.getDate()}, ${selectedDate.getFullYear()}`
+                    `${MONTH_NAMES[selectedDate.getMonth()]} ${selectedDate.getDate()}, ${selectedDate.getFullYear()}`
                   )}
                 </div>
                 <div className="mt-1 text-xs text-text-muted">
-                  {DAYS_FULL[selectedDate.getDay()]}
+                  {DAY_NAMES_FULL[selectedDate.getDay()]}
                   {isToday(selectedDate) ? ' — Today' : ''}
                 </div>
               </div>
@@ -563,14 +537,7 @@ export function CalendarView({ tasks, onEventClick }: CalendarViewProps) {
             </div>
             <div
               className="mb-4 h-[3px] rounded-sm"
-              style={{
-                backgroundColor:
-                  getPriorityName(modalTask.task.priority) === 'high'
-                    ? 'var(--color-danger)'
-                    : getPriorityName(modalTask.task.priority) === 'medium'
-                      ? 'var(--color-warning)'
-                      : 'var(--color-success)',
-              }}
+              style={{ backgroundColor: getPriorityColor(modalTask.task.priority) }}
             />
             <div className="space-y-3">
               <div className="flex gap-2">
@@ -580,9 +547,9 @@ export function CalendarView({ tasks, onEventClick }: CalendarViewProps) {
                     Date
                   </div>
                   <div className="text-[13px] text-text-secondary">
-                    {DAYS_FULL[modalTask.event.start.getDay()]},{' '}
-                    {MONTHS[modalTask.event.start.getMonth()]} {modalTask.event.start.getDate()},{' '}
-                    {modalTask.event.start.getFullYear()}
+                    {DAY_NAMES_FULL[modalTask.event.start.getDay()]},{' '}
+                    {MONTH_NAMES[modalTask.event.start.getMonth()]} {modalTask.event.start.getDate()}
+                    , {modalTask.event.start.getFullYear()}
                   </div>
                 </div>
               </div>

@@ -94,6 +94,33 @@ export function getMonthRange(date: Date): { start: Date; end: Date } {
   };
 }
 
+/**
+ * Get date range for a month calendar grid (includes surrounding week padding).
+ * Used by web and mobile for rendering the month view.
+ */
+export function getMonthGridRange(year: number, month: number): { start: Date; end: Date } {
+  const monthStart = startOfMonth(new Date(year, month, 1));
+  const monthEnd = endOfMonth(new Date(year, month, 1));
+  return {
+    start: startOfWeek(monthStart),
+    end: endOfWeek(monthEnd),
+  };
+}
+
+/** Month names for display (January, February, ...). */
+export const MONTH_NAMES = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
+] as const;
+
+/** Full day names for display (Sunday, Monday, ...). */
+export const DAY_NAMES_FULL = [
+  'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday',
+] as const;
+
+/** Short day names for grid headers (Sun, Mon, ...). */
+export const DAY_NAMES_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const;
+
 /** Re-export for convenience */
 export { isSameDay, startOfDay };
 
