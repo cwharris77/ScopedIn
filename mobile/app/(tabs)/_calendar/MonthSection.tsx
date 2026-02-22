@@ -8,13 +8,19 @@ import React, { memo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { Task } from '@shared/types';
 import type { CalendarEvent } from '@shared/types/calendar';
-import { getPriorityColor, monthIndexToDate, toDateKey } from '@shared/services/calendar/service';
+import {
+  getEventColor,
+  monthIndexToDate,
+  toDateKey,
+  type GetEventColorOptions,
+} from '@shared/services/calendar/service';
 
 export type MonthSectionProps = {
   monthIndex: number;
   todayKey: string;
   selectedDateKey: string;
   tasksForDate: (d: Date) => { task: Task; event: CalendarEvent }[];
+  colorOptions: GetEventColorOptions;
   onDaySelect: (d: Date) => void;
   onTaskPress: (task: Task, event: CalendarEvent) => void;
 };
@@ -24,6 +30,7 @@ export const MonthSection = memo(function MonthSection({
   todayKey,
   selectedDateKey,
   tasksForDate,
+  colorOptions,
   onDaySelect,
   onTaskPress,
 }: MonthSectionProps) {
@@ -86,29 +93,20 @@ export const MonthSection = memo(function MonthSection({
                         <Text style={styles.eventPillCountText}>{dayTasks.length} Tasks</Text>
                       </View>
                     ) : (
-                      dayTasks.map(({ task, event }) => (
-                        <Pressable
-                          key={task.id}
-                          onPress={() => onTaskPress(task, event)}
-                          style={[
-                            styles.eventPill,
-                            {
-                              backgroundColor: `${getPriorityColor(task.priority)}30`,
-                            },
-                          ]}>
-                          <Text
-                            style={[
-                              styles.eventPillText,
-                              {
-                                color: getPriorityColor(task.priority),
-                              },
-                            ]}
-                            numberOfLines={1}>
-                            {task.name.slice(0, 8)}
-                            {task.name.length > 8 ? '…' : ''}
-                          </Text>
-                        </Pressable>
-                      ))
+                      dayTasks.map(({ task, event }) => {
+                        const color = getEventColor(event, task, colorOptions);
+                        return (
+                          <Pressable
+                            key={task.id}
+                            onPress={() => onTaskPress(task, event)}
+                            style={[styles.eventPill, { backgroundColor: `${color}30` }]}>
+                            <Text style={[styles.eventPillText, { color }]} numberOfLines={1}>
+                              {task.name.slice(0, 8)}
+                              {task.name.length > 8 ? '…' : ''}
+                            </Text>
+                          </Pressable>
+                        );
+                      })
                     )}
                   </View>
                 )}

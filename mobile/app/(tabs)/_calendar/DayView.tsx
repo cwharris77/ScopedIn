@@ -11,16 +11,30 @@ import React from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { Task } from '@shared/types';
 import type { CalendarEvent } from '@shared/types/calendar';
-import { getPriorityColor, getPriorityName } from '@shared/services/calendar/service';
+import {
+  getEventColor,
+  getPriorityName,
+  type GetEventColorOptions,
+} from '@shared/services/calendar/service';
+import type { CalendarEventColorMode } from '@shared/hooks/useCalendarColorMode';
 
 export type DayViewProps = {
   selectedDate: Date;
   tasks: { task: Task; event: CalendarEvent }[];
+  colorOptions: GetEventColorOptions;
+  colorMode: CalendarEventColorMode;
   onBack: () => void;
   onTaskPress: (task: Task, event: CalendarEvent) => void;
 };
 
-export function DayView({ selectedDate, tasks, onBack, onTaskPress }: DayViewProps) {
+export function DayView({
+  selectedDate,
+  tasks,
+  colorOptions,
+  colorMode,
+  onBack,
+  onTaskPress,
+}: DayViewProps) {
   return (
     <>
       <View style={styles.header}>
@@ -41,48 +55,39 @@ export function DayView({ selectedDate, tasks, onBack, onTaskPress }: DayViewPro
             <Text style={styles.emptyText}>No tasks for this day</Text>
           </View>
         ) : (
-          tasks.map(({ task, event }) => (
-            <Pressable
-              key={task.id}
-              onPress={() => onTaskPress(task, event)}
-              style={({ pressed }) => [styles.taskCard, pressed && styles.taskCardPressed]}>
-              <View
-                style={[
-                  styles.taskPbar,
-                  {
-                    backgroundColor: getPriorityColor(task.priority),
-                  },
-                ]}
-              />
-              <View style={styles.taskBody}>
-                <Text style={styles.taskName} numberOfLines={2}>
-                  {task.name}
-                </Text>
-                <View style={styles.taskMeta}>
-                  <View
-                    style={[
-                      styles.taskBadge,
-                      getPriorityName(task.priority) === 'high' && styles.taskBadgeHigh,
-                      getPriorityName(task.priority) === 'medium' && styles.taskBadgeMed,
-                      getPriorityName(task.priority) === 'low' && styles.taskBadgeLow,
-                    ]}>
-                    <Text
-                      style={[
-                        styles.taskBadgeText,
-                        getPriorityName(task.priority) === 'high' && styles.taskBadgeTextHigh,
-                        getPriorityName(task.priority) === 'medium' && styles.taskBadgeTextMed,
-                        getPriorityName(task.priority) === 'low' && styles.taskBadgeTextLow,
-                      ]}>
-                      {getPriorityName(task.priority)}
-                    </Text>
+          tasks.map(({ task, event }) => {
+            const color = getEventColor(event, task, colorOptions);
+            const prioName = getPriorityName(task.priority);
+            return (
+              <Pressable
+                key={task.id}
+                onPress={() => onTaskPress(task, event)}
+                style={({ pressed }) => [styles.taskCard, pressed && styles.taskCardPressed]}>
+                <View style={[styles.taskPbar, { backgroundColor: color }]} />
+                <View style={styles.taskBody}>
+                  <Text style={styles.taskName} numberOfLines={2}>
+                    {task.name}
+                  </Text>
+                  <View style={styles.taskMeta}>
+                    <View style={[styles.taskBadge, { backgroundColor: `${color}26` }]}>
+                      <Text style={[styles.taskBadgeText, { color }]}>
+                        {colorMode === 'priority'
+                          ? prioName
+                          : colorMode === 'project' && task.project_id
+                            ? 'Project'
+                            : 'Task'}
+                      </Text>
+                    </View>
+                    {task.estimated_minutes != null && (
+                      <Text style={styles.taskTime}>
+                        {minutesToDisplay(task.estimated_minutes)}
+                      </Text>
+                    )}
                   </View>
-                  {task.estimated_minutes != null && (
-                    <Text style={styles.taskTime}>{minutesToDisplay(task.estimated_minutes)}</Text>
-                  )}
                 </View>
-              </View>
-            </Pressable>
-          ))
+              </Pressable>
+            );
+          })
         )}
       </ScrollView>
     </>
@@ -156,27 +161,9 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     borderRadius: 6,
   },
-  taskBadgeHigh: {
-    backgroundColor: 'rgba(239,68,68,0.2)',
-  },
-  taskBadgeMed: {
-    backgroundColor: 'rgba(245,158,11,0.2)',
-  },
-  taskBadgeLow: {
-    backgroundColor: 'rgba(16,185,129,0.2)',
-  },
   taskBadgeText: {
     fontSize: 12,
     fontWeight: '600',
-  },
-  taskBadgeTextHigh: {
-    color: Colors.danger,
-  },
-  taskBadgeTextMed: {
-    color: Colors.warning,
-  },
-  taskBadgeTextLow: {
-    color: Colors.success,
   },
   taskTime: {
     fontSize: 13,

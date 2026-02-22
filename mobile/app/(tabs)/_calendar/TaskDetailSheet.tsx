@@ -10,14 +10,18 @@ import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-nati
 import type { Task } from '@shared/types';
 import type { CalendarEvent } from '@shared/types/calendar';
 import {
-  getPriorityColor,
+  getEventColor,
   getPriorityName,
   getSourceLabel,
+  type GetEventColorOptions,
 } from '@shared/services/calendar/service';
+import type { CalendarEventColorMode } from '@shared/hooks/useCalendarColorMode';
 
 export type TaskDetailSheetProps = {
   task: Task;
   event: CalendarEvent;
+  colorOptions: GetEventColorOptions;
+  colorMode: CalendarEventColorMode;
   visible: boolean;
   onClose: () => void;
   onOpenTask: () => void;
@@ -27,6 +31,8 @@ export type TaskDetailSheetProps = {
 export function TaskDetailSheet({
   task,
   event,
+  colorOptions,
+  colorMode,
   visible,
   onClose,
   onOpenTask,
@@ -45,7 +51,9 @@ export function TaskDetailSheet({
             style={styles.scroll}
             contentContainerStyle={styles.scrollContent}
             showsVerticalScrollIndicator={false}>
-            <View style={[styles.pbar, { backgroundColor: getPriorityColor(task.priority) }]} />
+            <View
+              style={[styles.pbar, { backgroundColor: getEventColor(event, task, colorOptions) }]}
+            />
             <Text style={styles.title} numberOfLines={2}>
               {task.name}
             </Text>
@@ -53,19 +61,19 @@ export function TaskDetailSheet({
               <View
                 style={[
                   styles.badge,
-                  getPriorityName(task.priority) === 'high' && styles.badgeHigh,
-                  getPriorityName(task.priority) === 'medium' && styles.badgeMedium,
-                  getPriorityName(task.priority) === 'low' && styles.badgeLow,
+                  {
+                    backgroundColor: `${getEventColor(event, task, colorOptions)}26`,
+                  },
                 ]}>
                 <Text
-                  style={[
-                    styles.badgeText,
-                    getPriorityName(task.priority) === 'high' && styles.badgeTextHigh,
-                    getPriorityName(task.priority) === 'medium' && styles.badgeTextMedium,
-                    getPriorityName(task.priority) === 'low' && styles.badgeTextLow,
-                  ]}>
-                  {getPriorityName(task.priority).charAt(0).toUpperCase()}
-                  {getPriorityName(task.priority).slice(1)} priority
+                  style={[styles.badgeText, { color: getEventColor(event, task, colorOptions) }]}>
+                  {colorMode === 'priority'
+                    ? `${getPriorityName(task.priority).charAt(0).toUpperCase()}${getPriorityName(task.priority).slice(1)} priority`
+                    : colorMode === 'project' && task.project_id
+                      ? 'Project'
+                      : getSourceLabel(event.origin)
+                        ? `From ${getSourceLabel(event.origin)}`
+                        : 'ScopedIn'}
                 </Text>
               </View>
               <View style={[styles.badge, styles.badgeSource]}>
@@ -173,27 +181,9 @@ const styles = StyleSheet.create({
     paddingVertical: 3,
     borderRadius: 9999,
   },
-  badgeHigh: {
-    backgroundColor: 'rgba(239,68,68,0.15)',
-  },
-  badgeMedium: {
-    backgroundColor: 'rgba(245,158,11,0.15)',
-  },
-  badgeLow: {
-    backgroundColor: 'rgba(16,185,129,0.15)',
-  },
   badgeText: {
     fontSize: 11,
     fontWeight: '600',
-  },
-  badgeTextHigh: {
-    color: '#fca5a5',
-  },
-  badgeTextMedium: {
-    color: '#fcd34d',
-  },
-  badgeTextLow: {
-    color: '#6ee7b7',
   },
   badgeSource: {
     backgroundColor: 'rgba(10,157,174,0.15)',
