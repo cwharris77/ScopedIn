@@ -42,14 +42,14 @@ export function FilterBar({
   };
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-4">
+    <div className="flex flex-col gap-4">
       {/* Sort by */}
-      <div className="flex shrink-0 items-center gap-2">
-        <span className="text-text-muted text-sm">Sort by</span>
+      <div className="flex shrink-0 items-center gap-1.5">
+        <span className="text-text-muted shrink-0 text-sm">Sort by</span>
         <select
           value={sortOption}
           onChange={(e) => onSortChange(e.target.value as SortOption)}
-          className="border-border bg-background-secondary text-text-primary shrink-0 rounded-lg border px-3 py-1.5 text-sm outline-none focus:border-primary">
+          className="border-border bg-background-secondary text-text-primary w-auto min-w-0 shrink-0 rounded-lg border pl-2 pr-6 py-1.5 text-sm outline-none focus:border-primary">
           {SORT_OPTIONS.map((opt) => (
             <option key={opt.value} value={opt.value}>
               {opt.label}
@@ -58,56 +58,23 @@ export function FilterBar({
         </select>
       </div>
 
-      {/* Active filter chips */}
-      {hasActiveFilters && (
-        <div className="flex min-w-0 flex-1 flex-wrap items-center justify-center gap-2">
-          {activeProject && (
-            <button
-              type="button"
-              onClick={() => onProjectChange(null)}
-              className="flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition hover:opacity-80"
-              style={{
-                backgroundColor: `${activeProject.color || '#087f8c'}30`,
-                color: activeProject.color || '#087f8c',
-              }}>
-              {activeProject.name}
-              <X size={12} />
-            </button>
-          )}
-          {activeTags.map((tag) => {
-            const color = tag.color || '#087f8c';
-            return (
-              <button
-                key={tag.id}
-                type="button"
-                onClick={() => onTagToggle(tag.id)}
-                className="flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition hover:opacity-80"
-                style={{ backgroundColor: `${color}30`, color }}>
-                {tag.name}
-                <X size={12} />
-              </button>
-            );
-          })}
-        </div>
-      )}
-
       {/* Filter by project & tags */}
-      <div className="relative flex shrink-0 items-center gap-2" ref={panelRef}>
-        <span className="text-text-muted text-sm">Filter by project & tags</span>
+      <div className="relative flex shrink-0 items-center gap-1.5" ref={panelRef}>
+        <span className="text-text-muted shrink-0 text-sm">Filter by project & tags</span>
         <button
-          type="button"
-          onClick={() => setFilterOpen((o) => !o)}
-          aria-label="Open filters"
-          aria-expanded={filterOpen}
-          className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-background-secondary text-text-secondary transition hover:text-white">
-          <Filter size={16} />
-          {hasActiveFilters && (
-            <span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-primary" />
-          )}
-        </button>
+            type="button"
+            onClick={() => setFilterOpen((o) => !o)}
+            aria-label="Open filters"
+            aria-expanded={filterOpen}
+            className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-background-secondary text-text-secondary transition hover:text-white">
+            <Filter size={16} />
+            {hasActiveFilters && (
+              <span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-primary" />
+            )}
+          </button>
 
-        {/* Filter panel */}
-        {filterOpen && (
+          {/* Filter panel */}
+          {filterOpen && (
           <>
             <div className="fixed inset-0 z-40" aria-hidden onClick={() => setFilterOpen(false)} />
             <div className="border-border bg-background-secondary absolute right-0 top-full z-50 mt-1 w-72 rounded-xl border py-3 shadow-xl">
@@ -201,8 +168,41 @@ export function FilterBar({
               )}
             </div>
           </>
-        )}
+          )}
       </div>
+
+      {/* Active filter chips */}
+      {hasActiveFilters && (
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+          {activeProject && (
+            <button
+              type="button"
+              onClick={() => onProjectChange(null)}
+              className="flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition hover:opacity-80"
+              style={{
+                backgroundColor: `${activeProject.color || '#087f8c'}30`,
+                color: activeProject.color || '#087f8c',
+              }}>
+              {activeProject.name}
+              <X size={12} />
+            </button>
+          )}
+          {activeTags.map((tag) => {
+            const color = tag.color || '#087f8c';
+            return (
+              <button
+                key={tag.id}
+                type="button"
+                onClick={() => onTagToggle(tag.id)}
+                className="flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition hover:opacity-80"
+                style={{ backgroundColor: `${color}30`, color }}>
+                {tag.name}
+                <X size={12} />
+              </button>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }
