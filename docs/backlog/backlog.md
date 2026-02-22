@@ -13,3 +13,4 @@
 - [ ] Add notification / auto-pause when task is running for too long
 - [x] Update mobile tags to match rounded outline of web and also update them to go under the title like web mobile screen
 - [x] Align web and mobile edit task, web click task title, mobile click edit button
+- [ ] Add swipe gestures for edit or delete on mobile (research first)
