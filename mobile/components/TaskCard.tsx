@@ -16,6 +16,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import Popover, { PopoverPlacement } from 'react-native-popover-view';
 
 interface TaskCardProps {
   task: Task;
@@ -40,6 +41,7 @@ export function TaskCard({
 }: TaskCardProps) {
   const router = useRouter();
   const [, setTick] = useState(0);
+  const [overflowOpen, setOverflowOpen] = useState(false);
   const pulseAnim = useRef(new Animated.Value(1)).current;
 
   const status = (task.status as TaskStatus) || TASK_STATUS.PENDING;
@@ -109,62 +111,7 @@ export function TaskCard({
         />
       )}
 
-      {/* Header with status and actions */}
-      <View style={styles.header}>
-        <View style={styles.statusContainer}>
-          {isRunning ? (
-            <View style={styles.liveBadge}>
-              <View style={styles.liveDot} />
-              <Text style={styles.liveText}>LIVE</Text>
-            </View>
-          ) : tags && tags.length > 0 ? (
-            <View style={{ flexDirection: 'row', gap: 4, flexWrap: 'wrap' }}>
-              {tags.slice(0, 3).map((tag) => (
-                <View
-                  key={tag.id}
-                  style={[
-                    styles.tagBadge,
-                    {
-                      backgroundColor: `${tag.color || Colors.textMuted}20`,
-                      borderColor: tag.color || Colors.textMuted,
-                    },
-                  ]}>
-                  <Text style={[styles.tagText, { color: tag.color || Colors.textMuted }]}>
-                    {tag.name}
-                  </Text>
-                </View>
-              ))}
-              {tags.length > 3 && (
-                <View style={styles.tagOverflow}>
-                  <Text style={styles.tagOverflowText}>+{tags.length - 3}</Text>
-                </View>
-              )}
-            </View>
-          ) : null}
-          {isPaused && (
-            <View style={styles.pausedBadge}>
-              <Text style={styles.pausedText}>Paused</Text>
-            </View>
-          )}
-        </View>
-
-        <View style={styles.actions}>
-          <Pressable
-            onPress={handleEdit}
-            style={styles.actionButton}
-            accessibilityLabel="Edit task">
-            <Ionicons name="pencil" size={18} color={Colors.textMuted} />
-          </Pressable>
-          <Pressable
-            onPress={() => onDelete(task.id)}
-            style={styles.actionButton}
-            accessibilityLabel="Delete task">
-            <Ionicons name="trash-outline" size={20} color={Colors.textMuted} />
-          </Pressable>
-        </View>
-      </View>
-
-      {/* Title — tap to edit (aligned with web: click task title to edit) */}
+      {/* Title — first on card, tap to edit (aligned with web) */}
       <Pressable
         onPress={handleEdit}
         style={({ pressed }) => [pressed && styles.titlePressed]}
@@ -175,15 +122,103 @@ export function TaskCard({
         </Text>
       </Pressable>
 
-      {task.due_date && (
-        <Text style={styles.dueDate}>
-          Due{' '}
-          {new Date(task.due_date).toLocaleDateString('en-US', {
-            month: 'short',
-            day: 'numeric',
-          })}
-        </Text>
+      {/* Tags — below title, rounded pill (aligned with web) */}
+      {tags && tags.length > 0 && (
+        <View style={styles.tagRow}>
+          {tags.slice(0, 3).map((tag) => (
+            <View
+              key={tag.id}
+              style={[
+                styles.tagBadge,
+                { backgroundColor: `${tag.color || Colors.textMuted}20` },
+              ]}>
+              <Text style={[styles.tagText, { color: tag.color || Colors.textMuted }]}>
+                {tag.name}
+              </Text>
+            </View>
+          ))}
+          {tags.length > 3 && (
+            <View style={styles.tagOverflow}>
+              <Text style={styles.tagOverflowText}>+{tags.length - 3}</Text>
+            </View>
+          )}
+        </View>
       )}
+
+      {/* Meta row: due date, status badges, overflow menu (Edit/Delete/Reopen) */}
+      <View style={styles.metaRow}>
+        <View style={styles.metaLeft}>
+          {task.due_date && (
+            <Text style={styles.dueDate}>
+              Due{' '}
+              {new Date(task.due_date).toLocaleDateString('en-US', {
+                month: 'short',
+                day: 'numeric',
+              })}
+            </Text>
+          )}
+          {isRunning && (
+            <View style={styles.liveBadge}>
+              <View style={styles.liveDot} />
+              <Text style={styles.liveText}>LIVE</Text>
+            </View>
+          )}
+          {isPaused && (
+            <View style={styles.pausedBadge}>
+              <Text style={styles.pausedText}>Paused</Text>
+            </View>
+          )}
+        </View>
+        <Popover
+          isVisible={overflowOpen}
+          onRequestClose={() => setOverflowOpen(false)}
+          from={
+            <Pressable
+              onPress={() => setOverflowOpen(!overflowOpen)}
+              style={styles.overflowTrigger}
+              accessibilityLabel="Task options"
+              accessibilityRole="button"
+              accessibilityState={{ expanded: overflowOpen }}>
+              <Ionicons name="ellipsis-horizontal" size={20} color={Colors.textMuted} />
+            </Pressable>
+          }
+          placement={PopoverPlacement.BOTTOM}
+          popoverStyle={styles.overflowPopover}
+          backgroundStyle={styles.overflowBackdrop}>
+          <Pressable
+            onPress={() => {
+              setOverflowOpen(false);
+              handleEdit();
+            }}
+            style={styles.overflowItem}
+            accessibilityLabel="Edit task">
+            <Ionicons name="pencil-outline" size={18} color={Colors.text} />
+            <Text style={styles.overflowItemText}>Edit</Text>
+          </Pressable>
+          {isCompleted && (
+            <Pressable
+              onPress={() => {
+                setOverflowOpen(false);
+                onReopen(task.id);
+              }}
+              style={styles.overflowItem}
+              accessibilityLabel="Reopen task">
+              <Ionicons name="refresh-outline" size={18} color={Colors.primary} />
+              <Text style={[styles.overflowItemText, { color: Colors.primary }]}>Reopen</Text>
+            </Pressable>
+          )}
+          <Pressable
+            onPress={() => {
+              setOverflowOpen(false);
+              onDelete(task.id);
+            }}
+            style={[styles.overflowItem, styles.overflowItemDanger]}
+            accessibilityLabel="Delete task">
+            <Ionicons name="trash-outline" size={18} color={Colors.danger} />
+            <Text style={[styles.overflowItemText, { color: Colors.danger }]}>Delete</Text>
+          </Pressable>
+        </Popover>
+      </View>
 
       {/* Time info grid */}
       <View style={[styles.timeGrid, isRunning && styles.timeGridRunning]}>
@@ -309,16 +344,18 @@ const styles = StyleSheet.create({
     opacity: 0.7,
     borderColor: Colors.border,
   },
-  header: {
+  metaRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'flex-start',
+    alignItems: 'center',
     marginBottom: 12,
+    minHeight: 24,
   },
-  statusContainer: {
+  metaLeft: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
+    flex: 1,
   },
   liveBadge: {
     flexDirection: 'row',
@@ -353,13 +390,36 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     textTransform: 'uppercase',
   },
-  actions: {
-    flexDirection: 'row',
-    gap: 4,
-  },
-  actionButton: {
+  overflowTrigger: {
     padding: 8,
     borderRadius: 12,
+  },
+  overflowPopover: {
+    minWidth: 160,
+    borderRadius: 12,
+    backgroundColor: Colors.backgroundTertiary,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    overflow: 'hidden',
+  },
+  overflowBackdrop: {
+    backgroundColor: 'transparent',
+  },
+  overflowItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+  },
+  overflowItemText: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: Colors.text,
+  },
+  overflowItemDanger: {
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: Colors.border,
   },
   title: {
     fontSize: 20,
@@ -379,7 +439,6 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '600',
     color: Colors.textMuted,
-    marginBottom: 12,
   },
   timeGrid: {
     flexDirection: 'row',
@@ -504,22 +563,25 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
     letterSpacing: 0.5,
   },
+  tagRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    marginBottom: 12,
+  },
   tagBadge: {
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 6,
-    borderWidth: 1,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 999,
   },
   tagText: {
-    fontSize: 9,
-    fontWeight: '800',
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
+    fontSize: 12,
+    fontWeight: '600',
   },
   tagOverflow: {
-    paddingHorizontal: 6,
-    paddingVertical: 3,
-    borderRadius: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 999,
     backgroundColor: `${Colors.textMuted}20`,
   },
   tagOverflowText: {
