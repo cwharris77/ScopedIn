@@ -1,5 +1,5 @@
 ---
-description: Use subagent-driven development; avoid worktrees
+description: Use subagent-driven development; avoid worktrees; business logic in utils; colocate tab-specific code
 alwaysApply: true
 ---
 
@@ -82,6 +82,21 @@ npm test
 ```
 
 Do not create a PR until tests pass. If the ticket plan defines specific test cases, run those as well.
+
+## Business Logic vs Components
+
+**Keep business logic in utils** (e.g. `utils.ts`, service modules). Components should focus on:
+
+- **Presentation** — Layout, styling, rendering
+- **State** — Local UI state, event handlers, wiring to hooks
+
+Extract pure functions, calculations, and domain logic into utils. Components import from utils and stay thin.
+
+## Colocate Tab/Screen-Specific Code
+
+**Colocate files that are only used by a specific tab or screen** next to that tab/screen.
+
+Example: For a calendar feature used only on the home tab, place it under `mobile/app/(tabs)/_calendar/` (or similar) rather than in a top-level `components/` folder. This reduces coupling and makes feature boundaries clear.
 
 ## No Worktrees
 
