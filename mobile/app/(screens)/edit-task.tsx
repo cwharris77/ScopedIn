@@ -14,7 +14,7 @@ import {
   TaskPriorityValueName,
   TaskURLParams,
 } from '@/constants/tasks';
-import { editTaskFormSchema } from '@shared/validation/taskForm';
+import { editTaskFormSchema, formStringsToEstimatedMinutes } from '@shared/validation/taskForm';
 import {
   getElapsedSeconds,
   hoursMinsSecondsToSeconds,
@@ -100,10 +100,12 @@ export default function EditTaskScreen() {
   const isDurationInvalid = totalEstimatedHours > 10;
 
   const handleSave = async () => {
-    const hours = parseInt(expectedHours) || 0;
-    const mins = parseInt(expectedMins) || 0;
-    const secs = parseInt(expectedSecs) || 0;
-    const totalMinutes = hours * 60 + mins + Math.round(secs / 60);
+    const totalMinutes = formStringsToEstimatedMinutes(
+      expectedHours,
+      expectedMins,
+      expectedSecs,
+      0
+    );
 
     const result = editTaskFormSchema.safeParse({
       title: title.trim(),

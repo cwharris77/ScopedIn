@@ -8,6 +8,23 @@ function toNum(s: string, defaultVal: number) {
   return isNaN(n) ? defaultVal : n;
 }
 
+/**
+ * Parse form strings to total estimated minutes.
+ * Empty minutesStr uses defaultMins (30 for add-task, 0 for edit).
+ */
+export function formStringsToEstimatedMinutes(
+  hoursStr: string,
+  minutesStr: string,
+  secondsStr = '0',
+  defaultMins = 30
+): number {
+  const h = parseInt(hoursStr, 10) || 0;
+  const m = parseInt(minutesStr, 10);
+  const mins = isNaN(m) ? defaultMins : m;
+  const s = parseInt(secondsStr, 10) || 0;
+  return h * 60 + mins + Math.round(s / 60);
+}
+
 /** Schema for add-task form. Uses 30 as default minutes when empty. */
 export const addTaskFormSchema = z
   .object({
