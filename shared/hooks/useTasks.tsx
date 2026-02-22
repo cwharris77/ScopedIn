@@ -300,6 +300,7 @@ export function useTasks() {
       const updates = {
         status: TASK_STATUS.PAUSED,
         completed_at: null,
+        completion_notes: null,
       };
 
       // Optimistic update
@@ -310,6 +311,7 @@ export function useTasks() {
                 ...t,
                 status: TASK_STATUS.PAUSED,
                 completed_at: null,
+                completion_notes: null,
               }
             : t
         )
