@@ -4,19 +4,26 @@
 
 import { CalendarView } from './CalendarView';
 import { Colors } from '@/constants/colors';
-import type { Task } from '@shared/types';
+import type { Project, Task } from '@shared/types';
+import type { CalendarEventColorMode } from '@shared/hooks/useCalendarColorMode';
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 interface TasksCalendarViewProps {
   tasks: Task[];
+  projects: Project[];
+  colorMode: CalendarEventColorMode;
+  onColorModeChange: (mode: CalendarEventColorMode) => void;
   onTaskPress?: (task: Task) => void;
   onViewModeChange: (mode: 'list') => void;
 }
 
 export function TasksCalendarView({
   tasks,
+  projects,
+  colorMode,
+  onColorModeChange,
   onTaskPress,
   onViewModeChange,
 }: TasksCalendarViewProps) {
@@ -51,7 +58,13 @@ export function TasksCalendarView({
         </View>
       </View>
       <View style={styles.content}>
-        <CalendarView tasks={tasks} onTaskPress={onTaskPress} />
+        <CalendarView
+          tasks={tasks}
+          projects={projects}
+          colorMode={colorMode}
+          onColorModeChange={onColorModeChange}
+          onTaskPress={onTaskPress}
+        />
       </View>
     </View>
   );

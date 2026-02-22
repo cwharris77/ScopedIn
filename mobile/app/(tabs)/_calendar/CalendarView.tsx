@@ -5,7 +5,7 @@
 
 import { Colors } from '@/constants/colors';
 import { PAGE_BOTTOM_PADDING } from '@/constants/layout';
-import type { Task } from '@shared/types';
+import type { Task , Project } from '@shared/types';
 import type { CalendarEvent } from '@shared/types/calendar';
 import { endOfMonth, format } from 'date-fns';
 import { useRouter } from 'expo-router';
@@ -28,13 +28,23 @@ import {
   START_YEAR,
   toDateKey,
 } from '@shared/services/calendar/service';
+import type { CalendarEventColorMode } from '@shared/hooks/useCalendarColorMode';
 
 export type CalendarViewProps = {
   tasks: Task[];
+  projects?: Project[];
+  colorMode?: CalendarEventColorMode;
+  onColorModeChange?: (mode: CalendarEventColorMode) => void;
   onTaskPress?: (task: Task) => void;
 };
 
-export function CalendarView({ tasks, onTaskPress }: CalendarViewProps) {
+export function CalendarView({
+  tasks,
+  projects = [],
+  colorMode = 'priority',
+  onColorModeChange,
+  onTaskPress,
+}: CalendarViewProps) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const listRef = useRef<FlatList<{ monthIndex: number }>>(null);
@@ -55,6 +65,12 @@ export function CalendarView({ tasks, onTaskPress }: CalendarViewProps) {
     () => getEventsForRange(tasks, rangeStart, rangeEnd),
     [tasks, rangeStart, rangeEnd]
   );
+
+  const projectMap = useMemo(
+    () => new Map(projects.map((p) => [p.id, { color: p.color }])),
+    [projects]
+  );
+  const colorOptions = useMemo(() => ({ mode: colorMode, projectMap }), [colorMode, projectMap]);
 
   const tasksForDate = useCallback((d: Date) => getTasksForDate(tasks, events, d), [tasks, events]);
 
@@ -122,11 +138,12 @@ export function CalendarView({ tasks, onTaskPress }: CalendarViewProps) {
         todayKey={todayKey}
         selectedDateKey={toDateKey(selectedDate)}
         tasksForDate={tasksForDate}
+        colorOptions={colorOptions}
         onDaySelect={handleDaySelect}
         onTaskPress={handleTaskPress}
       />
     ),
-    [todayKey, selectedDate, tasksForDate, handleDaySelect, handleTaskPress]
+    [todayKey, selectedDate, tasksForDate, colorOptions, handleDaySelect, handleTaskPress]
   );
 
   return (
@@ -149,6 +166,27 @@ export function CalendarView({ tasks, onTaskPress }: CalendarViewProps) {
               <Text style={styles.todayBtnText}>Today</Text>
             </Pressable>
           </View>
+          {onColorModeChange && (
+            <View style={styles.colorModeRow}>
+              {(['priority', 'project', 'origin'] as const).map((m) => (
+                <Pressable
+                  key={m}
+                  onPress={() => onColorModeChange(m)}
+                  style={[styles.colorModeChip, colorMode === m && styles.colorModeChipActive]}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: colorMode === m }}
+                  accessibilityLabel={`Color by ${m}`}>
+                  <Text
+                    style={[
+                      styles.colorModeChipText,
+                      colorMode === m && styles.colorModeChipTextActive,
+                    ]}>
+                    {m.charAt(0).toUpperCase() + m.slice(1)}
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
+          )}
 
           <View style={styles.stickyHeader}>
             <Text style={styles.stickyMonthTitle}>
@@ -184,6 +222,8 @@ export function CalendarView({ tasks, onTaskPress }: CalendarViewProps) {
         <DayView
           selectedDate={selectedDate}
           tasks={selectedDayTasks}
+          colorOptions={colorOptions}
+          colorMode={colorMode}
           onBack={handleBackToMonth}
           onTaskPress={handleTaskPress}
         />
@@ -193,6 +233,8 @@ export function CalendarView({ tasks, onTaskPress }: CalendarViewProps) {
         <TaskDetailSheet
           task={sheetTask.task}
           event={sheetTask.event}
+          colorOptions={colorOptions}
+          colorMode={colorMode}
           visible
           onClose={handleCloseSheet}
           onOpenTask={handleOpenTask}
@@ -250,6 +292,29 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: '600',
     color: Colors.text,
+  },
+  colorModeRow: {
+    flexDirection: 'row',
+    gap: 8,
+    paddingHorizontal: 16,
+    paddingBottom: 8,
+  },
+  colorModeChip: {
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 8,
+    backgroundColor: Colors.backgroundSecondary,
+  },
+  colorModeChipActive: {
+    backgroundColor: Colors.primary,
+  },
+  colorModeChipText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: Colors.textSecondary,
+  },
+  colorModeChipTextActive: {
+    color: '#fff',
   },
   stickyHeader: {
     paddingHorizontal: 16,

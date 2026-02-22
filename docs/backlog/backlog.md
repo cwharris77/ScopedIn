@@ -4,7 +4,7 @@
 
 ---
 
-- [ ] Make event colors customizable
+- [x] Make event colors customizable
 - [x] Add task search (filter tasks by name/description on list page)
 - [ ] Admin Panel
 - [x] Filter by priority
