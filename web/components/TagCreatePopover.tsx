@@ -91,7 +91,7 @@ export function TagCreatePopover({ onTagCreated }: TagCreatePopoverProps) {
               }
             }}
             placeholder="Tag name"
-            className="border-border placeholder-text-muted w-full rounded-lg border bg-background px-3 py-2 text-sm text-white outline-none focus:border-primary"
+            className="border-border placeholder-text-muted w-full rounded-lg border bg-background px-3 py-2 text-sm text-white outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/50"
           />
 
           <div className="mt-3 flex gap-2">
@@ -115,7 +115,7 @@ export function TagCreatePopover({ onTagCreated }: TagCreatePopoverProps) {
             onClick={() => void handleCreate()}
             disabled={!name.trim() || creating}
             className="mt-3 w-full rounded-lg bg-primary py-1.5 text-sm font-semibold text-white transition hover:bg-primary-light disabled:opacity-50">
-            {creating ? 'Creating...' : 'Create'}
+            {creating ? 'Creating…' : 'Create'}
           </button>
         </div>
       )}

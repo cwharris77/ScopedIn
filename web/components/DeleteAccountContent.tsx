@@ -108,7 +108,7 @@ export default function DeleteAccountContent() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full rounded-lg bg-background border border-border px-3 py-2.5 text-white text-sm placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-primary"
+              className="w-full rounded-lg bg-background border border-border px-3 py-2.5 text-white text-sm placeholder:text-text-muted outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/50"
               placeholder="you@example.com"
             />
           </div>
@@ -125,7 +125,7 @@ export default function DeleteAccountContent() {
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full rounded-lg bg-background border border-border px-3 py-2.5 text-white text-sm placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-primary"
+              className="w-full rounded-lg bg-background border border-border px-3 py-2.5 text-white text-sm placeholder:text-text-muted outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/50"
               placeholder="Your password"
             />
           </div>
@@ -136,7 +136,7 @@ export default function DeleteAccountContent() {
             type="submit"
             disabled={deleting}
             className="w-full rounded-lg bg-danger py-2.5 text-sm font-medium text-white hover:bg-danger/80 transition disabled:opacity-50">
-            {deleting ? 'Deleting account...' : 'Delete My Account'}
+            {deleting ? 'Deleting account…' : 'Delete My Account'}
           </button>
 
           <p className="text-xs text-text-muted text-center">

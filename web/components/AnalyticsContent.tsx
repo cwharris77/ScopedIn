@@ -37,7 +37,7 @@ export default function AnalyticsContent() {
   if (loading && tasks.length === 0) {
     return (
       <div className="flex items-center justify-center h-64">
-        <p className="text-text-muted">Loading...</p>
+        <p className="text-text-muted">Loading…</p>
       </div>
     );
   }

@@ -66,7 +66,7 @@ describe('GoalCards', () => {
     });
 
     render(<GoalCards />);
-    expect(screen.getByText('Loading goals...')).toBeOnTheScreen();
+    expect(screen.getByText('Loading goals…')).toBeOnTheScreen();
   });
 
   it('shows hint when no goals', () => {

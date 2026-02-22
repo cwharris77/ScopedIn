@@ -41,9 +41,15 @@ export default function AuthEmail() {
           onChangeText={setEmail}
           autoCapitalize="none"
           keyboardType="email-address"
+          autoComplete="email"
+          accessibilityLabel="Email"
         />
 
-        <TouchableOpacity style={[styles.button]} onPress={handleContinue}>
+        <TouchableOpacity
+          style={[styles.button]}
+          onPress={handleContinue}
+          accessibilityRole="button"
+          accessibilityLabel="Continue">
           <Text style={styles.buttonText}>Continue</Text>
         </TouchableOpacity>
       </View>
@@ -55,19 +61,30 @@ export default function AuthEmail() {
       </View>
 
       <View style={styles.oauthContainer}>
-        <TouchableOpacity style={styles.oauthButton} onPress={() => handleOAuthSignIn('google')}>
+        <TouchableOpacity
+          style={styles.oauthButton}
+          onPress={() => handleOAuthSignIn('google')}
+          accessibilityRole="button"
+          accessibilityLabel="Continue with Google">
           <Ionicons name="logo-google" size={24} color={Colors.text} />
           <Text style={styles.oauthButtonText}>Google</Text>
         </TouchableOpacity>
 
-        <TouchableOpacity style={styles.oauthButton} onPress={() => handleOAuthSignIn('github')}>
+        <TouchableOpacity
+          style={styles.oauthButton}
+          onPress={() => handleOAuthSignIn('github')}
+          accessibilityRole="button"
+          accessibilityLabel="Continue with GitHub">
           <FontAwesome name="github" size={24} color={Colors.text} />
           <Text style={styles.oauthButtonText}>GitHub</Text>
         </TouchableOpacity>
       </View>
 
       <Link href="/sign-up" asChild>
-        <TouchableOpacity style={styles.linkButton}>
+        <TouchableOpacity
+          style={styles.linkButton}
+          accessibilityRole="link"
+          accessibilityLabel="Don't have an account? Sign Up">
           <Text style={styles.linkText}>Don&apos;t have an account? Sign Up</Text>
         </TouchableOpacity>
       </Link>

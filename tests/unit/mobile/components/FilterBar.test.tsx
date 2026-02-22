@@ -55,7 +55,7 @@ const defaultProps = {
 describe('FilterBar', () => {
   it('renders search input with placeholder', () => {
     render(<FilterBar {...defaultProps} />);
-    expect(screen.getByPlaceholderText('Search tasks...')).toBeOnTheScreen();
+    expect(screen.getByPlaceholderText('Search tasks…')).toBeOnTheScreen();
     expect(screen.getByLabelText('Search tasks by name or description')).toBeOnTheScreen();
   });
 

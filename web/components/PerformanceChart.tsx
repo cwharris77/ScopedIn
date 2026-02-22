@@ -10,7 +10,7 @@ type Props = {
 export function PerformanceChart({ tasks }: Props) {
   const data = tasks
     .map((t) => ({
-      name: t.name.length > 15 ? t.name.slice(0, 15) + '...' : t.name,
+      name: t.name.length > 15 ? t.name.slice(0, 15) + '…' : t.name,
       estimated: t.estimated_minutes,
       actual: Math.round((t.actual_seconds || 0) / 60),
     }))

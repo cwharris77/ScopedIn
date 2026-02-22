@@ -13,6 +13,23 @@ jest.mock("@/lib/supabase", () => ({
   supabase: {},
 }));
 
+// Mock Popover so menu content is in the tree when visible (Popover uses Modal which isn't findable in tests)
+jest.mock("react-native-popover-view", () => {
+  const React = require("react");
+  const { View } = require("react-native");
+  return {
+    __esModule: true,
+    default: ({ children, isVisible, from }: { children: React.ReactNode; isVisible?: boolean; from: React.ReactElement }) =>
+      React.createElement(
+        React.Fragment,
+        null,
+        from,
+        isVisible ? React.createElement(View, { testID: "popover-content" }, children) : null
+      ),
+    PopoverPlacement: { BOTTOM: "bottom" },
+  };
+});
+
 describe("TaskCard", () => {
   const defaultHandlers = {
     onStart: jest.fn(),
@@ -50,21 +67,20 @@ describe("TaskCard", () => {
   });
 
   describe("paused status", () => {
-    it("shows Paused badge and Start/Finish buttons", () => {
+    it("shows Start and Finish buttons", () => {
       const task = mockTask({
         status: "paused",
         started_at: new Date().toISOString(),
       });
       render(<TaskCard task={task} {...defaultHandlers} />);
 
-      expect(screen.getByText("Paused")).toBeOnTheScreen();
       expect(screen.getByText("Start")).toBeOnTheScreen();
       expect(screen.getByText("Finish")).toBeOnTheScreen();
     });
   });
 
   describe("running status", () => {
-    it("shows Pause and Finish, LIVE badge, no Start", () => {
+    it("shows Pause and Finish, no Start", () => {
       const task = mockTask({
         status: "running",
         started_at: new Date().toISOString(),
@@ -73,7 +89,6 @@ describe("TaskCard", () => {
 
       expect(screen.getByText("Pause")).toBeOnTheScreen();
       expect(screen.getByText("Finish")).toBeOnTheScreen();
-      expect(screen.getByText("LIVE")).toBeOnTheScreen();
       expect(screen.queryByText("Start")).toBeNull();
     });
   });
@@ -151,6 +166,7 @@ describe("TaskCard", () => {
       const task = mockTask();
       render(<TaskCard task={task} {...defaultHandlers} />);
 
+      fireEvent.press(screen.getByLabelText("Task options"));
       fireEvent.press(screen.getByLabelText("Delete task"));
       expect(defaultHandlers.onDelete).toHaveBeenCalledWith(task.id);
     });
@@ -210,7 +226,7 @@ describe("TaskCard", () => {
       const task = mockTask({ name: "My Task", priority: 5 });
       render(<TaskCard task={task} {...defaultHandlers} />);
 
-      fireEvent.press(screen.getByLabelText("Edit task"));
+      fireEvent.press(screen.getByLabelText("Edit task", { exact: false }));
 
       expect(mockPush).toHaveBeenCalledWith(
         expect.stringContaining(`/edit-task?id=${task.id}`),

@@ -49,14 +49,21 @@ export function TagChipPicker({ value, onChange }: TagChipPickerProps) {
                 isSelected
                   ? { backgroundColor: tagColor, borderColor: tagColor }
                   : { backgroundColor: 'transparent', borderColor: tagColor },
-              ]}>
+              ]}
+              accessibilityRole="button"
+              accessibilityLabel={`Tag: ${tag.name}`}
+              accessibilityState={{ selected: isSelected }}>
               <Text style={[styles.chipText, { color: isSelected ? Colors.white : tagColor }]}>
                 {tag.name}
               </Text>
             </Pressable>
           );
         })}
-        <Pressable onPress={() => setShowCreate(!showCreate)} style={[styles.chip, styles.addChip]}>
+        <Pressable
+          onPress={() => setShowCreate(!showCreate)}
+          style={[styles.chip, styles.addChip]}
+          accessibilityRole="button"
+          accessibilityLabel={showCreate ? 'Close add tag' : 'Add tag'}>
           <Ionicons name="add" size={16} color={Colors.white} />
           <Text style={[styles.chipText, { color: Colors.white }]}>New</Text>
         </Pressable>
@@ -71,6 +78,7 @@ export function TagChipPicker({ value, onChange }: TagChipPickerProps) {
             placeholder="Tag name"
             placeholderTextColor={Colors.textMuted}
             style={styles.nameInput}
+            accessibilityLabel="New tag name"
           />
           <View style={styles.colorRow}>
             {PROJECT_COLORS.map((color) => (
@@ -82,14 +90,25 @@ export function TagChipPicker({ value, onChange }: TagChipPickerProps) {
                   { backgroundColor: color },
                   newColor === color && styles.colorSwatchActive,
                 ]}
+                accessibilityRole="button"
+                accessibilityLabel={`Color: ${color}`}
+                accessibilityState={{ selected: newColor === color }}
               />
             ))}
           </View>
           <View style={styles.formActions}>
-            <Pressable onPress={() => setShowCreate(false)} style={styles.cancelBtn}>
+            <Pressable
+              onPress={() => setShowCreate(false)}
+              style={styles.cancelBtn}
+              accessibilityRole="button"
+              accessibilityLabel="Cancel">
               <Text style={styles.cancelText}>Cancel</Text>
             </Pressable>
-            <Pressable onPress={handleCreate} style={styles.saveBtn}>
+            <Pressable
+              onPress={handleCreate}
+              style={styles.saveBtn}
+              accessibilityRole="button"
+              accessibilityLabel="Add tag">
               <Text style={styles.saveText}>Add</Text>
             </Pressable>
           </View>
