@@ -1,5 +1,5 @@
 export function TopPagesTable({ data }: { data: Array<{ path: string; views: number }> }) {
-  const max = data[0]?.views ?? 1;
+  const max = data[0]?.views || 1;
   return (
     <div className="rounded-xl border border-[--color-border] bg-[--color-background-secondary] p-5">
       <p className="mb-4 text-xs font-semibold uppercase tracking-wider text-[--color-text-muted]">
