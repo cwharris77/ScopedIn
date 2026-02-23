@@ -1,8 +1,9 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import { AdminSidebar } from './AdminSidebar';
 
-export function AdminLayout({ children }: { children: React.ReactNode }) {
+export function AdminLayout({ children }: { children: ReactNode }) {
   return (
     <div className="flex h-screen overflow-hidden bg-[--color-background]">
       <AdminSidebar />
