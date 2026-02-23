@@ -12,6 +12,7 @@ import { addTaskFormSchema, formStringsToEstimatedMinutes } from '@shared/valida
 import { useTaskTags } from '@/contexts/TaskTagsContext';
 import { useTasks } from '@/contexts/TasksContext';
 import { posthog } from '@/lib/posthog';
+import { POSTHOG_EVENTS } from '@shared/constants/posthog';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -91,7 +92,7 @@ export default function AddTaskScreen() {
       await setTaskTags(data.id, selectedTagIds);
     }
 
-    posthog.capture('task_created', {
+    posthog.capture(POSTHOG_EVENTS.TASK_CREATED, {
       priority,
       estimated_minutes: totalMinutes,
       has_project: Boolean(projectId),

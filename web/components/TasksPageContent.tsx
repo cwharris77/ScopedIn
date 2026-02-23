@@ -16,6 +16,7 @@ import { useTaskTags } from '@shared/hooks/useTaskTags';
 import { Task, TaskInsert } from '@shared/types';
 import { Calendar, List, Plus } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { POSTHOG_EVENTS } from '@shared/constants/posthog';
 import posthog from 'posthog-js';
 import { useEffect, useMemo, useState } from 'react';
 
@@ -69,7 +70,7 @@ export function TasksPageContent() {
   };
 
   const handleViewModeChange = (mode: 'calendar' | 'list') => {
-    posthog.capture('view_mode_changed', { view_mode: mode });
+    posthog.capture(POSTHOG_EVENTS.VIEW_MODE_CHANGED, { view_mode: mode });
     setViewMode(mode);
     const params = new URLSearchParams(searchParams.toString());
     if (mode === 'list') params.delete('view');
@@ -103,7 +104,7 @@ export function TasksPageContent() {
       if (tagIds.length > 0) {
         await setTaskTags(data.id, tagIds);
       }
-      posthog.capture('task_created', {
+      posthog.capture(POSTHOG_EVENTS.TASK_CREATED, {
         task_id: data.id,
         priority: taskData.priority,
         has_project: !!taskData.project_id,
@@ -156,7 +157,7 @@ export function TasksPageContent() {
   const handleStartTask = async (id: string) => {
     await startTask(id);
     const task = tasks.find((t) => t.id === id);
-    posthog.capture('task_started', {
+    posthog.capture(POSTHOG_EVENTS.TASK_STARTED, {
       task_id: id,
       priority: task?.priority,
     });
@@ -165,7 +166,7 @@ export function TasksPageContent() {
   const handleDeleteTask = async (id: string) => {
     const task = tasks.find((t) => t.id === id);
     await deleteTask(id);
-    posthog.capture('task_deleted', {
+    posthog.capture(POSTHOG_EVENTS.TASK_DELETED, {
       task_id: id,
       priority: task?.priority,
       status: task?.status,
@@ -175,7 +176,7 @@ export function TasksPageContent() {
   const handleCompletionSubmit = async (notes: string | null) => {
     if (!completingTask) return;
     await completeTask(completingTask.id, { completion_notes: notes ?? undefined });
-    posthog.capture('task_completed', {
+    posthog.capture(POSTHOG_EVENTS.TASK_COMPLETED, {
       task_id: completingTask.id,
       priority: completingTask.task.priority,
       has_notes: !!notes,

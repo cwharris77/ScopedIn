@@ -1,5 +1,6 @@
 import { getEmailRedirectUrl, getRedirectUrl, supabase } from '@/lib/supabase';
 import { posthog } from '@/lib/posthog';
+import { POSTHOG_EVENTS } from '@shared/constants/posthog';
 import { logger } from '@shared/utils';
 import { Session } from '@supabase/supabase-js';
 import * as QueryParams from 'expo-auth-session/build/QueryParams';
@@ -89,7 +90,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             access_token: params.access_token,
             refresh_token: params.refresh_token,
           });
-          posthog.capture('user_signed_in', { method: provider });
+          posthog.capture(POSTHOG_EVENTS.USER_SIGNED_IN, { method: provider });
         }
       }
     }
@@ -124,7 +125,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         throw otpError;
       }
 
-      posthog.capture('user_signed_up', { method: 'magic_link' });
+      posthog.capture(POSTHOG_EVENTS.USER_SIGNED_UP, { method: 'magic_link' });
       return { action: 'magic_link' as const };
     }
 
@@ -147,13 +148,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         throw otpError;
       }
 
-      posthog.capture('user_signed_in', { method: 'magic_link' });
+      posthog.capture(POSTHOG_EVENTS.USER_SIGNED_IN, { method: 'magic_link' });
       return { action: 'magic_link' as const };
     }
 
     // Email confirmation required (expected for new users)
     if (data.user && !data.session) {
-      posthog.capture('user_signed_up', { method: 'email', action: 'confirm_email' });
+      posthog.capture(POSTHOG_EVENTS.USER_SIGNED_UP, { method: 'email', action: 'confirm_email' });
       if (data.user.id) {
         posthog.identify(data.user.id, { $set: { email: data.user.email ?? null } });
       }
@@ -162,7 +163,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     // Rare case: auto signed in
     if (data.session) {
-      posthog.capture('user_signed_up', { method: 'email', action: 'signed_in' });
+      posthog.capture(POSTHOG_EVENTS.USER_SIGNED_UP, { method: 'email', action: 'signed_in' });
       posthog.identify(data.session.user.id, {
         $set: { email: data.session.user.email ?? null },
         $set_once: { first_signup_date: new Date().toISOString() },
@@ -193,7 +194,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         $set: { email: data.session.user.email ?? null },
         $set_once: { first_login_date: new Date().toISOString() },
       });
-      posthog.capture('user_signed_in', { method: 'email' });
+      posthog.capture(POSTHOG_EVENTS.USER_SIGNED_IN, { method: 'email' });
     }
   };
 
@@ -211,7 +212,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const signOut = async () => {
-    posthog.capture('user_signed_out');
+    posthog.capture(POSTHOG_EVENTS.USER_SIGNED_OUT);
     posthog.reset();
     await supabase.auth.signOut();
   };

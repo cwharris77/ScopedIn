@@ -13,6 +13,7 @@ import { useTags } from '@/contexts/TagsContext';
 import { useTaskTags } from '@/contexts/TaskTagsContext';
 import { useTasks } from '@/contexts/TasksContext';
 import { posthog } from '@/lib/posthog';
+import { POSTHOG_EVENTS } from '@shared/constants/posthog';
 import { Project } from '@/lib/supabase';
 import React, { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -117,7 +118,7 @@ export default function HomeScreen() {
   const handleStartTask = async (id: string) => {
     await startTask(id);
     const task = tasks.find((t) => t.id === id);
-    posthog.capture('task_started', {
+    posthog.capture(POSTHOG_EVENTS.TASK_STARTED, {
       priority: task?.priority ?? null,
       has_project: Boolean(task?.project_id),
     });
@@ -125,7 +126,7 @@ export default function HomeScreen() {
 
   const handlePauseTask = async (id: string) => {
     await pauseTask(id);
-    posthog.capture('task_paused');
+    posthog.capture(POSTHOG_EVENTS.TASK_PAUSED);
   };
 
   const handleCompleteClick = (id: string) => {
@@ -136,7 +137,7 @@ export default function HomeScreen() {
   const handleCompletionSubmit = async (notes: string | null) => {
     if (!completingTask) return;
     await completeTask(completingTask.id, { completion_notes: notes ?? undefined });
-    posthog.capture('task_completed', {
+    posthog.capture(POSTHOG_EVENTS.TASK_COMPLETED, {
       has_completion_notes: Boolean(notes),
       priority: completingTask.task.priority,
       has_project: Boolean(completingTask.task.project_id),
@@ -146,12 +147,12 @@ export default function HomeScreen() {
 
   const handleReopenTask = async (id: string) => {
     await markTaskInProgress(id);
-    posthog.capture('task_reopened');
+    posthog.capture(POSTHOG_EVENTS.TASK_REOPENED);
   };
 
   const handleDeleteTask = async (id: string) => {
     await deleteTask(id);
-    posthog.capture('task_deleted');
+    posthog.capture(POSTHOG_EVENTS.TASK_DELETED);
   };
 
   return (

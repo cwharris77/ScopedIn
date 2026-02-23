@@ -2,6 +2,7 @@
 
 import { createClient } from '@/lib/supabase/client';
 import { Session } from '@supabase/supabase-js';
+import { POSTHOG_EVENTS } from '@shared/constants/posthog';
 import posthog from 'posthog-js';
 import React, { createContext, useContext, useEffect, useState } from 'react';
 
@@ -42,7 +43,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           email: session.user.email,
         });
       } else if (event === 'SIGNED_OUT') {
-        // Reset PostHog identity when user signs out
+        posthog.capture(POSTHOG_EVENTS.USER_SIGNED_OUT);
         posthog.reset();
       }
     });
