@@ -19,13 +19,31 @@ jest.mock("react-native-popover-view", () => {
   const { View } = require("react-native");
   return {
     __esModule: true,
-    default: ({ children, isVisible, from }: { children: React.ReactNode; isVisible?: boolean; from: React.ReactElement }) =>
-      React.createElement(
+    default: ({
+      children,
+      isVisible,
+      from,
+      onCloseComplete,
+    }: {
+      children: React.ReactNode;
+      isVisible?: boolean;
+      from: React.ReactElement;
+      onCloseComplete?: () => void;
+    }) => {
+      const prevVisible = React.useRef(isVisible);
+      React.useEffect(() => {
+        if (prevVisible.current && !isVisible && onCloseComplete) {
+          onCloseComplete();
+        }
+        prevVisible.current = isVisible;
+      }, [isVisible, onCloseComplete]);
+      return React.createElement(
         React.Fragment,
         null,
         from,
         isVisible ? React.createElement(View, { testID: "popover-content" }, children) : null
-      ),
+      );
+    },
     PopoverPlacement: { BOTTOM: "bottom" },
   };
 });

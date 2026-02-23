@@ -2,12 +2,13 @@
 
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
+import { Suspense } from 'react';
 import { ProjectsSection } from './projects-section';
 import { TagsSection } from './tags-section';
 
 type Segment = 'projects' | 'tags';
 
-export default function ManagePage() {
+function ManagePage() {
   const searchParams = useSearchParams();
   const segmentParam = searchParams.get('segment');
   const segment: Segment = segmentParam === 'tags' ? 'tags' : 'projects';
@@ -37,5 +38,13 @@ export default function ManagePage() {
 
       {segment === 'projects' ? <ProjectsSection /> : <TagsSection />}
     </div>
+  );
+}
+
+export default function ManagePageWrapper() {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <ManagePage />
+    </Suspense>
   );
 }

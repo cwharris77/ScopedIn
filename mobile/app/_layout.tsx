@@ -5,10 +5,10 @@ import { TaskTagsProvider } from '@/contexts/TaskTagsContext';
 import { TasksProvider } from '@/contexts/TasksContext';
 import { posthog } from '@/lib/posthog';
 import { logger } from '@shared/utils';
-import { Stack, usePathname, useRouter, useSegments } from 'expo-router';
+import { Stack, useGlobalSearchParams, usePathname, useRouter, useSegments } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { PostHogProvider } from 'posthog-react-native';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import '../global.css';
 
@@ -21,7 +21,9 @@ function RootLayoutNav() {
   const { session, loading } = useAuth();
   const segments = useSegments();
   const path = usePathname();
+  const params = useGlobalSearchParams();
   const router = useRouter();
+  const previousPathname = useRef<string | undefined>(undefined);
 
   useEffect(() => {
     if (loading) return;
@@ -41,6 +43,31 @@ function RootLayoutNav() {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session, loading, segments, path]);
+
+  // Manual screen tracking for Expo Router
+  // @see https://posthog.com/docs/libraries/react-native#screen-tracking
+  useEffect(() => {
+    if (posthog && previousPathname.current !== path) {
+      posthog.screen(path, {
+        previous_screen: previousPathname.current ?? null,
+        ...params,
+      });
+      previousPathname.current = path;
+    }
+  }, [path, params]);
+
+  // Identify the authenticated user in PostHog
+  useEffect(() => {
+    if (!loading && posthog) {
+      if (session?.user) {
+        posthog.identify(session.user.id, {
+          $set: { email: session.user.email ?? null },
+        });
+      } else {
+        posthog.reset();
+      }
+    }
+  }, [session, loading]);
 
   useEffect(() => {
     if (posthog) {
@@ -70,25 +97,27 @@ function RootLayoutNav() {
 }
 
 export default function RootLayout() {
-  const inner = (
-    <SafeAreaProvider>
-      <AuthProvider>
-        <TasksProvider>
-          <ProjectsProvider>
-            <TagsProvider>
-              <TaskTagsProvider>
-                <RootLayoutNav />
-              </TaskTagsProvider>
-            </TagsProvider>
-          </ProjectsProvider>
-        </TasksProvider>
-      </AuthProvider>
-    </SafeAreaProvider>
+  return (
+    <PostHogProvider
+      client={posthog}
+      autocapture={{
+        captureScreens: false, // Manual screen tracking via usePathname
+        captureTouches: true,
+        propsToCapture: ['testID'],
+      }}>
+      <SafeAreaProvider>
+        <AuthProvider>
+          <TasksProvider>
+            <ProjectsProvider>
+              <TagsProvider>
+                <TaskTagsProvider>
+                  <RootLayoutNav />
+                </TaskTagsProvider>
+              </TagsProvider>
+            </ProjectsProvider>
+          </TasksProvider>
+        </AuthProvider>
+      </SafeAreaProvider>
+    </PostHogProvider>
   );
-
-  if (posthog) {
-    return <PostHogProvider client={posthog}>{inner}</PostHogProvider>;
-  }
-
-  return inner;
 }

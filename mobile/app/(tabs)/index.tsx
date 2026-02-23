@@ -12,6 +12,8 @@ import { useProjects } from '@/contexts/ProjectsContext';
 import { useTags } from '@/contexts/TagsContext';
 import { useTaskTags } from '@/contexts/TaskTagsContext';
 import { useTasks } from '@/contexts/TasksContext';
+import { posthog } from '@/lib/posthog';
+import { POSTHOG_EVENTS } from '@shared/constants/posthog';
 import { Project } from '@/lib/supabase';
 import React, { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -113,6 +115,20 @@ export default function HomeScreen() {
     setRefreshing(false);
   };
 
+  const handleStartTask = async (id: string) => {
+    await startTask(id);
+    const task = tasks.find((t) => t.id === id);
+    posthog.capture(POSTHOG_EVENTS.TASK_STARTED, {
+      priority: task?.priority ?? null,
+      has_project: Boolean(task?.project_id),
+    });
+  };
+
+  const handlePauseTask = async (id: string) => {
+    await pauseTask(id);
+    posthog.capture(POSTHOG_EVENTS.TASK_PAUSED);
+  };
+
   const handleCompleteClick = (id: string) => {
     const task = tasks.find((t) => t.id === id);
     if (task) setCompletingTask({ id, task });
@@ -121,11 +137,22 @@ export default function HomeScreen() {
   const handleCompletionSubmit = async (notes: string | null) => {
     if (!completingTask) return;
     await completeTask(completingTask.id, { completion_notes: notes ?? undefined });
+    posthog.capture(POSTHOG_EVENTS.TASK_COMPLETED, {
+      has_completion_notes: Boolean(notes),
+      priority: completingTask.task.priority,
+      has_project: Boolean(completingTask.task.project_id),
+    });
     setCompletingTask(null);
+  };
+
+  const handleReopenTask = async (id: string) => {
+    await markTaskInProgress(id);
+    posthog.capture(POSTHOG_EVENTS.TASK_REOPENED);
   };
 
   const handleDeleteTask = async (id: string) => {
     await deleteTask(id);
+    posthog.capture(POSTHOG_EVENTS.TASK_DELETED);
   };
 
   return (
@@ -158,10 +185,10 @@ export default function HomeScreen() {
             onFilterPopoverOpenChange={setFilterPopoverOpen}
             onSortChange={setSortBy}
             onViewModeChange={() => setViewMode('calendar')}
-            onStart={startTask}
-            onPause={pauseTask}
+            onStart={handleStartTask}
+            onPause={handlePauseTask}
             onComplete={handleCompleteClick}
-            onReopen={markTaskInProgress}
+            onReopen={handleReopenTask}
             onDelete={handleDeleteTask}
             onRefresh={handleRefresh}
             refreshing={refreshing}

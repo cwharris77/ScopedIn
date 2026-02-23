@@ -3,6 +3,8 @@
 import { createClient } from '@/lib/supabase/client';
 import { friendlyAuthError } from '@shared/utils/authErrors';
 import Link from 'next/link';
+import { POSTHOG_EVENTS } from '@shared/constants/posthog';
+import posthog from 'posthog-js';
 import { useState } from 'react';
 import { SiGithub, SiGoogle } from 'react-icons/si';
 
@@ -59,11 +61,17 @@ export default function SignupForm() {
       }
     }
 
+    posthog.capture(POSTHOG_EVENTS.USER_SIGNED_UP, {
+      method: 'email',
+      user_id: data.user?.id,
+    });
+
     setSuccess(true);
     setLoading(false);
   };
 
   const handleOAuth = async (provider: 'google' | 'github') => {
+    posthog.capture(POSTHOG_EVENTS.USER_SIGNED_UP, { method: provider });
     await supabase.auth.signInWithOAuth({
       provider,
       options: { redirectTo: `${window.location.origin}/auth/callback` },

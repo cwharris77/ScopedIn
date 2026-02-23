@@ -7,6 +7,8 @@ import { Colors } from '@/constants/colors';
 import { PAGE_BOTTOM_PADDING } from '@/constants/layout';
 import { TASK_STATUS } from '@/constants/tasks';
 import { useTasks } from '@/contexts/TasksContext';
+import { posthog } from '@/lib/posthog';
+import { POSTHOG_EVENTS } from '@shared/constants/posthog';
 import { supabase } from '@/lib/supabase';
 import { calculatePerTaskAccuracy } from '@/utils/accuracy';
 import { Ionicons } from '@expo/vector-icons';
@@ -39,6 +41,12 @@ export default function AnalyticsScreen() {
             result.recommendations.some((s) => typeof s === 'string' && s.trim().length > 0));
         if (hasContent) {
           setAnalysis(result);
+          posthog.capture(POSTHOG_EVENTS.AI_INSIGHTS_VIEWED, {
+            has_summary: typeof result.summary === 'string' && result.summary.trim().length > 0,
+            insights_count: result.insights?.length ?? 0,
+            recommendations_count: result.recommendations?.length ?? 0,
+            completed_tasks_count: completedTasks.length,
+          });
         } else {
           setError('Analysis returned no content. Tap to retry.');
         }

@@ -1,6 +1,8 @@
 import { Colors } from '@/constants/colors';
 import { PAGE_BOTTOM_PADDING } from '@/constants/layout';
 import { useAuth } from '@/contexts/AuthContext';
+import { posthog } from '@/lib/posthog';
+import { POSTHOG_EVENTS } from '@shared/constants/posthog';
 import { getSupabaseUrl, supabase } from '@/lib/supabase';
 import { useGoals } from '@shared/hooks/useGoals';
 import { Ionicons } from '@expo/vector-icons';
@@ -64,6 +66,8 @@ export default function SettingsTab() {
         throw new Error(data.error || 'Failed to delete account');
       }
 
+      posthog.capture(POSTHOG_EVENTS.ACCOUNT_DELETED);
+      posthog.reset();
       await supabase.auth.signOut();
       Alert.alert('Account Deleted', 'Your account and all data have been permanently deleted.');
     } catch (error) {
@@ -148,6 +152,10 @@ export default function SettingsTab() {
                       target_value: val,
                       target_unit: newGoalType === 'accuracy' ? 'percent' : 'tasks_per_week',
                     });
+                    posthog.capture(POSTHOG_EVENTS.GOAL_ADDED, {
+                      goal_type: newGoalType,
+                      target_value: val,
+                    });
                     setAddingGoal(false);
                   }}
                   disabled={addingGoal}
@@ -165,7 +173,10 @@ export default function SettingsTab() {
                       : `${g.target_value} tasks/week`}
                   </Text>
                   <Pressable
-                    onPress={() => deactivateGoal(g.id)}
+                    onPress={() => {
+                      deactivateGoal(g.id);
+                      posthog.capture(POSTHOG_EVENTS.GOAL_REMOVED, { goal_type: g.type });
+                    }}
                     hitSlop={12}
                     accessibilityRole="button"
                     accessibilityLabel={`Remove goal: ${g.type === 'accuracy' ? `${g.target_value}% accuracy` : `${g.target_value} tasks per week`}`}>

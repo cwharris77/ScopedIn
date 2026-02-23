@@ -1,9 +1,52 @@
 import PostHog from 'posthog-react-native';
+import Constants from 'expo-constants';
 
-const POSTHOG_KEY = process.env.EXPO_PUBLIC_POSTHOG_KEY;
+// Configuration loaded from app.config.js extras via expo-constants
+// Environment variables are injected at build time in app.config.js
+const apiKey = Constants.expoConfig?.extra?.posthogApiKey as string | undefined;
+const host = (Constants.expoConfig?.extra?.posthogHost as string) || 'https://us.i.posthog.com';
+const isPostHogConfigured = Boolean(apiKey);
 
-export const posthog = POSTHOG_KEY
-  ? new PostHog(POSTHOG_KEY, {
-      host: 'https://us.i.posthog.com',
-    })
-  : null;
+if (__DEV__) {
+  console.log('[PostHog] config:', {
+    apiKey: apiKey ? 'SET' : 'NOT SET',
+    host,
+    isConfigured: isPostHogConfigured,
+  });
+}
+
+/**
+ * PostHog client instance for Expo.
+ *
+ * Configuration is loaded from app.config.js extras via expo-constants.
+ * When the API key is not set, PostHog is disabled so no events are sent.
+ *
+ * @see https://posthog.com/docs/libraries/react-native
+ */
+export const posthog = new PostHog(apiKey || 'placeholder_key', {
+  host,
+
+  // Disable PostHog entirely when API key is not configured
+  disabled: !isPostHogConfigured,
+
+  // Capture app lifecycle events (Installed, Opened, Backgrounded, etc.)
+  captureAppLifecycleEvents: true,
+
+  // Batch settings — optimise for battery life on mobile
+  flushAt: 20,
+  flushInterval: 10000,
+  maxBatchSize: 100,
+  maxQueueSize: 1000,
+
+  // Feature flags
+  preloadFeatureFlags: true,
+  sendFeatureFlagEvent: true,
+  featureFlagsRequestTimeoutMs: 10000,
+
+  // Network
+  requestTimeout: 10000,
+  fetchRetryCount: 3,
+  fetchRetryDelay: 3000,
+});
+
+export const isPostHogEnabled = isPostHogConfigured;

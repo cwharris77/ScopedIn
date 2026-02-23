@@ -11,6 +11,8 @@ import { TaskPriority, TaskPriorityName, TASK_STATUS } from '@/constants/tasks';
 import { addTaskFormSchema, formStringsToEstimatedMinutes } from '@shared/validation/taskForm';
 import { useTaskTags } from '@/contexts/TaskTagsContext';
 import { useTasks } from '@/contexts/TasksContext';
+import { posthog } from '@/lib/posthog';
+import { POSTHOG_EVENTS } from '@shared/constants/posthog';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -89,6 +91,14 @@ export default function AddTaskScreen() {
     if (data && selectedTagIds.length > 0) {
       await setTaskTags(data.id, selectedTagIds);
     }
+
+    posthog.capture(POSTHOG_EVENTS.TASK_CREATED, {
+      priority,
+      estimated_minutes: totalMinutes,
+      has_project: Boolean(projectId),
+      has_tags: selectedTagIds.length > 0,
+      has_due_date: Boolean(dueDate),
+    });
 
     setIsSubmitting(false);
     handleClose();
