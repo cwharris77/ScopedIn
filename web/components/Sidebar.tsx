@@ -1,7 +1,8 @@
 'use client';
 
 import { createClient } from '@/lib/supabase/client';
-import { BarChart3, FolderOpen, LayoutDashboard, LogOut, Settings, X } from 'lucide-react';
+import { useIsAdmin } from '@/hooks/useIsAdmin';
+import { BarChart3, FolderOpen, LayoutDashboard, LogOut, Settings, Shield, X } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -24,6 +25,7 @@ export function Sidebar({ isOpen = true, onClose }: SidebarProps) {
   const pathname = usePathname();
   const router = useRouter();
   const supabase = createClient();
+  const { isAdmin } = useIsAdmin();
   const [email, setEmail] = useState<string>('');
 
   useEffect(() => {
@@ -90,6 +92,19 @@ export function Sidebar({ isOpen = true, onClose }: SidebarProps) {
               </Link>
             );
           })}
+          {isAdmin && (
+            <Link
+              href="/admin"
+              onClick={handleNavClick}
+              className={`mb-1 flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition ${
+                pathname === '/admin'
+                  ? 'bg-primary/10 text-primary'
+                  : 'text-text-muted hover:bg-background-tertiary hover:text-text-secondary'
+              }`}>
+              <Shield size={20} />
+              Admin
+            </Link>
+          )}
         </nav>
 
         <div className="border-border border-t p-4">
