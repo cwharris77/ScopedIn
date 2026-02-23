@@ -2,6 +2,7 @@
 
 import { createClient } from '@/lib/supabase/client';
 import { useRouter } from 'next/navigation';
+import posthog from 'posthog-js';
 import { useEffect, useState } from 'react';
 import { useGoals } from '@shared/hooks/useGoals';
 
@@ -50,6 +51,7 @@ export default function SettingsContent() {
         throw new Error(data.error || 'Failed to delete account');
       }
 
+      posthog.capture('account_deleted');
       await supabase.auth.signOut();
       router.push('/login');
       router.refresh();
@@ -116,6 +118,10 @@ export default function SettingsContent() {
                     type: newGoalType,
                     target_value: val,
                     target_unit: newGoalType === 'accuracy' ? 'percent' : 'tasks_per_week',
+                  });
+                  posthog.capture('goal_added', {
+                    goal_type: newGoalType,
+                    target_value: val,
                   });
                   setAddingGoal(false);
                 }}
