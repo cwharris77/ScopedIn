@@ -2,6 +2,8 @@
 
 import { createClient } from '@/lib/supabase/client';
 import { useRouter } from 'next/navigation';
+import { POSTHOG_EVENTS } from '@shared/constants/posthog';
+import posthog from 'posthog-js';
 import { useEffect, useState } from 'react';
 import { useGoals } from '@shared/hooks/useGoals';
 
@@ -50,6 +52,7 @@ export default function SettingsContent() {
         throw new Error(data.error || 'Failed to delete account');
       }
 
+      posthog.capture(POSTHOG_EVENTS.ACCOUNT_DELETED);
       await supabase.auth.signOut();
       router.push('/login');
       router.refresh();
@@ -117,6 +120,10 @@ export default function SettingsContent() {
                     target_value: val,
                     target_unit: newGoalType === 'accuracy' ? 'percent' : 'tasks_per_week',
                   });
+                  posthog.capture(POSTHOG_EVENTS.GOAL_ADDED, {
+                    goal_type: newGoalType,
+                    target_value: val,
+                  });
                   setAddingGoal(false);
                 }}
                 disabled={addingGoal}
@@ -134,7 +141,10 @@ export default function SettingsContent() {
                     : `${g.target_value} tasks/week`}
                 </span>
                 <button
-                  onClick={() => deactivateGoal(g.id)}
+                  onClick={async () => {
+                    posthog.capture(POSTHOG_EVENTS.GOAL_REMOVED, { goal_type: g.type });
+                    await deactivateGoal(g.id);
+                  }}
                   className="text-xs text-text-muted hover:text-danger transition">
                   Remove
                 </button>

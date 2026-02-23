@@ -16,6 +16,8 @@ import { useTaskTags } from '@shared/hooks/useTaskTags';
 import { Task, TaskInsert } from '@shared/types';
 import { Calendar, List, Plus } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { POSTHOG_EVENTS } from '@shared/constants/posthog';
+import posthog from 'posthog-js';
 import { useEffect, useMemo, useState } from 'react';
 
 export function TasksPageContent() {
@@ -68,6 +70,7 @@ export function TasksPageContent() {
   };
 
   const handleViewModeChange = (mode: 'calendar' | 'list') => {
+    posthog.capture(POSTHOG_EVENTS.VIEW_MODE_CHANGED, { view_mode: mode });
     setViewMode(mode);
     const params = new URLSearchParams(searchParams.toString());
     if (mode === 'list') params.delete('view');
@@ -97,8 +100,17 @@ export function TasksPageContent() {
 
   const addTask = async (taskData: Omit<TaskInsert, 'user_id'>, tagIds: string[] = []) => {
     const { data } = await sharedAddTask(taskData);
-    if (data && tagIds.length > 0) {
-      await setTaskTags(data.id, tagIds);
+    if (data) {
+      if (tagIds.length > 0) {
+        await setTaskTags(data.id, tagIds);
+      }
+      posthog.capture(POSTHOG_EVENTS.TASK_CREATED, {
+        task_id: data.id,
+        priority: taskData.priority,
+        has_project: !!taskData.project_id,
+        has_tags: tagIds.length > 0,
+        has_due_date: !!taskData.due_date,
+      });
     }
     setShowAddModal(false);
   };
@@ -142,9 +154,33 @@ export function TasksPageContent() {
     if (task) setCompletingTask({ id, task });
   };
 
+  const handleStartTask = async (id: string) => {
+    await startTask(id);
+    const task = tasks.find((t) => t.id === id);
+    posthog.capture(POSTHOG_EVENTS.TASK_STARTED, {
+      task_id: id,
+      priority: task?.priority,
+    });
+  };
+
+  const handleDeleteTask = async (id: string) => {
+    const task = tasks.find((t) => t.id === id);
+    await deleteTask(id);
+    posthog.capture(POSTHOG_EVENTS.TASK_DELETED, {
+      task_id: id,
+      priority: task?.priority,
+      status: task?.status,
+    });
+  };
+
   const handleCompletionSubmit = async (notes: string | null) => {
     if (!completingTask) return;
     await completeTask(completingTask.id, { completion_notes: notes ?? undefined });
+    posthog.capture(POSTHOG_EVENTS.TASK_COMPLETED, {
+      task_id: completingTask.id,
+      priority: completingTask.task.priority,
+      has_notes: !!notes,
+    });
     setCompletingTask(null);
   };
 
@@ -228,11 +264,11 @@ export function TasksPageContent() {
           onPriorityToggle={handlePriorityToggle}
           onClearFilters={handleClearFilters}
           onSortChange={setSortOption}
-          onStart={startTask}
+          onStart={handleStartTask}
           onPause={pauseTask}
           onComplete={handleCompleteClick}
           onReopen={markTaskInProgress}
-          onDelete={deleteTask}
+          onDelete={handleDeleteTask}
           fromView={viewMode}
         />
       )}
