@@ -5,7 +5,7 @@ import { useState } from 'react';
 
 type AdminUser = {
   id: string;
-  email: string;
+  email: string | null;
   tier: string;
   created_at: string;
   task_count: number;
@@ -53,7 +53,10 @@ export default function UsersPage() {
           type="search"
           placeholder="Search email…"
           value={search}
-          onChange={(e) => setSearch(e.target.value)}
+          onChange={(e) => {
+            setSearch(e.target.value);
+            setPage(1);
+          }}
           className="rounded-lg border border-[--color-border] bg-[--color-background-secondary] px-3 py-2 text-sm text-[--color-text] placeholder:text-[--color-text-muted] focus:outline-none focus:ring-2 focus:ring-[--color-primary]"
         />
         <select
