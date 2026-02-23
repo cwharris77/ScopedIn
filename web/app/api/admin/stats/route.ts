@@ -28,13 +28,33 @@ export async function GET() {
 
   const adminClient = createClient<Database>(process.env.NEXT_PUBLIC_SUPABASE_URL!, serviceRoleKey);
 
-  const [profilesRes, tasksRes] = await Promise.all([
-    adminClient.from('user_profiles').select('id', { count: 'exact', head: true }),
-    adminClient.from('tasks').select('id', { count: 'exact', head: true }),
-  ]);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const { data: metrics, error } = await (adminClient as any).rpc('get_admin_metrics');
 
-  const userCount = profilesRes.count ?? 0;
-  const taskCount = tasksRes.count ?? 0;
+  if (error) {
+    console.error('Admin metrics error:', error);
+    // Fallback to basic counts if RPC not yet deployed
+    const [profilesRes, tasksRes] = await Promise.all([
+      adminClient.from('user_profiles').select('id', { count: 'exact', head: true }),
+      adminClient.from('tasks').select('id', { count: 'exact', head: true }),
+    ]);
+    return NextResponse.json({
+      userCount: profilesRes.count ?? 0,
+      taskCount: tasksRes.count ?? 0,
+      completedTaskCount: 0,
+      newUsers7d: 0,
+      newUsers30d: 0,
+      tierFree: 0,
+      tierPro: 0,
+      completedTasks7d: 0,
+      completedTasks30d: 0,
+      activeUsers7d: 0,
+      activeUsers30d: 0,
+      avgAccuracy: null,
+      projectCount: 0,
+      tagCount: 0,
+    });
+  }
 
-  return NextResponse.json({ userCount, taskCount });
+  return NextResponse.json(metrics ?? {});
 }

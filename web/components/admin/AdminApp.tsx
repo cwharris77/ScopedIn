@@ -7,6 +7,8 @@ import { adminAuthProvider } from './adminAuthProvider';
 import { adminDataProvider } from './adminDataProvider';
 import { AdminDashboard } from './AdminDashboard';
 import { UserProfilesList } from './UserProfilesList';
+import { AdminLoginPage } from './AdminLoginPage';
+import { ScopedInAdminLayout } from './ScopedInAdminLayout';
 
 export function AdminApp() {
   return (
@@ -14,7 +16,10 @@ export function AdminApp() {
       dataProvider={adminDataProvider}
       authProvider={adminAuthProvider}
       dashboard={AdminDashboard}
-      title="ScopedIn Admin">
+      title="ScopedIn Admin"
+      layout={ScopedInAdminLayout}
+      loginPage={AdminLoginPage}
+      requireAuth={false}>
       <Resource name="user_profiles" list={UserProfilesList} />
       <Resource name="tasks" list={ListGuesser} />
       <Resource name="projects" list={ListGuesser} />
