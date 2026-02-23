@@ -90,10 +90,9 @@ export const adminDataProvider: DataProvider = {
 
   getMany: async ({ resource, ids, meta }) => {
     const select = meta?.select ?? '*';
-    const res = await fetch(
-      `${BASE}/${resource}?id=in.(${ids.join(',')})&select=${select}`,
-      { credentials: 'include' }
-    );
+    const res = await fetch(`${BASE}/${resource}?id=in.(${ids.join(',')})&select=${select}`, {
+      credentials: 'include',
+    });
     if (!res.ok) throw new Error(`Admin get many failed: ${res.status}`);
     const data = await res.json();
     return { data };

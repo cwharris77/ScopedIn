@@ -27,7 +27,13 @@ async function fetchMetrics(): Promise<AdminMetrics> {
 }
 
 export default function AdminDashboardPage() {
-  const { data: m, isPending, isError, refetch, isFetching } = useQuery({
+  const {
+    data: m,
+    isPending,
+    isError,
+    refetch,
+    isFetching,
+  } = useQuery({
     queryKey: ['admin', 'metrics'],
     queryFn: fetchMetrics,
     staleTime: 60_000,
@@ -69,12 +75,24 @@ export default function AdminDashboardPage() {
             Array.from({ length: 4 }).map((_, i) => <StatCardSkeleton key={i} />)
           ) : (
             <>
-              <StatCard label="Total Users" value={m!.userCount} subtext={`+${m!.newUsers7d} this week`} />
+              <StatCard
+                label="Total Users"
+                value={m!.userCount}
+                subtext={`+${m!.newUsers7d} this week`}
+              />
               <StatCard label="Total Tasks" value={m!.taskCount} />
-              <StatCard label="Active Users (7d)" value={m!.activeUsers7d} subtext="Completed ≥1 task" />
+              <StatCard
+                label="Active Users (7d)"
+                value={m!.activeUsers7d}
+                subtext="Completed ≥1 task"
+              />
               <StatCard
                 label="Completion Rate"
-                value={m!.taskCount > 0 ? `${Math.round((m!.completedTaskCount / m!.taskCount) * 100)}%` : '—'}
+                value={
+                  m!.taskCount > 0
+                    ? `${Math.round((m!.completedTaskCount / m!.taskCount) * 100)}%`
+                    : '—'
+                }
                 subtext={`${m!.completedTaskCount} completed`}
               />
             </>

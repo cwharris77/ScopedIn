@@ -17,29 +17,40 @@ export async function GET() {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
   }
 
-  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY!;
+  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!serviceRoleKey) {
+    return NextResponse.json({ error: 'Service role not configured' }, { status: 500 });
+  }
   const adminClient = createAdminClient<Database>(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     serviceRoleKey
   );
 
-  const thirtyDaysAgo = new Date();
-  thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
-  const since = thirtyDaysAgo.toISOString();
+  const windowStart = new Date();
+  windowStart.setDate(windowStart.getDate() - 29);
+  const since = windowStart.toISOString();
 
   // User signups per day
-  const { data: signupRows } = await adminClient
+  const { data: signupRows, error: signupError } = await adminClient
     .from('user_profiles')
     .select('created_at')
     .gte('created_at', since);
+  if (signupError) {
+    console.error('chart-data signups error:', signupError);
+    return NextResponse.json({ error: 'Failed to fetch signup data' }, { status: 500 });
+  }
 
   // Task completions per day
-  const { data: completionRows } = await adminClient
+  const { data: completionRows, error: completionError } = await adminClient
     .from('tasks')
     .select('completed_at')
     .eq('status', 'completed')
     .gte('completed_at', since)
     .not('completed_at', 'is', null);
+  if (completionError) {
+    console.error('chart-data completions error:', completionError);
+    return NextResponse.json({ error: 'Failed to fetch completion data' }, { status: 500 });
+  }
 
   function bucketByDay(rows: Array<Record<string, string | null>>, dateField: string) {
     const map: Record<string, number> = {};
@@ -60,7 +71,10 @@ export async function GET() {
   }
 
   return NextResponse.json({
-    userSignups: bucketByDay((signupRows ?? []) as Array<Record<string, string | null>>, 'created_at'),
+    userSignups: bucketByDay(
+      (signupRows ?? []) as Array<Record<string, string | null>>,
+      'created_at'
+    ),
     taskCompletions: bucketByDay(
       (completionRows ?? []) as Array<Record<string, string | null>>,
       'completed_at'
