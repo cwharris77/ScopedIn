@@ -3,6 +3,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { StatCard, StatCardSkeleton } from '@/components/admin/StatCard';
 import { AdminLineChart, AdminBarChart, ChartSkeleton } from '@/components/admin/AdminChart';
+import { TopPagesTable } from '@/components/admin/TopPagesTable';
+import { SignupFunnel } from '@/components/admin/SignupFunnel';
 
 type AdminMetrics = {
   userCount: number;
@@ -38,6 +40,15 @@ async function fetchChartData(): Promise<ChartData> {
   return res.json();
 }
 
+type TrafficPoint = { date: string; count: number };
+type FunnelData = { steps: Array<{ label: string; count: number }> };
+
+async function fetchPostHog<T>(metric: string): Promise<T> {
+  const res = await fetch(`/api/admin/posthog?metric=${metric}`, { credentials: 'include' });
+  if (!res.ok) throw new Error(`Failed to load ${metric}`);
+  return res.json();
+}
+
 export default function AdminDashboardPage() {
   const {
     data: m,
@@ -59,6 +70,27 @@ export default function AdminDashboardPage() {
     queryKey: ['admin', 'charts'],
     queryFn: fetchChartData,
     staleTime: 60_000,
+  });
+
+  const { data: pageviews, isPending: pvPending } = useQuery({
+    queryKey: ['admin', 'posthog', 'pageviews'],
+    queryFn: () => fetchPostHog<TrafficPoint[]>('pageviews'),
+    staleTime: 300_000,
+  });
+  const { data: visitors, isPending: visPending } = useQuery({
+    queryKey: ['admin', 'posthog', 'visitors'],
+    queryFn: () => fetchPostHog<TrafficPoint[]>('visitors'),
+    staleTime: 300_000,
+  });
+  const { data: topPages, isPending: tpPending } = useQuery({
+    queryKey: ['admin', 'posthog', 'top-pages'],
+    queryFn: () => fetchPostHog<Array<{ path: string; views: number }>>('top-pages'),
+    staleTime: 300_000,
+  });
+  const { data: funnel, isPending: funnelPending } = useQuery({
+    queryKey: ['admin', 'posthog', 'funnel'],
+    queryFn: () => fetchPostHog<FunnelData>('funnel'),
+    staleTime: 300_000,
   });
 
   return (
@@ -183,6 +215,29 @@ export default function AdminDashboardPage() {
               <AdminBarChart data={charts?.taskCompletions ?? []} label="Task Completions" />
             </>
           )}
+        </div>
+      </section>
+
+      {/* Traffic & Acquisition */}
+      <section>
+        <h2 className="mb-4 text-xs font-semibold uppercase tracking-wider text-[--color-text-muted]">
+          Traffic & Acquisition (30 days)
+        </h2>
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          {pvPending ? (
+            <ChartSkeleton />
+          ) : (
+            <AdminLineChart data={pageviews ?? []} label="Pageviews" />
+          )}
+          {visPending ? (
+            <ChartSkeleton />
+          ) : (
+            <AdminLineChart data={visitors ?? []} label="Unique Visitors" />
+          )}
+        </div>
+        <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
+          {tpPending ? <ChartSkeleton /> : <TopPagesTable data={topPages ?? []} />}
+          {funnelPending ? <ChartSkeleton /> : <SignupFunnel steps={funnel?.steps ?? []} />}
         </div>
       </section>
     </div>
