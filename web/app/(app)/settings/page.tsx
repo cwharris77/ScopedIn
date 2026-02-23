@@ -1,5 +1,12 @@
-import { redirect } from 'next/navigation';
+'use client';
+
+import dynamic from 'next/dynamic';
+
+const SettingsContent = dynamic(
+  () => import('@/components/SettingsContent').then((mod) => mod.default),
+  { ssr: false }
+);
 
 export default function SettingsPage() {
-  redirect('/admin?segment=account');
+  return <SettingsContent />;
 }

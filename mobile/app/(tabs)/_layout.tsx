@@ -22,10 +22,9 @@ export default function TabLayout() {
       }}
       tabBar={(props) => <FloatingTabBar {...props} />}>
       <Tabs.Screen name="index" options={{ title: 'Tasks' }} />
-      <Tabs.Screen name="admin" options={{ title: 'Admin' }} />
+      <Tabs.Screen name="projects" options={{ title: 'Manage' }} />
       <Tabs.Screen name="analytics" options={{ title: 'Insights' }} />
-      <Tabs.Screen name="projects" options={{ href: null }} />
-      <Tabs.Screen name="settings" options={{ href: null }} />
+      <Tabs.Screen name="settings" options={{ title: 'Settings' }} />
     </Tabs>
   );
 }

@@ -12,7 +12,7 @@ export function ProfileButton() {
 
   return (
     <Pressable
-      onPress={() => router.push('/(tabs)/admin')}
+      onPress={() => router.push('/(tabs)/settings')}
       style={({ pressed }) => [styles.button, pressed && styles.buttonPressed]}
       accessibilityLabel="Settings"
       accessibilityRole="button">

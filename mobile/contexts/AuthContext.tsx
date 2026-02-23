@@ -47,10 +47,28 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
       setSession(session);
+      if (session?.user?.id) {
+        supabase
+          .from('user_profiles')
+          .update({ platform: 'mobile' })
+          .eq('id', session.user.id)
+          .then(() => {});
+      }
     });
 
     return () => subscription.unsubscribe();
   }, []);
+
+  // Update platform on initial session
+  useEffect(() => {
+    if (session?.user?.id) {
+      supabase
+        .from('user_profiles')
+        .update({ platform: 'mobile' })
+        .eq('id', session.user.id)
+        .then(() => {});
+    }
+  }, [session?.user?.id]);
 
   const signInWithProvider = async (provider: 'google' | 'apple' | 'github') => {
     const { data, error } = await supabase.auth.signInWithOAuth({

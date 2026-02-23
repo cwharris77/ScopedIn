@@ -34,10 +34,28 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     } = supabase.auth.onAuthStateChange((_event, session) => {
       setSession(session);
       setLoading(false);
+      if (session?.user?.id) {
+        supabase
+          .from('user_profiles')
+          .update({ platform: 'web' })
+          .eq('id', session.user.id)
+          .then(() => {});
+      }
     });
 
     return () => subscription.unsubscribe();
   }, [supabase]);
+
+  // Update platform on initial session
+  useEffect(() => {
+    if (session?.user?.id) {
+      supabase
+        .from('user_profiles')
+        .update({ platform: 'web' })
+        .eq('id', session.user.id)
+        .then(() => {});
+    }
+  }, [session?.user?.id, supabase]);
 
   return <AuthContext.Provider value={{ session, loading }}>{children}</AuthContext.Provider>;
 }

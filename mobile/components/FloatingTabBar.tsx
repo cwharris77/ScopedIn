@@ -23,14 +23,19 @@ const TABS: {
     icon: { focused: 'list', unfocused: 'list-outline' },
   },
   {
-    name: 'admin',
-    route: 'admin',
-    icon: { focused: 'settings', unfocused: 'settings-outline' },
+    name: 'projects',
+    route: 'projects',
+    icon: { focused: 'folder', unfocused: 'folder-outline' },
   },
   {
     name: 'analytics',
     route: 'analytics',
     icon: { focused: 'bar-chart', unfocused: 'bar-chart-outline' },
+  },
+  {
+    name: 'settings',
+    route: 'settings',
+    icon: { focused: 'settings', unfocused: 'settings-outline' },
   },
 ];
 
@@ -49,7 +54,7 @@ export function FloatingTabBar({ state, navigation, insets }: BottomTabBarProps)
           focused={state.index === 0}
           onPress={() => navigation.navigate(TABS[0].route)}
         />
-        {/* Admin */}
+        {/* Manage */}
         <TabButton
           icon={TABS[1].icon}
           focused={state.index === 1}
@@ -62,6 +67,12 @@ export function FloatingTabBar({ state, navigation, insets }: BottomTabBarProps)
           icon={TABS[2].icon}
           focused={state.index === 2}
           onPress={() => navigation.navigate(TABS[2].route)}
+        />
+        {/* Settings */}
+        <TabButton
+          icon={TABS[3].icon}
+          focused={state.index === 3}
+          onPress={() => navigation.navigate(TABS[3].route)}
         />
       </View>
     </View>
