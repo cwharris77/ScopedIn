@@ -5,6 +5,7 @@ import { StatCard, StatCardSkeleton } from '@/components/admin/StatCard';
 import { AdminLineChart, AdminBarChart, ChartSkeleton } from '@/components/admin/AdminChart';
 import { TopPagesTable } from '@/components/admin/TopPagesTable';
 import { SignupFunnel } from '@/components/admin/SignupFunnel';
+import { VercelAnalyticsCard } from '@/components/admin/VercelAnalyticsCard';
 
 type AdminMetrics = {
   userCount: number;
@@ -239,6 +240,14 @@ export default function AdminDashboardPage() {
           {tpPending ? <ChartSkeleton /> : <TopPagesTable data={topPages ?? []} />}
           {funnelPending ? <ChartSkeleton /> : <SignupFunnel steps={funnel?.steps ?? []} />}
         </div>
+      </section>
+
+      {/* Vercel Analytics */}
+      <section>
+        <h2 className="mb-4 text-xs font-semibold uppercase tracking-wider text-[--color-text-muted]">
+          Vercel Analytics
+        </h2>
+        <VercelAnalyticsCard />
       </section>
     </div>
   );
