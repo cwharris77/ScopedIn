@@ -28,28 +28,13 @@ export async function GET() {
 
   const adminClient = createClient<Database>(process.env.NEXT_PUBLIC_SUPABASE_URL!, serviceRoleKey);
 
-  const [profilesRes, tasksRes, webCountRes, mobileCountRes] = await Promise.all([
+  const [profilesRes, tasksRes] = await Promise.all([
     adminClient.from('user_profiles').select('id', { count: 'exact', head: true }),
     adminClient.from('tasks').select('id', { count: 'exact', head: true }),
-    adminClient
-      .from('user_profiles')
-      .select('id', { count: 'exact', head: true })
-      .eq('platform', 'web'),
-    adminClient
-      .from('user_profiles')
-      .select('id', { count: 'exact', head: true })
-      .eq('platform', 'mobile'),
   ]);
 
   const userCount = profilesRes.count ?? 0;
   const taskCount = tasksRes.count ?? 0;
-  const webUserCount = webCountRes.count ?? 0;
-  const mobileUserCount = mobileCountRes.count ?? 0;
 
-  return NextResponse.json({
-    userCount,
-    taskCount,
-    webUserCount,
-    mobileUserCount,
-  });
+  return NextResponse.json({ userCount, taskCount });
 }

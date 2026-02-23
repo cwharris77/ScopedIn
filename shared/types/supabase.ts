@@ -385,21 +385,18 @@ export type Database = {
         Row: {
           created_at: string
           id: string
-          platform: 'mobile' | 'web' | null
           tier: string
           updated_at: string
         }
         Insert: {
           created_at?: string
           id: string
-          platform?: 'mobile' | 'web' | null
           tier?: string
           updated_at?: string
         }
         Update: {
           created_at?: string
           id?: string
-          platform?: 'mobile' | 'web' | null
           tier?: string
           updated_at?: string
         }

@@ -2,12 +2,7 @@
 
 import { useEffect, useState } from 'react';
 
-type Stats = {
-  userCount: number;
-  taskCount: number;
-  webUserCount: number;
-  mobileUserCount: number;
-} | null;
+type Stats = { userCount: number; taskCount: number } | null;
 
 export function AdminDashboard() {
   const [stats, setStats] = useState<Stats>(null);
@@ -44,38 +39,19 @@ export function AdminDashboard() {
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-bold text-white">Dashboard</h1>
-
-      <section>
-        <h2 className="mb-3 text-sm font-semibold uppercase tracking-wider text-gray-400">
-          Overview
-        </h2>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          <div className="rounded-xl border border-gray-700 bg-gray-800/50 p-6">
-            <p className="text-xs font-semibold uppercase tracking-wider text-gray-400">Users</p>
-            <p className="mt-1 text-2xl font-bold text-white">{stats.userCount}</p>
-          </div>
-          <div className="rounded-xl border border-gray-700 bg-gray-800/50 p-6">
-            <p className="text-xs font-semibold uppercase tracking-wider text-gray-400">Tasks</p>
-            <p className="mt-1 text-2xl font-bold text-white">{stats.taskCount}</p>
-          </div>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="rounded-xl border border-gray-700 bg-gray-800/50 p-6">
+          <p className="text-xs font-semibold uppercase tracking-wider text-gray-400">Users</p>
+          <p className="mt-1 text-2xl font-bold text-white">{stats.userCount}</p>
         </div>
-      </section>
-
-      <section>
-        <h2 className="mb-3 text-sm font-semibold uppercase tracking-wider text-gray-400">
-          By platform
-        </h2>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div className="rounded-xl border border-gray-700 bg-gray-800/50 p-6">
-            <p className="text-xs font-semibold uppercase tracking-wider text-gray-400">Web</p>
-            <p className="mt-1 text-2xl font-bold text-white">{stats.webUserCount}</p>
-          </div>
-          <div className="rounded-xl border border-gray-700 bg-gray-800/50 p-6">
-            <p className="text-xs font-semibold uppercase tracking-wider text-gray-400">Mobile</p>
-            <p className="mt-1 text-2xl font-bold text-white">{stats.mobileUserCount}</p>
-          </div>
+        <div className="rounded-xl border border-gray-700 bg-gray-800/50 p-6">
+          <p className="text-xs font-semibold uppercase tracking-wider text-gray-400">Tasks</p>
+          <p className="mt-1 text-2xl font-bold text-white">{stats.taskCount}</p>
         </div>
-      </section>
+      </div>
+      <p className="text-sm text-gray-400">
+        Web vs mobile traffic: use PostHog to segment by platform (app vs web).
+      </p>
     </div>
   );
 }
