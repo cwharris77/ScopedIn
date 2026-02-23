@@ -1,6 +1,6 @@
 /**
  * Admin CRUD proxy - forwards to Supabase PostgREST with service role.
- * Only admins (ADMIN_EMAILS) can access. Used by shadcn-admin-kit data provider.
+ * Only admins (ADMIN_EMAILS) can access. Used by the Refine admin data provider.
  */
 import { createClient } from '@/lib/supabase/server';
 import { NextRequest, NextResponse } from 'next/server';
