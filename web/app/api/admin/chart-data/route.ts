@@ -8,6 +8,24 @@ const ADMIN_EMAILS = (process.env.ADMIN_EMAILS ?? '')
   .map((e) => e.trim().toLowerCase())
   .filter(Boolean);
 
+function bucketByDay(rows: Array<Record<string, string | null>>, dateField: string) {
+  const map: Record<string, number> = {};
+  for (const row of rows ?? []) {
+    const val = row[dateField];
+    if (!val) continue;
+    const day = val.slice(0, 10);
+    map[day] = (map[day] ?? 0) + 1;
+  }
+  const result: Array<{ date: string; count: number }> = [];
+  for (let i = 29; i >= 0; i--) {
+    const d = new Date();
+    d.setDate(d.getDate() - i);
+    const day = d.toISOString().slice(0, 10);
+    result.push({ date: day, count: map[day] ?? 0 });
+  }
+  return result;
+}
+
 export async function GET() {
   const supabase = await createClient();
   const {
@@ -50,24 +68,6 @@ export async function GET() {
   if (completionError) {
     console.error('chart-data completions error:', completionError);
     return NextResponse.json({ error: 'Failed to fetch completion data' }, { status: 500 });
-  }
-
-  function bucketByDay(rows: Array<Record<string, string | null>>, dateField: string) {
-    const map: Record<string, number> = {};
-    for (const row of rows ?? []) {
-      const val = row[dateField];
-      if (!val) continue;
-      const day = val.slice(0, 10);
-      map[day] = (map[day] ?? 0) + 1;
-    }
-    const result: Array<{ date: string; count: number }> = [];
-    for (let i = 29; i >= 0; i--) {
-      const d = new Date();
-      d.setDate(d.getDate() - i);
-      const day = d.toISOString().slice(0, 10);
-      result.push({ date: day, count: map[day] ?? 0 });
-    }
-    return result;
   }
 
   return NextResponse.json({

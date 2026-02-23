@@ -14,7 +14,13 @@ import {
 
 type DataPoint = { date: string; count: number };
 
-const AXIS_STYLE = { fill: 'var(--color-text-muted)', fontSize: 11 };
+/** SVG text presentation attributes passed to Recharts axis tick renderers. */
+type AxisTickStyle = { fill: string; fontSize: number };
+
+const AXIS_STYLE: AxisTickStyle = {
+  fill: 'var(--color-text-muted)',
+  fontSize: 11,
+};
 const GRID_COLOR = 'var(--color-border)';
 const PRIMARY = '#087f8c';
 
@@ -35,16 +41,11 @@ export function AdminLineChart({ data, label }: { data: DataPoint[]; label: stri
           <XAxis
             dataKey="date"
             tickFormatter={shortDate}
-            tick={AXIS_STYLE as object}
+            tick={AXIS_STYLE}
             tickLine={false}
-            interval={6}
+            interval={6} // ~5 labels across 30 data points
           />
-          <YAxis
-            tick={AXIS_STYLE as object}
-            tickLine={false}
-            axisLine={false}
-            allowDecimals={false}
-          />
+          <YAxis tick={AXIS_STYLE} tickLine={false} axisLine={false} allowDecimals={false} />
           <Tooltip
             contentStyle={{
               background: 'var(--color-background)',
@@ -80,16 +81,11 @@ export function AdminBarChart({ data, label }: { data: DataPoint[]; label: strin
           <XAxis
             dataKey="date"
             tickFormatter={shortDate}
-            tick={AXIS_STYLE as object}
+            tick={AXIS_STYLE}
             tickLine={false}
-            interval={6}
+            interval={6} // ~5 labels across 30 data points
           />
-          <YAxis
-            tick={AXIS_STYLE as object}
-            tickLine={false}
-            axisLine={false}
-            allowDecimals={false}
-          />
+          <YAxis tick={AXIS_STYLE} tickLine={false} axisLine={false} allowDecimals={false} />
           <Tooltip
             contentStyle={{
               background: 'var(--color-background)',

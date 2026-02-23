@@ -51,7 +51,11 @@ export default function AdminDashboardPage() {
     staleTime: 60_000,
   });
 
-  const { data: charts, isPending: chartsPending } = useQuery({
+  const {
+    data: charts,
+    isPending: chartsPending,
+    isError: chartsError,
+  } = useQuery({
     queryKey: ['admin', 'charts'],
     queryFn: fetchChartData,
     staleTime: 60_000,
@@ -77,7 +81,7 @@ export default function AdminDashboardPage() {
       {isError && (
         <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-400">
           Failed to load metrics.{' '}
-          <button onClick={() => refetch()} className="underline">
+          <button type="button" onClick={() => refetch()} className="underline">
             Retry
           </button>
         </div>
@@ -162,6 +166,11 @@ export default function AdminDashboardPage() {
         <h2 className="mb-4 text-xs font-semibold uppercase tracking-wider text-[--color-text-muted]">
           Trends (30 days)
         </h2>
+        {chartsError && (
+          <div className="mb-4 rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-400">
+            Failed to load chart data.
+          </div>
+        )}
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           {chartsPending ? (
             <>
