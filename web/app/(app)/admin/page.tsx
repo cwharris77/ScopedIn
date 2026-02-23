@@ -2,6 +2,7 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { StatCard, StatCardSkeleton } from '@/components/admin/StatCard';
+import { AdminLineChart, AdminBarChart, ChartSkeleton } from '@/components/admin/AdminChart';
 
 type AdminMetrics = {
   userCount: number;
@@ -26,6 +27,17 @@ async function fetchMetrics(): Promise<AdminMetrics> {
   return res.json();
 }
 
+type ChartData = {
+  userSignups: Array<{ date: string; count: number }>;
+  taskCompletions: Array<{ date: string; count: number }>;
+};
+
+async function fetchChartData(): Promise<ChartData> {
+  const res = await fetch('/api/admin/chart-data', { credentials: 'include' });
+  if (!res.ok) throw new Error('Failed to load chart data');
+  return res.json();
+}
+
 export default function AdminDashboardPage() {
   const {
     data: m,
@@ -36,6 +48,12 @@ export default function AdminDashboardPage() {
   } = useQuery({
     queryKey: ['admin', 'metrics'],
     queryFn: fetchMetrics,
+    staleTime: 60_000,
+  });
+
+  const { data: charts, isPending: chartsPending } = useQuery({
+    queryKey: ['admin', 'charts'],
+    queryFn: fetchChartData,
     staleTime: 60_000,
   });
 
@@ -139,7 +157,25 @@ export default function AdminDashboardPage() {
         </div>
       </section>
 
-      {/* Charts and traffic will be added in Tasks 8 and 10 */}
+      {/* Trend Charts */}
+      <section>
+        <h2 className="mb-4 text-xs font-semibold uppercase tracking-wider text-[--color-text-muted]">
+          Trends (30 days)
+        </h2>
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          {chartsPending ? (
+            <>
+              <ChartSkeleton />
+              <ChartSkeleton />
+            </>
+          ) : (
+            <>
+              <AdminLineChart data={charts?.userSignups ?? []} label="User Signups" />
+              <AdminBarChart data={charts?.taskCompletions ?? []} label="Task Completions" />
+            </>
+          )}
+        </div>
+      </section>
     </div>
   );
 }
