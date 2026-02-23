@@ -31,7 +31,10 @@ export async function GET(request: NextRequest) {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user?.email || !ADMIN_EMAILS.includes(user.email.toLowerCase())) {
+  if (!user?.email) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+  if (!ADMIN_EMAILS.includes(user.email.toLowerCase())) {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
   }
 
@@ -115,6 +118,6 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: 'Unknown metric' }, { status: 400 });
   } catch (err) {
     console.error('PostHog proxy error:', err);
-    return NextResponse.json({ error: String(err) }, { status: 500 });
+    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }
 }
