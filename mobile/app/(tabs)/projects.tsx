@@ -2,6 +2,7 @@ import { Colors, PROJECT_COLORS } from '@/constants/colors';
 import { PAGE_BOTTOM_PADDING } from '@/constants/layout';
 import { useProjects } from '@/contexts/ProjectsContext';
 import { useTags } from '@/contexts/TagsContext';
+import { posthog } from '@/lib/posthog';
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
 import { Alert, FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -82,6 +83,7 @@ function ProjectsList() {
         Alert.alert('Error', 'Failed to create project');
         return;
       }
+      posthog.capture('project_created');
     }
     resetForm();
   };
@@ -109,7 +111,10 @@ function ProjectsList() {
       {
         text: 'Delete',
         style: 'destructive',
-        onPress: () => deleteProject(id),
+        onPress: () => {
+          deleteProject(id);
+          posthog.capture('project_deleted');
+        },
       },
     ]);
   };
@@ -240,6 +245,7 @@ function TagsList() {
         Alert.alert('Error', 'A tag with this name already exists');
         return;
       }
+      posthog.capture('tag_created');
     }
     resetForm();
   };

@@ -22,6 +22,7 @@ import {
 } from '@shared/utils/time';
 import { useTaskTags } from '@/contexts/TaskTagsContext';
 import { useTasks } from '@/contexts/TasksContext';
+import { posthog } from '@/lib/posthog';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -154,6 +155,15 @@ export default function EditTaskScreen() {
     }
 
     await setTaskTags(id as string, selectedTagIds);
+
+    posthog.capture('task_updated', {
+      priority,
+      estimated_minutes: totalMinutes,
+      has_project: Boolean(projectId),
+      has_tags: selectedTagIds.length > 0,
+      has_due_date: Boolean(dueDate),
+    });
+
     setIsSubmitting(false);
     handleClose();
   };

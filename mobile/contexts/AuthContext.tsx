@@ -1,4 +1,5 @@
 import { getEmailRedirectUrl, getRedirectUrl, supabase } from '@/lib/supabase';
+import { posthog } from '@/lib/posthog';
 import { logger } from '@shared/utils';
 import { Session } from '@supabase/supabase-js';
 import * as QueryParams from 'expo-auth-session/build/QueryParams';
@@ -62,6 +63,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     });
 
     if (error) {
+      posthog.capture('$exception', {
+        $exception_list: [
+          {
+            type: error.name,
+            value: error.message,
+          },
+        ],
+        context: 'sign_in_oauth',
+        provider,
+      });
       throw error;
     }
 
@@ -78,6 +89,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             access_token: params.access_token,
             refresh_token: params.refresh_token,
           });
+          posthog.capture('user_signed_in', { method: provider });
         }
       }
     }
@@ -105,9 +117,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       if (otpError) {
         logger.error(otpError, { context: 'auth_magic_link' });
+        posthog.capture('$exception', {
+          $exception_list: [{ type: otpError.name, value: otpError.message }],
+          context: 'auth_magic_link',
+        });
         throw otpError;
       }
 
+      posthog.capture('user_signed_up', { method: 'magic_link' });
       return { action: 'magic_link' as const };
     }
 
@@ -123,19 +140,33 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       if (otpError) {
         logger.error(otpError, { context: 'auth_magic_link' });
+        posthog.capture('$exception', {
+          $exception_list: [{ type: otpError.name, value: otpError.message }],
+          context: 'auth_magic_link_existing_user',
+        });
         throw otpError;
       }
 
+      posthog.capture('user_signed_in', { method: 'magic_link' });
       return { action: 'magic_link' as const };
     }
 
     // Email confirmation required (expected for new users)
     if (data.user && !data.session) {
+      posthog.capture('user_signed_up', { method: 'email', action: 'confirm_email' });
+      if (data.user.id) {
+        posthog.identify(data.user.id, { $set: { email: data.user.email ?? null } });
+      }
       return { action: 'confirm_email' as const };
     }
 
     // Rare case: auto signed in
     if (data.session) {
+      posthog.capture('user_signed_up', { method: 'email', action: 'signed_in' });
+      posthog.identify(data.session.user.id, {
+        $set: { email: data.session.user.email ?? null },
+        $set_once: { first_signup_date: new Date().toISOString() },
+      });
       return { action: 'signed_in' as const };
     }
 
@@ -144,13 +175,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const signInWithEmail = async (email: string, password: string) => {
-    const { error } = await supabase.auth.signInWithPassword({
+    const { data, error } = await supabase.auth.signInWithPassword({
       email,
       password,
     });
 
     if (error) {
+      posthog.capture('$exception', {
+        $exception_list: [{ type: error.name, value: error.message }],
+        context: 'sign_in_email',
+      });
       throw error;
+    }
+
+    if (data.session) {
+      posthog.identify(data.session.user.id, {
+        $set: { email: data.session.user.email ?? null },
+        $set_once: { first_login_date: new Date().toISOString() },
+      });
+      posthog.capture('user_signed_in', { method: 'email' });
     }
   };
 
@@ -168,6 +211,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const signOut = async () => {
+    posthog.capture('user_signed_out');
+    posthog.reset();
     await supabase.auth.signOut();
   };
 
