@@ -6,7 +6,7 @@ import { Colors } from '@/constants/colors';
 import { Task } from '@/lib/supabase';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Popover, { PopoverPlacement } from 'react-native-popover-view';
 
@@ -20,6 +20,7 @@ interface TaskCardHeaderProps {
 export function TaskCardHeader({ task, isCompleted, onReopen, onDelete }: TaskCardHeaderProps) {
   const router = useRouter();
   const [overflowOpen, setOverflowOpen] = useState(false);
+  const pendingDeleteRef = useRef<string | null>(null);
 
   const handleEdit = () => {
     router.push(`/edit-task?id=${task.id}&name=${task.name}&priority=${task.priority}`);
@@ -39,7 +40,15 @@ export function TaskCardHeader({ task, isCompleted, onReopen, onDelete }: TaskCa
       <View style={styles.overflowWrap}>
         <Popover
           isVisible={overflowOpen}
-          onRequestClose={() => setOverflowOpen(false)}
+          onRequestClose={() => {
+            pendingDeleteRef.current = null;
+            setOverflowOpen(false);
+          }}
+          onCloseComplete={() => {
+            const id = pendingDeleteRef.current;
+            pendingDeleteRef.current = null;
+            if (id) onDelete(id);
+          }}
           from={
             <Pressable
               onPress={() => setOverflowOpen(!overflowOpen)}
@@ -55,6 +64,7 @@ export function TaskCardHeader({ task, isCompleted, onReopen, onDelete }: TaskCa
           backgroundStyle={styles.overflowBackdrop}>
           <Pressable
             onPress={() => {
+              pendingDeleteRef.current = null;
               setOverflowOpen(false);
               handleEdit();
             }}
@@ -66,6 +76,7 @@ export function TaskCardHeader({ task, isCompleted, onReopen, onDelete }: TaskCa
           {isCompleted && (
             <Pressable
               onPress={() => {
+                pendingDeleteRef.current = null;
                 setOverflowOpen(false);
                 onReopen(task.id);
               }}
@@ -77,8 +88,8 @@ export function TaskCardHeader({ task, isCompleted, onReopen, onDelete }: TaskCa
           )}
           <Pressable
             onPress={() => {
+              pendingDeleteRef.current = task.id;
               setOverflowOpen(false);
-              onDelete(task.id);
             }}
             style={[styles.overflowItem, styles.overflowItemDanger]}
             accessibilityLabel="Delete task">
