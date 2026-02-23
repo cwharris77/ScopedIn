@@ -2,10 +2,20 @@
 
 # --- Database seed configuration ---
 # Seeds run for: local (supabase start/db reset) and preview branches (from PRs).
+# Order matters: auth → profiles → projects/tags → tasks → task_tags → templates → daily_logs → task_analyses
 [db.seed]
 enabled = true
 sql_paths = [
-  "./seeds/tasks_seed.sql"
+  "./seeds/auth_users_seed.sql",
+  "./seeds/auth_identities_seed.sql",
+  "./seeds/user_profiles_seed.sql",
+  "./seeds/projects_seed.sql",
+  "./seeds/tags_seed.sql",
+  "./seeds/tasks_seed.sql",
+  "./seeds/task_tags_seed.sql",
+  "./seeds/templates_seed.sql",
+  "./seeds/daily_logs_seed.sql",
+  "./seeds/task_analyses_seed.sql"
 ]
 
 # --- Auth email templates ---
