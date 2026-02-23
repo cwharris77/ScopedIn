@@ -1,7 +1,7 @@
-import { createClient } from '@supabase/supabase-js';
 import { createClient as createServerClient } from '@/lib/supabase/server';
-import { NextResponse } from 'next/server';
 import type { Database } from '@shared/types/supabase';
+import { createClient } from '@supabase/supabase-js';
+import { NextResponse } from 'next/server';
 
 const ADMIN_EMAILS = (process.env.ADMIN_EMAILS ?? '')
   .split(',')
