@@ -18,7 +18,7 @@ interface CalendarToolbarProps {
   onViewChange: (v: 'month' | 'day') => void;
 }
 
-export default function CalendarToolbar({
+export function CalendarToolbar({
   viewYear,
   viewMonth,
   selectedDate,

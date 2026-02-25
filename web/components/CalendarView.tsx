@@ -11,7 +11,7 @@ import type { CalendarEvent } from '@shared/types/calendar';
 import type { Project, Task } from '@shared/types';
 import { addDays, addMonths, eachDayOfInterval, isSameMonth, subDays, subMonths } from 'date-fns';
 import { useCallback, useMemo, useState } from 'react';
-import CalendarToolbar from '../app/(app)/tasks/components/calendar/CalendarToolbar';
+import { CalendarToolbar } from '../app/(app)/tasks/components/calendar/CalendarToolbar';
 import { CalendarDayView } from '../app/(app)/tasks/components/calendar/CalendarDayView';
 import { CalendarMonthGrid } from '../app/(app)/tasks/components/calendar/CalendarMonthGrid';
 import { CalendarSidebar } from '../app/(app)/tasks/components/calendar/CalendarSidebar';
@@ -169,11 +169,6 @@ export function CalendarView({
     return eachDayOfInterval({ start, end });
   }, [viewYear, viewMonth]);
 
-  const miniDays = useMemo(() => {
-    const { start, end } = getMonthGridRange(viewYear, viewMonth);
-    return eachDayOfInterval({ start, end });
-  }, [viewYear, viewMonth]);
-
   return (
     <div className="calendar-mockup flex min-h-[calc(100vh-14rem)] flex-1 flex-col overflow-hidden rounded-xl border border-border bg-background">
       <CalendarToolbar
@@ -193,7 +188,7 @@ export function CalendarView({
           viewYear={viewYear}
           viewMonth={viewMonth}
           selectedDate={selectedDate}
-          miniDays={miniDays}
+          miniDays={monthDays}
           eventsByDate={eventsByDate}
           selectedTasks={selectedTasks}
           colorMode={colorMode}
