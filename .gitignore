@@ -26,7 +26,6 @@ mobile/android
 .worktrees/
 
 # Claude Code
-CLAUDE.md
 FOR*.md
 
 # Test coverage
