@@ -1,0 +1,73 @@
+# Architecture
+
+## Monorepo Structure
+
+npm workspaces with three packages:
+
+```
+mobile/          # Expo/React Native app
+  app/           # Expo Router screens (file-based routing)
+    (auth)/      # Auth screens
+    (modals)/    # Modal screens
+    (screens)/   # Main screens
+    (tabs)/      # Tab navigation
+  components/    # Mobile UI components
+  constants/     # Colors, layout, task status enums
+  contexts/      # React Context providers (Auth, Tasks)
+  lib/           # Supabase client, theme, cn helper
+  services/      # External service integrations
+  utils/         # Helper functions
+  assets/        # Images, fonts
+
+web/             # Next.js web app
+  app/           # Next.js App Router pages
+  components/    # Web UI components
+  contexts/      # Web-specific context providers
+  lib/           # Supabase SSR client, utilities
+
+shared/          # Shared code across mobile and web
+  constants/     # Shared constants (colors, tasks)
+  hooks/         # Shared hooks (useTasks, useTags, useProjects)
+  services/      # Shared service integrations
+  types/         # TypeScript types (Supabase generated types, task types)
+  utils/         # Shared utilities (time, accuracy)
+  validation/    # Zod schemas for task forms
+
+supabase/        # Supabase config, migrations, edge functions
+```
+
+## Tech Stack
+
+### Mobile
+- Expo SDK 54 with Expo Router
+- TypeScript (strict mode)
+- React Native + NativeWind (TailwindCSS)
+- React Context (`AuthContext`, `TasksContext`)
+
+### Web
+- Next.js 16 (App Router, Turbopack)
+- TypeScript (strict mode)
+- React + Tailwind CSS v4
+- Recharts for charts
+- Supabase SSR (`@supabase/ssr`)
+
+### Shared
+- Supabase (auth, database, edge functions)
+- Google Gemini via `analyze-tasks` edge function
+
+## Theme Colors
+
+- Background: `#181922` / Secondary: `#1f2937`
+- Primary: `#087f8c`
+- Danger: `#EF4444`
+- Priority: low `#10b981`, medium `#f59e0b`, high `#EF4444`
+
+Never hardcode hex values inline — use theme constants.
+
+## Environment
+
+- Root `.env` — Supabase secrets (never commit)
+- `web/.env.local` — web env vars (never commit)
+- `supabase/.env` — edge function secrets (never commit)
+- `shared/types/supabase.ts` — auto-generated Supabase types
+- iOS and Android native dirs are gitignored (generated via `expo prebuild`)
