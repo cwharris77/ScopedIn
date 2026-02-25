@@ -51,7 +51,25 @@ Exception: `shared/utils/fetchCompletedTasksInRange.ts` is a parameterized async
 - No platform-specific styling or component code in `shared/`
 - Never mix the two styling systems
 
-## 7. Common pitfalls
+## 7. Responsive styling (mandatory)
+
+Every web UI component must be designed mobile-first. Before writing any layout code:
+- Define how the component behaves at mobile (`< md`, < 768px) first, then layer in desktop styles
+- Use Tailwind breakpoints (`md:`, `lg:`) for layout shifts — never hardcode widths that don't scale
+- Sidebars, panels, and multi-column layouts must have a defined mobile fallback (hidden, stacked, or bottom sheet)
+- Touch targets must be at least 44px on mobile — use `min-h-11 min-w-11` or equivalent
+- Avoid fixed font sizes like `text-[10px]` without mobile-appropriate fallbacks
+
+## 8. Component colocation
+
+`web/components/` is for components used in **two or more pages**. If a component is only used by one page, colocate it next to that page:
+
+- Page-specific components → `web/app/(app)/<page>/components/`
+- Example: calendar components used only by the tasks page → `web/app/(app)/tasks/components/`
+
+When a component graduates to being used by multiple pages, move it to `web/components/`.
+
+## 9. Common pitfalls
 
 - `shared/` has NO platform-specific code — no React Native imports, no `Platform.OS`
 - Mobile lists use `FlatList` (not `.map()`); web uses standard React rendering

@@ -75,9 +75,7 @@ export function CalendarMiniMonth({
               } ${hasTasks ? 'after:absolute after:bottom-0.5 after:left-1/2 after:h-[3px] after:w-[3px] after:-translate-x-1/2 after:rounded-full after:bg-primary-light' : ''} ${
                 isTodayCell && hasTasks ? 'after:bg-white/70' : ''
               }`}>
-              {d.getDate() === 1
-                ? `${format(d, 'MMM')} ${format(d, 'd')}`
-                : format(d, 'd')}
+              {d.getDate() === 1 ? `${format(d, 'MMM')} ${format(d, 'd')}` : format(d, 'd')}
             </button>
           );
         })}

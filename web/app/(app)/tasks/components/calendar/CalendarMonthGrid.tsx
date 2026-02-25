@@ -82,9 +82,7 @@ export function CalendarMonthGrid({
                         ? 'font-semibold text-primary-light'
                         : 'text-text-secondary'
                   }`}>
-                  {d.getDate() === 1
-                    ? `${format(d, 'MMM')} ${format(d, 'd')}`
-                    : format(d, 'd')}
+                  {d.getDate() === 1 ? `${format(d, 'MMM')} ${format(d, 'd')}` : format(d, 'd')}
                 </span>
               </div>
               {dayTasks.slice(0, 3).map(({ task, event }, index) => {

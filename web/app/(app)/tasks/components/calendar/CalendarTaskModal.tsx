@@ -64,8 +64,7 @@ export function CalendarTaskModal({
                 Date
               </div>
               <div className="text-[13px] text-text-secondary">
-                {DAY_NAMES_FULL[event.start.getDay()]},{' '}
-                {MONTH_NAMES[event.start.getMonth()]}{' '}
+                {DAY_NAMES_FULL[event.start.getDay()]}, {MONTH_NAMES[event.start.getMonth()]}{' '}
                 {event.start.getDate()}, {event.start.getFullYear()}
               </div>
             </div>
