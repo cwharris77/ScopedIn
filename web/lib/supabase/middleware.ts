@@ -39,6 +39,7 @@ export async function updateSession(request: NextRequest) {
     '/terms',
     '/delete-account',
     '/auth/callback',
+    '/.well-known', // assetlinks.json, apple-app-site-association (required for app link verification)
   ];
   const isPublic = publicPaths.some((p) => request.nextUrl.pathname.startsWith(p));
 
