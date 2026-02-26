@@ -69,7 +69,7 @@ describe("updateSession", () => {
   it("passes through unauthenticated user on public paths", async () => {
     mockGetUser.mockResolvedValue({ data: { user: null } });
 
-    for (const path of ["/login", "/privacy", "/terms", "/delete-account"]) {
+    for (const path of ["/login", "/privacy", "/terms", "/delete-account", "/.well-known/assetlinks.json"]) {
       mockRedirect.mockClear();
       const result: any = await updateSession(mockRequest(path));
       expect(mockRedirect).not.toHaveBeenCalled();
