@@ -7,9 +7,10 @@ import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 interface TagChipPickerProps {
   value: string[];
   onChange: (tagIds: string[]) => void;
+  label?: string;
 }
 
-export function TagChipPicker({ value, onChange }: TagChipPickerProps) {
+export function TagChipPicker({ value, onChange, label }: TagChipPickerProps) {
   const { tags, addTag } = useTags();
   const [showCreate, setShowCreate] = useState(false);
   const [newName, setNewName] = useState('');
@@ -36,6 +37,19 @@ export function TagChipPicker({ value, onChange }: TagChipPickerProps) {
 
   return (
     <View>
+      {label && (
+        <View style={styles.headerRow}>
+          <Text style={styles.label}>{label}</Text>
+          <Pressable
+            onPress={() => setShowCreate(!showCreate)}
+            style={[styles.chip, styles.addChip]}
+            accessibilityRole="button"
+            accessibilityLabel={showCreate ? 'Close add tag' : 'Add tag'}>
+            <Ionicons name="add" size={16} color={Colors.white} />
+            <Text style={[styles.chipText, { color: Colors.white }]}>New</Text>
+          </Pressable>
+        </View>
+      )}
       <View style={styles.chipsContainer}>
         {tags.map((tag) => {
           const isSelected = value.includes(tag.id);
@@ -59,14 +73,16 @@ export function TagChipPicker({ value, onChange }: TagChipPickerProps) {
             </Pressable>
           );
         })}
-        <Pressable
-          onPress={() => setShowCreate(!showCreate)}
-          style={[styles.chip, styles.addChip]}
-          accessibilityRole="button"
-          accessibilityLabel={showCreate ? 'Close add tag' : 'Add tag'}>
-          <Ionicons name="add" size={16} color={Colors.white} />
-          <Text style={[styles.chipText, { color: Colors.white }]}>New</Text>
-        </Pressable>
+        {!label && (
+          <Pressable
+            onPress={() => setShowCreate(!showCreate)}
+            style={[styles.chip, styles.addChip]}
+            accessibilityRole="button"
+            accessibilityLabel={showCreate ? 'Close add tag' : 'Add tag'}>
+            <Ionicons name="add" size={16} color={Colors.white} />
+            <Text style={[styles.chipText, { color: Colors.white }]}>New</Text>
+          </Pressable>
+        )}
       </View>
 
       {showCreate && (
@@ -119,6 +135,19 @@ export function TagChipPicker({ value, onChange }: TagChipPickerProps) {
 }
 
 const styles = StyleSheet.create({
+  headerRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 12,
+  },
+  label: {
+    fontSize: 10,
+    fontWeight: '900',
+    color: Colors.textMuted,
+    letterSpacing: 2,
+    marginLeft: 4,
+  },
   chipsContainer: {
     flexDirection: 'row',
     flexWrap: 'wrap',

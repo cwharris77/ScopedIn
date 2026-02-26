@@ -3,6 +3,7 @@
  * Uses native stack presentation for reliable keyboard handling (no KeyboardAvoidingView)
  */
 
+import { DatePicker } from '@/components/DatePicker';
 import { PriorityPicker } from '@/components/PriorityPicker';
 import { ProjectPicker } from '@/components/ProjectPicker';
 import { TagChipPicker } from '@/components/TagChipPicker';
@@ -159,8 +160,7 @@ export default function AddTaskScreen() {
 
           {/* Tags Selection */}
           <View style={styles.inputGroup}>
-            <Text style={styles.label}>TAGS</Text>
-            <TagChipPicker value={selectedTagIds} onChange={setSelectedTagIds} />
+            <TagChipPicker value={selectedTagIds} onChange={setSelectedTagIds} label="TAGS" />
           </View>
 
           {/* Project Selection */}
@@ -178,14 +178,7 @@ export default function AddTaskScreen() {
           {/* Due Date */}
           <View style={styles.inputGroup}>
             <Text style={styles.label}>DUE DATE (OPTIONAL)</Text>
-            <TextInput
-              value={dueDate}
-              onChangeText={setDueDate}
-              placeholder="YYYY-MM-DD"
-              placeholderTextColor={Colors.textMuted}
-              style={styles.textInput}
-              accessibilityLabel="Due date, optional"
-            />
+            <DatePicker value={dueDate} onChange={setDueDate} />
           </View>
 
           {/* Duration Input */}
