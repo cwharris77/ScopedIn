@@ -4,4 +4,16 @@ Rolling summary of recent work. Most recent first. Keep last ~10 sessions.
 
 ---
 
-_No sessions recorded yet. This file will be updated as work progresses._
+## 2026-02-25 — TagChipPicker: fixed "New" button position
+- Moved "+ New" button out of chip flow into a header row (label left, button right)
+- Added optional `label` prop to `TagChipPicker` — when passed, component renders its own label + button row
+- Falls back to inline button when `label` is omitted (backward-compatible)
+- Updated both `add-task.tsx` and `edit-task.tsx` to pass `label="TAGS"`
+
+## 2026-02-25 — Due date picker for mobile
+- Replaced raw `TextInput` (YYYY-MM-DD) with native `DatePicker` component on add-task and edit-task screens
+- New component: `mobile/components/DatePicker.tsx` — uses `@react-native-community/datetimepicker`
+- Added `@react-native-community/datetimepicker` to `mobile/package.json` (needs `npm install` + `npx expo prebuild`)
+- Styled to match existing form inputs (backgroundTertiary, border, 16px padding, rounded corners)
+- Calendar icon, formatted display (e.g. "Mar 5, 2026"), clear button when date is set
+- On Android: Material Design date picker dialog; on iOS: spinner (future-proofed)
