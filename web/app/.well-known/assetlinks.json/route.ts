@@ -12,7 +12,9 @@ export async function GET() {
         target: {
           namespace: 'android_app',
           package_name: 'com.cwharris77.ScopedIn',
-          sha256_cert_fingerprints: ['YOUR_SHA256_CERT_FINGERPRINT'],
+          sha256_cert_fingerprints: [
+            'A1:F8:98:FF:78:3C:8B:20:74:DC:33:2C:E4:AB:AF:D4:BF:17:11:9A:84:B7:E3:2A:79:F1:54:10:C6:5C:31:71',
+          ],
         },
       },
     ],
