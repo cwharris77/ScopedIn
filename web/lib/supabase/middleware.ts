@@ -49,8 +49,10 @@ export async function updateSession(request: NextRequest) {
   }
 
   if (user && request.nextUrl.pathname.startsWith('/login')) {
+    const redirectTo = request.nextUrl.searchParams.get('redirect');
     const url = request.nextUrl.clone();
-    url.pathname = '/';
+    url.pathname = redirectTo?.startsWith('/') ? redirectTo : '/';
+    url.search = '';
     return NextResponse.redirect(url);
   }
 

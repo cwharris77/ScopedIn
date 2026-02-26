@@ -91,11 +91,11 @@ export default function PrivacyPage() {
             <p>
               We retain your data for as long as your account is active. You can delete individual
               tasks at any time. You can also permanently delete your entire account and all
-              associated data through the Settings page in the app or at{' '}
+              associated data at{' '}
               <a href="/delete-account" className="text-primary hover:underline">
                 scopedin.app/delete-account
               </a>
-              .
+              , which includes steps, data types deleted, and retention information.
             </p>
           </section>
 

@@ -5,8 +5,12 @@ import { NextResponse } from 'next/server';
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get('code');
+  const redirectPath = searchParams.get('redirect');
+  const redirectUrl = redirectPath?.startsWith('/')
+    ? `${origin}${redirectPath}`
+    : origin;
 
-  const redirectTo = NextResponse.redirect(origin);
+  const redirectTo = NextResponse.redirect(redirectUrl);
 
   if (code) {
     const cookieStore = await cookies();
@@ -32,7 +36,10 @@ export async function GET(request: Request) {
     const { error } = await supabase.auth.exchangeCodeForSession(code);
 
     if (error) {
-      return NextResponse.redirect(`${origin}/login?error=auth_callback_failed`);
+      const loginUrl = new URL('/login', origin);
+      loginUrl.searchParams.set('error', 'auth_callback_failed');
+      if (redirectPath) loginUrl.searchParams.set('redirect', redirectPath);
+      return NextResponse.redirect(loginUrl.toString());
     }
   }
 

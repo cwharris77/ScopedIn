@@ -9,13 +9,18 @@ import posthog from 'posthog-js';
 import { useState } from 'react';
 import { SiGithub, SiGoogle } from 'react-icons/si';
 
-export default function LoginForm() {
+type LoginFormProps = {
+  redirectTo?: string;
+};
+
+export default function LoginForm({ redirectTo }: LoginFormProps) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const supabase = createClient();
   const router = useRouter();
+  const destination = redirectTo || '/';
 
   const handleEmailLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -35,16 +40,18 @@ export default function LoginForm() {
         method: 'email',
         user_id: data.user?.id,
       });
-      router.push('/');
+      router.push(destination);
       router.refresh();
     }
   };
 
   const handleOAuth = async (provider: 'google' | 'github') => {
     posthog.capture(POSTHOG_EVENTS.USER_SIGNED_IN, { method: provider });
+    const callbackUrl = new URL('/auth/callback', window.location.origin);
+    if (redirectTo) callbackUrl.searchParams.set('redirect', redirectTo);
     await supabase.auth.signInWithOAuth({
       provider,
-      options: { redirectTo: `${window.location.origin}/auth/callback` },
+      options: { redirectTo: callbackUrl.toString() },
     });
   };
 
