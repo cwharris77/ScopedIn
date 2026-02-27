@@ -5,7 +5,7 @@ import { MilestoneCallouts } from '@/components/MilestoneCallouts';
 import { WeeklyDigestCard } from '@/components/WeeklyDigestCard';
 import { Colors } from '@/constants/colors';
 import { PAGE_BOTTOM_PADDING } from '@/constants/layout';
-import { TASK_STATUS } from '@/constants/tasks';
+import { useCompletedTasks } from '@/contexts/taskSelectors';
 import { useTasks } from '@/contexts/TasksContext';
 import { posthog } from '@/lib/posthog';
 import { POSTHOG_EVENTS } from '@shared/constants/posthog';
@@ -13,18 +13,17 @@ import { supabase } from '@/lib/supabase';
 import { calculatePerTaskAccuracy } from '@/utils/accuracy';
 import { Ionicons } from '@expo/vector-icons';
 import { AIAnalysis, analyzeTaskPerformance } from '@shared/services/llm/service';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function AnalyticsScreen() {
-  const { tasks, loading: tasksLoading } = useTasks();
+  const { loading: tasksLoading } = useTasks();
+  const completedTasks = useCompletedTasks();
   const [analysis, setAnalysis] = useState<AIAnalysis | null>(null);
   const [loading, setLoading] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  const completedTasks = tasks.filter((t) => t.status === TASK_STATUS.COMPLETED);
 
   const fetchAnalysis = useCallback(async () => {
     if (completedTasks.length === 0) return;
@@ -73,7 +72,7 @@ export default function AnalyticsScreen() {
     setRefreshing(false);
   };
 
-  const calculateStats = () => {
+  const stats = useMemo(() => {
     if (completedTasks.length === 0) {
       return { avgAccuracy: 0, totalTime: 0, tasksCompleted: 0 };
     }
@@ -82,29 +81,35 @@ export default function AnalyticsScreen() {
         const actual = Number(t.actual_seconds) || 0;
         const estimated = (Number(t.estimated_minutes) || 0) * 60;
         return sum + (actual > 0 ? actual : estimated);
-      }, 0)
+      }, 0),
     );
     return {
       avgAccuracy: calculatePerTaskAccuracy(completedTasks),
       totalTime,
       tasksCompleted: completedTasks.length,
     };
-  };
-
-  const stats = calculateStats();
+  }, [completedTasks]);
 
   // Get last 5 tasks for chart display - cap at reasonable max for display
-  const maxMinutes = Math.max(
-    ...completedTasks
-      .slice(0, 5)
-      .map((t) => Math.max(t.estimated_minutes || 0, Math.round((t.actual_seconds || 0) / 60))),
-    60
+  const maxMinutes = useMemo(
+    () =>
+      Math.max(
+        ...completedTasks
+          .slice(0, 5)
+          .map((t) => Math.max(t.estimated_minutes || 0, Math.round((t.actual_seconds || 0) / 60))),
+        60,
+      ),
+    [completedTasks],
   );
-  const chartData = completedTasks.slice(0, 5).map((t) => ({
-    name: t.name,
-    expected: t.estimated_minutes || 0,
-    actual: Math.round((t.actual_seconds || 0) / 60),
-  }));
+  const chartData = useMemo(
+    () =>
+      completedTasks.slice(0, 5).map((t) => ({
+        name: t.name,
+        expected: t.estimated_minutes || 0,
+        actual: Math.round((t.actual_seconds || 0) / 60),
+      })),
+    [completedTasks],
+  );
 
   if (completedTasks.length === 0) {
     return (

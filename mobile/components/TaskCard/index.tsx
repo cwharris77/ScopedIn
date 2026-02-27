@@ -6,7 +6,7 @@ import { Colors } from '@/constants/colors';
 import { TASK_STATUS, TaskStatus } from '@/constants/tasks';
 import { Project, Tag, Task } from '@/lib/supabase';
 import { getElapsedSeconds } from '@shared/utils/time';
-import React from 'react';
+import React, { useCallback } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 
 import { TaskCardActions } from './TaskCardActions';
@@ -47,6 +47,10 @@ function TaskCardInner({
   const variance = elapsedSeconds - expectedSeconds;
   const isOver = variance > 0;
 
+  const handleStart = useCallback(() => onStart(task.id), [onStart, task.id]);
+  const handlePause = useCallback(() => onPause(task.id), [onPause, task.id]);
+  const handleComplete = useCallback(() => onComplete(task.id), [onComplete, task.id]);
+
   return (
     <View style={[styles.container, isCompleted && styles.containerCompleted]}>
       {project && <TaskCardProjectBar project={project} />}
@@ -64,11 +68,10 @@ function TaskCardInner({
 
       {!isCompleted && (
         <TaskCardActions
-          taskId={task.id}
           isRunning={isRunning}
-          onStart={onStart}
-          onPause={onPause}
-          onComplete={onComplete}
+          onStart={handleStart}
+          onPause={handlePause}
+          onComplete={handleComplete}
         />
       )}
 

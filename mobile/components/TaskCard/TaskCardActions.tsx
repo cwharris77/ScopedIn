@@ -8,39 +8,28 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 interface TaskCardActionsProps {
-  taskId: string;
   isRunning: boolean;
-  onStart: (id: string) => void;
-  onPause: (id: string) => void;
-  onComplete: (id: string) => void;
+  onStart: () => void;
+  onPause: () => void;
+  onComplete: () => void;
 }
 
-export function TaskCardActions({
-  taskId,
-  isRunning,
-  onStart,
-  onPause,
-  onComplete,
-}: TaskCardActionsProps) {
+function TaskCardActionsInner({ isRunning, onStart, onPause, onComplete }: TaskCardActionsProps) {
   return (
     <View style={styles.buttonRow}>
       {isRunning ? (
-        <Pressable
-          onPress={() => onPause(taskId)}
-          style={[styles.primaryButton, styles.pauseButton]}>
+        <Pressable onPress={onPause} style={[styles.primaryButton, styles.pauseButton]}>
           <Ionicons name="pause" size={20} color={Colors.white} />
           <Text style={styles.buttonText}>Pause</Text>
         </Pressable>
       ) : (
-        <Pressable
-          onPress={() => onStart(taskId)}
-          style={[styles.primaryButton, styles.startButton]}>
+        <Pressable onPress={onStart} style={[styles.primaryButton, styles.startButton]}>
           <Ionicons name="play" size={20} color={Colors.white} />
           <Text style={styles.buttonText}>Start</Text>
         </Pressable>
       )}
       <View style={{ flex: 1 }}>
-        <Pressable onPress={() => onComplete(taskId)}>
+        <Pressable onPress={onComplete}>
           {({ pressed }) => (
             <View style={[styles.completeButton, pressed && styles.completeButtonPressed]}>
               <Ionicons
@@ -59,6 +48,8 @@ export function TaskCardActions({
     </View>
   );
 }
+
+export const TaskCardActions = React.memo(TaskCardActionsInner);
 
 const styles = StyleSheet.create({
   buttonRow: {

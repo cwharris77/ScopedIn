@@ -3,8 +3,7 @@
  */
 
 import { Colors } from '@/constants/colors';
-import { TASK_STATUS } from '@/constants/tasks';
-import { useTasks } from '@/contexts/TasksContext';
+import { useCompletedTasks } from '@/contexts/taskSelectors';
 import { secondsToDisplay } from '@shared/utils/time';
 import { getWeeklyDigestStats } from '@shared/utils/weeklyDigest';
 import { Ionicons } from '@expo/vector-icons';
@@ -12,8 +11,7 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 export function WeeklyDigestCard() {
-  const { tasks } = useTasks();
-  const completedTasks = tasks.filter((t) => t.status === TASK_STATUS.COMPLETED);
+  const completedTasks = useCompletedTasks();
   const stats = getWeeklyDigestStats(completedTasks);
 
   if (stats.taskCount === 0) {

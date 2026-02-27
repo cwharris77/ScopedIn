@@ -1,7 +1,7 @@
 import { Colors } from '@/constants/colors';
 import { Ionicons } from '@expo/vector-icons';
 import { useGoals, type UserGoal } from '@shared/hooks/useGoals';
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 function formatGoalLabel(goal: UserGoal): string {
@@ -44,6 +44,16 @@ export function GoalCards() {
     );
   }
 
+  const goalData = useMemo(
+    () =>
+      goals.map((goal) => ({
+        goal,
+        latest: getLatestCheckpoint(goal.id),
+        streak: getStreakForGoal(goal.id),
+      })),
+    [goals, getLatestCheckpoint, getStreakForGoal],
+  );
+
   return (
     <View style={styles.card}>
       <View style={styles.header}>
@@ -51,9 +61,7 @@ export function GoalCards() {
         <Text style={styles.title}>Goals</Text>
       </View>
       <ScrollView style={styles.goalsScroll} showsVerticalScrollIndicator={false}>
-        {goals.map((goal) => {
-          const latest = getLatestCheckpoint(goal.id);
-          const streak = getStreakForGoal(goal.id);
+        {goalData.map(({ goal, latest, streak }) => {
           const met = latest?.achieved ?? false;
 
           return (
