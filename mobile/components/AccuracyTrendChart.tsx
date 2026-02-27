@@ -87,6 +87,42 @@ export function AccuracyTrendChart({ tasks: completedTasks }: AccuracyTrendChart
     return CHART_HEIGHT - (accuracy / 100) * CHART_HEIGHT;
   };
 
+  const lineStyles = useMemo(() => {
+    if (chartWidth === 0) return [];
+    return displayData.map((point, i) => {
+      if (i === 0) return null;
+      const prev = displayData[i - 1];
+      const x1 = getX(i - 1);
+      const y1 = getY(prev.accuracy);
+      const x2 = getX(i);
+      const y2 = getY(point.accuracy);
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const length = Math.sqrt(dx * dx + dy * dy);
+      const angle = Math.atan2(dy, dx) * (180 / Math.PI);
+      return { width: length, left: x1, top: y1, transform: [{ rotate: `${angle}deg` }] as const };
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [displayData, chartWidth]);
+
+  const dotStyles = useMemo(() => {
+    if (chartWidth === 0) return [];
+    return displayData.map((point, i) => ({
+      left: getX(i) - DOT_SIZE / 2,
+      top: getY(point.accuracy) - DOT_SIZE / 2,
+    }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [displayData, chartWidth]);
+
+  const xLabelStyles = useMemo(() => {
+    if (chartWidth === 0) return [];
+    return displayData.map((_, i) => ({
+      left: getX(i),
+      transform: [{ translateX: -20 }] as const,
+    }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [displayData, chartWidth]);
+
   return (
     <View style={styles.card}>
       {/* Header */}
@@ -148,47 +184,15 @@ export function AccuracyTrendChart({ tasks: completedTasks }: AccuracyTrendChart
               {chartWidth > 0 && (
                 <>
                   {/* Line segments between dots */}
-                  {displayData.map((point, i) => {
-                    if (i === 0) return null;
-                    const prev = displayData[i - 1];
-                    const x1 = getX(i - 1);
-                    const y1 = getY(prev.accuracy);
-                    const x2 = getX(i);
-                    const y2 = getY(point.accuracy);
-
-                    const dx = x2 - x1;
-                    const dy = y2 - y1;
-                    const length = Math.sqrt(dx * dx + dy * dy);
-                    const angle = Math.atan2(dy, dx) * (180 / Math.PI);
-
-                    return (
-                      <View
-                        key={`line-${i}`}
-                        style={[
-                          styles.line,
-                          {
-                            width: length,
-                            left: x1,
-                            top: y1,
-                            transform: [{ rotate: `${angle}deg` }],
-                          },
-                        ]}
-                      />
-                    );
-                  })}
+                  {lineStyles.map((style, i) =>
+                    style ? (
+                      <View key={`line-${i}`} style={[styles.line, style]} />
+                    ) : null,
+                  )}
 
                   {/* Data dots */}
-                  {displayData.map((point, i) => (
-                    <View
-                      key={`dot-${i}`}
-                      style={[
-                        styles.dot,
-                        {
-                          left: getX(i) - DOT_SIZE / 2,
-                          top: getY(point.accuracy) - DOT_SIZE / 2,
-                        },
-                      ]}
-                    />
+                  {dotStyles.map((style, i) => (
+                    <View key={`dot-${i}`} style={[styles.dot, style]} />
                   ))}
                 </>
               )}
@@ -201,15 +205,7 @@ export function AccuracyTrendChart({ tasks: completedTasks }: AccuracyTrendChart
               {displayData.map((point, i) => {
                 if (i % labelStep !== 0 && i !== displayData.length - 1) return null;
                 return (
-                  <Text
-                    key={`x-${i}`}
-                    style={[
-                      styles.xLabel,
-                      {
-                        left: getX(i),
-                        transform: [{ translateX: -20 }],
-                      },
-                    ]}>
+                  <Text key={`x-${i}`} style={[styles.xLabel, xLabelStyles[i]]}>
                     {point.label}
                   </Text>
                 );

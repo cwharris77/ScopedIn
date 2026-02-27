@@ -32,20 +32,20 @@
 
 ### P2 — Medium (schedule when feasible)
 
-- [ ] **[mobile] `calculateStats()` called raw on every render** — `app/(tabs)/analytics.tsx` lines 76–94
-  Inline function called in render body, not wrapped in `useMemo`. Runs O(N) reduction on every render. Fix: `useMemo([completedTasks])`.
+- [x] **[mobile] `calculateStats()` called raw on every render** — `app/(tabs)/analytics.tsx` lines 76–94
+  Fixed: replaced inline `calculateStats()` call with `useMemo([completedTasks])`. Also wrapped `maxMinutes` and `chartData` in `useMemo`. Switched from `useTasks()` + inline filter to `useCompletedTasks()` selector.
 
-- [ ] **[mobile] `GoalCards` computes `getLatestCheckpoint` & `getStreakForGoal` on every render** — `components/GoalCards.tsx` lines 54–86
-  Called inside `.map()` with no memoization. If these are O(N) lookups, they run O(N²) per render. Verify hooks cache results; if not, memoize the results before the map.
+- [x] **[mobile] `GoalCards` computes `getLatestCheckpoint` & `getStreakForGoal` on every render** — `components/GoalCards.tsx` lines 54–86
+  Fixed: precomputed `goalData` array via `useMemo([goals, getLatestCheckpoint, getStreakForGoal])` before the map. Each iteration now reads from the memoized array.
 
-- [ ] **[mobile] Chart inline style objects recreated on every render** — `app/(tabs)/_calendar/CalendarView.tsx` lines 151–196
-  Each dot/line in the chart computes a style object inline (position, rotation). Memoize style arrays with `useMemo` or precompute outside render.
+- [x] **[mobile] Chart inline style objects recreated on every render** — `components/AccuracyTrendChart.tsx`
+  Fixed: extracted `lineStyles`, `dotStyles`, and `xLabelStyles` arrays via `useMemo([displayData, chartWidth])`. Note: audit incorrectly cited `CalendarView.tsx`; actual file was `AccuracyTrendChart.tsx`.
 
-- [ ] **[mobile] `WeeklyDigestCard` and analytics cards re-render on any task change** — `components/WeeklyDigestCard.tsx`
-  These components filter the full tasks array on every render. Use a `useCompletedTasks()` selector so they only re-render when completed tasks change.
+- [x] **[mobile] `WeeklyDigestCard` and analytics cards re-render on any task change** — `components/WeeklyDigestCard.tsx`
+  Fixed: replaced `useTasks()` + inline filter with `useCompletedTasks()` selector in both `WeeklyDigestCard` and `analytics.tsx`.
 
-- [ ] **[mobile] Inline arrow functions on `Pressable` callbacks in TaskCardActions** — `components/TaskCard/TaskCardActions.tsx` lines 29–43
-  `() => onPause(taskId)` etc. are created fresh each render. If `TaskCardActions` is memoized, these will still bust it. Memoize with `useCallback` or pass task to parent callbacks.
+- [x] **[mobile] Inline arrow functions on `Pressable` callbacks in TaskCardActions** — `components/TaskCard/TaskCardActions.tsx` lines 29–43
+  Fixed: removed `taskId` prop; `TaskCardActions` now receives zero-arg callbacks (`onStart`, `onPause`, `onComplete`). Binding moved to `TaskCardInner` via `useCallback`. Wrapped `TaskCardActions` in `React.memo`.
 
 ### P3 — Low / Quick wins (can be cleaned up anytime)
 
