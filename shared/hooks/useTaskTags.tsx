@@ -2,6 +2,8 @@ import { useAuth } from '@/contexts/AuthContext';
 import { supabase, Tag } from '@/lib/supabase';
 import { useCallback, useEffect, useState } from 'react';
 
+const EMPTY_TAGS: Tag[] = [];
+
 export function useTaskTags() {
   const { session } = useAuth();
   const [tagsByTaskId, setTagsByTaskId] = useState<Map<string, Tag[]>>(new Map());
@@ -73,7 +75,7 @@ export function useTaskTags() {
 
   const getTagsForTask = useCallback(
     (taskId: string): Tag[] => {
-      return tagsByTaskId.get(taskId) || [];
+      return tagsByTaskId.get(taskId) ?? EMPTY_TAGS;
     },
     [tagsByTaskId]
   );

@@ -18,17 +18,17 @@
 
 ### P1 — High (address in next sprint)
 
-- [ ] **[mobile] `getTagsForTask` is an unstable callback reference** — `contexts/TasksContext.tsx` + `app/(tabs)/index.tsx`
-  Passed into a `useMemo` dependency array but recreated on every context render, so the memo busts constantly. Wrap `getTagsForTask` in `useCallback` at the context level.
+- [x] **[mobile] `getTagsForTask` returns a new `[]` on every call for tasks with no tags** — `shared/hooks/useTaskTags.tsx`
+  Fixed: hoisted `const EMPTY_TAGS: Tag[] = []` at module level. `getTagsForTask` now returns the same reference for tasks without tags, preserving `useMemo` cache hits downstream. (`useCallback` was already applied correctly.)
 
-- [ ] **[mobile] TaskCard is not memoized** — `components/TaskCard/index.tsx`
-  No `React.memo` wrapper. Every filter/sort change causes ALL visible task cards to re-render. Wrap in `React.memo` and ensure parent callbacks are stable.
+- [x] **[mobile] TaskCard is not memoized** — `components/TaskCard/index.tsx`
+  Fixed: renamed inner function to `TaskCardInner`, wrapped export in `React.memo(TaskCardInner)`. Unchanged cards now skip re-render when siblings or parent filter state changes.
 
-- [ ] **[mobile] Filter/sort handlers on home screen are not memoized** — `app/(tabs)/index.tsx` lines 46–78
-  `handleTagToggle`, `handleProjectToggle`, `handlePriorityToggle`, `handleClearAllFilters` are recreated every render and passed down through `TasksListView` → `FilterBar`. Wrap each in `useCallback`.
+- [x] **[mobile] Filter/sort handlers on home screen are not memoized** — `app/(tabs)/index.tsx`
+  Fixed: wrapped all toggle/clear filter handlers in `useCallback([], [])` (empty deps — functional setState only). Task action handlers also wrapped with correct deps; `handleStartTask` uses `startTask` return value instead of `tasks.find()` to remove the `tasks` dep; `handleCompleteClick` uses a `tasksRef` for the same reason.
 
-- [ ] **[mobile] Context subscriptions are too broad** — all screens
-  Every screen subscribes to the full `tasks` array from context. Any task update (timer tick, status change) re-renders all subscribers. Create granular selector hooks: `useActiveTasks()`, `useCompletedTasks()`, etc. that return memoized slices.
+- [x] **[mobile] Context subscriptions are too broad** — all screens
+  Fixed: created `mobile/contexts/taskSelectors.ts` with `useActiveTasks()` and `useCompletedTasks()` hooks — each wraps `useTasks()` and returns a `useMemo`-filtered slice. Use these in analytics/digest screens instead of filtering inline.
 
 ### P2 — Medium (schedule when feasible)
 
