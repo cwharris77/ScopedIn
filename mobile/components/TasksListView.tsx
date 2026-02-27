@@ -136,7 +136,7 @@ export function TasksListView({
       <View style={styles.header}>
         <View style={styles.titleBlock}>
           <Text style={styles.title} numberOfLines={1}>
-            Scoped<Text style={{ color: Colors.primary }}>In</Text>
+            Scoped<Text style={styles.titleAccent}>In</Text>
           </Text>
           <Text style={styles.subtitle} numberOfLines={1}>
             MASTER YOUR ESTIMATION
@@ -249,6 +249,9 @@ const styles = StyleSheet.create({
     fontWeight: '900',
     color: Colors.text,
     letterSpacing: -1,
+  },
+  titleAccent: {
+    color: Colors.primary,
   },
   subtitle: {
     fontSize: 10,
