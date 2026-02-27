@@ -27,7 +27,7 @@ export interface TaskCardProps {
   onDelete: (id: string) => void;
 }
 
-export function TaskCard({
+function TaskCardInner({
   task,
   project,
   tags,
@@ -110,4 +110,5 @@ const styles = StyleSheet.create({
   },
 });
 
+export const TaskCard = React.memo(TaskCardInner);
 export default TaskCard;

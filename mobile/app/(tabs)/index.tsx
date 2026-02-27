@@ -15,7 +15,7 @@ import { useTasks } from '@/contexts/TasksContext';
 import { posthog } from '@/lib/posthog';
 import { POSTHOG_EVENTS } from '@shared/constants/posthog';
 import { Project } from '@/lib/supabase';
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -43,39 +43,40 @@ export default function HomeScreen() {
     task: (typeof tasks)[0];
   } | null>(null);
 
-  const handleTagToggle = (tagId: string) => {
+  // All toggle handlers use functional setState — no external deps, stable references
+  const handleTagToggle = useCallback((tagId: string) => {
     setSelectedTagIds((prev) => {
       const next = new Set(prev);
       if (next.has(tagId)) next.delete(tagId);
       else next.add(tagId);
       return next;
     });
-  };
+  }, []);
 
-  const handleProjectToggle = (projectId: string) => {
+  const handleProjectToggle = useCallback((projectId: string) => {
     setSelectedProjectIds((prev) => {
       const next = new Set(prev);
       if (next.has(projectId)) next.delete(projectId);
       else next.add(projectId);
       return next;
     });
-  };
+  }, []);
 
-  const handlePriorityToggle = (priority: TaskPriorityName) => {
+  const handlePriorityToggle = useCallback((priority: TaskPriorityName) => {
     setSelectedPriorities((prev) => {
       const next = new Set(prev);
       if (next.has(priority)) next.delete(priority);
       else next.add(priority);
       return next;
     });
-  };
+  }, []);
 
-  const handleClearAllFilters = () => {
+  const handleClearAllFilters = useCallback(() => {
     setSearchQuery('');
     setSelectedProjectIds(new Set());
     setSelectedPriorities(new Set());
     setSelectedTagIds(new Set());
-  };
+  }, []);
 
   const processedTasks = useMemo(() => {
     let result = filterTasksBySearchQuery(tasks, searchQuery);
@@ -106,54 +107,80 @@ export default function HomeScreen() {
     return map;
   }, [projects]);
 
-  const activeTasks = processedTasks.filter((t) => t.status !== TASK_STATUS.COMPLETED);
-  const completedTasks = processedTasks.filter((t) => t.status === TASK_STATUS.COMPLETED);
+  const activeTasks = useMemo(
+    () => processedTasks.filter((t) => t.status !== TASK_STATUS.COMPLETED),
+    [processedTasks],
+  );
+  const completedTasks = useMemo(
+    () => processedTasks.filter((t) => t.status === TASK_STATUS.COMPLETED),
+    [processedTasks],
+  );
 
-  const handleRefresh = async () => {
+  // Keep a ref to tasks so handleCompleteClick can read the current list
+  // without adding tasks to its dependency array
+  const tasksRef = useRef(tasks);
+  tasksRef.current = tasks;
+
+  const handleRefresh = useCallback(async () => {
     setRefreshing(true);
     await refetch();
     setRefreshing(false);
-  };
+  }, [refetch]);
 
-  const handleStartTask = async (id: string) => {
-    await startTask(id);
-    const task = tasks.find((t) => t.id === id);
-    posthog.capture(POSTHOG_EVENTS.TASK_STARTED, {
-      priority: task?.priority ?? null,
-      has_project: Boolean(task?.project_id),
-    });
-  };
+  // Use startTask return value for analytics so tasks is not a dep
+  const handleStartTask = useCallback(
+    async (id: string) => {
+      const { data } = await startTask(id);
+      posthog.capture(POSTHOG_EVENTS.TASK_STARTED, {
+        priority: data?.priority ?? null,
+        has_project: Boolean(data?.project_id),
+      });
+    },
+    [startTask],
+  );
 
-  const handlePauseTask = async (id: string) => {
-    await pauseTask(id);
-    posthog.capture(POSTHOG_EVENTS.TASK_PAUSED);
-  };
+  const handlePauseTask = useCallback(
+    async (id: string) => {
+      await pauseTask(id);
+      posthog.capture(POSTHOG_EVENTS.TASK_PAUSED);
+    },
+    [pauseTask],
+  );
 
-  const handleCompleteClick = (id: string) => {
-    const task = tasks.find((t) => t.id === id);
+  const handleCompleteClick = useCallback((id: string) => {
+    const task = tasksRef.current.find((t) => t.id === id);
     if (task) setCompletingTask({ id, task });
-  };
+  }, []); // tasksRef is a ref — stable, not a dep
 
-  const handleCompletionSubmit = async (notes: string | null) => {
-    if (!completingTask) return;
-    await completeTask(completingTask.id, { completion_notes: notes ?? undefined });
-    posthog.capture(POSTHOG_EVENTS.TASK_COMPLETED, {
-      has_completion_notes: Boolean(notes),
-      priority: completingTask.task.priority,
-      has_project: Boolean(completingTask.task.project_id),
-    });
-    setCompletingTask(null);
-  };
+  const handleCompletionSubmit = useCallback(
+    async (notes: string | null) => {
+      if (!completingTask) return;
+      await completeTask(completingTask.id, { completion_notes: notes ?? undefined });
+      posthog.capture(POSTHOG_EVENTS.TASK_COMPLETED, {
+        has_completion_notes: Boolean(notes),
+        priority: completingTask.task.priority,
+        has_project: Boolean(completingTask.task.project_id),
+      });
+      setCompletingTask(null);
+    },
+    [completingTask, completeTask],
+  );
 
-  const handleReopenTask = async (id: string) => {
-    await markTaskInProgress(id);
-    posthog.capture(POSTHOG_EVENTS.TASK_REOPENED);
-  };
+  const handleReopenTask = useCallback(
+    async (id: string) => {
+      await markTaskInProgress(id);
+      posthog.capture(POSTHOG_EVENTS.TASK_REOPENED);
+    },
+    [markTaskInProgress],
+  );
 
-  const handleDeleteTask = async (id: string) => {
-    await deleteTask(id);
-    posthog.capture(POSTHOG_EVENTS.TASK_DELETED);
-  };
+  const handleDeleteTask = useCallback(
+    async (id: string) => {
+      await deleteTask(id);
+      posthog.capture(POSTHOG_EVENTS.TASK_DELETED);
+    },
+    [deleteTask],
+  );
 
   return (
     <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
