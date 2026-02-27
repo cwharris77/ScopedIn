@@ -1,29 +1,36 @@
 /**
  * 2×2 info grid: DUE | TARGET, ELAPSED | PRIO
+ *
+ * Owns the 1-second tick when isRunning so only this component re-renders
+ * during live timing, not the entire TaskCard tree.
  */
 
 import { Colors } from '@/constants/colors';
 import { TaskPriorityValueName, type TaskPriorityValue } from '@/constants/tasks';
 import { Task } from '@/lib/supabase';
-import { minutesToDisplay, secondsToDisplay } from '@shared/utils/time';
-import React from 'react';
+import { getElapsedSeconds, minutesToDisplay, secondsToDisplay } from '@shared/utils/time';
+import React, { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 interface TaskCardInfoGridProps {
   task: Task;
-  elapsedSeconds: number;
   isRunning: boolean;
   isCompleted: boolean;
-  elapsedColor: string;
 }
 
-export function TaskCardInfoGrid({
-  task,
-  elapsedSeconds,
-  isRunning,
-  isCompleted,
-  elapsedColor,
-}: TaskCardInfoGridProps) {
+export function TaskCardInfoGrid({ task, isRunning, isCompleted }: TaskCardInfoGridProps) {
+  const [, setTick] = useState(0);
+
+  useEffect(() => {
+    if (!isRunning) return;
+    const interval = setInterval(() => setTick((t) => t + 1), 1000);
+    return () => clearInterval(interval);
+  }, [isRunning]);
+
+  const elapsedSeconds = getElapsedSeconds(task);
+  const expectedSeconds = (task.estimated_minutes || 0) * 60;
+  const isOver = elapsedSeconds > expectedSeconds;
+  const elapsedColor = !isCompleted ? Colors.textMuted : isOver ? Colors.danger : Colors.success;
   const priorityName = TaskPriorityValueName[task.priority as TaskPriorityValue] || 'medium';
   const priorityColor =
     priorityName === 'low'

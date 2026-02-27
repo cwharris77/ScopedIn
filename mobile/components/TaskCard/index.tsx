@@ -6,7 +6,7 @@ import { Colors } from '@/constants/colors';
 import { TASK_STATUS, TaskStatus } from '@/constants/tasks';
 import { Project, Tag, Task } from '@/lib/supabase';
 import { getElapsedSeconds } from '@shared/utils/time';
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 
 import { TaskCardActions } from './TaskCardActions';
@@ -37,24 +37,15 @@ export function TaskCard({
   onReopen,
   onDelete,
 }: TaskCardProps) {
-  const [, setTick] = useState(0);
-
   const status = (task.status as TaskStatus) || TASK_STATUS.PENDING;
   const isRunning = status === TASK_STATUS.RUNNING;
   const isCompleted = status === TASK_STATUS.COMPLETED;
 
-  useEffect(() => {
-    if (!isRunning) return;
-    const interval = setInterval(() => setTick((t) => t + 1), 1000);
-    return () => clearInterval(interval);
-  }, [isRunning]);
-
+  // variance for completed footer — actual_seconds is fixed at completion time, no tick needed
   const elapsedSeconds = getElapsedSeconds(task);
   const expectedSeconds = (task.estimated_minutes || 0) * 60;
   const variance = elapsedSeconds - expectedSeconds;
   const isOver = variance > 0;
-
-  const elapsedColor = !isCompleted ? Colors.textMuted : isOver ? Colors.danger : Colors.success;
 
   return (
     <View style={[styles.container, isCompleted && styles.containerCompleted]}>
@@ -69,13 +60,7 @@ export function TaskCard({
 
       {tags && tags.length > 0 && <TaskCardTags tags={tags} />}
 
-      <TaskCardInfoGrid
-        task={task}
-        elapsedSeconds={elapsedSeconds}
-        isRunning={isRunning}
-        isCompleted={isCompleted}
-        elapsedColor={elapsedColor}
-      />
+      <TaskCardInfoGrid task={task} isRunning={isRunning} isCompleted={isCompleted} />
 
       {!isCompleted && (
         <TaskCardActions
