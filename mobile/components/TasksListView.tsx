@@ -9,8 +9,10 @@ import { PAGE_BOTTOM_PADDING } from '@/constants/layout';
 import { SortOption, type TaskPriorityName } from '@/constants/tasks';
 import type { Project, Tag, Task } from '@/lib/supabase';
 import { Ionicons } from '@expo/vector-icons';
-import React from 'react';
+import React, { useMemo } from 'react';
 import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
+
+type ListItem = { type: 'task'; task: Task } | { type: 'section'; title: string; count: number };
 
 type GetTagsForTask = (taskId: string) => Tag[];
 
@@ -106,6 +108,19 @@ export function TasksListView({
     </View>
   );
 
+  const listData = useMemo<ListItem[]>(() => {
+    const items: ListItem[] = [];
+    if (activeTasks.length > 0) {
+      items.push({ type: 'section', title: 'Active', count: activeTasks.length });
+      activeTasks.forEach((task) => items.push({ type: 'task', task }));
+    }
+    if (completedTasks.length > 0) {
+      items.push({ type: 'section', title: 'Completed', count: completedTasks.length });
+      completedTasks.forEach((task) => items.push({ type: 'task', task }));
+    }
+    return items;
+  }, [activeTasks, completedTasks]);
+
   const listHeaderContent = (
     <>
       {allTasksCount === 0 && renderEmptyState()}
@@ -113,32 +128,6 @@ export function TasksListView({
         activeTasks.length === 0 &&
         completedTasks.length === 0 &&
         renderFilteredEmpty()}
-      {activeTasks.length > 0 && renderSectionHeader('Active', activeTasks.length)}
-    </>
-  );
-
-  const ListFooterComponent = () => (
-    <>
-      {completedTasks.length > 0 && (
-        <>
-          {renderSectionHeader('Completed', completedTasks.length)}
-          {completedTasks.map((task, index) => (
-            <React.Fragment key={task.id}>
-              {index > 0 && <View style={styles.separator} />}
-              <TaskCard
-                task={task}
-                project={task.project_id ? projectMap.get(task.project_id) : null}
-                tags={getTagsForTask(task.id)}
-                onStart={onStart}
-                onPause={onPause}
-                onComplete={onComplete}
-                onReopen={onReopen}
-                onDelete={onDelete}
-              />
-            </React.Fragment>
-          ))}
-        </>
-      )}
     </>
   );
 
@@ -197,24 +186,32 @@ export function TasksListView({
       )}
 
       <FlatList
-        data={activeTasks}
-        renderItem={({ item }) => (
-          <TaskCard
-            task={item}
-            project={item.project_id ? projectMap.get(item.project_id) : null}
-            tags={getTagsForTask(item.id)}
-            onStart={onStart}
-            onPause={onPause}
-            onComplete={onComplete}
-            onReopen={onReopen}
-            onDelete={onDelete}
-          />
-        )}
-        keyExtractor={(item) => item.id}
+        data={listData}
+        renderItem={({ item }) => {
+          if (item.type === 'section') {
+            return renderSectionHeader(item.title, item.count);
+          }
+          return (
+            <TaskCard
+              task={item.task}
+              project={item.task.project_id ? projectMap.get(item.task.project_id) : null}
+              tags={getTagsForTask(item.task.id)}
+              onStart={onStart}
+              onPause={onPause}
+              onComplete={onComplete}
+              onReopen={onReopen}
+              onDelete={onDelete}
+            />
+          );
+        }}
+        keyExtractor={(item) =>
+          item.type === 'section' ? `section-${item.title}` : item.task.id
+        }
         ListHeaderComponent={listHeaderContent}
-        ListFooterComponent={ListFooterComponent}
         contentContainerStyle={styles.listContent}
-        ItemSeparatorComponent={() => <View style={styles.separator} />}
+        ItemSeparatorComponent={({ leadingItem }: { leadingItem: ListItem }) =>
+          leadingItem.type === 'task' ? <View style={styles.separator} /> : null
+        }
         refreshControl={
           onRefresh ? (
             <RefreshControl
