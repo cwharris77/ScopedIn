@@ -49,11 +49,11 @@
 
 ### P3 — Low / Quick wins (can be cleaned up anytime)
 
-- [ ] **[mobile] Inline text style `{ color: Colors.primary }` used repeatedly** — `components/TasksListView.tsx` line 150, `app/(tabs)/_calendar/TasksCalendarView.tsx` line 35
-  Single-property object recreated each render. Extract to a named style constant.
+- [x] **[mobile] Inline text style `{ color: Colors.primary }` used repeatedly** — `components/TasksListView.tsx` line 150, `app/(tabs)/_calendar/TasksCalendarView.tsx` line 35
+  Fixed: extracted `titleAccent: { color: Colors.primary }` into each file's `StyleSheet.create()`. Both files now reference `styles.titleAccent`.
 
 - [ ] **[mobile] Consider FlashList for large task lists** — `components/TasksListView.tsx`
-  Currently uses plain `FlatList`. If task lists grow beyond ~100 items, swap to `@shopify/flash-list` for windowing performance. Low priority until lists get large.
+  Currently uses plain `FlatList`. If task lists grow beyond ~100 items, swap to `@shopify/flash-list` for windowing performance. Deferred — not actionable until list sizes grow.
 
 ---
 
