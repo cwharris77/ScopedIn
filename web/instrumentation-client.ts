@@ -1,4 +1,5 @@
 import './sentry.client.config';
+import './lib/logger'; // initializes BetterStack logger
 import posthog from 'posthog-js';
 
 posthog.init(process.env.NEXT_PUBLIC_POSTHOG_KEY!, {
