@@ -81,7 +81,7 @@ export default function AnalyticsScreen() {
         const actual = Number(t.actual_seconds) || 0;
         const estimated = (Number(t.estimated_minutes) || 0) * 60;
         return sum + (actual > 0 ? actual : estimated);
-      }, 0),
+      }, 0)
     );
     return {
       avgAccuracy: calculatePerTaskAccuracy(completedTasks),
@@ -97,9 +97,9 @@ export default function AnalyticsScreen() {
         ...completedTasks
           .slice(0, 5)
           .map((t) => Math.max(t.estimated_minutes || 0, Math.round((t.actual_seconds || 0) / 60))),
-        60,
+        60
       ),
-    [completedTasks],
+    [completedTasks]
   );
   const chartData = useMemo(
     () =>
@@ -108,7 +108,7 @@ export default function AnalyticsScreen() {
         expected: t.estimated_minutes || 0,
         actual: Math.round((t.actual_seconds || 0) / 60),
       })),
-    [completedTasks],
+    [completedTasks]
   );
 
   if (completedTasks.length === 0) {

@@ -3,7 +3,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { FontAwesome, Ionicons } from '@expo/vector-icons';
 import { Link, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Alert, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Alert, Linking, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { friendlyAuthError } from '@/utils/authErrors';
 
 export default function AuthEmail() {
@@ -88,6 +88,14 @@ export default function AuthEmail() {
           <Text style={styles.linkText}>Don&apos;t have an account? Sign Up</Text>
         </TouchableOpacity>
       </Link>
+
+      <TouchableOpacity
+        style={styles.privacyLink}
+        onPress={() => Linking.openURL('https://scopedin.app/privacy')}
+        accessibilityRole="link"
+        accessibilityLabel="Privacy Policy">
+        <Text style={styles.privacyLinkText}>Privacy Policy</Text>
+      </TouchableOpacity>
     </View>
   );
 }
@@ -173,5 +181,13 @@ const styles = StyleSheet.create({
   linkText: {
     color: Colors.primary,
     fontSize: 16,
+  },
+  privacyLink: {
+    marginTop: 16,
+    alignItems: 'center',
+  },
+  privacyLinkText: {
+    color: Colors.textSecondary,
+    fontSize: 13,
   },
 });

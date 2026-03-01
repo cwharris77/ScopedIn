@@ -185,9 +185,7 @@ export function AccuracyTrendChart({ tasks: completedTasks }: AccuracyTrendChart
                 <>
                   {/* Line segments between dots */}
                   {lineStyles.map((style, i) =>
-                    style ? (
-                      <View key={`line-${i}`} style={[styles.line, style]} />
-                    ) : null,
+                    style ? <View key={`line-${i}`} style={[styles.line, style]} /> : null
                   )}
 
                   {/* Data dots */}
