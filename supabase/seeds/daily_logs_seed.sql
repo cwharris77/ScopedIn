@@ -47,4 +47,4 @@ INSERT INTO public.daily_logs (id, user_id, date, tasks_completed, total_estimat
   ('ccc10001-0000-4000-8000-000000000012', '33333333-3333-4333-8333-333333333333', (CURRENT_DATE - INTERVAL '2 days')::date,  0, 0,     0,      NULL,  NOW() - INTERVAL '2 days'),
   ('ccc10001-0000-4000-8000-000000000013', '33333333-3333-4333-8333-333333333333', (CURRENT_DATE - INTERVAL '1 day')::date,   1, 3600,  4200,   85.7,  NOW() - INTERVAL '1 day'),
   ('ccc10001-0000-4000-8000-000000000014', '33333333-3333-4333-8333-333333333333', CURRENT_DATE,                               0, 0,     0,      NULL,  NOW())
-ON CONFLICT (id) DO NOTHING;
+ON CONFLICT ON CONSTRAINT daily_logs_user_id_date_key DO NOTHING;
