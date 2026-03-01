@@ -5,15 +5,14 @@ Rolling summary of recent work. Most recent first. Keep last ~10 sessions.
 ---
 
 ## 2026-03-01 — Production readiness: CI/CD, privacy links, observability
-- Branch: `feat/production-readiness` in `.worktrees/production-readiness`
-- Added privacy policy link (`Linking.openURL`) to sign-in and sign-up auth screens
-- Enabled GitHub Actions CI on `main` branch (was disabled with `branches: ["none"]`)
-- Created `.eas/workflows/build-android.yml` — triggers on `mobile/**` changes to `main`
-- Wired BetterStack error tracking: `sentry.client/server/edge.config.ts` already existed, added import to `web/instrumentation-client.ts`
-- BetterStack uses Sentry SDK with a BetterStack-compatible DSN (`NEXT_PUBLIC_SENTRY_DSN`) — NOT actual Sentry; `withSentryConfig` wrapper is NOT used
-- Created `web/lib/logger.ts` — lazy-initialized `@logtail/browser` logger for structured log shipping (separate from error tracking); needs `NEXT_PUBLIC_BETTERSTACK_TOKEN`
-- Web tests (vitest) have a pre-existing esbuild config error unrelated to these changes; mobile tests (83/83) pass
-- PR #68: https://github.com/cwharris77/ScopedIn/pull/68
+- Added privacy policy link (`Linking.openURL('https://scopedin.app/privacy')`) to sign-in and sign-up auth screens
+- GitHub Actions CI disabled (branches: none) — not needed yet
+- EAS Android build workflow at `mobile/.eas/workflows/build-android.yml` — next to `eas.json`, triggers on `mobile/**` pushes to `main`
+- Observability stack: Sentry SDK (web + mobile) → BetterStack Sentry-compatible DSN; BetterStack gives a "Sentry DSN" that works with @sentry/nextjs and @sentry/react-native
+- `NEXT_PUBLIC_SENTRY_DSN` / `EXPO_PUBLIC_SENTRY_DSN` = BetterStack Sentry DSN (only env var needed at runtime; SENTRY_ORG/PROJECT/AUTH_TOKEN are optional, only for source map uploads)
+- `web/lib/logger.ts` — `@logtail/browser` for structured log shipping; needs `NEXT_PUBLIC_BETTERSTACK_TOKEN`
+- `mobile/lib/logger.ts` — `@logtail/js` for structured log shipping; needs `EXPO_PUBLIC_BETTERSTACK_TOKEN` (add via `eas env:create` — `eas secret:create` is deprecated)
+- `withSentryConfig` wrapper added to `web/next.config.ts` (uses SENTRY_ORG/PROJECT env vars, optional)
 
 ---
 
