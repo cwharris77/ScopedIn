@@ -4,11 +4,12 @@
 --
 -- Accuracy formula mirrors calculatePerTaskAccuracy() in shared/utils/accuracy.ts:
 --   per-task: GREATEST(0, (1 - |actual_seconds - estimated_seconds| / estimated_seconds) * 100)
---   daily: average across tasks that have a valid estimate (estimated_minutes > 0)
+--   daily: average across tasks with a valid estimate (estimated_minutes > 0)
 --   result: rounded to 2 decimal places, NULL if no estimable tasks
 
 -- ---------------------------------------------------------------------------
 -- Helper: recalculate one user+date row in daily_logs from scratch
+-- Single scan via CTE; conflict resolved by explicit constraint name.
 -- ---------------------------------------------------------------------------
 
 CREATE OR REPLACE FUNCTION public.recalc_daily_log(p_user_id uuid, p_date date)
@@ -23,44 +24,43 @@ DECLARE
   v_total_actual      integer;
   v_accuracy          numeric(5,2);
 BEGIN
+  WITH filtered AS (
+    SELECT estimated_minutes, actual_seconds
+    FROM public.tasks
+    WHERE user_id = p_user_id
+      AND status = 'completed'
+      AND (completed_at AT TIME ZONE 'UTC')::date = p_date
+  )
   SELECT
     COUNT(*)::integer,
     COALESCE(SUM(estimated_minutes * 60), 0)::integer,
     COALESCE(SUM(actual_seconds), 0)::integer,
-    (
-      SELECT ROUND(
-        AVG(
+    ROUND(
+      AVG(
+        CASE WHEN estimated_minutes > 0 THEN
           GREATEST(0,
             (1 - ABS(actual_seconds::numeric - (estimated_minutes * 60)::numeric)
-               / NULLIF((estimated_minutes * 60)::numeric, 0)
+               / (estimated_minutes * 60)::numeric
             ) * 100
           )
-        )::numeric, 2
-      )
-      FROM public.tasks
-      WHERE user_id = p_user_id
-        AND status = 'completed'
-        AND (completed_at AT TIME ZONE 'UTC')::date = p_date
-        AND estimated_minutes > 0
+        END
+      )::numeric, 2
     )
   INTO v_tasks_completed, v_total_estimated, v_total_actual, v_accuracy
-  FROM public.tasks
-  WHERE user_id = p_user_id
-    AND status = 'completed'
-    AND (completed_at AT TIME ZONE 'UTC')::date = p_date;
+  FROM filtered;
 
   IF v_tasks_completed > 0 THEN
     INSERT INTO public.daily_logs
       (user_id, date, tasks_completed, total_estimated_seconds, total_actual_seconds, accuracy)
     VALUES
       (p_user_id, p_date, v_tasks_completed, v_total_estimated, v_total_actual, v_accuracy)
-    ON CONFLICT (user_id, date) DO UPDATE SET
-      tasks_completed        = EXCLUDED.tasks_completed,
+    ON CONFLICT ON CONSTRAINT daily_logs_user_id_date_key DO UPDATE SET
+      tasks_completed         = EXCLUDED.tasks_completed,
       total_estimated_seconds = EXCLUDED.total_estimated_seconds,
-      total_actual_seconds   = EXCLUDED.total_actual_seconds,
-      accuracy               = EXCLUDED.accuracy;
+      total_actual_seconds    = EXCLUDED.total_actual_seconds,
+      accuracy                = EXCLUDED.accuracy;
   ELSE
-    -- Task was uncompleted/deleted — remove the log row if it now has no data
+    -- Task was uncompleted or deleted — remove the row if nothing remains for this date
     DELETE FROM public.daily_logs
     WHERE user_id = p_user_id AND date = p_date;
   END IF;
@@ -69,7 +69,7 @@ $$;
 
 
 -- ---------------------------------------------------------------------------
--- Trigger function: decide which dates to sync on INSERT / UPDATE
+-- Trigger function: decide which date(s) to sync on INSERT / UPDATE / DELETE
 -- ---------------------------------------------------------------------------
 
 CREATE OR REPLACE FUNCTION public.sync_daily_log_on_task_change()
@@ -90,17 +90,28 @@ BEGIN
       PERFORM public.recalc_daily_log(NEW.user_id, (NEW.completed_at AT TIME ZONE 'UTC')::date);
     END IF;
 
-    -- Task reopened (status changed away from completed)
+    -- Task reopened
     IF OLD.status = 'completed' AND NEW.status <> 'completed' AND OLD.completed_at IS NOT NULL THEN
       PERFORM public.recalc_daily_log(OLD.user_id, (OLD.completed_at AT TIME ZONE 'UTC')::date);
     END IF;
 
-    -- completed_at date shifted while task stayed completed (edge case: manual correction)
+    -- completed_at date shifted while task stayed completed (manual correction)
     IF NEW.status = 'completed' AND OLD.status = 'completed'
        AND OLD.completed_at IS NOT NULL AND NEW.completed_at IS NOT NULL
        AND (OLD.completed_at AT TIME ZONE 'UTC')::date <> (NEW.completed_at AT TIME ZONE 'UTC')::date
     THEN
       PERFORM public.recalc_daily_log(OLD.user_id, (OLD.completed_at AT TIME ZONE 'UTC')::date);
+      PERFORM public.recalc_daily_log(NEW.user_id, (NEW.completed_at AT TIME ZONE 'UTC')::date);
+    END IF;
+
+    -- Timing edit on an already-completed task (date unchanged — date shifts handled above)
+    IF NEW.status = 'completed' AND OLD.status = 'completed'
+       AND NEW.completed_at IS NOT NULL
+       AND (NEW.actual_seconds IS DISTINCT FROM OLD.actual_seconds
+            OR NEW.estimated_minutes IS DISTINCT FROM OLD.estimated_minutes)
+       AND (OLD.completed_at IS NULL
+            OR (OLD.completed_at AT TIME ZONE 'UTC')::date = (NEW.completed_at AT TIME ZONE 'UTC')::date)
+    THEN
       PERFORM public.recalc_daily_log(NEW.user_id, (NEW.completed_at AT TIME ZONE 'UTC')::date);
     END IF;
 

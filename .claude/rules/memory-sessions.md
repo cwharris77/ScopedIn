@@ -4,6 +4,14 @@ Rolling summary of recent work. Most recent first. Keep last ~10 sessions.
 
 ---
 
+## 2026-03-01 — Supabase P0 debt fixes
+- Created 3 migrations: `fix_rls_bare_auth_uid`, `add_check_constraints`, `daily_logs_trigger`
+- `user_profiles`, `user_goals`, `goal_checkpoints`, `user_milestones` — policies used bare `auth.uid()`, now `(SELECT auth.uid())`
+- `tasks` INSERT policy was missing `TO authenticated`
+- CHECK constraints on `tasks.status/category/priority` added as `NOT VALID` — validate after confirming clean data
+- `daily_logs` was never populated by the app; added trigger `trg_sync_daily_log` + `recalc_daily_log()` function that computes the row from tasks on INSERT/UPDATE/DELETE; accuracy formula mirrors `calculatePerTaskAccuracy()` in `shared/utils/accuracy.ts`
+- Seed conflict bug: `daily_logs_seed.sql` used `ON CONFLICT (id) DO NOTHING` — trigger inserts rows with generated UUIDs first, then seed's explicit-UUID inserts collide on `(user_id, date)` unique constraint; fixed to `ON CONFLICT ON CONSTRAINT daily_logs_user_id_date_key DO NOTHING`
+
 ## 2026-03-01 — Production readiness: CI/CD, privacy links, observability
 - Added privacy policy link (`Linking.openURL('https://scopedin.app/privacy')`) to sign-in and sign-up auth screens
 - GitHub Actions CI disabled (branches: none) — not needed yet
