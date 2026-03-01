@@ -1,4 +1,5 @@
 import * as Sentry from '@sentry/react-native';
+import { Node as Logtail } from '@logtail/js';
 import { AuthProvider, useAuth } from '@/contexts/AuthContext';
 import { ProjectsProvider } from '@/contexts/ProjectsContext';
 import { TagsProvider } from '@/contexts/TagsContext';
@@ -19,7 +20,14 @@ Sentry.init({
   debug: __DEV__,
 });
 
-logger.addErrorReporter((error, context) => Sentry.captureException(error, { extra: context }));
+const logtail = process.env.EXPO_PUBLIC_BETTERSTACK_TOKEN
+  ? new Logtail(process.env.EXPO_PUBLIC_BETTERSTACK_TOKEN)
+  : null;
+
+logger.addErrorReporter((error, context) => {
+  Sentry.captureException(error, { extra: context });
+  logtail?.error(error.message, { ...context, stack: error.stack });
+});
 
 SplashScreen.setOptions({
   fade: true,
