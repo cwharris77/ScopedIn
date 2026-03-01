@@ -4,7 +4,15 @@ import { friendlyAuthError } from '@/utils/authErrors';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Pressable, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import {
+  Alert,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 
 export default function AuthPassword() {
   const params = useLocalSearchParams();
@@ -47,7 +55,10 @@ export default function AuthPassword() {
 
   return (
     <View style={styles.container}>
-      <Pressable style={styles.backButton} onPress={() => router.back()} accessibilityLabel="Go back">
+      <Pressable
+        style={styles.backButton}
+        onPress={() => router.back()}
+        accessibilityLabel="Go back">
         <Ionicons name="chevron-back" size={28} color={Colors.text} />
       </Pressable>
 

@@ -4,7 +4,16 @@ import { friendlyAuthError } from '@/utils/authErrors';
 import { Ionicons } from '@expo/vector-icons';
 import { Link, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Linking, Pressable, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import {
+  Alert,
+  Linking,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 
 export default function SignUp() {
   const [email, setEmail] = useState('');
@@ -39,7 +48,10 @@ export default function SignUp() {
 
   return (
     <View style={styles.container}>
-      <Pressable style={styles.backButton} onPress={() => router.back()} accessibilityLabel="Go back">
+      <Pressable
+        style={styles.backButton}
+        onPress={() => router.back()}
+        accessibilityLabel="Go back">
         <Ionicons name="chevron-back" size={28} color={Colors.text} />
       </Pressable>
 

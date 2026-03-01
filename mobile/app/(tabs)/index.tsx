@@ -109,11 +109,11 @@ export default function HomeScreen() {
 
   const activeTasks = useMemo(
     () => processedTasks.filter((t) => t.status !== TASK_STATUS.COMPLETED),
-    [processedTasks],
+    [processedTasks]
   );
   const completedTasks = useMemo(
     () => processedTasks.filter((t) => t.status === TASK_STATUS.COMPLETED),
-    [processedTasks],
+    [processedTasks]
   );
 
   // Keep a ref to tasks so handleCompleteClick can read the current list
@@ -136,7 +136,7 @@ export default function HomeScreen() {
         has_project: Boolean(data?.project_id),
       });
     },
-    [startTask],
+    [startTask]
   );
 
   const handlePauseTask = useCallback(
@@ -144,7 +144,7 @@ export default function HomeScreen() {
       await pauseTask(id);
       posthog.capture(POSTHOG_EVENTS.TASK_PAUSED);
     },
-    [pauseTask],
+    [pauseTask]
   );
 
   const handleCompleteClick = useCallback((id: string) => {
@@ -163,7 +163,7 @@ export default function HomeScreen() {
       });
       setCompletingTask(null);
     },
-    [completingTask, completeTask],
+    [completingTask, completeTask]
   );
 
   const handleReopenTask = useCallback(
@@ -171,7 +171,7 @@ export default function HomeScreen() {
       await markTaskInProgress(id);
       posthog.capture(POSTHOG_EVENTS.TASK_REOPENED);
     },
-    [markTaskInProgress],
+    [markTaskInProgress]
   );
 
   const handleDeleteTask = useCallback(
@@ -179,7 +179,7 @@ export default function HomeScreen() {
       await deleteTask(id);
       posthog.capture(POSTHOG_EVENTS.TASK_DELETED);
     },
-    [deleteTask],
+    [deleteTask]
   );
 
   return (
