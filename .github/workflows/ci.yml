@@ -2,9 +2,9 @@ name: CI
 
 on:
   push:
-    branches: ["none"] # disable for now
+    branches: ["main"]
   pull_request:
-    branches: ["none"] # disable for now
+    branches: ["main"]
 
 jobs:
   lint-and-test:
