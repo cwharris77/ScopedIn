@@ -4,21 +4,21 @@
 -- Priorities: 1 (low), 5 (medium), 10 (high)
 INSERT INTO public.tasks (id, name, description, priority, category, status, estimated_minutes, actual_seconds, user_id, project_id, started_at, completed_at, created_at) VALUES
 
-  -- ========== Alice (PM) ==========
-  -- Q2 Roadmap project
-  ('aaaa1001-0000-4000-8000-000000000001', 'Draft Q2 OKRs',              'Define objectives and key results for Q2',              10, 'work',    'completed', 120, 6840,  '11111111-1111-4111-8111-111111111111', 'aaaa0001-0000-4000-8000-000000000001', NOW() - INTERVAL '25 days', NOW() - INTERVAL '24 days', NOW() - INTERVAL '26 days'),
-  ('aaaa1001-0000-4000-8000-000000000002', 'Prioritize feature backlog', 'Stack rank features with eng and design leads',         5,  'meeting', 'completed', 60,  4200,  '11111111-1111-4111-8111-111111111111', 'aaaa0001-0000-4000-8000-000000000001', NOW() - INTERVAL '20 days', NOW() - INTERVAL '19 days', NOW() - INTERVAL '21 days'),
-  ('aaaa1001-0000-4000-8000-000000000003', 'Write roadmap doc',          'Create shareable roadmap document for stakeholders',    5,  'work',    'running',   90,  2700,  '11111111-1111-4111-8111-111111111111', 'aaaa0001-0000-4000-8000-000000000001', NOW() - INTERVAL '2 days',  NULL,                        NOW() - INTERVAL '3 days'),
+  -- ========== Alice ==========
+  -- App Launch project
+  ('aaaa1001-0000-4000-8000-000000000001', 'Design onboarding screens',  'Map all steps and create high-fidelity mocks for new user flow', 10, 'design',   'running',   120, 3600,  '11111111-1111-4111-8111-111111111111', 'aaaa0001-0000-4000-8000-000000000001', NOW() - INTERVAL '1 day',   NULL,                        NOW() - INTERVAL '2 days'),
+  ('aaaa1001-0000-4000-8000-000000000002', 'Write App Store copy',       'Craft title, subtitle, and description for App Store listing',   5,  'work',     'completed', 45,  2880,  '11111111-1111-4111-8111-111111111111', 'aaaa0001-0000-4000-8000-000000000001', NOW() - INTERVAL '5 days',  NOW() - INTERVAL '4 days',  NOW() - INTERVAL '6 days'),
+  ('aaaa1001-0000-4000-8000-000000000003', 'Submit for App Review',      'Final QA pass and submit binary to Apple and Google review',    10, 'work',     'pending',   30,  0,     '11111111-1111-4111-8111-111111111111', 'aaaa0001-0000-4000-8000-000000000001', NULL,                       NULL,                        NOW() - INTERVAL '1 day'),
 
-  -- User Research project
-  ('aaaa1001-0000-4000-8000-000000000004', 'Schedule user interviews',   'Recruit 6 users for onboarding feedback sessions',     5,  'work',    'completed', 30,  2100,  '11111111-1111-4111-8111-111111111111', 'aaaa0001-0000-4000-8000-000000000002', NOW() - INTERVAL '15 days', NOW() - INTERVAL '14 days', NOW() - INTERVAL '16 days'),
-  ('aaaa1001-0000-4000-8000-000000000005', 'Conduct user interviews',    'Interview users about onboarding pain points',         10, 'meeting', 'completed', 180, 11400, '11111111-1111-4111-8111-111111111111', 'aaaa0001-0000-4000-8000-000000000002', NOW() - INTERVAL '12 days', NOW() - INTERVAL '10 days', NOW() - INTERVAL '13 days'),
-  ('aaaa1001-0000-4000-8000-000000000006', 'Synthesize research findings','Compile insights and share with team',                5,  'work',    'paused',    120, 1800,  '11111111-1111-4111-8111-111111111111', 'aaaa0001-0000-4000-8000-000000000002', NOW() - INTERVAL '8 days',  NULL,                        NOW() - INTERVAL '9 days'),
+  -- Freelance: Horizon Co project
+  ('aaaa1001-0000-4000-8000-000000000004', 'Redesign landing page',      'Full visual refresh of hero, features, and pricing sections',   10, 'design',   'paused',    180, 5400,  '11111111-1111-4111-8111-111111111111', 'aaaa0001-0000-4000-8000-000000000002', NOW() - INTERVAL '3 days',  NULL,                        NOW() - INTERVAL '4 days'),
+  ('aaaa1001-0000-4000-8000-000000000005', 'Send project invoice',       'Invoice for March deliverables — due on the 1st',               1,  'work',     'pending',   15,  0,     '11111111-1111-4111-8111-111111111111', 'aaaa0001-0000-4000-8000-000000000002', NULL,                       NULL,                        NOW() - INTERVAL '1 day'),
+  ('aaaa1001-0000-4000-8000-000000000006', 'Client strategy call',       'Quarterly review and roadmap planning with Horizon Co team',    5,  'meeting',  'completed', 60,  4200,  '11111111-1111-4111-8111-111111111111', 'aaaa0001-0000-4000-8000-000000000002', NOW() - INTERVAL '7 days',  NOW() - INTERVAL '7 days',  NOW() - INTERVAL '8 days'),
 
-  -- Team Operations project
-  ('aaaa1001-0000-4000-8000-000000000007', 'Run weekly standup',         'Facilitate Monday standup with full team',              1,  'meeting', 'completed', 15,  1080,  '11111111-1111-4111-8111-111111111111', 'aaaa0001-0000-4000-8000-000000000003', NOW() - INTERVAL '5 days',  NOW() - INTERVAL '5 days',  NOW() - INTERVAL '6 days'),
-  ('aaaa1001-0000-4000-8000-000000000008', 'Update team wiki',           'Document new processes and decisions',                  1,  'work',    'pending',   45,  0,     '11111111-1111-4111-8111-111111111111', 'aaaa0001-0000-4000-8000-000000000003', NULL,                       NULL,                        NOW() - INTERVAL '2 days'),
-  ('aaaa1001-0000-4000-8000-000000000009', 'Prep sprint retro',          'Gather data and prepare retro board',                  5,  'meeting', 'pending',   30,  0,     '11111111-1111-4111-8111-111111111111', 'aaaa0001-0000-4000-8000-000000000003', NULL,                       NULL,                        NOW() - INTERVAL '1 day'),
+  -- Personal project
+  ('aaaa1001-0000-4000-8000-000000000007', 'Weekly review & planning',   'Reflect on last week, set priorities for the week ahead',        5,  'work',     'completed', 30,  1980,  '11111111-1111-4111-8111-111111111111', 'aaaa0001-0000-4000-8000-000000000003', NOW() - INTERVAL '2 days',  NOW() - INTERVAL '2 days',  NOW() - INTERVAL '2 days'),
+  ('aaaa1001-0000-4000-8000-000000000008', 'Read: Deep Work ch. 5',      'Continue reading and take notes on the Deep Work chapter',       1,  'personal', 'pending',   30,  0,     '11111111-1111-4111-8111-111111111111', 'aaaa0001-0000-4000-8000-000000000003', NULL,                       NULL,                        NOW() - INTERVAL '1 day'),
+  ('aaaa1001-0000-4000-8000-000000000009', 'Set April intentions',       'Write goals, habits, and focus areas for the month ahead',       5,  'personal', 'pending',   45,  0,     '11111111-1111-4111-8111-111111111111', 'aaaa0001-0000-4000-8000-000000000003', NULL,                       NULL,                        NOW() - INTERVAL '1 day'),
 
   -- ========== Bob (Engineer) ==========
   -- Auth System project
