@@ -6,7 +6,8 @@ Facts about Cooper and the project that should persist across sessions.
 - Name: Cooper Harris
 - Working on: ScopedIn — a personal task management app
 - Platforms: iOS (Expo/React Native) + Web (Next.js)
-- Current focus: Android (no Apple Developer account yet)
+- Current focus: Android only — submitted to Play Store closed testing (2026-02-28)
+- Not deploying to iOS — Apple Developer account ($99/yr) not worth it yet
 - Stack comfort: TypeScript, React, Supabase, Tailwind
 
 ## Project
