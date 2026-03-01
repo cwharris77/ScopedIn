@@ -1,9 +1,10 @@
 import { Colors } from '@/constants/colors';
 import { useAuth } from '@/contexts/AuthContext';
 import { friendlyAuthError } from '@/utils/authErrors';
+import { Ionicons } from '@expo/vector-icons';
 import { Link, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Alert, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 
 export default function SignUp() {
   const [email, setEmail] = useState('');
@@ -38,6 +39,10 @@ export default function SignUp() {
 
   return (
     <View style={styles.container}>
+      <Pressable style={styles.backButton} onPress={() => router.back()} accessibilityLabel="Go back">
+        <Ionicons name="chevron-back" size={28} color={Colors.text} />
+      </Pressable>
+
       <Text style={styles.title}>Create Account</Text>
 
       <View style={styles.form}>
@@ -92,6 +97,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     padding: 20,
     backgroundColor: Colors.background,
+  },
+  backButton: {
+    position: 'absolute',
+    top: 60,
+    left: 16,
+    padding: 8,
   },
   title: {
     fontSize: 32,
