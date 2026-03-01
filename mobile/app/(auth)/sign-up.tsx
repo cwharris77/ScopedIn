@@ -4,7 +4,7 @@ import { friendlyAuthError } from '@/utils/authErrors';
 import { Ionicons } from '@expo/vector-icons';
 import { Link, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Pressable, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Alert, Linking, Pressable, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 
 export default function SignUp() {
   const [email, setEmail] = useState('');
@@ -87,6 +87,14 @@ export default function SignUp() {
           <Text style={styles.linkText}>Already have an account? Sign In</Text>
         </TouchableOpacity>
       </Link>
+
+      <TouchableOpacity
+        style={styles.privacyLink}
+        onPress={() => Linking.openURL('https://scopedin.app/privacy')}
+        accessibilityRole="link"
+        accessibilityLabel="Privacy Policy">
+        <Text style={styles.privacyLinkText}>Privacy Policy</Text>
+      </TouchableOpacity>
     </View>
   );
 }
@@ -145,5 +153,13 @@ const styles = StyleSheet.create({
   linkText: {
     color: Colors.primary,
     fontSize: 16,
+  },
+  privacyLink: {
+    marginTop: 16,
+    alignItems: 'center',
+  },
+  privacyLinkText: {
+    color: Colors.textSecondary,
+    fontSize: 13,
   },
 });
