@@ -1,3 +1,5 @@
+import * as Sentry from '@sentry/react-native';
+import { Node as Logtail } from '@logtail/js';
 import { AuthProvider, useAuth } from '@/contexts/AuthContext';
 import { ProjectsProvider } from '@/contexts/ProjectsContext';
 import { TagsProvider } from '@/contexts/TagsContext';
@@ -11,6 +13,21 @@ import { PostHogProvider } from 'posthog-react-native';
 import { useEffect, useRef } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import '../global.css';
+
+Sentry.init({
+  dsn: process.env.EXPO_PUBLIC_SENTRY_DSN,
+  tracesSampleRate: 1.0,
+  debug: __DEV__,
+});
+
+const logtail = process.env.EXPO_PUBLIC_BETTERSTACK_TOKEN
+  ? new Logtail(process.env.EXPO_PUBLIC_BETTERSTACK_TOKEN)
+  : null;
+
+logger.addErrorReporter((error, context) => {
+  Sentry.captureException(error, { extra: context });
+  logtail?.error(error.message, { ...context, stack: error.stack });
+});
 
 SplashScreen.setOptions({
   fade: true,
@@ -96,7 +113,7 @@ function RootLayoutNav() {
   );
 }
 
-export default function RootLayout() {
+function RootLayout() {
   return (
     <PostHogProvider
       client={posthog}
@@ -121,3 +138,5 @@ export default function RootLayout() {
     </PostHogProvider>
   );
 }
+
+export default Sentry.wrap(RootLayout);

@@ -17,6 +17,16 @@ function formatGoalLabel(goal: UserGoal): string {
 export function GoalCards() {
   const { goals, loading, getLatestCheckpoint, getStreakForGoal, deactivateGoal } = useGoals();
 
+  const goalData = useMemo(
+    () =>
+      goals.map((goal) => ({
+        goal,
+        latest: getLatestCheckpoint(goal.id),
+        streak: getStreakForGoal(goal.id),
+      })),
+    [goals, getLatestCheckpoint, getStreakForGoal]
+  );
+
   if (loading) {
     return (
       <View style={styles.card}>
@@ -43,16 +53,6 @@ export function GoalCards() {
       </View>
     );
   }
-
-  const goalData = useMemo(
-    () =>
-      goals.map((goal) => ({
-        goal,
-        latest: getLatestCheckpoint(goal.id),
-        streak: getStreakForGoal(goal.id),
-      })),
-    [goals, getLatestCheckpoint, getStreakForGoal],
-  );
 
   return (
     <View style={styles.card}>

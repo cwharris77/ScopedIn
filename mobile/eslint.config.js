@@ -5,7 +5,7 @@ const globals = require('globals');
 module.exports = defineConfig([
   expoConfig,
   {
-    ignores: ['dist/*', 'supabase/functions/*', 'web/*'],
+    ignores: ['dist/*', 'supabase/functions/*', 'web/*', '.agents/*'],
   },
   {
     rules: {

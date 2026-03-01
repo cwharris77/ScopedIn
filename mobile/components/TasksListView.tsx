@@ -204,9 +204,7 @@ export function TasksListView({
             />
           );
         }}
-        keyExtractor={(item) =>
-          item.type === 'section' ? `section-${item.title}` : item.task.id
-        }
+        keyExtractor={(item) => (item.type === 'section' ? `section-${item.title}` : item.task.id)}
         ListHeaderComponent={listHeaderContent}
         contentContainerStyle={styles.listContent}
         ItemSeparatorComponent={({ leadingItem }: { leadingItem: ListItem }) =>

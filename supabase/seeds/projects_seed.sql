@@ -1,9 +1,9 @@
 -- projects (~3 per user)
 INSERT INTO public.projects (id, name, color, user_id, created_at) VALUES
-  -- Alice (PM)
-  ('aaaa0001-0000-4000-8000-000000000001', 'Q2 Roadmap',       '#087f8c', '11111111-1111-4111-8111-111111111111', NOW() - INTERVAL '30 days'),
-  ('aaaa0001-0000-4000-8000-000000000002', 'User Research',     '#6366f1', '11111111-1111-4111-8111-111111111111', NOW() - INTERVAL '25 days'),
-  ('aaaa0001-0000-4000-8000-000000000003', 'Team Operations',   '#f59e0b', '11111111-1111-4111-8111-111111111111', NOW() - INTERVAL '20 days'),
+  -- Alice
+  ('aaaa0001-0000-4000-8000-000000000001', 'App Launch',            '#087f8c', '11111111-1111-4111-8111-111111111111', NOW() - INTERVAL '30 days'),
+  ('aaaa0001-0000-4000-8000-000000000002', 'Freelance: Horizon Co', '#6366f1', '11111111-1111-4111-8111-111111111111', NOW() - INTERVAL '25 days'),
+  ('aaaa0001-0000-4000-8000-000000000003', 'Personal',              '#f59e0b', '11111111-1111-4111-8111-111111111111', NOW() - INTERVAL '20 days'),
   -- Bob (Engineer)
   ('bbbb0001-0000-4000-8000-000000000001', 'Auth System',        '#EF4444', '22222222-2222-4222-8222-222222222222', NOW() - INTERVAL '28 days'),
   ('bbbb0001-0000-4000-8000-000000000002', 'Performance Sprint', '#10b981', '22222222-2222-4222-8222-222222222222', NOW() - INTERVAL '14 days'),
