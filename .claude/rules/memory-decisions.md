@@ -12,6 +12,6 @@ Past architectural and design decisions made in this project. Reference for cons
 | — | Chunked SecureStore in mobile Supabase client | Android 2KB limit on SecureStore |
 | — | FlatList for mobile lists, .map() for web | Platform APIs differ; no shared list component |
 | — | Zod schemas in `shared/validation/` | Single source of truth for task form validation |
-| 2026-03-01 | BetterStack error tracking via Sentry SDK (not actual Sentry) | BetterStack provides a Sentry-compatible DSN; `withSentryConfig` is NOT used |
+| 2026-03-01 | BetterStack error tracking via Sentry SDK (not actual Sentry) | BetterStack provides a Sentry-compatible DSN; use `eas env:create` to set EAS env vars (`eas secret:create` is deprecated) |
 | 2026-03-01 | `web/lib/logger.ts` uses `@logtail/browser` for structured logs | Separate from error tracking; needs `NEXT_PUBLIC_BETTERSTACK_TOKEN` env var |
 | 2026-03-01 | EAS workflow scoped to `mobile/**` path filter | Avoid triggering Android builds on web-only changes |
