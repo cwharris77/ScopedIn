@@ -2,7 +2,7 @@ import { TasksCalendarView } from './_calendar/TasksCalendarView';
 import { TasksListView } from '@/components/TasksListView';
 import { CompletionNotesSheet } from '@/components/CompletionNotesSheet';
 import { Colors } from '@/constants/colors';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as SecureStore from 'expo-secure-store';
 import { useCalendarColorMode } from '@shared/hooks/useCalendarColorMode';
 import { SortOption, TASK_STATUS, type TaskPriorityName } from '@/constants/tasks';
 import { filterTasksByPriority } from '@shared/utils/taskFilters';
@@ -25,8 +25,8 @@ export default function HomeScreen() {
   const { projects } = useProjects();
   const { tags } = useTags();
   const [calendarColorMode, setCalendarColorMode] = useCalendarColorMode({
-    getItem: (key) => AsyncStorage.getItem(key),
-    setItem: (key, value) => AsyncStorage.setItem(key, value),
+    getItem: (key) => SecureStore.getItemAsync(key),
+    setItem: (key, value) => SecureStore.setItemAsync(key, value),
   });
   const { getTagsForTask } = useTaskTags();
 
