@@ -2,9 +2,6 @@ import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/lib/supabase';
 import { useCallback, useEffect, useState } from 'react';
 
-// New tables (user_goals, goal_checkpoints, user_milestones) - types not yet in generated schema
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const db = supabase as any;
 
 export interface UserGoal {
   id: string;
@@ -52,17 +49,17 @@ export function useGoals() {
     setLoading(true);
     try {
       const [goalsRes, checkpointsRes, milestonesRes] = await Promise.all([
-        db.from('user_goals')
+        supabase.from('user_goals')
           .select('*')
           .eq('user_id', session.user.id)
           .eq('is_active', true)
           .order('created_at', { ascending: false }),
-        db.from('goal_checkpoints')
+        supabase.from('goal_checkpoints')
           .select('*')
           .eq('user_id', session.user.id)
           .order('window_end', { ascending: false })
           .limit(20),
-        db.from('user_milestones')
+        supabase.from('user_milestones')
           .select('*')
           .eq('user_id', session.user.id)
           .order('achieved_at', { ascending: false })
@@ -100,7 +97,7 @@ export function useGoals() {
     }) => {
       if (!session?.user.id) return { error: 'Not authenticated' };
 
-      const { data, error } = await db
+      const { data, error } = await supabase
         .from('user_goals')
         .insert({
           user_id: session.user.id,
@@ -120,7 +117,7 @@ export function useGoals() {
   );
 
   const deactivateGoal = useCallback(async (goalId: string) => {
-    const { error } = await db
+    const { error } = await supabase
       .from('user_goals')
       .update({ is_active: false })
       .eq('id', goalId);
