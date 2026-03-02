@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 
 export type { CalendarEventColorMode };
 
-export const CALENDAR_COLOR_MODE_STORAGE_KEY = 'scopedin:calendar-color-mode';
+export const CALENDAR_COLOR_MODE_STORAGE_KEY = 'scopedin_calendar-color-mode';
 
 export type CalendarColorModeStorage = {
   getItem: (key: string) => Promise<string | null>;
