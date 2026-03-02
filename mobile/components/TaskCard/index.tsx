@@ -7,7 +7,7 @@ import { TASK_STATUS, TaskStatus } from '@/constants/tasks';
 import { Project, Tag, Task } from '@/lib/supabase';
 import { getElapsedSeconds } from '@shared/utils/time';
 import React, { useCallback } from 'react';
-import { Platform, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { TaskCardActions } from './TaskCardActions';
 import { TaskCardCompletedFooter } from './TaskCardCompletedFooter';
@@ -95,17 +95,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: Colors.border,
     overflow: 'hidden',
-    ...Platform.select({
-      ios: {
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.15,
-        shadowRadius: 12,
-      },
-      android: {
-        elevation: 4,
-      },
-    }),
+    boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
   },
   containerCompleted: {
     opacity: 0.7,

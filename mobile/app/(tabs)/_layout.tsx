@@ -15,8 +15,7 @@ export default function TabLayout() {
           bottom: 0,
           backgroundColor: 'transparent',
           borderTopWidth: 0,
-          elevation: 0,
-          shadowOpacity: 0,
+          boxShadow: 'none',
         },
         tabBarBackground: () => null,
       }}
