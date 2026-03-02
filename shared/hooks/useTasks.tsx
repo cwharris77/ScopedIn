@@ -121,54 +121,44 @@ export function useTasks() {
   }, []);
 
   /**
-   * Pause a running task - accumulates elapsed time
+   * Pause a running task - elapsed time calculated server-side via RPC
    */
   const pauseTask = useCallback(
     async (id: string) => {
-      // Get current task to calculate elapsed time
+      if (!session?.user.id) return { data: null, error: 'No user' };
+
       const task = tasks.find((t) => t.id === id);
-      if (!task || !task.started_at) return { error: "Task not running" };
+      if (!task || !task.started_at) return { error: 'Task not running' };
 
+      // Optimistic update with client-side estimate for immediate feedback
       const start = new Date(task.started_at).getTime();
-      // Prevent negative delta
       const delta = Math.max(0, Math.floor((Date.now() - start) / 1000));
-      const newActualSeconds = (task.actual_seconds || 0) + delta;
-
-      // Optimistic update
       setTasks((prev) =>
         prev.map((t) =>
           t.id === id
-            ? {
-                ...t,
-                status: TASK_STATUS.PAUSED,
-                started_at: null,
-                actual_seconds: newActualSeconds,
-              }
+            ? { ...t, status: TASK_STATUS.PAUSED, started_at: null, actual_seconds: (t.actual_seconds || 0) + delta }
             : t
         )
       );
 
-      const { data, error } = await supabase
-        .from("tasks")
-        .update({
-          status: TASK_STATUS.PAUSED,
-          started_at: null,
-          actual_seconds: newActualSeconds,
-        })
-        .eq("id", id)
-        .select()
-        .single();
+      const { data, error } = await supabase.rpc('pause_task', {
+        p_task_id: id,
+        p_user_id: session.user.id,
+      });
 
       if (error) {
-        console.error("Error pausing task:", error);
+        console.error('Error pausing task:', error);
         await fetchTasks();
-      } else if (data) {
-        setTasks((prev) => prev.map((t) => (t.id === id ? data : t)));
+        return { data: null, error };
       }
 
-      return { data, error };
+      if (data) {
+        setTasks((prev) => prev.map((t) => (t.id === id ? (data as Task) : t)));
+      }
+
+      return { data: data as Task, error: null };
     },
-    [tasks, fetchTasks]
+    [tasks, session?.user.id, fetchTasks]
   );
 
   /**
@@ -218,75 +208,54 @@ export function useTasks() {
   );
 
   /**
-   * Complete a task
+   * Complete a task - elapsed time calculated server-side via RPC
    */
   const completeTask = useCallback(
     async (id: string, options?: { completion_notes?: string }) => {
-      // Get current task to calculate final elapsed time
+      if (!session?.user.id) return { data: null, error: 'No user' };
+
       const task = tasks.find((t) => t.id === id);
-      if (!task) return { error: "Task not found" };
+      if (!task) return { error: 'Task not found' };
 
-      let finalActualSeconds = task.actual_seconds || 0;
-
-      // If task was running, add the current session time
-      if (task.status === TASK_STATUS.RUNNING && task.started_at) {
-        const start = new Date(task.started_at).getTime();
-        const delta = Math.max(0, Math.floor((Date.now() - start) / 1000));
-        finalActualSeconds += delta;
-      }
-
-      const now = new Date().toISOString();
       const completionNotes =
-        options?.completion_notes != null &&
-        options.completion_notes.trim() !== ""
+        options?.completion_notes != null && options.completion_notes.trim() !== ''
           ? options.completion_notes.trim()
-          : undefined;
+          : null;
 
-      const updates: Record<string, unknown> = {
-        status: TASK_STATUS.COMPLETED,
-        started_at: null,
-        actual_seconds: finalActualSeconds,
-        completed_at: now,
-        ...(completionNotes != null
-          ? { completion_notes: completionNotes }
-          : {}),
-      };
-
-      // Optimistic update
+      // Optimistic update with client-side estimate for immediate feedback
+      const now = new Date().toISOString();
+      let optimisticSeconds = task.actual_seconds || 0;
+      if (task.status === TASK_STATUS.RUNNING && task.started_at) {
+        const delta = Math.max(0, Math.floor((Date.now() - new Date(task.started_at).getTime()) / 1000));
+        optimisticSeconds += delta;
+      }
       setTasks((prev) =>
         prev.map((t) =>
           t.id === id
-            ? {
-                ...t,
-                status: TASK_STATUS.COMPLETED,
-                started_at: null,
-                actual_seconds: finalActualSeconds,
-                completed_at: now,
-                ...(completionNotes != null
-                  ? { completion_notes: completionNotes }
-                  : {}),
-              }
+            ? { ...t, status: TASK_STATUS.COMPLETED, started_at: null, actual_seconds: optimisticSeconds, completed_at: now, completion_notes: completionNotes }
             : t
         )
       );
 
-      const { data, error } = await supabase
-        .from("tasks")
-        .update(updates)
-        .eq("id", id)
-        .select()
-        .single();
+      const { data, error } = await supabase.rpc('complete_task', {
+        p_task_id: id,
+        p_user_id: session.user.id,
+        p_completion_notes: completionNotes ?? undefined,
+      });
 
       if (error) {
-        console.error("Error completing task:", error);
+        console.error('Error completing task:', error);
         await fetchTasks();
-      } else if (data) {
-        setTasks((prev) => prev.map((t) => (t.id === id ? data : t)));
+        return { data: null, error };
       }
 
-      return { data, error };
+      if (data) {
+        setTasks((prev) => prev.map((t) => (t.id === id ? (data as Task) : t)));
+      }
+
+      return { data: data as Task, error: null };
     },
-    [tasks, fetchTasks]
+    [tasks, session?.user.id, fetchTasks]
   );
 
   /**

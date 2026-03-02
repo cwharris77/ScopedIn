@@ -78,11 +78,11 @@
 
 ## P3 — Low / quick wins
 
-- [ ] **Elapsed time calculated client-side in `pauseTask` / `completeTask`**
+- [x] **Elapsed time calculated client-side in `pauseTask` / `completeTask`**
   `shared/hooks/useTasks.tsx:130–131, 232–234` — `Math.floor((Date.now() - start) / 1000)`. Susceptible to system clock changes and timer throttling when the app is backgrounded on Android. A server-side RPC `EXTRACT(EPOCH FROM (now() - started_at))::int` would be authoritative, but this is low risk until you have users reporting incorrect task durations.
 
-- [ ] **`templates.use_count` composite index**
+- [x] **`templates.use_count` composite index**
   `idx_templates_user ON public.templates (user_id, use_count DESC)` — `use_count` changes on every template use, causing frequent index page writes. A plain `(user_id)` index is sufficient; sort order can be applied at query time. Alternatively, use a partial index on the most-used templates.
 
-- [ ] **`tasks` INSERT policy missing explicit role (consistency)**
+- [x] **`tasks` INSERT policy missing explicit role (consistency)**
   Already noted in P0 as a security concern, but also worth fixing for consistency: every other policy on `tasks` specifies `TO authenticated`. The INSERT policy is the only outlier.

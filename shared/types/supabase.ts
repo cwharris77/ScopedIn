@@ -420,7 +420,65 @@ export type Database = {
       }
     }
     Functions: {
+      complete_task: {
+        Args: {
+          p_completion_notes?: string
+          p_task_id: string
+          p_user_id: string
+        }
+        Returns: {
+          actual_seconds: number | null
+          category: string
+          completed_at: string | null
+          completion_notes: string | null
+          created_at: string
+          description: string | null
+          due_date: string | null
+          estimated_minutes: number
+          id: string
+          name: string
+          priority: number
+          project_id: string | null
+          started_at: string | null
+          status: string | null
+          updated_at: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "tasks"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       get_admin_metrics: { Args: never; Returns: Json }
+      pause_task: {
+        Args: { p_task_id: string; p_user_id: string }
+        Returns: {
+          actual_seconds: number | null
+          category: string
+          completed_at: string | null
+          completion_notes: string | null
+          created_at: string
+          description: string | null
+          due_date: string | null
+          estimated_minutes: number
+          id: string
+          name: string
+          priority: number
+          project_id: string | null
+          started_at: string | null
+          status: string | null
+          updated_at: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "tasks"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       recalc_daily_log: {
         Args: { p_date: string; p_user_id: string }
         Returns: undefined
