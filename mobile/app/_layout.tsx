@@ -1,11 +1,11 @@
-import * as Sentry from '@sentry/react-native';
-import { Node as Logtail } from '@logtail/js';
 import { AuthProvider, useAuth } from '@/contexts/AuthContext';
 import { ProjectsProvider } from '@/contexts/ProjectsContext';
 import { TagsProvider } from '@/contexts/TagsContext';
 import { TaskTagsProvider } from '@/contexts/TaskTagsContext';
 import { TasksProvider } from '@/contexts/TasksContext';
 import { posthog } from '@/lib/posthog';
+import { Logtail } from '@logtail/browser';
+import * as Sentry from '@sentry/react-native';
 import { logger } from '@shared/utils';
 import { Stack, useGlobalSearchParams, usePathname, useRouter, useSegments } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';

@@ -4,6 +4,16 @@ Rolling summary of recent work. Most recent first. Keep last ~10 sessions.
 
 ---
 
+## 2026-03-02 — Expo SDK 54 → 55 upgrade
+- Upgraded expo to 55.0.4, expo-router to 55.0.3, react-native to 0.83.2, React to 19.2.0
+- SDK 55 uses new versioning: expo packages now use SDK major (55.x.y, not 6.x.y)
+- Installed babel-preset-expo@55, eslint-config-expo@55, @sentry/react-native@7.11.0
+- Root overrides updated: react/react-dom 19.2.0, RN 0.83.2, reanimated 4.2.1, worklets 0.7.2, safe-area-context 5.6.2, screens 4.23.0
+- app.json: removed `newArchEnabled` (now default), added `reactCompiler: true` to experiments
+- Removed @babel/core from mobile devDeps (implicit); added react-native-svg (posthog peer dep)
+- expo-doctor: 16/17 passing (1 false positive — app.config.js/app.json check)
+- Root overrides critical: monorepo workspaces pull different versions; overrides enforce single canonical version
+
 ## 2026-03-01 — Supabase P0 debt fixes
 - Created 3 migrations: `fix_rls_bare_auth_uid`, `add_check_constraints`, `daily_logs_trigger`
 - `user_profiles`, `user_goals`, `goal_checkpoints`, `user_milestones` — policies used bare `auth.uid()`, now `(SELECT auth.uid())`
