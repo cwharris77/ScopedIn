@@ -26,11 +26,14 @@ export function useTasks() {
       return;
     }
 
+    const cutoff = new Date(Date.now() - 90 * 24 * 60 * 60 * 1000).toISOString();
+
     setLoading(true);
     const { data, error } = await supabase
       .from("tasks")
       .select("*")
       .eq("user_id", session.user.id)
+      .or(`status.neq.completed,completed_at.gte.${cutoff}`)
       .order("created_at", { ascending: false });
 
     if (error) {
@@ -169,51 +172,49 @@ export function useTasks() {
   );
 
   /**
-   * Start a task timer - pauses any other running task first
+   * Start a task timer - atomically pauses any other running task via RPC
    */
   const startTask = useCallback(
     async (id: string) => {
-      // First pause any currently running task
-      const runningTask = tasks.find(
-        (t) => t.status === TASK_STATUS.RUNNING && t.id !== id
-      );
-      if (runningTask) {
-        await pauseTask(runningTask.id);
-      }
+      if (!session?.user.id) return { data: null, error: 'No user' };
 
+      // Optimistic update: pause any running task, start this one
       const now = new Date().toISOString();
-
-      // Optimistic update
       setTasks((prev) =>
-        prev.map((task) =>
-          task.id === id
-            ? { ...task, status: TASK_STATUS.RUNNING, started_at: now }
-            : task
-        )
+        prev.map((task) => {
+          if (task.id === id) return { ...task, status: TASK_STATUS.RUNNING, started_at: now };
+          if (task.status === TASK_STATUS.RUNNING)
+            return { ...task, status: TASK_STATUS.PAUSED, started_at: null };
+          return task;
+        })
       );
 
-      // Start this task
-      const { data, error } = await supabase
-        .from("tasks")
-        .update({
-          status: TASK_STATUS.RUNNING,
-          started_at: now,
-        })
-        .eq("id", id)
-        .select()
-        .single();
+      const { data, error } = await supabase.rpc('start_task', {
+        p_task_id: id,
+        p_user_id: session.user.id,
+      });
 
       if (error) {
-        // Revert on error (could be improved by refetching)
-        console.error("Error starting task:", error);
+        console.error('Error starting task:', error);
         await fetchTasks();
-      } else if (data) {
-        setTasks((prev) => prev.map((task) => (task.id === id ? data : task)));
+        return { data: null, error };
       }
 
-      return { data, error };
+      // data is an array of updated rows (paused task + started task)
+      if (data) {
+        const rows = data as Task[];
+        setTasks((prev) =>
+          prev.map((task) => {
+            const updated = rows.find((r) => r.id === task.id);
+            return updated ?? task;
+          })
+        );
+      }
+
+      const started = (data as Task[])?.find((r) => r.id === id) ?? null;
+      return { data: started, error: null };
     },
-    [tasks, fetchTasks, pauseTask]
+    [session?.user.id, fetchTasks]
   );
 
   /**

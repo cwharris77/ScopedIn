@@ -31,25 +31,25 @@
 
 ## P1 — High (performance / reliability)
 
-- [ ] **`useTasks` fetches all tasks with no limit or pagination**
+- [x] **`useTasks` fetches all tasks with no limit or pagination**
   `shared/hooks/useTasks.tsx:30` — `select("*").eq("user_id", ...)` with no date range, no status filter, no limit. For active users who accumulate completed tasks over months this becomes a large payload on every app open. Completed tasks beyond some rolling window (e.g. 90 days) should be fetched lazily or via `fetchCompletedTasksInRange`.
 
-- [ ] **No index on `tasks(user_id, created_at DESC)`**
+- [x] **No index on `tasks(user_id, created_at DESC)`**
   `useTasks.fetchTasks` orders results by `created_at DESC`. The existing `idx_tasks_user_status (user_id, status)` covers the filter but Postgres still needs to sort after the index scan. For users with many tasks this becomes an in-memory sort. A covering index `(user_id, created_at DESC)` or inclusion of `created_at` in the status composite index would eliminate this.
 
-- [ ] **`due_date` column has no index**
+- [x] **`due_date` column has no index**
   `20260221200000_add_due_date_to_tasks.sql` adds the column but no index. Any query filtering or sorting by due date (e.g. "tasks due this week") does a sequential scan filtered by user. Add `CREATE INDEX idx_tasks_user_due ON public.tasks (user_id, due_date) WHERE due_date IS NOT NULL`.
 
-- [ ] **`admin_users` view has N+1 correlated subqueries**
+- [x] **`admin_users` view has N+1 correlated subqueries**
   `20260222210001_admin_users_view.sql` — two correlated subqueries per row (`task_count`, `project_count`). For N users that's 2N extra queries per admin panel load. Replace with `LEFT JOIN ... GROUP BY` or aggregate CTEs.
 
-- [ ] **`get_admin_metrics()` runs 12 sequential full-table scans**
+- [x] **`get_admin_metrics()` runs 12 sequential full-table scans**
   `20260222200002_admin_metrics_function.sql` — each `SELECT count(*)` is an independent scan. Fine for a handful of users; will degrade as the dataset grows. Consider materializing metrics into a `admin_metrics_cache` table refreshed by a scheduled function, or at minimum combining related counts with `FILTER` clauses in a single scan.
 
-- [ ] **`startTask` / `pauseTask` are not atomic**
+- [x] **`startTask` / `pauseTask` are not atomic**
   `shared/hooks/useTasks.tsx:174–217` — starting a task does two sequential DB writes: pause the running task, then start the new one. If the second fails (network drop, timeout), the running task is paused but no task is started. The app shows no running task. Wrapping these in a Postgres function (called via RPC) or at minimum rolling back the optimistic state on any partial failure would prevent this.
 
-- [ ] **Types not regenerated after goals migration — `supabase as any` cast**
+- [x] **Types not regenerated after goals migration — `supabase as any` cast**
   `shared/hooks/useGoals.tsx:7` — `const db = supabase as any` because `user_goals`, `goal_checkpoints`, and `user_milestones` were added after the last `npm run generate-types` run. This bypasses all type safety for three tables. Run `npm run generate-types` and remove the cast.
 
 ---
