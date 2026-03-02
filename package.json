@@ -40,10 +40,13 @@
     "lighthouse:open": "node scripts/open-lighthouse-report.js"
   },
   "overrides": {
-    "react": "19.1.0",
-    "react-dom": "19.1.0",
-    "react-native-reanimated": "4.1.1",
-    "react-native-worklets": "0.5.1"
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "react-native": "0.83.2",
+    "react-native-reanimated": "4.2.1",
+    "react-native-worklets": "0.7.2",
+    "react-native-safe-area-context": "5.6.2",
+    "react-native-screens": "4.23.0"
   },
   "devDependencies": {
     "@lhci/cli": "^0.15.1",
@@ -55,7 +58,7 @@
     "@vitejs/plugin-react": "^5.1.4",
     "@vitest/coverage-v8": "^4.0.18",
     "jest": "^29.7.0",
-    "jest-expo": "^54.0.17",
+    "jest-expo": "^55.0.9",
     "jsdom": "^28.1.0",
     "react-test-renderer": "^19.1.0",
     "vitest": "^4.0.18"
