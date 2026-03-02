@@ -59,19 +59,19 @@
 - [ ] **`tasks.category` column is dead code**
   `20260214200002_create_tags_tables.sql` notes "User-defined tags replace the hardcoded category column over time." The `category text DEFAULT 'work'` column still exists on `tasks`. It has no index, no FK, and no relationship to the tags system. Either formally drop it in a migration or document that it's retained for legacy data. Its continued existence means new code can accidentally use it.
 
-- [ ] **`tasks` has no `updated_at` column**
+- [x] **`tasks` has no `updated_at` column**
   No timestamp of the last modification. Makes cache-busting, sync logic, and auditing harder. Add `updated_at timestamptz DEFAULT now()` with a `BEFORE UPDATE` trigger (same pattern as `user_profiles.handle_user_profile_updated_at`).
 
-- [ ] **`user_goals` uses `FOR ALL` RLS policy**
+- [x] **`user_goals` uses `FOR ALL` RLS policy**
   `20260219200000_add_goals_and_milestones.sql:28–31` — `FOR ALL` is convenient but hides missing operation-specific coverage and makes it harder to add per-operation restrictions later (e.g. preventing users from updating goals to reference another user's project). Prefer explicit SELECT / INSERT / UPDATE / DELETE policies.
 
-- [ ] **`task_analyses` has no DELETE policy**
+- [x] **`task_analyses` has no DELETE policy**
   Users can view and insert analyses but cannot delete them. No pruning mechanism means the table grows indefinitely. Either add a user DELETE policy or implement server-side retention (e.g. keep only the last N analyses per user).
 
-- [ ] **`goal_checkpoints` has no UPDATE or DELETE policy**
+- [x] **`goal_checkpoints` has no UPDATE or DELETE policy**
   Only SELECT + INSERT are defined. If a checkpoint needs to be corrected or removed (e.g. goal was deleted, window recalculated), there's no path. The cascade from `goal_id` handles FK cleanup, but standalone corrections require service-role access.
 
-- [ ] **Realtime enabled on `tasks` but not consumed**
+- [x] **Realtime enabled on `tasks` but not consumed**
   `20260208050048_remote_schema.sql:116` — `ALTER PUBLICATION supabase_realtime ADD TABLE ONLY tasks`. The app uses manual refetch, not Supabase realtime subscriptions. The publication adds WAL overhead and Supabase charges for realtime row reads. Either wire up a realtime subscription (which would simplify the multi-device sync story) or remove the publication.
 
 ---
