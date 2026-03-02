@@ -69,3 +69,4 @@
 - [x] Update mobile tags to match rounded outline of web and also update them to go under the title like web mobile screen
 - [x] Align web and mobile edit task, web click task title, mobile click edit button
 - [ ] Add swipe gestures for edit or delete on mobile (research first)
+- [ ] Add Apply button to filter selection — allow users to select multiple filters (tags, projects, priority) in the popover before committing; apply on button press instead of immediate apply on each toggle. Affects mobile `FilterBar.tsx` and web `FilterBar.tsx`.

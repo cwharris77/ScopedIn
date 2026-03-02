@@ -8,7 +8,7 @@
 import { Colors } from '@/constants/colors';
 import { TaskPriorityValueName, type TaskPriorityValue } from '@/constants/tasks';
 import { Task } from '@/lib/supabase';
-import { getElapsedSeconds, minutesToDisplay, secondsToDisplay } from '@shared/utils/time';
+import { minutesToDisplay, secondsToDisplay } from '@shared/utils/time';
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
@@ -19,15 +19,20 @@ interface TaskCardInfoGridProps {
 }
 
 export function TaskCardInfoGrid({ task, isRunning, isCompleted }: TaskCardInfoGridProps) {
-  const [, setTick] = useState(0);
+  const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
     if (!isRunning) return;
-    const interval = setInterval(() => setTick((t) => t + 1), 1000);
+    const interval = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(interval);
   }, [isRunning]);
 
-  const elapsedSeconds = getElapsedSeconds(task);
+  const startedAt = task.started_at;
+  const base = task.actual_seconds || 0;
+  const elapsedSeconds =
+    isRunning && startedAt
+      ? base + Math.max(0, Math.floor((now - new Date(startedAt).getTime()) / 1000))
+      : base;
   const expectedSeconds = (task.estimated_minutes || 0) * 60;
   const isOver = elapsedSeconds > expectedSeconds;
   const elapsedColor = !isCompleted ? Colors.textMuted : isOver ? Colors.danger : Colors.success;
