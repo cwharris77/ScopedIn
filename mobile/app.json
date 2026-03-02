@@ -7,13 +7,12 @@
     "web": {
       "favicon": "./assets/favicon.png"
     },
-    "newArchEnabled": true,
     "experiments": {
-      "tsconfigPaths": true
+      "tsconfigPaths": true,
+      "reactCompiler": true
     },
     "plugins": [
       ["expo-router"],
-      "@sentry/react-native",
       [
         "expo-splash-screen",
         {
