@@ -207,10 +207,10 @@ export type Database = {
           actual_seconds: number | null
           category: string
           completed_at: string | null
-          due_date: string | null
           completion_notes: string | null
           created_at: string
           description: string | null
+          due_date: string | null
           estimated_minutes: number
           id: string
           name: string
@@ -224,10 +224,10 @@ export type Database = {
           actual_seconds?: number | null
           category?: string
           completed_at?: string | null
-          due_date?: string | null
           completion_notes?: string | null
           created_at?: string
           description?: string | null
+          due_date?: string | null
           estimated_minutes: number
           id?: string
           name: string
@@ -241,10 +241,10 @@ export type Database = {
           actual_seconds?: number | null
           category?: string
           completed_at?: string | null
-          due_date?: string | null
           completion_notes?: string | null
           created_at?: string
           description?: string | null
+          due_date?: string | null
           estimated_minutes?: number
           id?: string
           name?: string
@@ -404,10 +404,50 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      admin_users: {
+        Row: {
+          created_at: string | null
+          email: string | null
+          id: string | null
+          project_count: number | null
+          task_count: number | null
+          tier: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
-      [_ in never]: never
+      get_admin_metrics: { Args: never; Returns: Json }
+      recalc_daily_log: {
+        Args: { p_date: string; p_user_id: string }
+        Returns: undefined
+      }
+      start_task: {
+        Args: { p_task_id: string; p_user_id: string }
+        Returns: {
+          actual_seconds: number | null
+          category: string
+          completed_at: string | null
+          completion_notes: string | null
+          created_at: string
+          description: string | null
+          due_date: string | null
+          estimated_minutes: number
+          id: string
+          name: string
+          priority: number
+          project_id: string | null
+          started_at: string | null
+          status: string | null
+          user_id: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "tasks"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
     }
     Enums: {
       [_ in never]: never
