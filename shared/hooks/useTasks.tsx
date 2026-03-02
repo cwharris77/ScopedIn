@@ -26,11 +26,14 @@ export function useTasks() {
       return;
     }
 
+    const cutoff = new Date(Date.now() - 90 * 24 * 60 * 60 * 1000).toISOString();
+
     setLoading(true);
     const { data, error } = await supabase
       .from("tasks")
       .select("*")
       .eq("user_id", session.user.id)
+      .or(`status.neq.completed,completed_at.gte.${cutoff}`)
       .order("created_at", { ascending: false });
 
     if (error) {
