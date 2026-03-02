@@ -218,6 +218,7 @@ export type Database = {
           project_id: string | null
           started_at: string | null
           status: string | null
+          updated_at: string
           user_id: string
         }
         Insert: {
@@ -235,6 +236,7 @@ export type Database = {
           project_id?: string | null
           started_at?: string | null
           status?: string | null
+          updated_at?: string
           user_id: string
         }
         Update: {
@@ -252,6 +254,7 @@ export type Database = {
           project_id?: string | null
           started_at?: string | null
           status?: string | null
+          updated_at?: string
           user_id?: string
         }
         Relationships: [
@@ -439,6 +442,7 @@ export type Database = {
           project_id: string | null
           started_at: string | null
           status: string | null
+          updated_at: string
           user_id: string
         }[]
         SetofOptions: {
