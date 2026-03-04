@@ -79,9 +79,9 @@ export const supabase = createClient<Database>(
   }
 );
 
-// Custom scheme redirect for OAuth in-app browser flows (scopedin://callback)
+// Custom scheme redirect for OAuth in-app browser flows (scopedin://auth/callback)
 export const getRedirectUrl = () => {
-  return Linking.createURL('callback');
+  return Linking.createURL('auth/callback');
 };
 
 // HTTPS universal link redirect for email-based flows (invite, magic link, signup confirmation).

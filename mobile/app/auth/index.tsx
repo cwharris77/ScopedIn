@@ -25,7 +25,7 @@ export default function AuthEmail() {
       return;
     }
 
-    router.push(`/(auth)/password?email=${encodeURIComponent(email)}`);
+    router.push(`/auth/password?email=${encodeURIComponent(email)}`);
   };
 
   return (
@@ -80,7 +80,7 @@ export default function AuthEmail() {
         </TouchableOpacity>
       </View>
 
-      <Link href="/sign-up" asChild>
+      <Link href="/auth/sign-up" asChild>
         <TouchableOpacity
           style={styles.linkButton}
           accessibilityRole="link"
