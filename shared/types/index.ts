@@ -1,4 +1,4 @@
-export { type Database } from './supabase';
+export { type Database } from '@supabase/database.types';
 export {
   type Tables,
   type Task,

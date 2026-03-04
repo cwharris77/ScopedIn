@@ -10,7 +10,8 @@
     "baseUrl": ".",
     "paths": {
       "@/*": ["../mobile/*"],
-      "@shared/*": ["./*"]
+      "@shared/*": ["./*"],
+      "@supabase/*": ["../supabase/*"]
     }
   },
   "include": ["**/*"],

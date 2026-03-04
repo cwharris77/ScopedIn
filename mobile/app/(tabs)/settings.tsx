@@ -193,7 +193,9 @@ export default function SettingsTab() {
           <View style={styles.card}>
             <View style={styles.row}>
               <Ionicons name="mail-outline" size={20} color={Colors.textSecondary} />
-              <Text style={styles.rowText} selectable>{session?.user.email ?? 'Not signed in'}</Text>
+              <Text style={styles.rowText} selectable>
+                {session?.user.email ?? 'Not signed in'}
+              </Text>
             </View>
           </View>
         </View>

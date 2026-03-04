@@ -1,4 +1,4 @@
-import { Database } from '@shared/types/supabase';
+import { Database } from '@shared/types';
 import { createBrowserClient } from '@supabase/ssr';
 
 export function createClient() {
