@@ -187,6 +187,7 @@ export function TasksListView({
 
       <FlatList
         data={listData}
+        contentInsetAdjustmentBehavior="automatic"
         renderItem={({ item }) => {
           if (item.type === 'section') {
             return renderSectionHeader(item.title, item.count);

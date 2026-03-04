@@ -49,6 +49,7 @@ export function DayView({
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={[styles.content, { paddingBottom: PAGE_BOTTOM_PADDING + 80 }]}
+        contentInsetAdjustmentBehavior="automatic"
         showsVerticalScrollIndicator={false}>
         {tasks.length === 0 ? (
           <View style={styles.empty}>
