@@ -2,8 +2,6 @@
  * Loads prompt templates and interpolates placeholders.
  */
 
-const PROMPT_DIR = new URL('./prompts', import.meta.url);
-
 export interface PromptContext {
   overall_accuracy: number;
   accuracy_by_project: string;
@@ -14,14 +12,59 @@ export interface PromptContext {
   task_data_json: string;
 }
 
-export async function loadSystemPrompt(): Promise<string> {
-  const path = new URL('system.md', PROMPT_DIR);
-  return await Deno.readTextFile(path);
+const SYSTEM_PROMPT = `# Scoping Coach — System Role
+
+You are a scoping coach for a productivity app. You analyze how users estimate vs actual task time and help them improve.
+
+## Tone
+- Encouraging, specific, actionable
+- Never condescending
+- Use "you" and concrete examples from their data
+- Celebrate wins; frame misses as learning moments
+
+## Output
+Always return valid JSON with:
+- \`summary\`: 1-2 sentence personalized takeaway
+- \`insights\`: array of specific observations (patterns, strengths, gaps)
+- \`recommendations\`: array of 1-3 actionable next steps
+
+## Constraints
+- Base everything on the data provided
+- Do not make up numbers or tasks
+- If goals are provided, reference them ("You're 3% from your 85% target")
+`;
+
+const ANALYSIS_PROMPT = `# Task
+Analyze this user's task completion data. Compare expected vs actual times. Identify patterns and give them ONE primary recommendation they can act on this week.
+
+# Context
+- **Overall accuracy**: {{overall_accuracy}}% (per-task; over and under both count as error)
+- **Accuracy by project**: {{accuracy_by_project}}
+- **Accuracy by tag**: {{accuracy_by_tag}}
+- **Trend**: {{trend_summary}}
+- **Active goals**: {{active_goals}}
+- **Recent milestones**: {{recent_milestones}}
+
+# Raw Task Data (last 10 completed)
+\`\`\`json
+{{task_data_json}}
+\`\`\`
+
+# Instructions
+1. Reference their goals if set (e.g. "You're 3% from your 85% target")
+2. Call out specific wins (e.g. "Project X: 92% — your best")
+3. Identify one pattern (e.g. always over on coding, under on meetings)
+4. When tasks have completionNotes (e.g. "interruptions", "took longer than expected", "hit a snag"), use them to explain why estimates went off and surface patterns (e.g. "When you noted 'interruptions', tasks ran 40% over — consider blocking focus time")
+5. Give exactly ONE primary recommendation for this week
+6. Keep insights and recommendations concrete and data-driven
+`;
+
+export function loadSystemPrompt(): string {
+  return SYSTEM_PROMPT;
 }
 
-export async function loadAnalysisPrompt(): Promise<string> {
-  const path = new URL('analysis.md', PROMPT_DIR);
-  return await Deno.readTextFile(path);
+export function loadAnalysisPrompt(): string {
+  return ANALYSIS_PROMPT;
 }
 
 function interpolate(text: string, ctx: PromptContext): string {
@@ -35,7 +78,6 @@ function interpolate(text: string, ctx: PromptContext): string {
     .replace(/\{\{task_data_json\}\}/g, ctx.task_data_json);
 }
 
-export async function buildAnalysisPrompt(ctx: PromptContext): Promise<string> {
-  const template = await loadAnalysisPrompt();
-  return interpolate(template, ctx);
+export function buildAnalysisPrompt(ctx: PromptContext): string {
+  return interpolate(loadAnalysisPrompt(), ctx);
 }
