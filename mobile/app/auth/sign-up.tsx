@@ -30,14 +30,14 @@ export default function SignUp() {
       const result = await signUpWithEmail(email, password);
 
       let message =
-        'If this email is new, we’ve sent a confirmation link. If you already have an account, you’ll receive a sign-in link.';
+        "If this email is new, we've sent a confirmation link. If you already have an account, you'll receive a sign-in link.";
 
       if (result.action === 'signed_in') {
         message = 'Your account is ready.';
       }
 
       Alert.alert('Check your email', message, [
-        { text: 'OK', onPress: () => router.replace('/(auth)') },
+        { text: 'OK', onPress: () => router.replace('/auth') },
       ]);
     } catch (error: any) {
       Alert.alert('Sign Up Failed', friendlyAuthError(error));
@@ -91,7 +91,7 @@ export default function SignUp() {
         </TouchableOpacity>
       </View>
 
-      <Link href="/(auth)" asChild>
+      <Link href="/auth" asChild>
         <TouchableOpacity
           style={styles.linkButton}
           accessibilityRole="link"
