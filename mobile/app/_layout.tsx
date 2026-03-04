@@ -46,14 +46,14 @@ function RootLayoutNav() {
     if (loading) return;
 
     const inAuthGroup = segments[0] === '(tabs)' || segments[0] === '(screens)';
-    const onAuthCallback = path.startsWith('/callback');
+    const onAuthCallback = path.startsWith('/auth/callback');
 
     // Don't redirect if we're on the auth callback page
     if (onAuthCallback) return;
 
     if (!session && inAuthGroup) {
       // Redirect to sign-in if not authenticated
-      router.replace('/(auth)');
+      router.replace('/auth');
     } else if (session && !inAuthGroup) {
       // Redirect to app if authenticated
       router.replace('/(tabs)');
@@ -106,7 +106,7 @@ function RootLayoutNav() {
 
   return (
     <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Screen name="(auth)" options={{ title: 'Sign In' }} />
+      <Stack.Screen name="auth" options={{ title: 'Sign In' }} />
       <Stack.Screen name="(tabs)" />
       <Stack.Screen name="(screens)" />
     </Stack>
