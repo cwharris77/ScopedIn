@@ -3,6 +3,16 @@ import { useEffect, useState } from 'react';
 
 type OTAStatus = 'checking' | 'downloading' | 'up-to-date' | 'error';
 
+function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+  return Promise.race([
+    promise,
+    new Promise<never>((_, reject) => {
+      const id = setTimeout(() => reject(new Error(`OTA timeout after ${ms}ms`)), ms);
+      promise.then(() => clearTimeout(id), () => clearTimeout(id));
+    }),
+  ]);
+}
+
 export function useOTAUpdate() {
   const [status, setStatus] = useState<OTAStatus>('checking');
   const [ready, setReady] = useState(false);
@@ -19,12 +29,12 @@ export function useOTAUpdate() {
 
     async function run() {
       try {
-        const result = await Updates.checkForUpdateAsync();
+        const result = await withTimeout(Updates.checkForUpdateAsync(), 10_000);
         if (cancelled) return;
 
         if (result.isAvailable) {
           setStatus('downloading');
-          await Updates.fetchUpdateAsync();
+          await withTimeout(Updates.fetchUpdateAsync(), 15_000);
           // reloadAsync() restarts the app — code after this never runs
           if (!cancelled) await Updates.reloadAsync();
         } else {
@@ -34,7 +44,7 @@ export function useOTAUpdate() {
           }
         }
       } catch {
-        // Don't block app launch on update failures
+        // Don't block app launch on update failures (includes timeouts)
         if (!cancelled) {
           setStatus('error');
           setReady(true);
