@@ -6,9 +6,7 @@ export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get('code');
   const redirectPath = searchParams.get('redirect');
-  const redirectUrl = redirectPath?.startsWith('/')
-    ? `${origin}${redirectPath}`
-    : origin;
+  const redirectUrl = redirectPath?.startsWith('/') ? `${origin}${redirectPath}` : origin;
 
   const redirectTo = NextResponse.redirect(redirectUrl);
 

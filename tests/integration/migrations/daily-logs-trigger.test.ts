@@ -9,7 +9,7 @@
  */
 
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
-import { Database } from '@shared/types/supabase';
+import { Database } from '@shared/types';
 import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
 
 const SUPABASE_URL = process.env.SUPABASE_URL || 'http://localhost:54321';

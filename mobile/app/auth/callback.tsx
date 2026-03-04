@@ -45,7 +45,7 @@ function useAuthCallback() {
         setErrorMessage(
           isExpired
             ? 'This link has expired. Please sign in again to receive a new one.'
-            : 'Sign in link is invalid. Please try again.',
+            : 'Sign in link is invalid. Please try again.'
         );
         // Log only non-sensitive fields — error/error_code are enum-like strings, not tokens
         logger.warn('Auth callback error', { error, error_code: errorCode });

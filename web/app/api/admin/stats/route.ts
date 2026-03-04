@@ -1,5 +1,5 @@
 import { createClient as createServerClient } from '@/lib/supabase/server';
-import type { Database } from '@shared/types/supabase';
+import type { Database } from '@shared/types';
 import { createClient } from '@supabase/supabase-js';
 import { NextResponse } from 'next/server';
 

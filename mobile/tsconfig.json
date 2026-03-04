@@ -5,7 +5,8 @@
     "baseUrl": ".",
     "paths": {
       "@/*": ["./*"],
-      "@shared/*": ["../shared/*"]
+      "@shared/*": ["../shared/*"],
+      "@supabase/*": ["../supabase/*"]
     }
   },
   "exclude": ["../supabase/functions"]

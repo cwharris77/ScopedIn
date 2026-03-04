@@ -4,13 +4,18 @@ import { TagsProvider } from '@/contexts/TagsContext';
 import { TaskTagsProvider } from '@/contexts/TaskTagsContext';
 import { TasksProvider } from '@/contexts/TasksContext';
 import { posthog } from '@/lib/posthog';
+import { ForceUpdateModal } from '@/components/ForceUpdateModal';
+import { OTASplashOverlay } from '@/components/OTASplashOverlay';
+import { useForceUpdate } from '@/hooks/useForceUpdate';
+import { useOTAUpdate } from '@/hooks/useOTAUpdate';
 import { Logtail } from '@logtail/browser';
 import * as Sentry from '@sentry/react-native';
 import { logger } from '@shared/utils';
 import { Stack, useGlobalSearchParams, usePathname, useRouter, useSegments } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { PostHogProvider } from 'posthog-react-native';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { Animated, StyleSheet } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import '../global.css';
 
@@ -36,6 +41,7 @@ SplashScreen.setOptions({
 
 function RootLayoutNav() {
   const { session, loading } = useAuth();
+  const { updateRequired, openStore } = useForceUpdate();
   const segments = useSegments();
   const path = usePathname();
   const params = useGlobalSearchParams();
@@ -105,15 +111,40 @@ function RootLayoutNav() {
   }, []);
 
   return (
-    <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Screen name="auth" options={{ title: 'Sign In' }} />
-      <Stack.Screen name="(tabs)" />
-      <Stack.Screen name="(screens)" />
-    </Stack>
+    <>
+      <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="auth" options={{ title: 'Sign In' }} />
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="(screens)" />
+      </Stack>
+      {updateRequired && <ForceUpdateModal onUpdate={openStore} />}
+    </>
   );
 }
 
 function RootLayout() {
+  const { status: otaStatus, ready: otaReady } = useOTAUpdate();
+  const overlayOpacity = useRef(new Animated.Value(1)).current;
+  const [showOverlay, setShowOverlay] = useState(true);
+
+  // Dismiss the native splash immediately and let our overlay take over
+  useEffect(() => {
+    SplashScreen.hideAsync().catch(() => {});
+  }, []);
+
+  // Fade out our overlay once OTA check is complete
+  useEffect(() => {
+    if (otaReady) {
+      Animated.timing(overlayOpacity, {
+        toValue: 0,
+        duration: 400,
+        useNativeDriver: true,
+      }).start(({ finished }) => {
+        if (finished) setShowOverlay(false);
+      });
+    }
+  }, [otaReady, overlayOpacity]);
+
   return (
     <PostHogProvider
       client={posthog}
@@ -135,6 +166,13 @@ function RootLayout() {
           </TasksProvider>
         </AuthProvider>
       </SafeAreaProvider>
+      {showOverlay && (
+        <Animated.View
+          style={[StyleSheet.absoluteFill, { opacity: overlayOpacity }]}
+          pointerEvents={otaReady ? 'none' : 'box-only'}>
+          <OTASplashOverlay downloading={otaStatus === 'downloading'} />
+        </Animated.View>
+      )}
     </PostHogProvider>
   );
 }

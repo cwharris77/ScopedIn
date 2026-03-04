@@ -22,7 +22,8 @@
     "typeRoots": ["./node_modules/@types", "../node_modules/@types"],
     "paths": {
       "@/*": ["./*"],
-      "@shared/*": ["../shared/*"]
+      "@shared/*": ["../shared/*"],
+      "@supabase/*": ["../supabase/*"]
     }
   },
   "include": [
