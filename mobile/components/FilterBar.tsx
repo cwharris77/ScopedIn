@@ -8,15 +8,15 @@ import { SORT_OPTIONS, SortOption, type TaskPriorityName } from '@/constants/tas
 import { Project, Tag } from '@/lib/supabase';
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
-import { Dimensions, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import Popover, { PopoverPlacement } from 'react-native-popover-view';
 
 const PRIORITY_OPTIONS: TaskPriorityName[] = ['low', 'medium', 'high'];
 
 const PRIORITY_COLORS: Record<TaskPriorityName, string> = {
-  low: '#10b981',
-  medium: '#f59e0b',
-  high: '#EF4444',
+  low: Colors.lowPriority,
+  medium: Colors.mediumPriority,
+  high: Colors.highPriority,
 };
 
 interface FilterBarProps {
@@ -56,8 +56,9 @@ export function FilterBar({
   filterPopoverOpen,
   onFilterPopoverOpenChange,
 }: FilterBarProps) {
+  const { height } = useWindowDimensions();
   const [internalOpen, setInternalOpen] = React.useState(false);
-  const popoverMaxHeight = Dimensions.get('window').height * 0.5;
+  const popoverMaxHeight = height * 0.5;
 
   const isControlled = onFilterPopoverOpenChange != null;
   const popoverOpen = isControlled ? (filterPopoverOpen ?? false) : internalOpen;
