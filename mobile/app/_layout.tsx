@@ -9,6 +9,7 @@ import { OTASplashOverlay } from '@/components/OTASplashOverlay';
 import { useForceUpdate } from '@/hooks/useForceUpdate';
 import { useOTAUpdate } from '@/hooks/useOTAUpdate';
 import { Logtail } from '@logtail/browser';
+import { ReactNativeGrabRoot } from 'react-native-grab';
 import * as Sentry from '@sentry/react-native';
 import { logger } from '@shared/utils';
 import { Stack, useGlobalSearchParams, usePathname, useRouter, useSegments } from 'expo-router';
@@ -146,6 +147,7 @@ function RootLayout() {
   }, [otaReady, overlayOpacity]);
 
   return (
+    <ReactNativeGrabRoot>
     <PostHogProvider
       client={posthog}
       autocapture={{
@@ -174,6 +176,7 @@ function RootLayout() {
         </Animated.View>
       )}
     </PostHogProvider>
+    </ReactNativeGrabRoot>
   );
 }
 
