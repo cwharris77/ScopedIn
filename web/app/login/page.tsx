@@ -15,7 +15,8 @@ function LoginPageContent() {
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={<div className="flex min-h-screen items-center justify-center bg-background" />}>
+    <Suspense
+      fallback={<div className="flex min-h-screen items-center justify-center bg-background" />}>
       <LoginPageContent />
     </Suspense>
   );

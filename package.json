@@ -23,7 +23,7 @@
     "lint:fix": "npm run lint:fix -w web && npm run lint:fix -w mobile",
     "format": "npm run format -w web && npm run format -w mobile",
     "fix-all": "npm run format && npm run lint:fix",
-    "generate-types": "npx supabase gen types typescript --project-id ouscsamzunholiaysnor 2>/dev/null > shared/types/supabase.ts",
+    "generate-types": "supabase gen types typescript --schema public --local > supabase/database.types.ts",
     "functions:deploy": "supabase functions deploy",
     "functions:serve": "supabase functions serve --env-file supabase/.env --no-verify-jwt",
     "test": "vitest run --reporter=verbose && jest --verbose",
@@ -61,6 +61,7 @@
     "jest-expo": "^55.0.9",
     "jsdom": "^28.1.0",
     "react-test-renderer": "^19.1.0",
+    "supabase": "^2.76.16",
     "vitest": "^4.0.18"
   },
   "dependencies": {

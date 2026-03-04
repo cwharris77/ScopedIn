@@ -4,6 +4,19 @@ Rolling summary of recent work. Most recent first. Keep last ~10 sessions.
 
 ---
 
+## 2026-03-04 — OTA updates + force update modal
+- Installed `expo-updates` (SDK 55 compatible version via `npx expo install`)
+- `app.json`: added `runtimeVersion.policy: appVersion` and `updates.url` pointing to EAS project
+- `eas.json`: added `channel: production` to production profile, `channel: preview` to preview profile
+- `mobile/hooks/useOTAUpdate.ts`: checks for update on launch, sets status to `downloading` if found, calls `reloadAsync()` after fetch; no-ops in `__DEV__`
+- `mobile/hooks/useForceUpdate.ts`: reads `android_min_version` from `app_config` Supabase table, compares against `Constants.expoConfig.version`; has `as any` cast until `generate-types` is run after migration
+- `mobile/components/OTASplashOverlay.tsx`: full-screen teal overlay (matches splash), shows animated progress bar + "Installing update..." text only when `downloading`
+- `mobile/components/ForceUpdateModal.tsx`: non-dismissible `Modal` with single "Update Now" button → opens Play Store URL
+- `_layout.tsx`: OTA overlay shown on top of all providers, fades out (400ms) when OTA ready; `SplashScreen.hideAsync()` called on mount to hand off from native splash; ForceUpdateModal rendered in `RootLayoutNav`
+- `supabase/migrations/20260304000001_create_app_config.sql`: `app_config` table with public read RLS, seeded with `android_min_version: 1.0.0`
+- To force an app store update: bump `android_min_version` value in Supabase dashboard
+- To publish OTA update: `eas update --channel production --message "..."`
+
 ## 2026-03-02 — Expo SDK 54 → 55 upgrade
 - Upgraded expo to 55.0.4, expo-router to 55.0.3, react-native to 0.83.2, React to 19.2.0
 - SDK 55 uses new versioning: expo packages now use SDK major (55.x.y, not 6.x.y)

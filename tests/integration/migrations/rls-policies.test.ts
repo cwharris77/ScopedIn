@@ -13,7 +13,7 @@
  */
 
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
-import { Database } from '@shared/types/supabase';
+import { Database } from '@shared/types';
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 
 // Test configuration - assumes local Supabase instance

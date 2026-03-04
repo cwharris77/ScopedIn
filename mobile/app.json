@@ -4,6 +4,15 @@
     "slug": "ScopeIt",
     "version": "1.0.0",
     "scheme": "scopedin",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/7b92695d-875e-4605-96f7-ebf53b72abc0",
+      "enabled": true,
+      "checkAutomatically": "ON_LOAD",
+      "fallbackToCacheTimeout": 0
+    },
     "web": {
       "favicon": "./assets/favicon.png"
     },
