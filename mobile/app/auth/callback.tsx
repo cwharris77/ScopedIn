@@ -1,9 +1,9 @@
 import { supabase } from '@/lib/supabase';
+import { Colors } from '@/constants/colors';
 import { logger } from '@shared/utils';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
-import { Colors } from '@/constants/colors';
 
 // Handles two deep link entry points:
 //   scopedin://auth/callback?code=...   — OAuth PKCE code exchange
@@ -12,56 +12,68 @@ import { Colors } from '@/constants/colors';
 // Supabase sends both successful codes and error params (e.g. otp_expired)
 // to the same URL, so we must handle the error case explicitly.
 
-export default function AuthCallback() {
+/** Returns the first string value from a URL param (which may be an array if the key is repeated). */
+function pick(value: string | string[] | undefined): string {
+  if (Array.isArray(value)) return value[0] ?? '';
+  return value ?? '';
+}
+
+function useAuthCallback() {
   const router = useRouter();
   const params = useLocalSearchParams();
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const handledRef = useRef(false);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
+    // Ensure we only process the callback once, even if params identity changes
+    if (handledRef.current) return;
+    handledRef.current = true;
+
+    function scheduleRedirect(delay: number) {
+      if (timerRef.current != null) clearTimeout(timerRef.current);
+      timerRef.current = setTimeout(() => router.replace('/auth'), delay);
+    }
+
     const handleCallback = async () => {
-      // Error case: Supabase redirects expired / invalid links with error params
-      const error = params.error as string;
+      const error = pick(params.error);
       if (error) {
-        const description = params.error_description as string;
+        const errorCode = pick(params.error_code);
+        const description = pick(params.error_description);
         const isExpired =
-          params.error_code === 'otp_expired' ||
-          (description && description.toLowerCase().includes('expired'));
-        const message = isExpired
-          ? 'This link has expired. Please sign in again to receive a new one.'
-          : 'Sign in link is invalid. Please try again.';
-        setErrorMessage(message);
-        logger.warn('Auth callback error', {
-          error,
-          error_code: params.error_code as string,
-          description,
-        });
-        setTimeout(() => router.replace('/auth'), 3000);
+          errorCode === 'otp_expired' || description.toLowerCase().includes('expired');
+        setErrorMessage(
+          isExpired
+            ? 'This link has expired. Please sign in again to receive a new one.'
+            : 'Sign in link is invalid. Please try again.',
+        );
+        // Log only non-sensitive fields — error/error_code are enum-like strings, not tokens
+        logger.warn('Auth callback error', { error, error_code: errorCode });
+        scheduleRedirect(3000);
         return;
       }
 
-      // Success case: exchange PKCE code for session
-      const code = params.code as string;
+      const code = pick(params.code);
       if (code) {
         try {
           const { error: exchangeError } = await supabase.auth.exchangeCodeForSession(code);
           if (exchangeError) {
             logger.error(exchangeError, { context: 'auth_callback_exchange_code' });
             setErrorMessage('Sign in failed. Please try again.');
-            setTimeout(() => router.replace('/auth'), 2000);
+            scheduleRedirect(2000);
             return;
           }
           router.replace('/(tabs)');
         } catch (err: any) {
           logger.error(err, { context: 'auth_callback_exchange_code' });
           setErrorMessage('Sign in failed. Please try again.');
-          setTimeout(() => router.replace('/auth'), 2000);
+          scheduleRedirect(2000);
         }
         return;
       }
 
-      // OAuth token case (implicit flow fallback)
-      const accessToken = params.access_token as string;
-      const refreshToken = params.refresh_token as string;
+      const accessToken = pick(params.access_token);
+      const refreshToken = pick(params.refresh_token);
       if (accessToken && refreshToken) {
         try {
           const { error: sessionError } = await supabase.auth.setSession({
@@ -71,25 +83,41 @@ export default function AuthCallback() {
           if (sessionError) {
             logger.error(sessionError, { context: 'auth_callback_set_session' });
             setErrorMessage('Sign in failed. Please try again.');
-            setTimeout(() => router.replace('/auth'), 2000);
+            scheduleRedirect(2000);
             return;
           }
           router.replace('/(tabs)');
         } catch (err: any) {
           logger.error(err, { context: 'auth_callback_set_session' });
           setErrorMessage('Sign in failed. Please try again.');
-          setTimeout(() => router.replace('/auth'), 2000);
+          scheduleRedirect(2000);
         }
         return;
       }
 
-      logger.warn('Auth callback: no recognisable params', { params });
-      setTimeout(() => router.replace('/auth'), 1500);
+      // Log only presence flags — never raw token values
+      logger.warn('Auth callback: unrecognised params', {
+        hasCode: !!params.code,
+        hasAccessToken: !!params.access_token,
+        hasRefreshToken: !!params.refresh_token,
+        paramCount: Object.keys(params).length,
+      });
+      scheduleRedirect(1500);
     };
 
     handleCallback();
+
+    return () => {
+      if (timerRef.current != null) clearTimeout(timerRef.current);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [params]);
+
+  return { errorMessage };
+}
+
+export default function AuthCallback() {
+  const { errorMessage } = useAuthCallback();
 
   return (
     <View style={styles.container}>
