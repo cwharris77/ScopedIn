@@ -11,12 +11,15 @@ export function OTASplashOverlay({ downloading }: Props) {
 
   useEffect(() => {
     if (downloading) {
-      Animated.timing(progress, {
+      progress.setValue(0);
+      const anim = Animated.timing(progress, {
         toValue: 0.85,
         duration: 10000,
         easing: Easing.out(Easing.quad),
         useNativeDriver: false,
-      }).start();
+      });
+      anim.start();
+      return () => anim.stop();
     }
   }, [downloading, progress]);
 

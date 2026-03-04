@@ -10,6 +10,7 @@ export function useOTAUpdate() {
   useEffect(() => {
     // Skip update checks in development
     if (__DEV__) {
+      setStatus('up-to-date');
       setReady(true);
       return;
     }
