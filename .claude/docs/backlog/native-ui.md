@@ -8,23 +8,13 @@ Issues found by auditing against Expo building-native-ui guidelines. Prioritized
 
 ### 1. Replace Platform.select shadow patterns with CSS boxShadow
 
-Legacy `shadowColor`/`shadowOffset`/`shadowOpacity`/`shadowRadius`/`elevation` must be replaced with the `boxShadow` style prop.
-
-- `mobile/app/(screens)/add-task.tsx:410–420`
-- `mobile/app/(screens)/edit-task.tsx:581–591`
-- `mobile/components/FloatingTabBar.tsx:141–151, 187–197`
-- `mobile/components/TaskCard/index.tsx:98–108`
-- `mobile/app/(tabs)/_layout.tsx:18` — `elevation: 0`
-
-**Fix:** Replace all `Platform.select` shadow blocks with e.g. `{ boxShadow: '0 8px 16px rgba(8, 127, 140, 0.3)' }`.
+[x] Already fixed — all files use `boxShadow` CSS prop.
 
 ---
 
 ### 2. AsyncStorage is a removed RN module
 
-- `mobile/app/(tabs)/index.tsx:5, 28–29` — imports and uses `@react-native-async-storage/async-storage`
-
-**Fix:** Replace with `expo-secure-store` or a context-based persistence layer. Note: SecureStore has a 2 KB limit on Android — see `mobile/lib/supabase.ts` for chunked storage pattern.
+[x] Already fixed — `mobile/app/(tabs)/index.tsx` uses `expo-secure-store`.
 
 ---
 
@@ -32,44 +22,25 @@ Legacy `shadowColor`/`shadowOffset`/`shadowOpacity`/`shadowRadius`/`elevation` m
 
 ### 3. Missing `contentInsetAdjustmentBehavior="automatic"` on FlatList and ScrollViews
 
-Required on all FlatList, SectionList, and ScrollView components for proper safe area handling.
-
-- `mobile/components/TasksListView.tsx:188–224` — FlatList missing the prop
-- `mobile/app/(tabs)/_calendar/DayView.tsx` — ScrollView missing the prop
-- `mobile/app/(tabs)/_calendar/TaskDetailSheet.tsx` — ScrollView missing the prop
-- `mobile/app/(tabs)/analytics.tsx:135–143` — ScrollView missing the prop
-
-**Fix:** Add `contentInsetAdjustmentBehavior="automatic"` to each.
+[x] Fixed — added to `TasksListView.tsx` FlatList, `DayView.tsx`, `TaskDetailSheet.tsx`, `analytics.tsx` ScrollViews.
 
 ---
 
 ### 4. `Dimensions.get()` instead of `useWindowDimensions`
 
-- `mobile/components/FilterBar.tsx:11, 60`
-
-**Fix:**
-```tsx
-const { height } = useWindowDimensions();
-const popoverMaxHeight = height * 0.5;
-```
+[x] Fixed — `FilterBar.tsx` now uses `useWindowDimensions`.
 
 ---
 
 ### 5. Hardcoded hex colors (should use theme constants)
 
-- `mobile/components/FilterBar.tsx:17–20` — priority colors `'#10b981'`, `'#f59e0b'`, `'#EF4444'` defined inline
-- `mobile/components/DatePicker.tsx:167, 360` — `'rgba(0,0,0,0.5)'`, `'rgba(0,0,0,0.3)'`
-- `mobile/components/FloatingTabBar.tsx:143` — `'#000'` for shadowColor
-
-**Fix:** Import from `@/constants/colors` or define in the theme constants file.
+[x] Partially fixed — `FilterBar.tsx` priority colors now use `Colors.lowPriority/mediumPriority/highPriority`. `FloatingTabBar.tsx` `#000` already removed (uses boxShadow). `DatePicker.tsx` rgba overlays left as-is (no theme color for semi-transparent overlays).
 
 ---
 
 ### 6. Email text not selectable
 
-- `mobile/app/(tabs)/settings.tsx:196` — user email displayed without `selectable` prop
-
-**Fix:** `<Text selectable>{session?.user.email ?? 'Not signed in'}</Text>`
+[x] Fixed — `settings.tsx` email `<Text>` now has `selectable` prop.
 
 ---
 
@@ -77,24 +48,13 @@ const popoverMaxHeight = height * 0.5;
 
 ### 7. `fontVariant` array syntax (should be a string)
 
-- `mobile/components/TaskCard/TaskCardInfoGrid.tsx:127` — `fontVariant: ['tabular-nums']`
-
-**Fix:** `fontVariant: 'tabular-nums'`
+Not actionable — RN TypeScript types require `FontVariant[]`, string form causes TS error. Array form kept.
 
 ---
 
 ### 8. Missing Stack.Screen titles
 
-Some layouts define screens without `options={{ title: '...' }}`, which means no navigation stack title is set.
-
-- `mobile/app/(auth)/_layout.tsx` — sign-in, password, sign-up screens all missing titles
-- `mobile/app/(screens)/_layout.tsx:6–7` — add-task and edit-task missing titles
-
-**Fix:**
-```tsx
-<Stack.Screen name="add-task" options={{ title: 'Add Task' }} />
-<Stack.Screen name="edit-task" options={{ title: 'Edit Task' }} />
-```
+[x] Fixed — `(screens)/_layout.tsx` add-task and edit-task now have titles. Auth screens intentionally use `headerShown: false` so titles are irrelevant.
 
 ---
 

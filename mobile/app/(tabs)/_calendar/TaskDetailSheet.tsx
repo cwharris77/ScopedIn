@@ -50,6 +50,7 @@ export function TaskDetailSheet({
           <ScrollView
             style={styles.scroll}
             contentContainerStyle={styles.scrollContent}
+            contentInsetAdjustmentBehavior="automatic"
             showsVerticalScrollIndicator={false}>
             <View
               style={[styles.pbar, { backgroundColor: getEventColor(event, task, colorOptions) }]}
