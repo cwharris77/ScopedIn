@@ -27,6 +27,7 @@ mobile/android
 
 # Claude Code
 FOR*.md
+.agents/
 
 # Test coverage
 coverage/
