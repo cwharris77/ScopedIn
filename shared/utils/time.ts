@@ -12,17 +12,21 @@ export type TaskElapsedInput = {
 };
 
 /**
- * Get effective elapsed seconds for a task (includes live time when running).
- * Uses Date.now() for the live delta — use getElapsedSecondsWithNow when you need
- * a ticking display (e.g. with useNow) to avoid stale values.
+ * Compute the total elapsed seconds for a task, including live time when the task is running.
+ *
+ * @param task - Object containing elapsed-time fields (`actual_seconds`, `started_at`, and `status`)
+ * @returns Total elapsed seconds for the task; includes seconds accumulated since `started_at` when the task is running
  */
 export function getElapsedSeconds(task: TaskElapsedInput): number {
   return getElapsedSecondsWithNow(task, Date.now());
 }
 
 /**
- * Get elapsed seconds using a specific timestamp. Use with useNow(isRunning) for
- * live-updating displays — ensures the timer ticks in sync with the UI.
+ * Compute total elapsed seconds for a task using a provided "now" timestamp.
+ *
+ * @param task - TaskElapsedInput containing optional `actual_seconds`, `started_at`, and `status`
+ * @param nowMs - Current time in milliseconds since the Unix epoch used to compute any running live delta
+ * @returns Total elapsed seconds (integer), combining `actual_seconds` with seconds elapsed since `started_at` when `status` is `'running'`
  */
 export function getElapsedSecondsWithNow(task: TaskElapsedInput, nowMs: number): number {
   const base = task.actual_seconds || 0;
@@ -157,8 +161,14 @@ export const getPercentageStatus = (
 };
 
 /**
- * Get time efficiency status for actual vs estimated comparison.
- * Returns status and clamped fill ratio (0–1.5) for progress bar display.
+ * Compute an efficiency status comparing actual elapsed seconds to an estimated duration in minutes.
+ *
+ * @param actualSeconds - Observed elapsed time in seconds
+ * @param estimatedMinutes - Estimated duration in minutes; values <= 0 are treated as "no estimate" and return zeros/defaults
+ * @returns An object with:
+ *  - `status` — `'success'` when `ratio` <= 1, `'warning'` when `ratio` <= 1.25, otherwise `'danger'`.
+ *  - `ratio` — `actualSeconds` divided by `estimatedMinutes * 60`.
+ *  - `fillRatio` — `ratio` capped at 1.5 for display purposes.
  */
 export function getTimeEfficiencyStatus(
   actualSeconds: number,
@@ -173,8 +183,13 @@ export function getTimeEfficiencyStatus(
 }
 
 /**
- * Human-readable label for due date urgency.
- * When completedAt is provided, shows "Completed on time/late/early" instead.
+ * Produce a human-readable urgency label and a corresponding status for a task's due date.
+ *
+ * @param dueDate - ISO/parsable date string for the task's due date; if falsy, returns a neutral response.
+ * @param completedAt - Optional ISO/parsable completion timestamp; when provided the label reflects completion timing (on time or days late).
+ * @returns An object with:
+ *  - `text`: a display string describing urgency or completion (e.g., "Due today", "1 day overdue", "Completed on time").
+ *  - `status`: one of `'overdue' | 'soon' | 'today' | 'future' | 'none'` indicating urgency category.
  */
 export function formatDueUrgency(
   dueDate: string | null | undefined,
@@ -213,7 +228,17 @@ export function formatDueUrgency(
 }
 
 /**
- * Human-readable completion quality label for a finished task.
+ * Produce a concise human-readable label describing how the actual duration compares to the estimate.
+ *
+ * @param actualSeconds - Total actual duration in seconds
+ * @param estimatedMinutes - Estimated duration in minutes (may be null or undefined)
+ * @returns One of:
+ * - `'No estimate set'` when no valid estimate is provided
+ * - `'Completed instantly'` when `actualSeconds` is 0
+ * - `'Finished X under estimate'` or `'Finished X ahead of estimate'` when completed faster than estimate (different phrasing by ratio)
+ * - `'Finished right on estimate'` when within ~10% of the estimate
+ * - `'Ran X over estimate'` when up to 2× the estimate
+ * - `'Ran Y× over estimate'` when more than 2× the estimate
  */
 export function getCompletionQualityLabel(
   actualSeconds: number,
@@ -233,8 +258,14 @@ export function getCompletionQualityLabel(
 }
 
 /**
- * Format a task session for display.
- * Returns { duration, label } where label is a short date/time string.
+ * Formats a task session into a display duration and a short label for the session start time.
+ *
+ * Label is localized to en-US and will be "Today at H:MM", "Yesterday at H:MM", or a short month/day with time for older dates.
+ *
+ * @param startedAt - ISO timestamp of the session start
+ * @param endedAt - ISO timestamp of the session end; if `null` the session is treated as ongoing
+ * @param nowMs - Reference "now" in milliseconds used to determine Today/Yesterday boundaries; defaults to current time
+ * @returns An object with `duration` (compact display like "1h 2m 3s") and `label` (short start time string)
  */
 export function formatSessionForDisplay(
   startedAt: string,
@@ -274,7 +305,12 @@ export function formatSessionForDisplay(
 }
 
 /**
- * Contextual story for a running task: "Started 2h ago · 65% of estimate used"
+ * Produce a short contextual label for a running task, showing how long ago it started and how much of the estimate has been used.
+ *
+ * @param actualSeconds - Total elapsed time in seconds
+ * @param estimatedMinutes - Estimated duration in minutes (may be null/undefined)
+ * @param startedAt - ISO timestamp when the task started
+ * @returns A string such as "Started 2h ago · 65% of estimate used", or `null` if `startedAt` is not provided
  */
 export function getTimeToCompletionStory(
   actualSeconds: number,

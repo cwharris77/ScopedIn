@@ -47,6 +47,12 @@ const EFFICIENCY_TEXT_CLASSES: Record<string, string> = {
   danger: 'text-danger',
 };
 
+/**
+ * Formats an ISO date string as "Mon D, YYYY" or returns a placeholder when no date is provided.
+ *
+ * @param iso - The ISO 8601 date string to format, or null/undefined if absent.
+ * @returns The formatted date (e.g., "Jan 1, 2023"), or '—' when `iso` is null/undefined.
+ */
 function formatDate(iso: string | null | undefined): string {
   if (!iso) return '—';
   return new Date(iso).toLocaleDateString('en-US', {
@@ -56,6 +62,11 @@ function formatDate(iso: string | null | undefined): string {
   });
 }
 
+/**
+ * Render the detailed view for a single task, showing its metadata, time/efficiency panel, dates, work log, related project tasks, tags, notes, and action controls.
+ *
+ * @returns The JSX element for the task detail view
+ */
 export default function ViewTaskContent() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
