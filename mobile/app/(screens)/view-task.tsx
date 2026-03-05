@@ -23,8 +23,9 @@ import {
   getCompletionQualityLabel,
   getTimeToCompletionStory,
 } from '@shared/utils/time';
+import { useNow } from '@shared/hooks/useNow';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -67,17 +68,11 @@ export default function ViewTaskScreen() {
   const { projects } = useProjects();
 
   const [showCompletion, setShowCompletion] = useState(false);
-  const [now, setNow] = useState(() => Date.now());
 
   const task = tasks.find((t) => t.id === id);
 
   const isRunning = task?.status === TASK_STATUS.RUNNING;
-
-  useEffect(() => {
-    if (!isRunning) return;
-    const interval = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(interval);
-  }, [isRunning]);
+  const now = useNow(isRunning);
 
   const handleStart = useCallback(async () => {
     if (!id || typeof id !== 'string') return;

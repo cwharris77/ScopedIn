@@ -2,8 +2,9 @@
 
 import { createClient } from '@/lib/supabase/client';
 import { TASK_STATUS } from '@shared/constants';
+import { useNow } from '@shared/hooks/useNow';
 import { Project, Tag, Task } from '@shared/types';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 export function useViewTask(id: string | undefined) {
   const supabase = useMemo(() => createClient(), []);
@@ -13,8 +14,6 @@ export function useViewTask(id: string | undefined) {
   const [project, setProject] = useState<Project | null>(null);
   const [siblingTasks, setSiblingTasks] = useState<Pick<Task, 'id' | 'name' | 'status'>[]>([]);
   const [loading, setLoading] = useState(true);
-  const [now, setNow] = useState(() => Date.now());
-  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const fetchTask = useCallback(async () => {
     if (!id) {
@@ -88,30 +87,23 @@ export function useViewTask(id: string | undefined) {
     queueMicrotask(() => void fetchTask());
   }, [fetchTask]);
 
-  useEffect(() => {
-    if (task?.status === TASK_STATUS.RUNNING) {
-      intervalRef.current = setInterval(() => setNow(Date.now()), 1000);
-    } else {
-      if (intervalRef.current) clearInterval(intervalRef.current);
-    }
-    return () => {
-      if (intervalRef.current) clearInterval(intervalRef.current);
-    };
-  }, [task?.status]);
+  const isRunning = task?.status === TASK_STATUS.RUNNING;
+  const now = useNow(isRunning);
 
   const handleStart = useCallback(async () => {
     if (!task || !id) return;
-    const { data, error } = await supabase
+    const startedAt = new Date().toISOString();
+    const prev = task;
+    setTask((t) => t && { ...t, status: TASK_STATUS.RUNNING, started_at: startedAt });
+    const { error } = await supabase
       .from('tasks')
-      .update({ status: TASK_STATUS.RUNNING, started_at: new Date().toISOString() })
-      .eq('id', id)
-      .select('id');
-    if (error || !data?.length) {
+      .update({ status: TASK_STATUS.RUNNING, started_at: startedAt })
+      .eq('id', id);
+    if (error) {
       console.error('Error starting task:', error);
-      return;
+      setTask(prev);
     }
-    await fetchTask();
-  }, [task, id, supabase, fetchTask]);
+  }, [task, id, supabase]);
 
   const handlePause = useCallback(async () => {
     if (!task || !id) return;
@@ -119,17 +111,17 @@ export function useViewTask(id: string | undefined) {
       ? (task.actual_seconds || 0) +
         Math.floor((Date.now() - new Date(task.started_at).getTime()) / 1000)
       : task.actual_seconds || 0;
-    const { data, error } = await supabase
+    const prev = task;
+    setTask((t) => t && { ...t, status: TASK_STATUS.PAUSED, actual_seconds: elapsed, started_at: null });
+    const { error } = await supabase
       .from('tasks')
       .update({ status: TASK_STATUS.PAUSED, actual_seconds: elapsed, started_at: null })
-      .eq('id', id)
-      .select('id');
-    if (error || !data?.length) {
+      .eq('id', id);
+    if (error) {
       console.error('Error pausing task:', error);
-      return;
+      setTask(prev);
     }
-    await fetchTask();
-  }, [task, id, supabase, fetchTask]);
+  }, [task, id, supabase]);
 
   const handleComplete = useCallback(async () => {
     if (!task || !id) return;
@@ -137,36 +129,45 @@ export function useViewTask(id: string | undefined) {
       ? (task.actual_seconds || 0) +
         Math.floor((Date.now() - new Date(task.started_at).getTime()) / 1000)
       : task.actual_seconds || 0;
-    const { data, error } = await supabase
+    const completedAt = new Date().toISOString();
+    const prev = task;
+    setTask((t) =>
+      t && {
+        ...t,
+        status: TASK_STATUS.COMPLETED,
+        actual_seconds: elapsed,
+        started_at: null,
+        completed_at: completedAt,
+      }
+    );
+    const { error } = await supabase
       .from('tasks')
       .update({
         status: TASK_STATUS.COMPLETED,
         actual_seconds: elapsed,
         started_at: null,
-        completed_at: new Date().toISOString(),
+        completed_at: completedAt,
       })
-      .eq('id', id)
-      .select('id');
-    if (error || !data?.length) {
+      .eq('id', id);
+    if (error) {
       console.error('Error completing task:', error);
-      return;
+      setTask(prev);
     }
-    await fetchTask();
-  }, [task, id, supabase, fetchTask]);
+  }, [task, id, supabase]);
 
   const handleReopen = useCallback(async () => {
     if (!task || !id) return;
-    const { data, error } = await supabase
+    const prev = task;
+    setTask((t) => t && { ...t, status: TASK_STATUS.PENDING, completed_at: null });
+    const { error } = await supabase
       .from('tasks')
       .update({ status: TASK_STATUS.PENDING, completed_at: null })
-      .eq('id', id)
-      .select('id');
-    if (error || !data?.length) {
+      .eq('id', id);
+    if (error) {
       console.error('Error reopening task:', error);
-      return;
+      setTask(prev);
     }
-    await fetchTask();
-  }, [task, id, supabase, fetchTask]);
+  }, [task, id, supabase]);
 
   return {
     task,
@@ -175,7 +176,6 @@ export function useViewTask(id: string | undefined) {
     siblingTasks,
     loading,
     now,
-    intervalRef,
     fetchTask,
     handleStart,
     handlePause,
