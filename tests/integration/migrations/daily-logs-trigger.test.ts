@@ -56,7 +56,7 @@ describe('Daily Logs Trigger Migration (daily_logs_trigger)', () => {
         .from('tasks')
         .insert({
           user_id: userId,
-          title: 'Completed task',
+          name: 'Completed task',
           status: 'completed',
           completed_at: new Date().toISOString(),
           estimated_minutes: 10,
@@ -91,7 +91,7 @@ describe('Daily Logs Trigger Migration (daily_logs_trigger)', () => {
         .from('tasks')
         .insert({
           user_id: userId,
-          title: 'First task',
+          name: 'First task',
           status: 'completed',
           completed_at: new Date().toISOString(),
           estimated_minutes: 10,
@@ -105,7 +105,7 @@ describe('Daily Logs Trigger Migration (daily_logs_trigger)', () => {
         .from('tasks')
         .insert({
           user_id: userId,
-          title: 'Second task',
+          name: 'Second task',
           status: 'completed',
           completed_at: new Date().toISOString(),
           estimated_minutes: 20,
@@ -136,7 +136,7 @@ describe('Daily Logs Trigger Migration (daily_logs_trigger)', () => {
         .from('tasks')
         .insert({
           user_id: userId,
-          title: 'Pending task',
+          name: 'Pending task',
           status: 'pending',
           estimated_minutes: 10,
         })
@@ -163,7 +163,7 @@ describe('Daily Logs Trigger Migration (daily_logs_trigger)', () => {
         .from('tasks')
         .insert({
           user_id: userId,
-          title: 'Perfect estimate',
+          name: 'Perfect estimate',
           status: 'completed',
           completed_at: new Date().toISOString(),
           estimated_minutes: 10,
@@ -190,7 +190,7 @@ describe('Daily Logs Trigger Migration (daily_logs_trigger)', () => {
         .from('tasks')
         .insert({
           user_id: userId,
-          title: 'Overestimate',
+          name: 'Overestimate',
           status: 'completed',
           completed_at: new Date().toISOString(),
           estimated_minutes: 10,
@@ -217,7 +217,7 @@ describe('Daily Logs Trigger Migration (daily_logs_trigger)', () => {
         .from('tasks')
         .insert({
           user_id: userId,
-          title: 'Underestimate',
+          name: 'Underestimate',
           status: 'completed',
           completed_at: new Date().toISOString(),
           estimated_minutes: 10,
@@ -244,7 +244,7 @@ describe('Daily Logs Trigger Migration (daily_logs_trigger)', () => {
         .from('tasks')
         .insert({
           user_id: userId,
-          title: 'Way off estimate',
+          name: 'Way off estimate',
           status: 'completed',
           completed_at: new Date().toISOString(),
           estimated_minutes: 1,
@@ -271,7 +271,7 @@ describe('Daily Logs Trigger Migration (daily_logs_trigger)', () => {
         .from('tasks')
         .insert({
           user_id: userId,
-          title: 'Perfect task',
+          name: 'Perfect task',
           status: 'completed',
           completed_at: new Date().toISOString(),
           estimated_minutes: 10,
@@ -285,7 +285,7 @@ describe('Daily Logs Trigger Migration (daily_logs_trigger)', () => {
         .from('tasks')
         .insert({
           user_id: userId,
-          title: 'Half accurate task',
+          name: 'Half accurate task',
           status: 'completed',
           completed_at: new Date().toISOString(),
           estimated_minutes: 10,
@@ -312,7 +312,7 @@ describe('Daily Logs Trigger Migration (daily_logs_trigger)', () => {
         .from('tasks')
         .insert({
           user_id: userId,
-          title: 'No estimate task',
+          name: 'No estimate task',
           status: 'completed',
           completed_at: new Date().toISOString(),
           estimated_minutes: 0,
@@ -339,7 +339,7 @@ describe('Daily Logs Trigger Migration (daily_logs_trigger)', () => {
         .from('tasks')
         .insert({
           user_id: userId,
-          title: 'Task with estimate',
+          name: 'Task with estimate',
           status: 'completed',
           completed_at: new Date().toISOString(),
           estimated_minutes: 10,
@@ -353,7 +353,7 @@ describe('Daily Logs Trigger Migration (daily_logs_trigger)', () => {
         .from('tasks')
         .insert({
           user_id: userId,
-          title: 'Task without estimate',
+          name: 'Task without estimate',
           status: 'completed',
           completed_at: new Date().toISOString(),
           estimated_minutes: 0,
@@ -383,7 +383,7 @@ describe('Daily Logs Trigger Migration (daily_logs_trigger)', () => {
         .from('tasks')
         .insert({
           user_id: userId,
-          title: 'Pending task',
+          name: 'Pending task',
           status: 'pending',
           estimated_minutes: 10,
           actual_seconds: 0,
@@ -430,7 +430,7 @@ describe('Daily Logs Trigger Migration (daily_logs_trigger)', () => {
         .from('tasks')
         .insert({
           user_id: userId,
-          title: 'Completed task',
+          name: 'Completed task',
           status: 'completed',
           completed_at: new Date().toISOString(),
           estimated_minutes: 10,
@@ -475,7 +475,7 @@ describe('Daily Logs Trigger Migration (daily_logs_trigger)', () => {
         .from('tasks')
         .insert({
           user_id: userId,
-          title: 'Task 1',
+          name: 'Task 1',
           status: 'completed',
           completed_at: new Date().toISOString(),
           estimated_minutes: 10,
@@ -488,7 +488,7 @@ describe('Daily Logs Trigger Migration (daily_logs_trigger)', () => {
         .from('tasks')
         .insert({
           user_id: userId,
-          title: 'Task 2',
+          name: 'Task 2',
           status: 'completed',
           completed_at: new Date().toISOString(),
           estimated_minutes: 20,
@@ -534,7 +534,7 @@ describe('Daily Logs Trigger Migration (daily_logs_trigger)', () => {
         .from('tasks')
         .insert({
           user_id: userId,
-          title: 'Task to delete',
+          name: 'Task to delete',
           status: 'completed',
           completed_at: new Date().toISOString(),
           estimated_minutes: 10,
@@ -573,7 +573,7 @@ describe('Daily Logs Trigger Migration (daily_logs_trigger)', () => {
         .from('tasks')
         .insert({
           user_id: userId,
-          title: 'Task 1',
+          name: 'Task 1',
           status: 'completed',
           completed_at: new Date().toISOString(),
           estimated_minutes: 10,
@@ -586,7 +586,7 @@ describe('Daily Logs Trigger Migration (daily_logs_trigger)', () => {
         .from('tasks')
         .insert({
           user_id: userId,
-          title: 'Task 2',
+          name: 'Task 2',
           status: 'completed',
           completed_at: new Date().toISOString(),
           estimated_minutes: 20,
@@ -632,7 +632,7 @@ describe('Daily Logs Trigger Migration (daily_logs_trigger)', () => {
         .from('tasks')
         .insert({
           user_id: userId,
-          title: 'Task completed yesterday',
+          name: 'Task completed yesterday',
           status: 'completed',
           completed_at: yesterday.toISOString(),
           estimated_minutes: 10,
@@ -685,7 +685,7 @@ describe('Daily Logs Trigger Migration (daily_logs_trigger)', () => {
         .from('tasks')
         .insert({
           user_id: userId,
-          title: 'Completed but no timestamp',
+          name: 'Completed but no timestamp',
           status: 'completed',
           completed_at: null as any,
           estimated_minutes: 10,
@@ -714,7 +714,7 @@ describe('Daily Logs Trigger Migration (daily_logs_trigger)', () => {
         .from('tasks')
         .insert({
           user_id: userId,
-          title: 'Task 1',
+          name: 'Task 1',
           status: 'completed',
           completed_at: new Date().toISOString(),
           estimated_minutes: 10,
@@ -740,7 +740,7 @@ describe('Daily Logs Trigger Migration (daily_logs_trigger)', () => {
       // Create 100 completed tasks
       const tasks = Array.from({ length: 100 }, (_, i) => ({
         user_id: userId,
-        title: `Bulk task ${i}`,
+        name: `Bulk task ${i}`,
         status: 'completed' as const,
         completed_at: new Date().toISOString(),
         estimated_minutes: 5,

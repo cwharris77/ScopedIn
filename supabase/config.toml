@@ -18,6 +18,10 @@ sql_paths = [
   "./seeds/task_analyses_seed.sql"
 ]
 
+# --- Auth: disable email confirmation for local dev/testing ---
+[auth.email]
+enable_confirmations = false
+
 # --- Auth email templates ---
 [auth.email.template.invite]
 subject = "You've been invited to join ScopedIn"

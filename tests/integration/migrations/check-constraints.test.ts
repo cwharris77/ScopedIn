@@ -45,8 +45,9 @@ describe('CHECK Constraints Migration (add_check_constraints)', () => {
         .from('tasks')
         .insert({
           user_id: userId,
-          title: 'Task with pending status',
+          name: 'Task with pending status',
           status: 'pending',
+          estimated_minutes: 30,
         })
         .select()
         .single();
@@ -60,8 +61,9 @@ describe('CHECK Constraints Migration (add_check_constraints)', () => {
         .from('tasks')
         .insert({
           user_id: userId,
-          title: 'Task with running status',
+          name: 'Task with running status',
           status: 'running',
+          estimated_minutes: 30,
         })
         .select()
         .single();
@@ -75,8 +77,9 @@ describe('CHECK Constraints Migration (add_check_constraints)', () => {
         .from('tasks')
         .insert({
           user_id: userId,
-          title: 'Task with paused status',
+          name: 'Task with paused status',
           status: 'paused',
+          estimated_minutes: 30,
         })
         .select()
         .single();
@@ -90,9 +93,10 @@ describe('CHECK Constraints Migration (add_check_constraints)', () => {
         .from('tasks')
         .insert({
           user_id: userId,
-          title: 'Task with completed status',
+          name: 'Task with completed status',
           status: 'completed',
           completed_at: new Date().toISOString(),
+          estimated_minutes: 30,
         })
         .select()
         .single();
@@ -106,8 +110,9 @@ describe('CHECK Constraints Migration (add_check_constraints)', () => {
         .from('tasks')
         .insert({
           user_id: userId,
-          title: 'Task with invalid status',
+          name: 'Task with invalid status',
           status: 'invalid_status' as any,
+          estimated_minutes: 30,
         })
         .select();
 
@@ -121,8 +126,9 @@ describe('CHECK Constraints Migration (add_check_constraints)', () => {
         .from('tasks')
         .insert({
           user_id: userId,
-          title: 'Task with empty status',
+          name: 'Task with empty status',
           status: '' as any,
+          estimated_minutes: 30,
         })
         .select();
 
@@ -135,8 +141,9 @@ describe('CHECK Constraints Migration (add_check_constraints)', () => {
         .from('tasks')
         .insert({
           user_id: userId,
-          title: 'Task with uppercase status',
+          name: 'Task with uppercase status',
           status: 'PENDING' as any,
+          estimated_minutes: 30,
         })
         .select();
 
@@ -151,9 +158,10 @@ describe('CHECK Constraints Migration (add_check_constraints)', () => {
         .from('tasks')
         .insert({
           user_id: userId,
-          title: 'Task with work category',
+          name: 'Task with work category',
           status: 'pending',
           category: 'work',
+          estimated_minutes: 30,
         })
         .select()
         .single();
@@ -167,9 +175,10 @@ describe('CHECK Constraints Migration (add_check_constraints)', () => {
         .from('tasks')
         .insert({
           user_id: userId,
-          title: 'Task with coding category',
+          name: 'Task with coding category',
           status: 'pending',
           category: 'coding',
+          estimated_minutes: 30,
         })
         .select()
         .single();
@@ -183,9 +192,10 @@ describe('CHECK Constraints Migration (add_check_constraints)', () => {
         .from('tasks')
         .insert({
           user_id: userId,
-          title: 'Task with design category',
+          name: 'Task with design category',
           status: 'pending',
           category: 'design',
+          estimated_minutes: 30,
         })
         .select()
         .single();
@@ -199,9 +209,10 @@ describe('CHECK Constraints Migration (add_check_constraints)', () => {
         .from('tasks')
         .insert({
           user_id: userId,
-          title: 'Task with meeting category',
+          name: 'Task with meeting category',
           status: 'pending',
           category: 'meeting',
+          estimated_minutes: 30,
         })
         .select()
         .single();
@@ -215,9 +226,10 @@ describe('CHECK Constraints Migration (add_check_constraints)', () => {
         .from('tasks')
         .insert({
           user_id: userId,
-          title: 'Task with personal category',
+          name: 'Task with personal category',
           status: 'pending',
           category: 'personal',
+          estimated_minutes: 30,
         })
         .select()
         .single();
@@ -231,9 +243,10 @@ describe('CHECK Constraints Migration (add_check_constraints)', () => {
         .from('tasks')
         .insert({
           user_id: userId,
-          title: 'Task with invalid category',
+          name: 'Task with invalid category',
           status: 'pending',
           category: 'invalid_category' as any,
+          estimated_minutes: 30,
         })
         .select();
 
@@ -247,9 +260,10 @@ describe('CHECK Constraints Migration (add_check_constraints)', () => {
         .from('tasks')
         .insert({
           user_id: userId,
-          title: 'Task with uppercase category',
+          name: 'Task with uppercase category',
           status: 'pending',
           category: 'WORK' as any,
+          estimated_minutes: 30,
         })
         .select();
 
@@ -264,9 +278,10 @@ describe('CHECK Constraints Migration (add_check_constraints)', () => {
         .from('tasks')
         .insert({
           user_id: userId,
-          title: 'Task with priority 1',
+          name: 'Task with priority 1',
           status: 'pending',
           priority: 1,
+          estimated_minutes: 30,
         })
         .select()
         .single();
@@ -280,9 +295,10 @@ describe('CHECK Constraints Migration (add_check_constraints)', () => {
         .from('tasks')
         .insert({
           user_id: userId,
-          title: 'Task with priority 5',
+          name: 'Task with priority 5',
           status: 'pending',
           priority: 5,
+          estimated_minutes: 30,
         })
         .select()
         .single();
@@ -296,9 +312,10 @@ describe('CHECK Constraints Migration (add_check_constraints)', () => {
         .from('tasks')
         .insert({
           user_id: userId,
-          title: 'Task with priority 10',
+          name: 'Task with priority 10',
           status: 'pending',
           priority: 10,
+          estimated_minutes: 30,
         })
         .select()
         .single();
@@ -312,9 +329,10 @@ describe('CHECK Constraints Migration (add_check_constraints)', () => {
         .from('tasks')
         .insert({
           user_id: userId,
-          title: 'Task with priority 0',
+          name: 'Task with priority 0',
           status: 'pending',
           priority: 0,
+          estimated_minutes: 30,
         })
         .select();
 
@@ -328,9 +346,10 @@ describe('CHECK Constraints Migration (add_check_constraints)', () => {
         .from('tasks')
         .insert({
           user_id: userId,
-          title: 'Task with priority 2',
+          name: 'Task with priority 2',
           status: 'pending',
           priority: 2,
+          estimated_minutes: 30,
         })
         .select();
 
@@ -344,9 +363,10 @@ describe('CHECK Constraints Migration (add_check_constraints)', () => {
         .from('tasks')
         .insert({
           user_id: userId,
-          title: 'Task with priority 15',
+          name: 'Task with priority 15',
           status: 'pending',
           priority: 15,
+          estimated_minutes: 30,
         })
         .select();
 
@@ -360,9 +380,10 @@ describe('CHECK Constraints Migration (add_check_constraints)', () => {
         .from('tasks')
         .insert({
           user_id: userId,
-          title: 'Task with negative priority',
+          name: 'Task with negative priority',
           status: 'pending',
           priority: -1,
+          estimated_minutes: 30,
         })
         .select();
 
@@ -377,10 +398,11 @@ describe('CHECK Constraints Migration (add_check_constraints)', () => {
         .from('tasks')
         .insert({
           user_id: userId,
-          title: 'Valid task with all constraints',
+          name: 'Valid task with all constraints',
           status: 'running',
           category: 'coding',
           priority: 10,
+          estimated_minutes: 30,
         })
         .select()
         .single();
@@ -397,8 +419,9 @@ describe('CHECK Constraints Migration (add_check_constraints)', () => {
         .from('tasks')
         .insert({
           user_id: userId,
-          title: 'Task for status updates',
+          name: 'Task for status updates',
           status: 'pending',
+          estimated_minutes: 30,
         })
         .select()
         .single();
@@ -446,8 +469,9 @@ describe('CHECK Constraints Migration (add_check_constraints)', () => {
         .from('tasks')
         .insert({
           user_id: userId,
-          title: 'Task for invalid update',
+          name: 'Task for invalid update',
           status: 'pending',
+          estimated_minutes: 30,
         })
         .select()
         .single();
