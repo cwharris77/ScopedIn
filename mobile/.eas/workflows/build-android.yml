@@ -2,10 +2,8 @@ name: Build Android (Production)
 
 on:
   push:
-    branches:
-      - main
-    paths:
-      - 'mobile/**'
+    tags:
+      - 'v*'
 
 jobs:
   build:
