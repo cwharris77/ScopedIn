@@ -81,7 +81,7 @@ export function TagsSection() {
 
   return (
     <div>
-      <div className="mb-8 flex items-center justify-between">
+      <div className="mb-2 flex items-center justify-between">
         <h1 className="pageheader">Tags</h1>
         {!showForm && (
           <button
@@ -92,6 +92,9 @@ export function TagsSection() {
           </button>
         )}
       </div>
+      <p className="text-text-muted mb-8 text-sm">
+        Tags are labels you can attach to tasks to group and filter them.
+      </p>
 
       {/* Create / Edit Form */}
       {showForm && (

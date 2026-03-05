@@ -142,10 +142,15 @@ export default function SettingsTab() {
                   }
                 />
                 <Pressable
-                  style={[styles.addGoalBtn, addingGoal && styles.addGoalBtnDisabled]}
+                  style={[
+                    styles.addGoalBtn,
+                    (addingGoal || goals.some((g) => g.type === newGoalType)) &&
+                      styles.addGoalBtnDisabled,
+                  ]}
                   onPress={async () => {
                     const val = parseInt(newGoalValue, 10);
                     if (isNaN(val) || val < 1) return;
+                    if (goals.some((g) => g.type === newGoalType)) return;
                     setAddingGoal(true);
                     await addGoal({
                       type: newGoalType,
@@ -158,7 +163,7 @@ export default function SettingsTab() {
                     });
                     setAddingGoal(false);
                   }}
-                  disabled={addingGoal}
+                  disabled={addingGoal || goals.some((g) => g.type === newGoalType)}
                   accessibilityRole="button"
                   accessibilityLabel={addingGoal ? 'Adding goal…' : 'Add goal'}
                   accessibilityState={{ disabled: addingGoal }}>

@@ -134,6 +134,7 @@ function ProjectsList() {
           <Text style={styles.addButtonText}>New Project</Text>
         </Pressable>
       </View>
+      <Text style={styles.hint}>Projects help you organize tasks by area of work or topic.</Text>
 
       {/* Inline Form */}
       {showForm && (
@@ -283,6 +284,7 @@ function TagsList() {
           <Text style={styles.addButtonText}>New Tag</Text>
         </Pressable>
       </View>
+      <Text style={styles.hint}>Tags are labels you can attach to tasks to group and filter them.</Text>
 
       {/* Inline Form */}
       {showForm && (
@@ -414,6 +416,12 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '700',
     color: Colors.white,
+  },
+  hint: {
+    fontSize: 12,
+    color: Colors.textMuted,
+    marginHorizontal: 16,
+    marginBottom: 12,
   },
   formContainer: {
     marginHorizontal: 16,
