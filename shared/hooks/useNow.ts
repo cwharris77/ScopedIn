@@ -1,10 +1,12 @@
 import { useLayoutEffect, useState } from 'react';
 
 /**
- * Returns a live timestamp (ms) that ticks every second while isRunning is true.
- * Immediately syncs on start to avoid a 1-second delay before the first tick.
- * Uses useLayoutEffect so the interval is cleared synchronously on stop, avoiding
- * extra ticks that make the timer "run over" by a few seconds.
+ * Provide a timestamp in milliseconds that updates once per second while running.
+ *
+ * Synchronizes immediately when `isRunning` becomes true (no initial delay) and stops updating synchronously when `isRunning` becomes false.
+ *
+ * @param isRunning - When `true`, the returned timestamp updates every 1000 ms; when `false`, updates stop.
+ * @returns The current timestamp in milliseconds that reflects the latest tick.
  */
 export function useNow(isRunning: boolean): number {
   const [now, setNow] = useState(() => Date.now());

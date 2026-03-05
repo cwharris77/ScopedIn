@@ -9,6 +9,28 @@ import { getElapsedSecondsWithNow } from '@shared/utils/time';
 import { Project, Tag, Task } from '@shared/types';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
+/**
+ * Provides view-model state and actions for inspecting and controlling a single task.
+ *
+ * Loads task details (from context or remote), associated tags, project, sibling tasks, and sessions;
+ * exposes derived values (elapsed time, clock) and action handlers to start, pause, complete, or reopen the task.
+ *
+ * @param id - The task ID to view; when `undefined` the hook clears loaded task-related state.
+ * @returns An object with:
+ *  - `task`: the task object (from context or fetched), or `null`
+ *  - `tags`: tags associated with the task
+ *  - `project`: the task's project, or `null`
+ *  - `siblingTasks`: up to 8 other tasks in the same project (id, name, status)
+ *  - `sessions`: all task sessions ordered by start time
+ *  - `loading`: whether task detail is being loaded
+ *  - `now`: current clock value used for live elapsed computation
+ *  - `elapsed`: elapsed seconds for the task computed with `now`
+ *  - `fetchTask`: function to re-fetch task detail
+ *  - `handleStart`: starts the task
+ *  - `handlePause`: pauses the task
+ *  - `handleComplete`: completes the task (accepts optional `{ completion_notes?: string }`)
+ *  - `handleReopen`: marks the task back in progress
+ */
 export function useViewTask(id: string | undefined) {
   const supabase = useMemo(() => createClient(), []);
   const { tasks, startTask, pauseTask, completeTask, markTaskInProgress, ensureTaskLoaded } =

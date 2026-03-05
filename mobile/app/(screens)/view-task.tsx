@@ -55,6 +55,12 @@ const DUE_STATUS_COLORS: Record<string, string> = {
   none: Colors.textSecondary,
 };
 
+/**
+ * Format an ISO 8601 date string into a short, localized date string or return a placeholder when absent.
+ *
+ * @param iso - The ISO 8601 date string to format; may be `null` or `undefined`.
+ * @returns The formatted date (for example, `Mar 5, 2026`) or the placeholder `—` when `iso` is `null` or `undefined`.
+ */
 function formatDate(iso: string | null | undefined): string {
   if (!iso) return '—';
   return new Date(iso).toLocaleDateString('en-US', {
@@ -64,6 +70,18 @@ function formatDate(iso: string | null | undefined): string {
   });
 }
 
+/**
+ * Render the read-only task detail screen with controls to start, pause, or complete a task.
+ *
+ * Displays task metadata (title, project, priority, category, tags, description), time-related
+ * information (elapsed time, efficiency bar, completion story/quality), dates, work sessions,
+ * and other tasks in the same project. Handles on-demand task loading when an id is provided but
+ * the task is not yet available, and exposes actions to start, pause, and complete the task
+ * (completion opens a notes sheet). Shows a loading indicator while tasks are loading and a
+ * "Task not found" message when no matching task exists.
+ *
+ * @returns The React element for the task detail screen.
+ */
 export default function ViewTaskScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
