@@ -83,7 +83,8 @@ export function CalendarToolbar({
               <div
                 className="absolute right-0 top-full z-50 mt-1 min-w-[120px] rounded-lg border border-border bg-background-secondary py-1 shadow-lg"
                 role="listbox">
-                {(['priority', 'project', 'origin'] as const).map((m) => (
+                {/* 'origin' color mode reserved for source integrations (e.g. calendar sync) */}
+                {(['priority', 'project'] as const).map((m) => (
                   <button
                     key={m}
                     type="button"

@@ -87,7 +87,7 @@ export function CalendarMonthGrid({
               </div>
               {dayTasks.slice(0, 3).map(({ task, event }, index) => {
                 const color = getEventColor(event, task, colorOptions);
-                const isExternal = event.origin !== 'scopedin';
+                // isExternal border reserved for source integrations (e.g. calendar sync)
                 return (
                   <div
                     key={task.id}
@@ -95,9 +95,7 @@ export function CalendarMonthGrid({
                       e.stopPropagation();
                       onTaskClick(task, event);
                     }}
-                    className={`flex cursor-pointer items-center gap-1 rounded px-1 py-0.5 text-[10px] font-medium transition hover:brightness-125 ${
-                      isExternal ? 'border-l-2 border-primary-light' : ''
-                    } ${index >= 1 ? 'hidden sm:flex' : ''}`}
+                    className={`flex cursor-pointer items-center gap-1 rounded px-1 py-0.5 text-[10px] font-medium transition hover:brightness-125 ${index >= 1 ? 'hidden sm:flex' : ''}`}
                     style={{
                       backgroundColor: `${color}33`,
                       color: color,

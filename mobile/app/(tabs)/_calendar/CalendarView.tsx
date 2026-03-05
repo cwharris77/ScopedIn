@@ -178,7 +178,8 @@ export function CalendarView({
           </View>
           {onColorModeChange && (
             <View style={styles.colorModeRow}>
-              {(['priority', 'project', 'origin'] as const).map((m) => (
+              {/* 'origin' color mode reserved for source integrations (e.g. calendar sync) */}
+              {(['priority', 'project'] as const).map((m) => (
                 <Pressable
                   key={m}
                   onPress={() => onColorModeChange(m)}

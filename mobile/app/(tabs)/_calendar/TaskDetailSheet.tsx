@@ -12,7 +12,7 @@ import type { CalendarEvent } from '@shared/types/calendar';
 import {
   getEventColor,
   getPriorityName,
-  getSourceLabel,
+  // getSourceLabel — reserved for source integrations (e.g. calendar sync)
   type GetEventColorOptions,
 } from '@shared/services/calendar/service';
 import type { CalendarEventColorMode } from '@shared/hooks/useCalendarColorMode';
@@ -72,18 +72,10 @@ export function TaskDetailSheet({
                     ? `${getPriorityName(task.priority).charAt(0).toUpperCase()}${getPriorityName(task.priority).slice(1)} priority`
                     : colorMode === 'project' && task.project_id
                       ? 'Project'
-                      : getSourceLabel(event.origin)
-                        ? `From ${getSourceLabel(event.origin)}`
-                        : 'ScopedIn'}
+                      : 'ScopedIn'}
                 </Text>
               </View>
-              <View style={[styles.badge, styles.badgeSource]}>
-                <Text style={styles.badgeSourceText}>
-                  {getSourceLabel(event.origin)
-                    ? `From ${getSourceLabel(event.origin)}`
-                    : 'ScopedIn'}
-                </Text>
-              </View>
+              {/* Source badge — hidden until source integrations (e.g. calendar sync) are available */}
             </View>
             <View style={styles.sep} />
             <View style={styles.row}>

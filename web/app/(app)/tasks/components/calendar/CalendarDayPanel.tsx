@@ -3,7 +3,7 @@
 import {
   DAY_NAMES_FULL,
   getEventColor,
-  getSourceLabel,
+  // getSourceLabel — reserved for source integrations (e.g. calendar sync)
   MONTH_NAMES,
 } from '@shared/services/calendar/service';
 import type { CalendarEventColorMode } from '@shared/hooks/useCalendarColorMode';
@@ -55,7 +55,7 @@ export function CalendarDayPanel({
         <div className="space-y-1.5">
           {selectedTasks.map(({ task, event }) => {
             const est = task.estimated_minutes ? minutesToDisplay(task.estimated_minutes) : '—';
-            const source = getSourceLabel(event.origin);
+            // source badge reserved for source integrations (e.g. calendar sync)
             return (
               <button
                 key={task.id}
@@ -70,14 +70,7 @@ export function CalendarDayPanel({
                 />
                 <div className="min-w-0 flex-1">
                   <div className="truncate text-[11px] font-medium text-text">{task.name}</div>
-                  <div className="mt-0.5 flex items-center gap-1 text-[10px] text-text-muted">
-                    ~{est}
-                    {source && (
-                      <span className="rounded bg-primary/20 px-1 py-0.5 text-[9px] font-semibold text-primary-light">
-                        {source}
-                      </span>
-                    )}
-                  </div>
+                  <div className="mt-0.5 text-[10px] text-text-muted">~{est}</div>
                 </div>
               </button>
             );
