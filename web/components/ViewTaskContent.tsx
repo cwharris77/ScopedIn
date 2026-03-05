@@ -4,6 +4,7 @@ import { useViewTask } from '@/hooks/useViewTask';
 import { TASK_STATUS, TaskPriorityValueName, type TaskPriorityValue } from '@shared/constants';
 import {
   formatDueUrgency,
+  formatSessionForDisplay,
   getCompletionQualityLabel,
   getTimeEfficiencyStatus,
   getTimeToCompletionStory,
@@ -58,8 +59,9 @@ export default function ViewTaskContent() {
     tags,
     project,
     siblingTasks,
+    sessions,
     loading,
-    now,
+    elapsed,
     handleStart,
     handlePause,
     handleComplete,
@@ -85,11 +87,6 @@ export default function ViewTaskContent() {
   const isRunning = task.status === TASK_STATUS.RUNNING;
   const isCompleted = task.status === TASK_STATUS.COMPLETED;
   const priorityName = TaskPriorityValueName[task.priority as TaskPriorityValue] || 'medium';
-
-  const elapsed =
-    isRunning && task.started_at
-      ? (task.actual_seconds || 0) + Math.floor((now - new Date(task.started_at).getTime()) / 1000)
-      : task.actual_seconds || 0;
 
   const efficiency = getTimeEfficiencyStatus(elapsed, task.estimated_minutes ?? 0);
   const efficiencyBarWidth = `${Math.round(efficiency.fillRatio * (100 / 1.5))}%`;
@@ -213,7 +210,9 @@ export default function ViewTaskContent() {
                 {secondsToDisplay(elapsed)}
               </span>
               <span className="text-text-muted text-sm font-semibold">
-                {task.estimated_minutes ? `of ${minutesToDisplay(task.estimated_minutes)} estimate` : 'No estimate'}
+                {task.estimated_minutes
+                  ? `of ${minutesToDisplay(task.estimated_minutes)} estimate`
+                  : 'No estimate'}
               </span>
             </div>
             <div className="relative h-2 overflow-hidden rounded-full bg-background-tertiary border border-border">
@@ -225,7 +224,8 @@ export default function ViewTaskContent() {
               <div className="absolute inset-y-0 bg-border" style={{ left: '66.7%', width: 1 }} />
             </div>
             {task.estimated_minutes && task.estimated_minutes > 0 && (
-              <p className={`text-xs font-bold ${isRunning ? 'text-text-muted' : elapsedColorClass}`}>
+              <p
+                className={`text-xs font-bold ${isRunning ? 'text-text-muted' : elapsedColorClass}`}>
                 {Math.round((elapsed / (task.estimated_minutes * 60)) * 100)}% of estimate
               </p>
             )}
@@ -280,6 +280,40 @@ export default function ViewTaskContent() {
             </p>
           </div>
         </div>
+
+        {/* Work log */}
+        {sessions.length > 0 && (
+          <div>
+            <p className="text-text-muted mb-3 text-xs font-black uppercase tracking-widest">
+              Work Log
+            </p>
+            <div className="bg-background divide-border divide-y rounded-lg overflow-hidden">
+              {sessions.map((session) => {
+                const isOpen = session.ended_at === null;
+                const { duration, label } = formatSessionForDisplay(
+                  session.started_at,
+                  session.ended_at
+                );
+                return (
+                  <div
+                    key={session.id}
+                    className="flex items-center justify-between px-4 py-3 gap-3">
+                    <div>
+                      <p className="text-text-secondary text-sm font-semibold">{label}</p>
+                      {isOpen && (
+                        <p className="text-primary text-xs font-semibold mt-0.5">In progress</p>
+                      )}
+                    </div>
+                    <span
+                      className={`text-sm font-bold tabular-nums ${isOpen ? 'text-primary' : 'text-text-secondary'}`}>
+                      {duration}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
 
         {/* Project sibling tasks */}
         {siblingTasks.length > 0 && (
@@ -354,7 +388,7 @@ export default function ViewTaskContent() {
                 </button>
               )}
               <button
-                onClick={handleComplete}
+                onClick={() => void handleComplete()}
                 className="flex items-center gap-2 rounded-lg bg-success/10 px-4 py-2 text-sm font-semibold text-success transition hover:bg-success/20">
                 <Check size={16} />
                 Complete

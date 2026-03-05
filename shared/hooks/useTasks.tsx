@@ -52,7 +52,7 @@ export function useTasks() {
     async (id: string) => {
       if (!session?.user.id) {
         setLoading(false);
-        return;
+        return { data: undefined, error: undefined };
       }
 
       setLoading(true);
@@ -70,6 +70,26 @@ export function useTasks() {
       return { data };
     },
     [session?.user.id]
+  );
+
+  /** Ensure a task is in the list (e.g. for task detail pages). Uses provided task or fetches if missing. */
+  const ensureTaskLoaded = useCallback(
+    async (id: string, task?: Task | null) => {
+      if (!session?.user.id) return;
+      setTasks((prev) => {
+        if (prev.some((t) => t.id === id)) return prev;
+        if (task) return [task, ...prev];
+        return prev;
+      });
+      if (!task) {
+        const result = await getTask(id);
+        const data = result && 'data' in result ? result.data : undefined;
+        if (data) {
+          setTasks((prev) => (prev.some((t) => t.id === id) ? prev : [data, ...prev]));
+        }
+      }
+    },
+    [session?.user.id, getTask]
   );
 
   const addTask = useCallback(
@@ -191,14 +211,26 @@ export function useTasks() {
       }
 
       // data is an array of updated rows (paused task + started task)
+      // Keep our optimistic started_at for the started task — server uses now() when RPC executes,
+      // which is 2–3s later due to latency, causing the timer to jump back or appear delayed.
       if (data) {
         const rows = data as Task[];
-        setTasks((prev) =>
-          prev.map((task) => {
+        const startedRow = rows.find((r) => r.id === id);
+        setTasks((prev) => {
+          const hasTask = prev.some((t) => t.id === id);
+          const merged = prev.map((task) => {
             const updated = rows.find((r) => r.id === task.id);
-            return updated ?? task;
-          })
-        );
+            if (!updated) return task;
+            if (task.id === id && updated.started_at) {
+              return { ...updated, started_at: now };
+            }
+            return updated;
+          });
+          if (startedRow && !hasTask) {
+            return [{ ...startedRow, started_at: now }, ...merged];
+          }
+          return merged;
+        });
       }
 
       const started = (data as Task[])?.find((r) => r.id === id) ?? null;
@@ -314,6 +346,7 @@ export function useTasks() {
     updateTask,
     deleteTask,
     getTask,
+    ensureTaskLoaded,
     startTask,
     pauseTask,
     completeTask,

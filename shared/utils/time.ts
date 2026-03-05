@@ -12,15 +12,26 @@ export type TaskElapsedInput = {
 };
 
 /**
- * Get effective elapsed seconds for a task (includes live time when running)
+ * Get effective elapsed seconds for a task (includes live time when running).
+ * Uses Date.now() for the live delta — use getElapsedSecondsWithNow when you need
+ * a ticking display (e.g. with useNow) to avoid stale values.
  */
 export function getElapsedSeconds(task: TaskElapsedInput): number {
+  return getElapsedSecondsWithNow(task, Date.now());
+}
+
+/**
+ * Get elapsed seconds using a specific timestamp. Use with useNow(isRunning) for
+ * live-updating displays — ensures the timer ticks in sync with the UI.
+ */
+export function getElapsedSecondsWithNow(task: TaskElapsedInput, nowMs: number): number {
   const base = task.actual_seconds || 0;
   const startedAt = task.started_at;
   const isRunning = task.status === 'running' && startedAt;
-  const liveDelta = isRunning && startedAt
-    ? Math.max(0, Math.floor((Date.now() - new Date(startedAt).getTime()) / 1000))
-    : 0;
+  const liveDelta =
+    isRunning && startedAt
+      ? Math.max(0, Math.floor((nowMs - new Date(startedAt).getTime()) / 1000))
+      : 0;
   return base + liveDelta;
 }
 
@@ -221,6 +232,35 @@ export function getCompletionQualityLabel(
   if (ratio <= 1.25) return `Ran ${secondsToDisplay(diffSeconds)} over estimate`;
   if (ratio <= 2) return `Ran ${secondsToDisplay(diffSeconds)} over estimate`;
   return `Ran ${(ratio - 1).toFixed(1)}× over estimate`;
+}
+
+/**
+ * Format a task session for display.
+ * Returns { duration, label } where label is a short date/time string.
+ */
+export function formatSessionForDisplay(
+  startedAt: string,
+  endedAt: string | null,
+  nowMs: number = Date.now()
+): { duration: string; label: string } {
+  const start = new Date(startedAt);
+  const end = endedAt ? new Date(endedAt) : new Date(nowMs);
+  const durationSeconds = Math.max(0, Math.floor((end.getTime() - start.getTime()) / 1000));
+
+  const today = new Date();
+  const yesterday = new Date(today);
+  yesterday.setDate(yesterday.getDate() - 1);
+
+  let label: string;
+  if (start.toDateString() === today.toDateString()) {
+    label = `Today at ${start.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}`;
+  } else if (start.toDateString() === yesterday.toDateString()) {
+    label = `Yesterday at ${start.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}`;
+  } else {
+    label = start.toLocaleDateString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  }
+
+  return { duration: secondsToDisplay(durationSeconds), label };
 }
 
 /**

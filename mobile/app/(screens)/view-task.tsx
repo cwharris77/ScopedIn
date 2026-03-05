@@ -20,12 +20,16 @@ import { Ionicons } from '@expo/vector-icons';
 import { POSTHOG_EVENTS } from '@shared/constants/posthog';
 import {
   formatDueUrgency,
+  formatSessionForDisplay,
   getCompletionQualityLabel,
+  getElapsedSecondsWithNow,
   getTimeToCompletionStory,
 } from '@shared/utils/time';
 import { useNow } from '@shared/hooks/useNow';
+import { useTaskSessions } from '@shared/hooks/useTaskSessions';
+import { supabase } from '@/lib/supabase';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -63,7 +67,14 @@ function formatDate(iso: string | null | undefined): string {
 export default function ViewTaskScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { tasks, loading: tasksLoading, startTask, pauseTask, completeTask } = useTasks();
+  const {
+    tasks,
+    loading: tasksLoading,
+    startTask,
+    pauseTask,
+    completeTask,
+    ensureTaskLoaded,
+  } = useTasks();
   const { getTagsForTask } = useTaskTags();
   const { projects } = useProjects();
 
@@ -71,8 +82,48 @@ export default function ViewTaskScreen() {
 
   const task = tasks.find((t) => t.id === id);
 
+  useEffect(() => {
+    if (id && typeof id === 'string' && !task && !tasksLoading) {
+      ensureTaskLoaded(id);
+    }
+  }, [id, task, tasksLoading, ensureTaskLoaded]);
+
   const isRunning = task?.status === TASK_STATUS.RUNNING;
   const now = useNow(isRunning);
+
+  const status = task ? (task.status as TaskStatus) || TASK_STATUS.PENDING : null;
+  const isCompleted = status === TASK_STATUS.COMPLETED;
+
+  const elapsedSeconds = task ? getElapsedSecondsWithNow(task, now) : 0;
+  const dueUrgency = useMemo(
+    () =>
+      task
+        ? formatDueUrgency(task.due_date, isCompleted ? task.completed_at : null)
+        : { text: '—', status: 'none' as const },
+    [task, isCompleted]
+  );
+  const completionStory = useMemo(
+    () =>
+      task && isRunning
+        ? getTimeToCompletionStory(elapsedSeconds, task.estimated_minutes, task.started_at)
+        : null,
+    [task, isRunning, elapsedSeconds]
+  );
+  const completionQuality = useMemo(
+    () =>
+      task && isCompleted
+        ? getCompletionQualityLabel(task.actual_seconds || 0, task.estimated_minutes)
+        : null,
+    [task, isCompleted]
+  );
+  const siblingTasks = useMemo(
+    () =>
+      task?.project_id
+        ? tasks.filter((t) => t.project_id === task.project_id && t.id !== task.id).slice(0, 8)
+        : [],
+    [tasks, task?.project_id, task?.id]
+  );
+  const { sessions } = useTaskSessions(supabase, task?.id ?? null);
 
   const handleStart = useCallback(async () => {
     if (!id || typeof id !== 'string') return;
@@ -137,9 +188,6 @@ export default function ViewTaskScreen() {
     );
   }
 
-  const status = (task.status as TaskStatus) || TASK_STATUS.PENDING;
-  const isCompleted = status === TASK_STATUS.COMPLETED;
-
   const tags = getTagsForTask(task.id);
   const project = task.project_id ? projects.find((p) => p.id === task.project_id) : null;
   const priorityName = TaskPriorityValueName[task.priority as TaskPriorityValue] || 'medium';
@@ -147,44 +195,6 @@ export default function ViewTaskScreen() {
   const category = task.category
     ? task.category.charAt(0).toUpperCase() + task.category.slice(1)
     : null;
-
-  // Live elapsed time
-  const base = task.actual_seconds || 0;
-  const elapsedSeconds =
-    isRunning && task.started_at
-      ? base + Math.max(0, Math.floor((now - new Date(task.started_at).getTime()) / 1000))
-      : base;
-
-  const dueUrgency = useMemo(
-    () => formatDueUrgency(task.due_date, isCompleted ? task.completed_at : null),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [task.due_date, task.completed_at, isCompleted]
-  );
-
-  const completionStory = useMemo(
-    () =>
-      isRunning
-        ? getTimeToCompletionStory(elapsedSeconds, task.estimated_minutes, task.started_at)
-        : null,
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [isRunning, elapsedSeconds, task.estimated_minutes, task.started_at]
-  );
-
-  const completionQuality = useMemo(
-    () =>
-      isCompleted ? getCompletionQualityLabel(task.actual_seconds || 0, task.estimated_minutes) : null,
-    [isCompleted, task.actual_seconds, task.estimated_minutes]
-  );
-
-  const siblingTasks = useMemo(
-    () =>
-      task.project_id
-        ? tasks
-            .filter((t) => t.project_id === task.project_id && t.id !== task.id)
-            .slice(0, 8)
-        : [],
-    [tasks, task.project_id, task.id]
-  );
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
@@ -290,9 +300,7 @@ export default function ViewTaskScreen() {
                 estimatedMinutes={task.estimated_minutes}
                 isRunning={isRunning}
               />
-              {completionStory ? (
-                <Text style={styles.storyText}>{completionStory}</Text>
-              ) : null}
+              {completionStory ? <Text style={styles.storyText}>{completionStory}</Text> : null}
               {completionQuality ? (
                 <Text style={styles.qualityText}>{completionQuality}</Text>
               ) : null}
@@ -306,11 +314,7 @@ export default function ViewTaskScreen() {
               <View style={styles.statCard}>
                 <Text style={styles.statLabel}>DUE</Text>
                 {task.due_date ? (
-                  <Text
-                    style={[
-                      styles.statValue,
-                      { color: DUE_STATUS_COLORS[dueUrgency.status] },
-                    ]}>
+                  <Text style={[styles.statValue, { color: DUE_STATUS_COLORS[dueUrgency.status] }]}>
                     {dueUrgency.text}
                   </Text>
                 ) : (
@@ -351,6 +355,52 @@ export default function ViewTaskScreen() {
             </View>
           ) : null}
 
+          {/* Work log */}
+          {sessions.length > 0 && (
+            <View style={styles.section}>
+              <Text style={styles.sectionLabel}>WORK LOG</Text>
+              <View style={styles.siblingsCard}>
+                {sessions.map((session, index) => {
+                  const isOpen = session.ended_at === null;
+                  const { duration, label } = formatSessionForDisplay(
+                    session.started_at,
+                    session.ended_at,
+                    now
+                  );
+                  const isLast = index === sessions.length - 1;
+                  return (
+                    <View
+                      key={session.id}
+                      style={[styles.siblingRow, !isLast && styles.siblingRowBorder]}>
+                      <View style={{ flex: 1 }}>
+                        <Text style={styles.siblingName}>{label}</Text>
+                        {isOpen && (
+                          <Text
+                            style={[
+                              styles.siblingStatusText,
+                              { color: Colors.primary, marginTop: 2 },
+                            ]}>
+                            In progress
+                          </Text>
+                        )}
+                      </View>
+                      <Text
+                        style={[
+                          styles.siblingStatusText,
+                          {
+                            color: isOpen ? Colors.primary : Colors.textSecondary,
+                            fontVariant: ['tabular-nums'],
+                          },
+                        ]}>
+                        {duration}
+                      </Text>
+                    </View>
+                  );
+                })}
+              </View>
+            </View>
+          )}
+
           {/* Project siblings */}
           {siblingTasks.length > 0 && (
             <View style={styles.section}>
@@ -383,7 +433,8 @@ export default function ViewTaskScreen() {
                       <Text style={styles.siblingName} numberOfLines={1}>
                         {sibling.name}
                       </Text>
-                      <View style={[styles.siblingStatusChip, { backgroundColor: `${statusColor}20` }]}>
+                      <View
+                        style={[styles.siblingStatusChip, { backgroundColor: `${statusColor}20` }]}>
                         <Text style={[styles.siblingStatusText, { color: statusColor }]}>
                           {statusLabel}
                         </Text>

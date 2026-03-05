@@ -31,6 +31,10 @@ jest.mock('@/lib/posthog', () => ({
 
 jest.mock('@/lib/supabase', () => ({ supabase: {} }));
 
+jest.mock('@shared/hooks/useTaskSessions', () => ({
+  useTaskSessions: () => ({ sessions: [] }),
+}));
+
 const mockUseTasks = require('@/contexts/TasksContext').useTasks as jest.Mock;
 const mockUseRouter = useRouter as jest.Mock;
 const mockUseLocalSearchParams = useLocalSearchParams as jest.Mock;
@@ -57,6 +61,7 @@ describe('ViewTaskScreen', () => {
       startTask: mockStartTask,
       pauseTask: mockPauseTask,
       completeTask: mockCompleteTask,
+      ensureTaskLoaded: jest.fn(),
     });
   });
 
@@ -68,6 +73,7 @@ describe('ViewTaskScreen', () => {
         startTask: mockStartTask,
         pauseTask: mockPauseTask,
         completeTask: mockCompleteTask,
+        ensureTaskLoaded: jest.fn(),
       });
 
       const { UNSAFE_getByType } = render(<ViewTaskScreen />);
@@ -84,6 +90,7 @@ describe('ViewTaskScreen', () => {
         startTask: mockStartTask,
         pauseTask: mockPauseTask,
         completeTask: mockCompleteTask,
+        ensureTaskLoaded: jest.fn(),
       });
 
       render(<ViewTaskScreen />);
@@ -110,6 +117,7 @@ describe('ViewTaskScreen', () => {
         startTask: mockStartTask,
         pauseTask: mockPauseTask,
         completeTask: mockCompleteTask,
+        ensureTaskLoaded: jest.fn(),
       });
 
       render(<ViewTaskScreen />);
@@ -161,6 +169,7 @@ describe('ViewTaskScreen', () => {
         startTask: mockStartTask,
         pauseTask: mockPauseTask,
         completeTask: mockCompleteTask,
+        ensureTaskLoaded: jest.fn(),
       });
       mockPauseTask.mockResolvedValue({ data: mockTask({ id: taskId }) });
 
