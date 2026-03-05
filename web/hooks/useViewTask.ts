@@ -3,10 +3,10 @@
 import { createClient } from '@/lib/supabase/client';
 import { TASK_STATUS } from '@shared/constants';
 import { Project, Tag, Task } from '@shared/types';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 export function useViewTask(id: string | undefined) {
-  const supabase = createClient();
+  const supabase = useMemo(() => createClient(), []);
 
   const [task, setTask] = useState<Task | null>(null);
   const [tags, setTags] = useState<Tag[]>([]);
@@ -16,9 +16,20 @@ export function useViewTask(id: string | undefined) {
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const fetchTask = useCallback(async () => {
-    if (!id) return;
-    const { data: taskData } = await supabase.from('tasks').select('*').eq('id', id).single();
-    if (!taskData) {
+    if (!id) {
+      setTask(null);
+      setTags([]);
+      setProject(null);
+      setLoading(false);
+      return;
+    }
+    const { data: taskData, error: taskError } = await supabase
+      .from('tasks')
+      .select('*')
+      .eq('id', id)
+      .single();
+    if (taskError || !taskData) {
+      console.error('Error fetching task:', taskError);
       setTask(null);
       setTags([]);
       setProject(null);
@@ -31,16 +42,32 @@ export function useViewTask(id: string | undefined) {
       supabase.from('tags').select('*').eq('user_id', taskData.user_id),
       supabase.from('task_tags').select('tag_id').eq('task_id', id),
     ]);
+    if (tagsRes.error || taskTagsRes.error) {
+      console.error('Error fetching tags:', tagsRes.error ?? taskTagsRes.error);
+      setTask(null);
+      setTags([]);
+      setProject(null);
+      setLoading(false);
+      return;
+    }
 
     const tagIdSet = new Set(taskTagsRes.data?.map((tt) => tt.tag_id) || []);
     setTags(tagsRes.data?.filter((t) => tagIdSet.has(t.id)) || []);
 
     if (taskData.project_id) {
-      const { data: proj } = await supabase
+      const { data: proj, error: projError } = await supabase
         .from('projects')
         .select('*')
         .eq('id', taskData.project_id)
         .single();
+      if (projError) {
+        console.error('Error fetching project:', projError);
+        setTask(null);
+        setTags([]);
+        setProject(null);
+        setLoading(false);
+        return;
+      }
       setProject(proj);
     } else {
       setProject(null);
@@ -66,10 +93,15 @@ export function useViewTask(id: string | undefined) {
 
   const handleStart = useCallback(async () => {
     if (!task || !id) return;
-    await supabase
+    const { data, error } = await supabase
       .from('tasks')
-      .update({ status: 'running', started_at: new Date().toISOString() })
-      .eq('id', id);
+      .update({ status: TASK_STATUS.RUNNING, started_at: new Date().toISOString() })
+      .eq('id', id)
+      .select('id');
+    if (error || !data?.length) {
+      console.error('Error starting task:', error);
+      return;
+    }
     await fetchTask();
   }, [task, id, supabase, fetchTask]);
 
@@ -79,10 +111,15 @@ export function useViewTask(id: string | undefined) {
       ? (task.actual_seconds || 0) +
         Math.floor((Date.now() - new Date(task.started_at).getTime()) / 1000)
       : task.actual_seconds || 0;
-    await supabase
+    const { data, error } = await supabase
       .from('tasks')
-      .update({ status: 'paused', actual_seconds: elapsed, started_at: null })
-      .eq('id', id);
+      .update({ status: TASK_STATUS.PAUSED, actual_seconds: elapsed, started_at: null })
+      .eq('id', id)
+      .select('id');
+    if (error || !data?.length) {
+      console.error('Error pausing task:', error);
+      return;
+    }
     await fetchTask();
   }, [task, id, supabase, fetchTask]);
 
@@ -92,21 +129,34 @@ export function useViewTask(id: string | undefined) {
       ? (task.actual_seconds || 0) +
         Math.floor((Date.now() - new Date(task.started_at).getTime()) / 1000)
       : task.actual_seconds || 0;
-    await supabase
+    const { data, error } = await supabase
       .from('tasks')
       .update({
-        status: 'completed',
+        status: TASK_STATUS.COMPLETED,
         actual_seconds: elapsed,
         started_at: null,
         completed_at: new Date().toISOString(),
       })
-      .eq('id', id);
+      .eq('id', id)
+      .select('id');
+    if (error || !data?.length) {
+      console.error('Error completing task:', error);
+      return;
+    }
     await fetchTask();
   }, [task, id, supabase, fetchTask]);
 
   const handleReopen = useCallback(async () => {
     if (!task || !id) return;
-    await supabase.from('tasks').update({ status: 'pending', completed_at: null }).eq('id', id);
+    const { data, error } = await supabase
+      .from('tasks')
+      .update({ status: TASK_STATUS.PENDING, completed_at: null })
+      .eq('id', id)
+      .select('id');
+    if (error || !data?.length) {
+      console.error('Error reopening task:', error);
+      return;
+    }
     await fetchTask();
   }, [task, id, supabase, fetchTask]);
 

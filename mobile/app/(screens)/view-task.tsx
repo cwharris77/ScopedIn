@@ -20,7 +20,15 @@ import { POSTHOG_EVENTS } from '@shared/constants/posthog';
 import { minutesToDisplay, secondsToDisplay } from '@shared/utils/time';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Alert,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 const PRIORITY_COLORS: Record<string, string> = {
@@ -84,7 +92,13 @@ export default function ViewTaskScreen() {
   const handleCompletionSubmit = useCallback(
     async (notes: string | null) => {
       if (!task || !id || typeof id !== 'string') return;
-      await completeTask(id, { completion_notes: notes ?? undefined });
+      const { data, error } = await completeTask(id, {
+        completion_notes: notes ?? undefined,
+      });
+      if (error || !data) {
+        Alert.alert('Error', 'Failed to complete task. Please try again.');
+        return;
+      }
       posthog.capture(POSTHOG_EVENTS.TASK_COMPLETED, {
         priority: task.priority,
         has_project: Boolean(task.project_id),
@@ -155,7 +169,10 @@ export default function ViewTaskScreen() {
         <Text style={styles.headerTitle}>Task</Text>
         <Pressable
           onPress={() =>
-            router.push(`/edit-task?id=${task.id}&name=${task.name}&priority=${task.priority}`)
+            router.push({
+              pathname: '/edit-task',
+              params: { id: task.id, name: task.name, priority: task.priority },
+            })
           }
           style={styles.iconButton}
           accessibilityRole="button"
