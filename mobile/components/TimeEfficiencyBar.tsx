@@ -14,6 +14,16 @@ type Props = {
   isRunning?: boolean;
 };
 
+/**
+ * Render a visual bar showing elapsed time relative to an optional time estimate.
+ *
+ * When `estimatedMinutes` is not provided or not greater than zero, displays the elapsed time, a "No estimate" label, and an empty progress fill. When an estimate is provided, displays the elapsed time, an "of X estimate" label, a progress fill and 100% marker representing time used relative to the estimate, and a percentage label. Colors and fill adapt based on the computed time-efficiency status and the `isRunning` flag.
+ *
+ * @param actualSeconds - Elapsed time in seconds to display and compare against the estimate
+ * @param estimatedMinutes - Optional estimated duration in minutes; when omitted or <= 0 the component shows "No estimate"
+ * @param isRunning - Optional flag that forces highlight styling (e.g., primary color) while an activity is in progress
+ * @returns A React element that renders the time-efficiency bar and its labels
+ */
 export function TimeEfficiencyBar({ actualSeconds, estimatedMinutes, isRunning }: Props) {
   const hasEstimate = Boolean(estimatedMinutes && estimatedMinutes > 0);
 

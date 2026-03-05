@@ -14,6 +14,20 @@ export interface MinimalPostgrestError {
   code: string;
 }
 
+/**
+ * Manages user-scoped task state and exposes CRUD and task-control helpers backed by Supabase.
+ *
+ * Maintains a local list of tasks with loading and error state, performs optimistic updates for responsiveness,
+ * and provides operations for fetching, adding, updating, deleting, starting, pausing, completing, and reopening tasks.
+ *
+ * @returns An object containing:
+ * - `tasks`: the current array of `Task` objects
+ * - `loading`: `true` while a fetch is in progress
+ * - `error`: `MinimalPostgrestError | null` for the last API error
+ * - `addTask`, `updateTask`, `deleteTask`: CRUD helpers
+ * - `getTask`, `ensureTaskLoaded`, `refetch`: retrieval and preload helpers
+ * - `startTask`, `pauseTask`, `completeTask`, `markTaskInProgress`: RPC-driven task control helpers
+ */
 export function useTasks() {
   const { session } = useAuth();
   const [tasks, setTasks] = useState<Task[]>([]);
