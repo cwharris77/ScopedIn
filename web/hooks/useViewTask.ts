@@ -2,24 +2,35 @@
 
 import { createClient } from '@/lib/supabase/client';
 import { TASK_STATUS } from '@shared/constants';
+import { useNow } from '@shared/hooks/useNow';
+import { useTasks } from '@shared/hooks/useTasks';
+import { type TaskSession } from '@shared/hooks/useTaskSessions';
+import { getElapsedSecondsWithNow } from '@shared/utils/time';
 import { Project, Tag, Task } from '@shared/types';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 export function useViewTask(id: string | undefined) {
   const supabase = useMemo(() => createClient(), []);
+  const { tasks, startTask, pauseTask, completeTask, markTaskInProgress, ensureTaskLoaded } =
+    useTasks();
 
-  const [task, setTask] = useState<Task | null>(null);
   const [tags, setTags] = useState<Tag[]>([]);
   const [project, setProject] = useState<Project | null>(null);
+  const [siblingTasks, setSiblingTasks] = useState<Pick<Task, 'id' | 'name' | 'status'>[]>([]);
+  const [sessions, setSessions] = useState<TaskSession[]>([]);
+  const [fetchedTask, setFetchedTask] = useState<Task | null>(null);
   const [loading, setLoading] = useState(true);
-  const [now, setNow] = useState(() => Date.now());
-  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  const fetchTask = useCallback(async () => {
+  const taskFromContext = id ? tasks.find((t) => t.id === id) : null;
+  const task = taskFromContext ?? fetchedTask;
+
+  const fetchDetail = useCallback(async () => {
     if (!id) {
-      setTask(null);
+      setFetchedTask(null);
       setTags([]);
       setProject(null);
+      setSiblingTasks([]);
+      setSessions([]);
       setLoading(false);
       return;
     }
@@ -30,144 +41,116 @@ export function useViewTask(id: string | undefined) {
       .single();
     if (taskError || !taskData) {
       console.error('Error fetching task:', taskError);
-      setTask(null);
+      setFetchedTask(null);
       setTags([]);
       setProject(null);
+      setSiblingTasks([]);
+      setSessions([]);
       setLoading(false);
       return;
     }
-    setTask(taskData);
+    setFetchedTask(taskData);
 
-    const [tagsRes, taskTagsRes] = await Promise.all([
+    const [tagsRes, taskTagsRes, sessionsRes] = await Promise.all([
       supabase.from('tags').select('*').eq('user_id', taskData.user_id),
       supabase.from('task_tags').select('tag_id').eq('task_id', id),
+      // TODO: Run "supabase gen types" after migration is applied and replace any-cast
+      // with typed client. task_sessions table exists but types may be stale.
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      (supabase as any)
+        .from('task_sessions')
+        .select('*')
+        .eq('task_id', id)
+        .order('started_at', { ascending: true }),
     ]);
     if (tagsRes.error || taskTagsRes.error) {
       console.error('Error fetching tags:', tagsRes.error ?? taskTagsRes.error);
-      setTask(null);
+      setFetchedTask(null);
       setTags([]);
       setProject(null);
+      setSessions([]);
       setLoading(false);
       return;
     }
 
     const tagIdSet = new Set(taskTagsRes.data?.map((tt) => tt.tag_id) || []);
     setTags(tagsRes.data?.filter((t) => tagIdSet.has(t.id)) || []);
+    setSessions((sessionsRes.data ?? []) as TaskSession[]);
 
     if (taskData.project_id) {
-      const { data: proj, error: projError } = await supabase
-        .from('projects')
-        .select('*')
-        .eq('id', taskData.project_id)
-        .single();
-      if (projError) {
-        console.error('Error fetching project:', projError);
-        setTask(null);
-        setTags([]);
+      const [projRes, siblingsRes] = await Promise.all([
+        supabase.from('projects').select('*').eq('id', taskData.project_id).single(),
+        supabase
+          .from('tasks')
+          .select('id, name, status')
+          .eq('project_id', taskData.project_id)
+          .neq('id', id)
+          .limit(8),
+      ]);
+      if (projRes.error) {
+        console.error('Error fetching project:', projRes.error);
         setProject(null);
-        setLoading(false);
-        return;
+        setSiblingTasks([]);
+      } else {
+        setProject(projRes.data);
+        setSiblingTasks((siblingsRes.data as Pick<Task, 'id' | 'name' | 'status'>[]) ?? []);
       }
-      setProject(proj);
     } else {
       setProject(null);
+      setSiblingTasks([]);
     }
 
     setLoading(false);
   }, [id, supabase]);
 
   useEffect(() => {
-    queueMicrotask(() => void fetchTask());
-  }, [fetchTask]);
+    queueMicrotask(() => void fetchDetail());
+  }, [fetchDetail]);
 
   useEffect(() => {
-    if (task?.status === TASK_STATUS.RUNNING) {
-      intervalRef.current = setInterval(() => setNow(Date.now()), 1000);
-    } else {
-      if (intervalRef.current) clearInterval(intervalRef.current);
+    if (id && fetchedTask) {
+      ensureTaskLoaded(id, fetchedTask);
     }
-    return () => {
-      if (intervalRef.current) clearInterval(intervalRef.current);
-    };
-  }, [task?.status]);
+  }, [id, fetchedTask, ensureTaskLoaded]);
+
+  const isRunning = task?.status === TASK_STATUS.RUNNING;
+  const now = useNow(isRunning);
 
   const handleStart = useCallback(async () => {
-    if (!task || !id) return;
-    const { data, error } = await supabase
-      .from('tasks')
-      .update({ status: TASK_STATUS.RUNNING, started_at: new Date().toISOString() })
-      .eq('id', id)
-      .select('id');
-    if (error || !data?.length) {
-      console.error('Error starting task:', error);
-      return;
-    }
-    await fetchTask();
-  }, [task, id, supabase, fetchTask]);
+    if (!id) return;
+    await startTask(id);
+  }, [id, startTask]);
 
   const handlePause = useCallback(async () => {
-    if (!task || !id) return;
-    const elapsed = task.started_at
-      ? (task.actual_seconds || 0) +
-        Math.floor((Date.now() - new Date(task.started_at).getTime()) / 1000)
-      : task.actual_seconds || 0;
-    const { data, error } = await supabase
-      .from('tasks')
-      .update({ status: TASK_STATUS.PAUSED, actual_seconds: elapsed, started_at: null })
-      .eq('id', id)
-      .select('id');
-    if (error || !data?.length) {
-      console.error('Error pausing task:', error);
-      return;
-    }
-    await fetchTask();
-  }, [task, id, supabase, fetchTask]);
+    if (!id) return;
+    await pauseTask(id);
+  }, [id, pauseTask]);
 
-  const handleComplete = useCallback(async () => {
-    if (!task || !id) return;
-    const elapsed = task.started_at
-      ? (task.actual_seconds || 0) +
-        Math.floor((Date.now() - new Date(task.started_at).getTime()) / 1000)
-      : task.actual_seconds || 0;
-    const { data, error } = await supabase
-      .from('tasks')
-      .update({
-        status: TASK_STATUS.COMPLETED,
-        actual_seconds: elapsed,
-        started_at: null,
-        completed_at: new Date().toISOString(),
-      })
-      .eq('id', id)
-      .select('id');
-    if (error || !data?.length) {
-      console.error('Error completing task:', error);
-      return;
-    }
-    await fetchTask();
-  }, [task, id, supabase, fetchTask]);
+  const handleComplete = useCallback(
+    async (options?: { completion_notes?: string }) => {
+      if (!id) return;
+      await completeTask(id, options);
+    },
+    [id, completeTask]
+  );
 
   const handleReopen = useCallback(async () => {
-    if (!task || !id) return;
-    const { data, error } = await supabase
-      .from('tasks')
-      .update({ status: TASK_STATUS.PENDING, completed_at: null })
-      .eq('id', id)
-      .select('id');
-    if (error || !data?.length) {
-      console.error('Error reopening task:', error);
-      return;
-    }
-    await fetchTask();
-  }, [task, id, supabase, fetchTask]);
+    if (!id) return;
+    await markTaskInProgress(id);
+  }, [id, markTaskInProgress]);
+
+  const elapsed = task ? getElapsedSecondsWithNow(task, now) : 0;
 
   return {
     task,
     tags,
     project,
+    siblingTasks,
+    sessions,
     loading,
     now,
-    intervalRef,
-    fetchTask,
+    elapsed,
+    fetchTask: fetchDetail,
     handleStart,
     handlePause,
     handleComplete,

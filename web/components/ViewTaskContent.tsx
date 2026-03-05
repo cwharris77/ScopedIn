@@ -2,7 +2,15 @@
 
 import { useViewTask } from '@/hooks/useViewTask';
 import { TASK_STATUS, TaskPriorityValueName, type TaskPriorityValue } from '@shared/constants';
-import { minutesToDisplay, secondsToDisplay } from '@shared/utils';
+import {
+  formatDueUrgency,
+  formatSessionForDisplay,
+  getCompletionQualityLabel,
+  getTimeEfficiencyStatus,
+  getTimeToCompletionStory,
+  minutesToDisplay,
+  secondsToDisplay,
+} from '@shared/utils';
 import { ArrowLeft, Check, Pause, Pencil, Play, RotateCcw, Tag as TagIcon } from 'lucide-react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
@@ -17,6 +25,26 @@ const PRIORITY_BG: Record<string, string> = {
   low: 'bg-low-priority/10',
   medium: 'bg-medium-priority/10',
   high: 'bg-high-priority/10',
+};
+
+const DUE_STATUS_CLASSES: Record<string, string> = {
+  overdue: 'text-danger',
+  soon: 'text-warning',
+  today: 'text-success',
+  future: 'text-text-secondary',
+  none: 'text-text-secondary',
+};
+
+const EFFICIENCY_BAR_CLASSES: Record<string, string> = {
+  success: 'bg-success',
+  warning: 'bg-warning',
+  danger: 'bg-danger',
+};
+
+const EFFICIENCY_TEXT_CLASSES: Record<string, string> = {
+  success: 'text-success',
+  warning: 'text-warning',
+  danger: 'text-danger',
 };
 
 function formatDate(iso: string | null | undefined): string {
@@ -36,7 +64,10 @@ export default function ViewTaskContent() {
     task,
     tags,
     project,
+    siblingTasks,
+    sessions,
     loading,
+    elapsed,
     now,
     handleStart,
     handlePause,
@@ -64,19 +95,22 @@ export default function ViewTaskContent() {
   const isCompleted = task.status === TASK_STATUS.COMPLETED;
   const priorityName = TaskPriorityValueName[task.priority as TaskPriorityValue] || 'medium';
 
-  const elapsed =
-    isRunning && task.started_at
-      ? (task.actual_seconds || 0) + Math.floor((now - new Date(task.started_at).getTime()) / 1000)
-      : task.actual_seconds || 0;
-  const expectedSeconds = (task.estimated_minutes || 0) * 60;
-  const isOver = elapsed > expectedSeconds && expectedSeconds > 0;
-  const elapsedColor = isCompleted
-    ? isOver
-      ? 'text-danger'
-      : 'text-success'
-    : isRunning
-      ? 'text-primary'
+  const efficiency = getTimeEfficiencyStatus(elapsed, task.estimated_minutes ?? 0);
+  const efficiencyBarWidth = `${Math.round(efficiency.fillRatio * (100 / 1.5))}%`;
+  const barColorClass = isRunning ? 'bg-primary' : EFFICIENCY_BAR_CLASSES[efficiency.status];
+  const elapsedColorClass = isRunning
+    ? 'text-primary'
+    : isCompleted
+      ? EFFICIENCY_TEXT_CLASSES[efficiency.status]
       : 'text-text-secondary';
+
+  const dueUrgency = formatDueUrgency(task.due_date, isCompleted ? task.completed_at : null);
+  const completionQuality = isCompleted
+    ? getCompletionQualityLabel(task.actual_seconds || 0, task.estimated_minutes)
+    : null;
+  const completionStory = isRunning
+    ? getTimeToCompletionStory(elapsed, task.estimated_minutes, task.started_at)
+    : null;
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
@@ -174,26 +208,40 @@ export default function ViewTaskContent() {
           </div>
         )}
 
-        {/* Time */}
+        {/* Time efficiency */}
         <div>
           <p className="text-text-muted mb-3 text-xs font-black uppercase tracking-widest">Time</p>
-          <div className="grid grid-cols-2 gap-3">
-            <div className="bg-background rounded-lg p-4 text-center">
-              <p className="text-text-muted mb-1 text-xs font-black uppercase tracking-wider">
-                Elapsed
-              </p>
-              <p className={`text-xl font-black tabular-nums ${elapsedColor}`}>
+          <div className="bg-background rounded-lg p-4 space-y-3">
+            <div className="flex items-baseline justify-between">
+              <span className={`text-2xl font-black tabular-nums ${elapsedColorClass}`}>
                 {secondsToDisplay(elapsed)}
-              </p>
+              </span>
+              <span className="text-text-muted text-sm font-semibold">
+                {task.estimated_minutes
+                  ? `of ${minutesToDisplay(task.estimated_minutes)} estimate`
+                  : 'No estimate'}
+              </span>
             </div>
-            <div className="bg-background rounded-lg p-4 text-center">
-              <p className="text-text-muted mb-1 text-xs font-black uppercase tracking-wider">
-                Target
-              </p>
-              <p className="text-text-secondary text-xl font-black">
-                {task.estimated_minutes ? minutesToDisplay(task.estimated_minutes) : '—'}
-              </p>
+            <div className="relative h-2 overflow-hidden rounded-full bg-background-tertiary border border-border">
+              <div
+                className={`absolute inset-y-0 left-0 rounded-full transition-all ${barColorClass}`}
+                style={{ width: efficiencyBarWidth }}
+              />
+              {/* 100% marker at 66.7% of bar */}
+              <div className="absolute inset-y-0 bg-border" style={{ left: '66.7%', width: 1 }} />
             </div>
+            {task.estimated_minutes && task.estimated_minutes > 0 && (
+              <p
+                className={`text-xs font-bold ${isRunning ? 'text-text-muted' : elapsedColorClass}`}>
+                {Math.round((elapsed / (task.estimated_minutes * 60)) * 100)}% of estimate
+              </p>
+            )}
+            {completionStory && (
+              <p className="text-text-muted text-xs font-semibold">{completionStory}</p>
+            )}
+            {completionQuality && (
+              <p className="text-text-secondary text-sm font-semibold">{completionQuality}</p>
+            )}
           </div>
         </div>
 
@@ -205,9 +253,13 @@ export default function ViewTaskContent() {
               <p className="text-text-muted mb-1 text-xs font-black uppercase tracking-wider">
                 Due
               </p>
-              <p className="text-text-secondary text-sm font-semibold">
-                {formatDate(task.due_date)}
-              </p>
+              {task.due_date ? (
+                <p className={`text-sm font-semibold ${DUE_STATUS_CLASSES[dueUrgency.status]}`}>
+                  {dueUrgency.text}
+                </p>
+              ) : (
+                <p className="text-text-secondary text-sm font-semibold">—</p>
+              )}
             </div>
             <div className="p-4 text-center">
               <p className="text-text-muted mb-1 text-xs font-black uppercase tracking-wider">
@@ -235,6 +287,82 @@ export default function ViewTaskContent() {
             </p>
           </div>
         </div>
+
+        {/* Work log */}
+        {sessions.length > 0 && (
+          <div>
+            <p className="text-text-muted mb-3 text-xs font-black uppercase tracking-widest">
+              Work Log
+            </p>
+            <div className="bg-background divide-border divide-y rounded-lg overflow-hidden">
+              {sessions.map((session) => {
+                const isOpen = session.ended_at === null;
+                const { duration, label } = formatSessionForDisplay(
+                  session.started_at,
+                  session.ended_at,
+                  now
+                );
+                return (
+                  <div
+                    key={session.id}
+                    className="flex items-center justify-between px-4 py-3 gap-3">
+                    <div>
+                      <p className="text-text-secondary text-sm font-semibold">{label}</p>
+                      {isOpen && (
+                        <p className="text-primary text-xs font-semibold mt-0.5">In progress</p>
+                      )}
+                    </div>
+                    <span
+                      className={`text-sm font-bold tabular-nums ${isOpen ? 'text-primary' : 'text-text-secondary'}`}>
+                      {duration}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* Project sibling tasks */}
+        {siblingTasks.length > 0 && (
+          <div>
+            <p className="text-text-muted mb-3 text-xs font-black uppercase tracking-widest">
+              Other Tasks in Project
+            </p>
+            <div className="bg-background divide-border divide-y rounded-lg overflow-hidden">
+              {siblingTasks.map((sibling) => {
+                const sibStatus = sibling.status as string;
+                const statusColor =
+                  sibStatus === TASK_STATUS.COMPLETED
+                    ? 'text-success bg-success/10'
+                    : sibStatus === TASK_STATUS.RUNNING
+                      ? 'text-primary bg-primary/10'
+                      : 'text-text-muted bg-white/5';
+                const statusLabel =
+                  sibStatus === TASK_STATUS.COMPLETED
+                    ? 'Done'
+                    : sibStatus === TASK_STATUS.RUNNING
+                      ? 'Running'
+                      : sibStatus === TASK_STATUS.PAUSED
+                        ? 'Paused'
+                        : 'Pending';
+                return (
+                  <Link
+                    key={sibling.id}
+                    href={`/tasks/${sibling.id}`}
+                    className="flex items-center justify-between px-4 py-3 transition hover:bg-background-tertiary gap-3">
+                    <span className="text-text-secondary text-sm font-semibold flex-1 truncate">
+                      {sibling.name}
+                    </span>
+                    <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${statusColor}`}>
+                      {statusLabel}
+                    </span>
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        )}
 
         {/* Completion notes */}
         {isCompleted && task.completion_notes && (
@@ -268,7 +396,7 @@ export default function ViewTaskContent() {
                 </button>
               )}
               <button
-                onClick={handleComplete}
+                onClick={() => void handleComplete()}
                 className="flex items-center gap-2 rounded-lg bg-success/10 px-4 py-2 text-sm font-semibold text-success transition hover:bg-success/20">
                 <Check size={16} />
                 Complete
