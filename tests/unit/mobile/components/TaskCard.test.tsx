@@ -244,7 +244,9 @@ describe("TaskCard", () => {
       const task = mockTask({ name: "My Task", priority: 5 });
       render(<TaskCard task={task} {...defaultHandlers} />);
 
-      fireEvent.press(screen.getByLabelText("Edit task", { exact: false }));
+      // Open overflow menu, then press Edit
+      fireEvent.press(screen.getByLabelText("Task options"));
+      fireEvent.press(screen.getByLabelText("Edit task"));
 
       expect(mockPush).toHaveBeenCalledWith(
         expect.stringContaining(`/edit-task?id=${task.id}`),

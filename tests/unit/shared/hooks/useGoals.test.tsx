@@ -22,16 +22,18 @@ const mockGoals: UserGoal[] = [
   },
 ];
 
+// Use a recent window_end (within 14 days) so getStreakForGoal returns 1
+const recentWindowEnd = new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString();
 const mockCheckpoints: GoalCheckpoint[] = [
   {
     id: 'cp-1',
     goal_id: 'goal-1',
-    window_start: '2026-02-10T00:00:00Z',
-    window_end: '2026-02-16T23:59:59Z',
+    window_start: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000).toISOString(),
+    window_end: recentWindowEnd,
     achieved: true,
     actual_value: 87,
     task_count: 5,
-    created_at: '2026-02-17T00:00:00Z',
+    created_at: recentWindowEnd,
   },
 ];
 

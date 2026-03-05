@@ -14,7 +14,8 @@ interface CompletionNotesSheetProps {
   task: Task;
   visible: boolean;
   onClose: () => void;
-  onSubmit: (notes: string | null) => void;
+  /** Returns true on success, false on error. Sheet only closes when true. */
+  onSubmit: (notes: string | null) => Promise<boolean>;
 }
 
 export function CompletionNotesSheet({
@@ -36,20 +37,23 @@ export function CompletionNotesSheet({
     });
   };
 
-  const handleDone = () => {
+  const handleDone = async () => {
     const parts: string[] = [];
     if (selected.size > 0) {
       parts.push(Array.from(selected).join(', '));
     }
     if (details.trim()) parts.push(details.trim());
-    onSubmit(parts.length > 0 ? parts.join('. ') : null);
+    const notes = parts.length > 0 ? parts.join('. ') : null;
+    const ok = await onSubmit(notes);
+    if (!ok) return;
     setSelected(new Set());
     setDetails('');
     onClose();
   };
 
-  const handleSkip = () => {
-    onSubmit(null);
+  const handleSkip = async () => {
+    const ok = await onSubmit(null);
+    if (!ok) return;
     setSelected(new Set());
     setDetails('');
     onClose();

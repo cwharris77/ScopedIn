@@ -84,7 +84,10 @@ export function TaskDetailSheet({
                 <Text style={styles.fieldLabel}>Date</Text>
                 <Text style={styles.fieldVal}>
                   {task.due_date
-                    ? format(new Date(task.due_date.slice(0, 10) + 'T12:00:00'), 'EEEE, MMMM d, yyyy')
+                    ? format(
+                        new Date(task.due_date.slice(0, 10) + 'T12:00:00'),
+                        'EEEE, MMMM d, yyyy'
+                      )
                     : '—'}
                 </Text>
               </View>

@@ -28,7 +28,6 @@ interface TasksListViewProps {
   onComplete: (id: string) => void;
   onReopen: (id: string) => void;
   onDelete: (id: string) => void;
-  fromView: 'calendar' | 'list';
 }
 
 /**
@@ -57,7 +56,6 @@ export function TasksListView({
   onComplete,
   onReopen,
   onDelete,
-  fromView,
 }: TasksListViewProps) {
   return (
     <>
@@ -99,7 +97,6 @@ export function TasksListView({
                 onComplete={onComplete}
                 onReopen={onReopen}
                 onDelete={onDelete}
-                fromView={fromView}
               />
             ))}
           </div>
@@ -124,7 +121,6 @@ export function TasksListView({
                 onComplete={onComplete}
                 onReopen={onReopen}
                 onDelete={onDelete}
-                fromView={fromView}
               />
             ))}
           </div>

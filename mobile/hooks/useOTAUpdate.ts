@@ -8,7 +8,10 @@ function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
     promise,
     new Promise<never>((_, reject) => {
       const id = setTimeout(() => reject(new Error(`OTA timeout after ${ms}ms`)), ms);
-      promise.then(() => clearTimeout(id), () => clearTimeout(id));
+      promise.then(
+        () => clearTimeout(id),
+        () => clearTimeout(id)
+      );
     }),
   ]);
 }
