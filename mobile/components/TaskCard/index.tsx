@@ -59,42 +59,42 @@ function TaskCardInner({
       accessibilityRole="button"
       accessibilityLabel={`View task: ${task.name}`}>
       {({ pressed }) => (
-      <View
-        style={[
-          styles.container,
-          isCompleted && styles.containerCompleted,
-          pressed && styles.containerPressed,
-        ]}>
-      {project && <TaskCardProjectBar project={project} />}
+        <View
+          style={[
+            styles.container,
+            isCompleted && styles.containerCompleted,
+            pressed && styles.containerPressed,
+          ]}>
+          {project && <TaskCardProjectBar project={project} />}
 
-      <TaskCardHeader
-        task={task}
-        isCompleted={isCompleted}
-        onReopen={onReopen}
-        onDelete={onDelete}
-      />
+          <TaskCardHeader
+            task={task}
+            isCompleted={isCompleted}
+            onReopen={onReopen}
+            onDelete={onDelete}
+          />
 
-      {tags && tags.length > 0 && <TaskCardTags tags={tags} />}
+          {tags && tags.length > 0 && <TaskCardTags tags={tags} />}
 
-      <TaskCardInfoGrid task={task} isRunning={isRunning} isCompleted={isCompleted} />
+          <TaskCardInfoGrid task={task} isRunning={isRunning} isCompleted={isCompleted} />
 
-      {!isCompleted && (
-        <TaskCardActions
-          isRunning={isRunning}
-          onStart={handleStart}
-          onPause={handlePause}
-          onComplete={handleComplete}
-        />
-      )}
+          {!isCompleted && (
+            <TaskCardActions
+              isRunning={isRunning}
+              onStart={handleStart}
+              onPause={handlePause}
+              onComplete={handleComplete}
+            />
+          )}
 
-      {isCompleted && (
-        <TaskCardCompletedFooter
-          varianceSeconds={variance}
-          isOver={isOver}
-          onReopen={() => onReopen(task.id)}
-        />
-      )}
-      </View>
+          {isCompleted && (
+            <TaskCardCompletedFooter
+              varianceSeconds={variance}
+              isOver={isOver}
+              onReopen={() => onReopen(task.id)}
+            />
+          )}
+        </View>
       )}
     </Pressable>
   );

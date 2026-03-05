@@ -284,7 +284,9 @@ function TagsList() {
           <Text style={styles.addButtonText}>New Tag</Text>
         </Pressable>
       </View>
-      <Text style={styles.hint}>Tags are labels you can attach to tasks to group and filter them.</Text>
+      <Text style={styles.hint}>
+        Tags are labels you can attach to tasks to group and filter them.
+      </Text>
 
       {/* Inline Form */}
       {showForm && (

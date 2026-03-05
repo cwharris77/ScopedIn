@@ -20,15 +20,8 @@ import { minutesToDisplay, secondsToDisplay } from '@shared/utils/time';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import {
-  ActivityIndicator,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 const PRIORITY_COLORS: Record<string, string> = {
   low: Colors.lowPriority,
@@ -38,12 +31,15 @@ const PRIORITY_COLORS: Record<string, string> = {
 
 function formatDate(iso: string | null | undefined): string {
   if (!iso) return '—';
-  return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  return new Date(iso).toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  });
 }
 
 export default function ViewTaskScreen() {
   const router = useRouter();
-  const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { tasks, startTask, pauseTask, completeTask } = useTasks();
   const { getTagsForTask } = useTaskTags();
@@ -109,6 +105,9 @@ export default function ViewTaskScreen() {
   const project = task.project_id ? projects.find((p) => p.id === task.project_id) : null;
   const priorityName = TaskPriorityValueName[task.priority as TaskPriorityValue] || 'medium';
   const priorityColor = PRIORITY_COLORS[priorityName];
+  const category = task.category
+    ? task.category.charAt(0).toUpperCase() + task.category.slice(1)
+    : null;
 
   // Live elapsed time
   const base = task.actual_seconds || 0;
@@ -118,10 +117,16 @@ export default function ViewTaskScreen() {
       : base;
   const expectedSeconds = (task.estimated_minutes || 0) * 60;
   const isOver = elapsedSeconds > expectedSeconds && expectedSeconds > 0;
-  const elapsedColor = isCompleted ? (isOver ? Colors.danger : Colors.success) : isRunning ? Colors.primary : Colors.textSecondary;
+  const elapsedColor = isCompleted
+    ? isOver
+      ? Colors.danger
+      : Colors.success
+    : isRunning
+      ? Colors.primary
+      : Colors.textSecondary;
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top']}>
+    <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
       {/* Header */}
       <View style={styles.header}>
         <Pressable
@@ -134,7 +139,7 @@ export default function ViewTaskScreen() {
         <Text style={styles.headerTitle}>Task</Text>
         <Pressable
           onPress={() =>
-            router.replace(`/edit-task?id=${task.id}&name=${task.name}&priority=${task.priority}`)
+            router.push(`/edit-task?id=${task.id}&name=${task.name}&priority=${task.priority}`)
           }
           style={styles.iconButton}
           accessibilityRole="button"
@@ -147,18 +152,18 @@ export default function ViewTaskScreen() {
       <View style={styles.container}>
         <ScrollView
           showsVerticalScrollIndicator={false}
-          contentContainerStyle={[
-            styles.scrollContent,
-            { paddingBottom: Math.max(insets.bottom + 16, 32) },
-          ]}>
+          contentContainerStyle={styles.scrollContent}>
           {/* Title */}
           <Text style={[styles.title, isCompleted && styles.titleCompleted]}>{task.name}</Text>
 
-          {/* Badges: project + priority + status */}
+          {/* Badges: project + priority + category + status */}
           <View style={styles.badgesRow}>
             {project && (
-              <View style={[styles.badge, { backgroundColor: `${project.color || Colors.primary}20` }]}>
-                <View style={[styles.badgeDot, { backgroundColor: project.color || Colors.primary }]} />
+              <View
+                style={[styles.badge, { backgroundColor: `${project.color || Colors.primary}20` }]}>
+                <View
+                  style={[styles.badgeDot, { backgroundColor: project.color || Colors.primary }]}
+                />
                 <Text style={[styles.badgeText, { color: project.color || Colors.primary }]}>
                   {project.name}
                 </Text>
@@ -167,9 +172,14 @@ export default function ViewTaskScreen() {
             <View style={[styles.badge, { backgroundColor: `${priorityColor}20` }]}>
               <View style={[styles.badgeDot, { backgroundColor: priorityColor }]} />
               <Text style={[styles.badgeText, { color: priorityColor }]}>
-                {priorityName.charAt(0).toUpperCase() + priorityName.slice(1)}
+                {priorityName.charAt(0).toUpperCase() + priorityName.slice(1)} Priority
               </Text>
             </View>
+            {category && (
+              <View style={[styles.badge, { backgroundColor: `${Colors.textMuted}20` }]}>
+                <Text style={[styles.badgeText, { color: Colors.textMuted }]}>{category}</Text>
+              </View>
+            )}
             {isRunning && (
               <View style={[styles.badge, { backgroundColor: `${Colors.primary}20` }]}>
                 <View style={[styles.runningDot]} />
@@ -186,7 +196,10 @@ export default function ViewTaskScreen() {
                 return (
                   <View
                     key={tag.id}
-                    style={[styles.tagChip, { backgroundColor: `${color}20`, borderColor: `${color}50` }]}>
+                    style={[
+                      styles.tagChip,
+                      { backgroundColor: `${color}20`, borderColor: `${color}50` },
+                    ]}>
                     <Text style={[styles.tagText, { color }]}>{tag.name}</Text>
                   </View>
                 );
@@ -248,6 +261,12 @@ export default function ViewTaskScreen() {
                 </View>
               </View>
             )}
+            <View style={[styles.statsGrid, { marginTop: 8 }]}>
+              <View style={[styles.statCard, { flex: 1 }]}>
+                <Text style={styles.statLabel}>LAST UPDATED</Text>
+                <Text style={styles.statValue}>{formatDate(task.updated_at)}</Text>
+              </View>
+            </View>
           </View>
 
           {/* Completion notes */}
@@ -313,10 +332,12 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: 40,
     borderTopRightRadius: 40,
     marginHorizontal: 12,
+    marginBottom: 12,
     overflow: 'hidden',
   },
   scrollContent: {
     padding: 24,
+    paddingBottom: 32,
   },
   title: {
     fontSize: 28,
@@ -407,7 +428,7 @@ const styles = StyleSheet.create({
   },
   statCard: {
     flex: 1,
-    paddingVertical: 16,
+    paddingVertical: 20,
     paddingHorizontal: 20,
     alignItems: 'center',
   },
@@ -420,10 +441,10 @@ const styles = StyleSheet.create({
     fontWeight: '900',
     color: Colors.textMuted,
     letterSpacing: 1.5,
-    marginBottom: 6,
+    marginBottom: 8,
   },
   statValue: {
-    fontSize: 18,
+    fontSize: 20,
     fontWeight: '800',
     color: Colors.textSecondary,
     fontVariant: ['tabular-nums'],

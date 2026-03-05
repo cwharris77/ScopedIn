@@ -113,7 +113,7 @@ function RootLayoutNav() {
 
   return (
     <>
-      <Stack screenOptions={{ headerShown: false }}>
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: '#181922' } }}>
         <Stack.Screen name="auth" options={{ title: 'Sign In' }} />
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="(screens)" />
@@ -148,34 +148,34 @@ function RootLayout() {
 
   return (
     <ReactNativeGrabRoot>
-    <PostHogProvider
-      client={posthog}
-      autocapture={{
-        captureScreens: false, // Manual screen tracking via usePathname
-        captureTouches: true,
-        propsToCapture: ['testID'],
-      }}>
-      <SafeAreaProvider>
-        <AuthProvider>
-          <TasksProvider>
-            <ProjectsProvider>
-              <TagsProvider>
-                <TaskTagsProvider>
-                  <RootLayoutNav />
-                </TaskTagsProvider>
-              </TagsProvider>
-            </ProjectsProvider>
-          </TasksProvider>
-        </AuthProvider>
-      </SafeAreaProvider>
-      {showOverlay && (
-        <Animated.View
-          style={[StyleSheet.absoluteFill, { opacity: overlayOpacity }]}
-          pointerEvents={otaReady ? 'none' : 'box-only'}>
-          <OTASplashOverlay downloading={otaStatus === 'downloading'} />
-        </Animated.View>
-      )}
-    </PostHogProvider>
+      <PostHogProvider
+        client={posthog}
+        autocapture={{
+          captureScreens: false, // Manual screen tracking via usePathname
+          captureTouches: true,
+          propsToCapture: ['testID'],
+        }}>
+        <SafeAreaProvider>
+          <AuthProvider>
+            <TasksProvider>
+              <ProjectsProvider>
+                <TagsProvider>
+                  <TaskTagsProvider>
+                    <RootLayoutNav />
+                  </TaskTagsProvider>
+                </TagsProvider>
+              </ProjectsProvider>
+            </TasksProvider>
+          </AuthProvider>
+        </SafeAreaProvider>
+        {showOverlay && (
+          <Animated.View
+            style={[StyleSheet.absoluteFill, { opacity: overlayOpacity }]}
+            pointerEvents={otaReady ? 'none' : 'box-only'}>
+            <OTASplashOverlay downloading={otaStatus === 'downloading'} />
+          </Animated.View>
+        )}
+      </PostHogProvider>
     </ReactNativeGrabRoot>
   );
 }
