@@ -301,5 +301,158 @@ describe('ViewTaskScreen', () => {
 
       expect(screen.getByText('In progress')).toBeOnTheScreen();
     });
+
+    it('does not render work log section when no sessions', () => {
+      mockUseTaskSessions.mockReturnValue({
+        sessions: [],
+        loading: false,
+        refetch: jest.fn(),
+        error: null,
+      });
+
+      render(<ViewTaskScreen />);
+
+      expect(screen.queryByText('WORK LOG')).not.toBeOnTheScreen();
+    });
+
+    it('renders multiple sessions', () => {
+      const sessions = [
+        {
+          id: 'session-1',
+          task_id: taskId,
+          user_id: 'user-1',
+          started_at: new Date(Date.now() - 7200000).toISOString(),
+          ended_at: new Date(Date.now() - 5400000).toISOString(),
+        },
+        {
+          id: 'session-2',
+          task_id: taskId,
+          user_id: 'user-1',
+          started_at: new Date(Date.now() - 3600000).toISOString(),
+          ended_at: new Date(Date.now() - 1800000).toISOString(),
+        },
+      ];
+
+      mockUseTaskSessions.mockReturnValue({
+        sessions,
+        loading: false,
+        refetch: jest.fn(),
+        error: null,
+      });
+
+      render(<ViewTaskScreen />);
+
+      expect(screen.getByText('WORK LOG')).toBeOnTheScreen();
+    });
+  });
+
+  describe('edge cases', () => {
+    it('handles task with no description', () => {
+      mockUseTasks.mockReturnValue({
+        tasks: [mockTask({ id: taskId, name: 'No Description Task', description: null })],
+        loading: false,
+        startTask: mockStartTask,
+        pauseTask: mockPauseTask,
+        completeTask: mockCompleteTask,
+        ensureTaskLoaded: jest.fn(),
+      });
+
+      render(<ViewTaskScreen />);
+
+      expect(screen.getByText('No Description Task')).toBeOnTheScreen();
+      expect(screen.queryByText('DESCRIPTION')).not.toBeOnTheScreen();
+    });
+
+    it('handles completed task with completion notes', () => {
+      mockUseTasks.mockReturnValue({
+        tasks: [
+          mockTask({
+            id: taskId,
+            status: 'completed',
+            completed_at: new Date().toISOString(),
+            completion_notes: 'Task completed successfully',
+          }),
+        ],
+        loading: false,
+        startTask: mockStartTask,
+        pauseTask: mockPauseTask,
+        completeTask: mockCompleteTask,
+        ensureTaskLoaded: jest.fn(),
+      });
+
+      render(<ViewTaskScreen />);
+
+      expect(screen.getByText('NOTES')).toBeOnTheScreen();
+      expect(screen.getByText('Task completed successfully')).toBeOnTheScreen();
+    });
+
+    it('hides actions for completed task', () => {
+      mockUseTasks.mockReturnValue({
+        tasks: [
+          mockTask({
+            id: taskId,
+            status: 'completed',
+            completed_at: new Date().toISOString(),
+          }),
+        ],
+        loading: false,
+        startTask: mockStartTask,
+        pauseTask: mockPauseTask,
+        completeTask: mockCompleteTask,
+        ensureTaskLoaded: jest.fn(),
+      });
+
+      render(<ViewTaskScreen />);
+
+      expect(screen.queryByText('Start')).not.toBeOnTheScreen();
+      expect(screen.queryByText('Pause')).not.toBeOnTheScreen();
+      expect(screen.queryByText('Finish')).not.toBeOnTheScreen();
+    });
+
+    it('handles task with estimated_minutes = 0', () => {
+      mockUseTasks.mockReturnValue({
+        tasks: [mockTask({ id: taskId, estimated_minutes: 0 })],
+        loading: false,
+        startTask: mockStartTask,
+        pauseTask: mockPauseTask,
+        completeTask: mockCompleteTask,
+        ensureTaskLoaded: jest.fn(),
+      });
+
+      render(<ViewTaskScreen />);
+
+      expect(screen.getByText('No estimate')).toBeOnTheScreen();
+    });
+
+    it('navigates to edit screen when edit button pressed', () => {
+      const task = mockTask({ id: taskId, name: 'Editable Task', priority: 5 });
+      mockUseTasks.mockReturnValue({
+        tasks: [task],
+        loading: false,
+        startTask: mockStartTask,
+        pauseTask: mockPauseTask,
+        completeTask: mockCompleteTask,
+        ensureTaskLoaded: jest.fn(),
+      });
+
+      render(<ViewTaskScreen />);
+
+      const editButton = screen.getByLabelText('Edit task');
+      fireEvent.press(editButton);
+
+      expect(mockPush).toHaveBeenCalledWith({
+        pathname: '/edit-task',
+        params: { id: taskId, name: 'Editable Task', priority: 5 },
+      });
+    });
+
+    it('navigates back when back button pressed', () => {
+      render(<ViewTaskScreen />);
+
+      const backButton = screen.getByLabelText('Go back');
+      fireEvent.press(backButton);
+
+      expect(mockBack).toHaveBeenCalled();
+    });
   });
 });
