@@ -45,10 +45,17 @@ const DEFAULT_EVENT_MINUTES = 60;
  * If no due_date, uses started_at; otherwise skips (caller filters).
  */
 export function taskToCalendarEvent(task: TaskForCalendar): CalendarEvent | null {
-  const dateStr = task.due_date || task.started_at;
-  if (!dateStr) return null;
-
-  const start = startOfDay(new Date(dateStr));
+  let start: Date;
+  if (task.due_date) {
+    // due_date may be stored as "YYYY-MM-DD" or "YYYY-MM-DDT12:00:00.000Z".
+    // Slice to date-only and use local noon to avoid UTC midnight shifting the day.
+    start = startOfDay(new Date(task.due_date.slice(0, 10) + 'T12:00:00'));
+  } else if (task.started_at) {
+    // started_at is a real UTC timestamp — parse directly for correct local date.
+    start = startOfDay(new Date(task.started_at));
+  } else {
+    return null;
+  }
   const mins = task.estimated_minutes ?? DEFAULT_EVENT_MINUTES;
   const end = new Date(start);
   end.setMinutes(end.getMinutes() + mins);
