@@ -99,9 +99,7 @@ export function CalendarView({
       InteractionManager.runAfterInteractions(() => onTaskPress(task));
     } else {
       InteractionManager.runAfterInteractions(() => {
-        router.push(
-          `/edit-task?id=${task.id}&name=${encodeURIComponent(task.name)}&priority=${task.priority ?? 5}`
-        );
+        router.push(`/view-task?id=${task.id}`);
       });
     }
   }, [sheetTask, onTaskPress, router]);

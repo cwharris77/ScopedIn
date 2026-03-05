@@ -15,15 +15,24 @@ function getLogtail(): Logtail | null {
 
 export const logger = {
   info: (message: string, meta?: Record<string, unknown>) => {
-    if (IS_DEV) { console.log('[INFO]', message, meta ?? ''); return; }
+    if (IS_DEV) {
+      console.log('[INFO]', message, meta ?? '');
+      return;
+    }
     getLogtail()?.info(message, meta);
   },
   warn: (message: string, meta?: Record<string, unknown>) => {
-    if (IS_DEV) { console.warn('[WARN]', message, meta ?? ''); return; }
+    if (IS_DEV) {
+      console.warn('[WARN]', message, meta ?? '');
+      return;
+    }
     getLogtail()?.warn(message, meta);
   },
   error: (message: string, meta?: Record<string, unknown>) => {
-    if (IS_DEV) { console.error('[ERROR]', message, meta ?? ''); return; }
+    if (IS_DEV) {
+      console.error('[ERROR]', message, meta ?? '');
+      return;
+    }
     getLogtail()?.error(message, meta);
   },
 };

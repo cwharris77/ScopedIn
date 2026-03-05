@@ -16,8 +16,6 @@ interface TaskCardProps {
   onComplete: (id: string) => void;
   onReopen: (id: string) => void;
   onDelete: (id: string) => void;
-  /** Passed when navigating to edit, used for back navigation */
-  fromView?: 'list' | 'calendar';
 }
 
 const priorityTextColors: Record<string, string> = {
@@ -35,7 +33,6 @@ export function TaskCard({
   onComplete,
   onReopen,
   onDelete,
-  fromView = 'list',
 }: TaskCardProps) {
   const priorityName = TaskPriorityValueName[task.priority as TaskPriorityValue] || 'low';
   const isRunning = task.status === TASK_STATUS.RUNNING;
@@ -71,7 +68,7 @@ export function TaskCard({
       <div className="min-w-0 flex-1 w-full">
         <div className="flex flex-col gap-2 md:flex-row md:flex-wrap md:items-center md:gap-3">
           <Link
-            href={`/tasks/${task.id}/edit?from=${fromView}`}
+            href={`/tasks/${task.id}`}
             className={`w-full break-words font-semibold transition hover:text-primary min-w-0 md:w-auto ${
               isCompleted ? 'text-text-muted line-through hover:text-primary' : 'text-white'
             }`}>
@@ -125,7 +122,7 @@ export function TaskCard({
           </div>
           <div className="flex w-full shrink-0 items-center justify-start gap-1 md:w-auto md:justify-end">
             <Link
-              href={`/tasks/${task.id}/edit?from=${fromView}`}
+              href={`/tasks/${task.id}/edit`}
               title="Edit task"
               aria-label={`Edit task: ${task.name}`}
               className="text-text-muted hover:text-primary flex items-center gap-1 rounded-md px-2 py-1 text-xs transition hover:bg-white/5">

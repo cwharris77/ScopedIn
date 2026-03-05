@@ -66,7 +66,7 @@ export function TasksPageContent() {
   const loading = tasksLoading || tagsLoading || taskTagsLoading;
 
   const handleCalendarEventClick = (event: { taskId?: string }) => {
-    if (event.taskId) router.push(`/tasks/${event.taskId}/edit?from=${viewMode}`);
+    if (event.taskId) router.push(`/tasks/${event.taskId}`);
   };
 
   const handleViewModeChange = (mode: 'calendar' | 'list') => {
@@ -269,7 +269,6 @@ export function TasksPageContent() {
           onComplete={handleCompleteClick}
           onReopen={markTaskInProgress}
           onDelete={handleDeleteTask}
-          fromView={viewMode}
         />
       )}
 
