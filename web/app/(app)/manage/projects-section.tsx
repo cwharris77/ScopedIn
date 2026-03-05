@@ -92,7 +92,7 @@ export function ProjectsSection() {
 
   return (
     <div>
-      <div className="mb-8 flex items-center justify-between">
+      <div className="mb-2 flex items-center justify-between">
         <h1 className="pageheader">Projects</h1>
         {!showForm && (
           <button
@@ -103,6 +103,9 @@ export function ProjectsSection() {
           </button>
         )}
       </div>
+      <p className="text-text-muted mb-8 text-sm">
+        Projects help you organize tasks by area of work or topic.
+      </p>
 
       {/* Create / Edit Form */}
       {showForm && (

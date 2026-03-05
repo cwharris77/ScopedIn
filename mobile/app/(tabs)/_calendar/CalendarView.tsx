@@ -10,7 +10,15 @@ import type { CalendarEvent } from '@shared/types/calendar';
 import { endOfMonth, format } from 'date-fns';
 import { useRouter } from 'expo-router';
 import React, { useCallback, useMemo, useRef, useState } from 'react';
-import { FlatList, Pressable, StyleSheet, Text, View, type ListRenderItemInfo } from 'react-native';
+import {
+  FlatList,
+  InteractionManager,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+  type ListRenderItemInfo,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { DayView } from './DayView';
 import { MonthSection } from './MonthSection';
@@ -88,11 +96,13 @@ export function CalendarView({
     const { task } = sheetTask;
     setSheetTask(null);
     if (onTaskPress) {
-      onTaskPress(task);
+      InteractionManager.runAfterInteractions(() => onTaskPress(task));
     } else {
-      router.push(
-        `/edit-task?id=${task.id}&name=${encodeURIComponent(task.name)}&priority=${task.priority ?? 5}`
-      );
+      InteractionManager.runAfterInteractions(() => {
+        router.push(
+          `/edit-task?id=${task.id}&name=${encodeURIComponent(task.name)}&priority=${task.priority ?? 5}`
+        );
+      });
     }
   }, [sheetTask, onTaskPress, router]);
 

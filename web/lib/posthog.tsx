@@ -6,7 +6,6 @@ import { useEffect, useState } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
 
 const POSTHOG_KEY = process.env.NEXT_PUBLIC_POSTHOG_KEY;
-const POSTHOG_HOST = process.env.NEXT_PUBLIC_POSTHOG_HOST || 'https://us.i.posthog.com';
 
 function usePostHogInit() {
   const [ready, setReady] = useState(() => !POSTHOG_KEY || typeof window === 'undefined');
@@ -17,7 +16,8 @@ function usePostHogInit() {
     }
     const init = () => {
       posthog.init(POSTHOG_KEY!, {
-        api_host: POSTHOG_HOST,
+        api_host: '/ingest',
+        ui_host: 'https://us.posthog.com',
         person_profiles: 'identified_only',
         capture_pageview: false,
         capture_pageleave: true,
