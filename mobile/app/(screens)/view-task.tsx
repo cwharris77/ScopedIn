@@ -4,6 +4,7 @@
 
 import { CompletionNotesSheet } from '@/components/CompletionNotesSheet';
 import { TaskCardActions } from '@/components/TaskCard/TaskCardActions';
+import { TimeEfficiencyBar } from '@/components/TimeEfficiencyBar';
 import { Colors } from '@/constants/colors';
 import {
   TASK_STATUS,
@@ -17,9 +18,13 @@ import { useTasks } from '@/contexts/TasksContext';
 import { posthog } from '@/lib/posthog';
 import { Ionicons } from '@expo/vector-icons';
 import { POSTHOG_EVENTS } from '@shared/constants/posthog';
-import { minutesToDisplay, secondsToDisplay } from '@shared/utils/time';
+import {
+  formatDueUrgency,
+  getCompletionQualityLabel,
+  getTimeToCompletionStory,
+} from '@shared/utils/time';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -35,6 +40,14 @@ const PRIORITY_COLORS: Record<string, string> = {
   low: Colors.lowPriority,
   medium: Colors.mediumPriority,
   high: Colors.highPriority,
+};
+
+const DUE_STATUS_COLORS: Record<string, string> = {
+  overdue: Colors.danger,
+  soon: Colors.warning,
+  today: Colors.success,
+  future: Colors.textSecondary,
+  none: Colors.textSecondary,
 };
 
 function formatDate(iso: string | null | undefined): string {
@@ -146,15 +159,37 @@ export default function ViewTaskScreen() {
     isRunning && task.started_at
       ? base + Math.max(0, Math.floor((now - new Date(task.started_at).getTime()) / 1000))
       : base;
-  const expectedSeconds = (task.estimated_minutes || 0) * 60;
-  const isOver = elapsedSeconds > expectedSeconds && expectedSeconds > 0;
-  const elapsedColor = isCompleted
-    ? isOver
-      ? Colors.danger
-      : Colors.success
-    : isRunning
-      ? Colors.primary
-      : Colors.textSecondary;
+
+  const dueUrgency = useMemo(
+    () => formatDueUrgency(task.due_date, isCompleted ? task.completed_at : null),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [task.due_date, task.completed_at, isCompleted]
+  );
+
+  const completionStory = useMemo(
+    () =>
+      isRunning
+        ? getTimeToCompletionStory(elapsedSeconds, task.estimated_minutes, task.started_at)
+        : null,
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [isRunning, elapsedSeconds, task.estimated_minutes, task.started_at]
+  );
+
+  const completionQuality = useMemo(
+    () =>
+      isCompleted ? getCompletionQualityLabel(task.actual_seconds || 0, task.estimated_minutes) : null,
+    [isCompleted, task.actual_seconds, task.estimated_minutes]
+  );
+
+  const siblingTasks = useMemo(
+    () =>
+      task.project_id
+        ? tasks
+            .filter((t) => t.project_id === task.project_id && t.id !== task.id)
+            .slice(0, 8)
+        : [],
+    [tasks, task.project_id, task.id]
+  );
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
@@ -251,23 +286,21 @@ export default function ViewTaskScreen() {
             </View>
           ) : null}
 
-          {/* Time stats */}
+          {/* Time efficiency */}
           <View style={styles.section}>
             <Text style={styles.sectionLabel}>TIME</Text>
-            <View style={styles.statsGrid}>
-              <View style={styles.statCard}>
-                <Text style={styles.statLabel}>ELAPSED</Text>
-                <Text style={[styles.statValue, { color: elapsedColor }]}>
-                  {secondsToDisplay(elapsedSeconds)}
-                </Text>
-              </View>
-              <View style={styles.statDivider} />
-              <View style={styles.statCard}>
-                <Text style={styles.statLabel}>TARGET</Text>
-                <Text style={styles.statValue}>
-                  {task.estimated_minutes ? minutesToDisplay(task.estimated_minutes) : '—'}
-                </Text>
-              </View>
+            <View style={styles.timeCard}>
+              <TimeEfficiencyBar
+                actualSeconds={elapsedSeconds}
+                estimatedMinutes={task.estimated_minutes}
+                isRunning={isRunning}
+              />
+              {completionStory ? (
+                <Text style={styles.storyText}>{completionStory}</Text>
+              ) : null}
+              {completionQuality ? (
+                <Text style={styles.qualityText}>{completionQuality}</Text>
+              ) : null}
             </View>
           </View>
 
@@ -277,7 +310,17 @@ export default function ViewTaskScreen() {
             <View style={styles.statsGrid}>
               <View style={styles.statCard}>
                 <Text style={styles.statLabel}>DUE</Text>
-                <Text style={styles.statValue}>{formatDate(task.due_date)}</Text>
+                {task.due_date ? (
+                  <Text
+                    style={[
+                      styles.statValue,
+                      { color: DUE_STATUS_COLORS[dueUrgency.status] },
+                    ]}>
+                    {dueUrgency.text}
+                  </Text>
+                ) : (
+                  <Text style={styles.statValue}>—</Text>
+                )}
               </View>
               <View style={styles.statDivider} />
               <View style={styles.statCard}>
@@ -312,6 +355,50 @@ export default function ViewTaskScreen() {
               </View>
             </View>
           ) : null}
+
+          {/* Project siblings */}
+          {siblingTasks.length > 0 && (
+            <View style={styles.section}>
+              <Text style={styles.sectionLabel}>OTHER TASKS IN PROJECT</Text>
+              <View style={styles.siblingsCard}>
+                {siblingTasks.map((sibling, index) => {
+                  const siblingStatus = sibling.status as TaskStatus;
+                  const isLast = index === siblingTasks.length - 1;
+                  const statusColor =
+                    siblingStatus === TASK_STATUS.COMPLETED
+                      ? Colors.success
+                      : siblingStatus === TASK_STATUS.RUNNING
+                        ? Colors.primary
+                        : Colors.textMuted;
+                  const statusLabel =
+                    siblingStatus === TASK_STATUS.COMPLETED
+                      ? 'Done'
+                      : siblingStatus === TASK_STATUS.RUNNING
+                        ? 'Running'
+                        : siblingStatus === TASK_STATUS.PAUSED
+                          ? 'Paused'
+                          : 'Pending';
+                  return (
+                    <Pressable
+                      key={sibling.id}
+                      onPress={() =>
+                        router.push({ pathname: '/view-task', params: { id: sibling.id } })
+                      }
+                      style={[styles.siblingRow, !isLast && styles.siblingRowBorder]}>
+                      <Text style={styles.siblingName} numberOfLines={1}>
+                        {sibling.name}
+                      </Text>
+                      <View style={[styles.siblingStatusChip, { backgroundColor: `${statusColor}20` }]}>
+                        <Text style={[styles.siblingStatusText, { color: statusColor }]}>
+                          {statusLabel}
+                        </Text>
+                      </View>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </View>
+          )}
 
           {/* Actions */}
           {!isCompleted && (
@@ -453,6 +540,25 @@ const styles = StyleSheet.create({
     letterSpacing: 2,
     marginBottom: 10,
   },
+  timeCard: {
+    backgroundColor: Colors.backgroundTertiary,
+    borderRadius: 16,
+    padding: 20,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    gap: 12,
+  },
+  storyText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: Colors.textMuted,
+    letterSpacing: 0.2,
+  },
+  qualityText: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: Colors.textSecondary,
+  },
   descriptionBlock: {
     backgroundColor: Colors.backgroundTertiary,
     borderRadius: 16,
@@ -495,5 +601,39 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     color: Colors.textSecondary,
     fontVariant: ['tabular-nums'],
+  },
+  siblingsCard: {
+    backgroundColor: Colors.backgroundTertiary,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    overflow: 'hidden',
+  },
+  siblingRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    gap: 12,
+  },
+  siblingRowBorder: {
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.border,
+  },
+  siblingName: {
+    flex: 1,
+    fontSize: 14,
+    fontWeight: '600',
+    color: Colors.textSecondary,
+  },
+  siblingStatusChip: {
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 10,
+  },
+  siblingStatusText: {
+    fontSize: 11,
+    fontWeight: '700',
   },
 });

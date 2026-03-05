@@ -11,6 +11,7 @@ export function useViewTask(id: string | undefined) {
   const [task, setTask] = useState<Task | null>(null);
   const [tags, setTags] = useState<Tag[]>([]);
   const [project, setProject] = useState<Project | null>(null);
+  const [siblingTasks, setSiblingTasks] = useState<Pick<Task, 'id' | 'name' | 'status'>[]>([]);
   const [loading, setLoading] = useState(true);
   const [now, setNow] = useState(() => Date.now());
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -55,22 +56,29 @@ export function useViewTask(id: string | undefined) {
     setTags(tagsRes.data?.filter((t) => tagIdSet.has(t.id)) || []);
 
     if (taskData.project_id) {
-      const { data: proj, error: projError } = await supabase
-        .from('projects')
-        .select('*')
-        .eq('id', taskData.project_id)
-        .single();
-      if (projError) {
-        console.error('Error fetching project:', projError);
+      const [projRes, siblingsRes] = await Promise.all([
+        supabase.from('projects').select('*').eq('id', taskData.project_id).single(),
+        supabase
+          .from('tasks')
+          .select('id, name, status')
+          .eq('project_id', taskData.project_id)
+          .neq('id', id)
+          .limit(8),
+      ]);
+      if (projRes.error) {
+        console.error('Error fetching project:', projRes.error);
         setTask(null);
         setTags([]);
         setProject(null);
+        setSiblingTasks([]);
         setLoading(false);
         return;
       }
-      setProject(proj);
+      setProject(projRes.data);
+      setSiblingTasks((siblingsRes.data as Pick<Task, 'id' | 'name' | 'status'>[]) ?? []);
     } else {
       setProject(null);
+      setSiblingTasks([]);
     }
 
     setLoading(false);
@@ -164,6 +172,7 @@ export function useViewTask(id: string | undefined) {
     task,
     tags,
     project,
+    siblingTasks,
     loading,
     now,
     intervalRef,

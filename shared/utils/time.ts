@@ -145,3 +145,98 @@ export const getPercentageStatus = (
   if (ratio <= 1.25) return 'warning';
   return 'danger';
 };
+
+/**
+ * Get time efficiency status for actual vs estimated comparison.
+ * Returns status and clamped fill ratio (0–1.5) for progress bar display.
+ */
+export function getTimeEfficiencyStatus(
+  actualSeconds: number,
+  estimatedMinutes: number
+): { status: 'success' | 'warning' | 'danger'; ratio: number; fillRatio: number } {
+  if (estimatedMinutes <= 0) return { status: 'success', ratio: 0, fillRatio: 0 };
+  const estimatedSeconds = estimatedMinutes * 60;
+  const ratio = actualSeconds / estimatedSeconds;
+  const fillRatio = Math.min(ratio, 1.5);
+  const status = ratio <= 1 ? 'success' : ratio <= 1.25 ? 'warning' : 'danger';
+  return { status, ratio, fillRatio };
+}
+
+/**
+ * Human-readable label for due date urgency.
+ * When completedAt is provided, shows "Completed on time/late/early" instead.
+ */
+export function formatDueUrgency(
+  dueDate: string | null | undefined,
+  completedAt?: string | null
+): { text: string; status: 'overdue' | 'soon' | 'today' | 'future' | 'none' } {
+  if (!dueDate) return { text: '—', status: 'none' };
+
+  const due = new Date(dueDate);
+  due.setHours(23, 59, 59, 999); // end of due day
+
+  if (completedAt) {
+    const completed = new Date(completedAt);
+    const diffDays = Math.ceil((completed.getTime() - due.getTime()) / (1000 * 60 * 60 * 24));
+    if (diffDays <= 0) return { text: 'Completed on time', status: 'today' };
+    if (diffDays === 1) return { text: 'Completed 1 day late', status: 'overdue' };
+    return { text: `Completed ${diffDays} days late`, status: 'overdue' };
+  }
+
+  const now = Date.now();
+  const diffMs = due.getTime() - now;
+  const diffHours = diffMs / (1000 * 60 * 60);
+  const diffDays = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+
+  if (diffMs < 0) {
+    const overdueDays = Math.ceil(Math.abs(diffMs) / (1000 * 60 * 60 * 24));
+    if (overdueDays === 1) return { text: '1 day overdue', status: 'overdue' };
+    return { text: `${overdueDays} days overdue`, status: 'overdue' };
+  }
+  if (diffHours < 24) return { text: 'Due today', status: 'today' };
+  if (diffHours < 48) return { text: 'Due tomorrow', status: 'soon' };
+  if (diffDays <= 7) return { text: `Due in ${diffDays} days`, status: 'future' };
+  return {
+    text: `Due ${due.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`,
+    status: 'future',
+  };
+}
+
+/**
+ * Human-readable completion quality label for a finished task.
+ */
+export function getCompletionQualityLabel(
+  actualSeconds: number,
+  estimatedMinutes: number | null | undefined
+): string {
+  if (!estimatedMinutes || estimatedMinutes <= 0) return 'No estimate set';
+  if (actualSeconds === 0) return 'Completed instantly';
+  const estimatedSeconds = estimatedMinutes * 60;
+  const ratio = actualSeconds / estimatedSeconds;
+  const diffSeconds = Math.abs(actualSeconds - estimatedSeconds);
+
+  if (ratio <= 0.5) return `Finished ${secondsToDisplay(diffSeconds)} under estimate`;
+  if (ratio <= 0.9) return `Finished ${secondsToDisplay(diffSeconds)} ahead of estimate`;
+  if (ratio <= 1.1) return 'Finished right on estimate';
+  if (ratio <= 1.25) return `Ran ${secondsToDisplay(diffSeconds)} over estimate`;
+  if (ratio <= 2) return `Ran ${secondsToDisplay(diffSeconds)} over estimate`;
+  return `Ran ${(ratio - 1).toFixed(1)}× over estimate`;
+}
+
+/**
+ * Contextual story for a running task: "Started 2h ago · 65% of estimate used"
+ */
+export function getTimeToCompletionStory(
+  actualSeconds: number,
+  estimatedMinutes: number | null | undefined,
+  startedAt: string | null | undefined
+): string | null {
+  if (!startedAt) return null;
+  const startedAgo = Math.floor((Date.now() - new Date(startedAt).getTime()) / 1000);
+  const agoLabel = secondsToDisplay(startedAgo);
+
+  if (!estimatedMinutes || estimatedMinutes <= 0) return `Started ${agoLabel} ago`;
+  const estimatedSeconds = estimatedMinutes * 60;
+  const pct = Math.round((actualSeconds / estimatedSeconds) * 100);
+  return `Started ${agoLabel} ago · ${pct}% of estimate used`;
+}
