@@ -41,6 +41,12 @@ const EFFICIENCY_BAR_CLASSES: Record<string, string> = {
   danger: 'bg-danger',
 };
 
+const EFFICIENCY_TEXT_CLASSES: Record<string, string> = {
+  success: 'text-success',
+  warning: 'text-warning',
+  danger: 'text-danger',
+};
+
 function formatDate(iso: string | null | undefined): string {
   if (!iso) return '—';
   return new Date(iso).toLocaleDateString('en-US', {
@@ -62,6 +68,7 @@ export default function ViewTaskContent() {
     sessions,
     loading,
     elapsed,
+    now,
     handleStart,
     handlePause,
     handleComplete,
@@ -94,7 +101,7 @@ export default function ViewTaskContent() {
   const elapsedColorClass = isRunning
     ? 'text-primary'
     : isCompleted
-      ? EFFICIENCY_BAR_CLASSES[efficiency.status].replace('bg-', 'text-')
+      ? EFFICIENCY_TEXT_CLASSES[efficiency.status]
       : 'text-text-secondary';
 
   const dueUrgency = formatDueUrgency(task.due_date, isCompleted ? task.completed_at : null);
@@ -292,7 +299,8 @@ export default function ViewTaskContent() {
                 const isOpen = session.ended_at === null;
                 const { duration, label } = formatSessionForDisplay(
                   session.started_at,
-                  session.ended_at
+                  session.ended_at,
+                  now
                 );
                 return (
                   <div

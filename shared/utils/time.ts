@@ -28,10 +28,9 @@ export function getElapsedSecondsWithNow(task: TaskElapsedInput, nowMs: number):
   const base = task.actual_seconds || 0;
   const startedAt = task.started_at;
   const isRunning = task.status === 'running' && startedAt;
-  const liveDelta =
-    isRunning && startedAt
-      ? Math.max(0, Math.floor((nowMs - new Date(startedAt).getTime()) / 1000))
-      : 0;
+  const liveDelta = isRunning
+    ? Math.max(0, Math.floor((nowMs - new Date(startedAt!).getTime()) / 1000))
+    : 0;
   return base + liveDelta;
 }
 
@@ -229,7 +228,6 @@ export function getCompletionQualityLabel(
   if (ratio <= 0.5) return `Finished ${secondsToDisplay(diffSeconds)} under estimate`;
   if (ratio <= 0.9) return `Finished ${secondsToDisplay(diffSeconds)} ahead of estimate`;
   if (ratio <= 1.1) return 'Finished right on estimate';
-  if (ratio <= 1.25) return `Ran ${secondsToDisplay(diffSeconds)} over estimate`;
   if (ratio <= 2) return `Ran ${secondsToDisplay(diffSeconds)} over estimate`;
   return `Ran ${(ratio - 1).toFixed(1)}× over estimate`;
 }
@@ -247,14 +245,26 @@ export function formatSessionForDisplay(
   const end = endedAt ? new Date(endedAt) : new Date(nowMs);
   const durationSeconds = Math.max(0, Math.floor((end.getTime() - start.getTime()) / 1000));
 
-  const today = new Date();
-  const yesterday = new Date(today);
-  yesterday.setDate(yesterday.getDate() - 1);
+  // Derive today/yesterday from nowMs for consistent timezone handling
+  const refDate = new Date(nowMs);
+  const todayY = refDate.getFullYear();
+  const todayM = refDate.getMonth();
+  const todayD = refDate.getDate();
+  const startY = start.getFullYear();
+  const startM = start.getMonth();
+  const startD = start.getDate();
 
   let label: string;
-  if (start.toDateString() === today.toDateString()) {
+  const yesterdayD = todayD - 1;
+  const yesterdayDate = new Date(todayY, todayM, yesterdayD);
+
+  if (startY === todayY && startM === todayM && startD === todayD) {
     label = `Today at ${start.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}`;
-  } else if (start.toDateString() === yesterday.toDateString()) {
+  } else if (
+    startY === yesterdayDate.getFullYear() &&
+    startM === yesterdayDate.getMonth() &&
+    startD === yesterdayDate.getDate()
+  ) {
     label = `Yesterday at ${start.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}`;
   } else {
     label = start.toLocaleDateString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });

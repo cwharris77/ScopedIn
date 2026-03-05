@@ -31,9 +31,10 @@ export function TimeEfficiencyBar({ actualSeconds, estimatedMinutes, isRunning }
     );
   }
 
-  const { status, fillRatio } = getTimeEfficiencyStatus(actualSeconds, estimatedMinutes!);
+  const { status, fillRatio, ratio } = getTimeEfficiencyStatus(actualSeconds, estimatedMinutes!);
   const color = STATUS_COLORS[status];
   const fillPct = `${Math.round(fillRatio * (100 / 1.5))}%` as `${number}%`;
+  const pctLabel = `${Math.round(ratio * 100)}% of estimate`;
 
   return (
     <View style={styles.container}>
@@ -54,9 +55,7 @@ export function TimeEfficiencyBar({ actualSeconds, estimatedMinutes, isRunning }
         <View style={styles.marker} />
       </View>
       <Text style={[styles.pctLabel, { color: isRunning ? Colors.textMuted : color }]}>
-        {estimatedMinutes
-          ? `${Math.round((actualSeconds / (estimatedMinutes * 60)) * 100)}% of estimate`
-          : ''}
+        {pctLabel}
       </Text>
     </View>
   );

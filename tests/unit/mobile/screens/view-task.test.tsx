@@ -32,10 +32,11 @@ jest.mock('@/lib/posthog', () => ({
 jest.mock('@/lib/supabase', () => ({ supabase: {} }));
 
 jest.mock('@shared/hooks/useTaskSessions', () => ({
-  useTaskSessions: () => ({ sessions: [] }),
+  useTaskSessions: jest.fn(() => ({ sessions: [], loading: false, refetch: jest.fn(), error: null })),
 }));
 
 const mockUseTasks = require('@/contexts/TasksContext').useTasks as jest.Mock;
+const mockUseTaskSessions = require('@shared/hooks/useTaskSessions').useTaskSessions as jest.Mock;
 const mockUseRouter = useRouter as jest.Mock;
 const mockUseLocalSearchParams = useLocalSearchParams as jest.Mock;
 const mockPosthog = require('@/lib/posthog').posthog;
@@ -50,6 +51,8 @@ describe('ViewTaskScreen', () => {
   const mockPauseTask = jest.fn();
   const mockCompleteTask = jest.fn();
 
+  const mockEnsureTaskLoaded = jest.fn();
+
   beforeEach(() => {
     jest.clearAllMocks();
     jest.spyOn(Alert, 'alert').mockImplementation(jest.fn());
@@ -61,8 +64,9 @@ describe('ViewTaskScreen', () => {
       startTask: mockStartTask,
       pauseTask: mockPauseTask,
       completeTask: mockCompleteTask,
-      ensureTaskLoaded: jest.fn(),
+      ensureTaskLoaded: mockEnsureTaskLoaded,
     });
+    mockUseTaskSessions.mockReturnValue({ sessions: [], loading: false, refetch: jest.fn(), error: null });
   });
 
   describe('loading state', () => {
@@ -229,6 +233,73 @@ describe('ViewTaskScreen', () => {
         'Failed to complete task. Please try again.'
       );
       expect(mockBack).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('ensureTaskLoaded', () => {
+    it('calls ensureTaskLoaded when mounting with task id', () => {
+      mockUseTasks.mockReturnValue({
+        tasks: [],
+        loading: false,
+        startTask: mockStartTask,
+        pauseTask: mockPauseTask,
+        completeTask: mockCompleteTask,
+        ensureTaskLoaded: mockEnsureTaskLoaded,
+      });
+
+      render(<ViewTaskScreen />);
+
+      expect(mockEnsureTaskLoaded).toHaveBeenCalledWith(taskId);
+    });
+  });
+
+  describe('work log / sessions', () => {
+    it('renders session entries when task has sessions', () => {
+      // Session: 45 min duration (unique, not in estimate)
+      const startedAt = new Date(Date.now() - 2 * 3600000).toISOString();
+      const endedAt = new Date(Date.now() - 1.25 * 3600000).toISOString();
+      mockUseTaskSessions.mockReturnValue({
+        sessions: [
+          {
+            id: 'session-1',
+            task_id: taskId,
+            user_id: 'user-1',
+            started_at: startedAt,
+            ended_at: endedAt,
+          },
+        ],
+        loading: false,
+        refetch: jest.fn(),
+        error: null,
+      });
+
+      render(<ViewTaskScreen />);
+
+      expect(screen.getByText('WORK LOG')).toBeOnTheScreen();
+      // formatSessionForDisplay produces "45m" for 45 min duration
+      expect(screen.getByText('45m')).toBeOnTheScreen();
+    });
+
+    it('shows "In progress" for open session', () => {
+      const startedAt = new Date(Date.now() - 60000).toISOString();
+      mockUseTaskSessions.mockReturnValue({
+        sessions: [
+          {
+            id: 'session-open',
+            task_id: taskId,
+            user_id: 'user-1',
+            started_at: startedAt,
+            ended_at: null,
+          },
+        ],
+        loading: false,
+        refetch: jest.fn(),
+        error: null,
+      });
+
+      render(<ViewTaskScreen />);
+
+      expect(screen.getByText('In progress')).toBeOnTheScreen();
     });
   });
 });

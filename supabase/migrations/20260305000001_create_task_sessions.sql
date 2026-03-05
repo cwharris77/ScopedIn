@@ -47,6 +47,7 @@ SET search_path = public
 AS $$
 DECLARE
   v_running tasks%ROWTYPE;
+  v_target  tasks%ROWTYPE;
   v_delta   int;
   v_now     timestamptz := now();
 BEGIN
@@ -77,16 +78,19 @@ BEGIN
     RETURN NEXT v_running;
   END IF;
 
-  -- Start the target task
+  -- Start the target task (capture affected row to conditionally create session)
   UPDATE tasks SET
     status     = 'running',
     started_at = v_now
   WHERE id = p_task_id
-    AND user_id = p_user_id;
+    AND user_id = p_user_id
+  RETURNING * INTO v_target;
 
-  -- Open a new session for the started task
-  INSERT INTO task_sessions (task_id, user_id, started_at)
-  VALUES (p_task_id, p_user_id, v_now);
+  -- Open a new session only when the task was successfully updated
+  IF v_target.id IS NOT NULL THEN
+    INSERT INTO task_sessions (task_id, user_id, started_at)
+    VALUES (p_task_id, p_user_id, v_now);
+  END IF;
 
   RETURN QUERY SELECT * FROM tasks WHERE id = p_task_id AND user_id = p_user_id;
 END;
@@ -177,7 +181,7 @@ BEGIN
 END;
 $$;
 
-REVOKE ALL ON FUNCTION public.start_task(uuid, uuid)         FROM anon;
+REVOKE EXECUTE ON FUNCTION public.start_task(uuid, uuid)         FROM anon;
 GRANT  EXECUTE ON FUNCTION public.start_task(uuid, uuid)         TO authenticated;
 
 REVOKE EXECUTE ON FUNCTION public.pause_task(uuid, uuid)          FROM anon;

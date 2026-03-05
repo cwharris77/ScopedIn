@@ -54,7 +54,8 @@ export function useViewTask(id: string | undefined) {
     const [tagsRes, taskTagsRes, sessionsRes] = await Promise.all([
       supabase.from('tags').select('*').eq('user_id', taskData.user_id),
       supabase.from('task_tags').select('tag_id').eq('task_id', id),
-      // task_sessions may not be in generated types until migration is applied
+      // TODO: Run "supabase gen types" after migration is applied and replace any-cast
+      // with typed client. task_sessions table exists but types may be stale.
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       (supabase as any)
         .from('task_sessions')

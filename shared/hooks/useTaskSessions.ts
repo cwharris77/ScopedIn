@@ -12,20 +12,26 @@ export type TaskSession = {
 export function useTaskSessions(supabase: SupabaseClient, taskId: string | null | undefined) {
   const [sessions, setSessions] = useState<TaskSession[]>([]);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<Error | null>(null);
 
   const fetchSessions = useCallback(async () => {
     if (!taskId) {
       setSessions([]);
+      setError(null);
       return;
     }
     setLoading(true);
-    const { data, error } = await supabase
+    setError(null);
+    const { data, error: queryError } = await supabase
       .from('task_sessions')
       .select('*')
       .eq('task_id', taskId)
       .order('started_at', { ascending: true });
 
-    if (!error && data) {
+    if (queryError) {
+      setError(queryError);
+      setSessions([]);
+    } else if (data) {
       setSessions(data as TaskSession[]);
     }
     setLoading(false);
@@ -35,5 +41,5 @@ export function useTaskSessions(supabase: SupabaseClient, taskId: string | null 
     void fetchSessions();
   }, [fetchSessions]);
 
-  return { sessions, loading, refetch: fetchSessions };
+  return { sessions, loading, error, refetch: fetchSessions };
 }
