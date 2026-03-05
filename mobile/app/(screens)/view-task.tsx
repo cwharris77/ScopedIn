@@ -15,9 +15,9 @@ import { useProjects } from '@/contexts/ProjectsContext';
 import { useTaskTags } from '@/contexts/TaskTagsContext';
 import { useTasks } from '@/contexts/TasksContext';
 import { posthog } from '@/lib/posthog';
+import { Ionicons } from '@expo/vector-icons';
 import { POSTHOG_EVENTS } from '@shared/constants/posthog';
 import { minutesToDisplay, secondsToDisplay } from '@shared/utils/time';
-import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -329,8 +329,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: Colors.backgroundSecondary,
-    borderTopLeftRadius: 40,
-    borderTopRightRadius: 40,
+    borderRadius: 40,
     marginHorizontal: 12,
     marginBottom: 12,
     overflow: 'hidden',
