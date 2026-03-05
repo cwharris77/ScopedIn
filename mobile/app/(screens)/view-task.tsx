@@ -1,0 +1,431 @@
+/**
+ * View Task Screen — read-only task detail with start/pause/complete actions
+ */
+
+import { CompletionNotesSheet } from '@/components/CompletionNotesSheet';
+import { TaskCardActions } from '@/components/TaskCard/TaskCardActions';
+import { Colors } from '@/constants/colors';
+import {
+  TASK_STATUS,
+  TaskPriorityValueName,
+  type TaskPriorityValue,
+  type TaskStatus,
+} from '@/constants/tasks';
+import { useProjects } from '@/contexts/ProjectsContext';
+import { useTaskTags } from '@/contexts/TaskTagsContext';
+import { useTasks } from '@/contexts/TasksContext';
+import { posthog } from '@/lib/posthog';
+import { POSTHOG_EVENTS } from '@shared/constants/posthog';
+import { minutesToDisplay, secondsToDisplay } from '@shared/utils/time';
+import { Ionicons } from '@expo/vector-icons';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useCallback, useEffect, useState } from 'react';
+import {
+  ActivityIndicator,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+
+const PRIORITY_COLORS: Record<string, string> = {
+  low: Colors.lowPriority,
+  medium: Colors.mediumPriority,
+  high: Colors.highPriority,
+};
+
+function formatDate(iso: string | null | undefined): string {
+  if (!iso) return '—';
+  return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+}
+
+export default function ViewTaskScreen() {
+  const router = useRouter();
+  const insets = useSafeAreaInsets();
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const { tasks, startTask, pauseTask, completeTask } = useTasks();
+  const { getTagsForTask } = useTaskTags();
+  const { projects } = useProjects();
+
+  const [showCompletion, setShowCompletion] = useState(false);
+  const [now, setNow] = useState(() => Date.now());
+
+  const task = tasks.find((t) => t.id === id);
+
+  const isRunning = task?.status === TASK_STATUS.RUNNING;
+
+  useEffect(() => {
+    if (!isRunning) return;
+    const interval = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(interval);
+  }, [isRunning]);
+
+  const handleStart = useCallback(async () => {
+    const { data } = await startTask(id as string);
+    posthog.capture(POSTHOG_EVENTS.TASK_STARTED, {
+      priority: data?.priority ?? null,
+      has_project: Boolean(data?.project_id),
+    });
+  }, [startTask, id]);
+
+  const handlePause = useCallback(async () => {
+    await pauseTask(id as string);
+    posthog.capture(POSTHOG_EVENTS.TASK_PAUSED);
+  }, [pauseTask, id]);
+
+  const handleCompleteClick = useCallback(() => {
+    setShowCompletion(true);
+  }, []);
+
+  const handleCompletionSubmit = useCallback(
+    async (notes: string | null) => {
+      if (!task) return;
+      await completeTask(id as string, { completion_notes: notes ?? undefined });
+      posthog.capture(POSTHOG_EVENTS.TASK_COMPLETED, {
+        priority: task.priority,
+        has_project: Boolean(task.project_id),
+        has_completion_notes: Boolean(notes),
+      });
+      setShowCompletion(false);
+      router.back();
+    },
+    [completeTask, id, task, router]
+  );
+
+  if (!task) {
+    return (
+      <SafeAreaView style={styles.safeArea}>
+        <ActivityIndicator size="large" color={Colors.primary} />
+      </SafeAreaView>
+    );
+  }
+
+  const status = (task.status as TaskStatus) || TASK_STATUS.PENDING;
+  const isCompleted = status === TASK_STATUS.COMPLETED;
+
+  const tags = getTagsForTask(task.id);
+  const project = task.project_id ? projects.find((p) => p.id === task.project_id) : null;
+  const priorityName = TaskPriorityValueName[task.priority as TaskPriorityValue] || 'medium';
+  const priorityColor = PRIORITY_COLORS[priorityName];
+
+  // Live elapsed time
+  const base = task.actual_seconds || 0;
+  const elapsedSeconds =
+    isRunning && task.started_at
+      ? base + Math.max(0, Math.floor((now - new Date(task.started_at).getTime()) / 1000))
+      : base;
+  const expectedSeconds = (task.estimated_minutes || 0) * 60;
+  const isOver = elapsedSeconds > expectedSeconds && expectedSeconds > 0;
+  const elapsedColor = isCompleted ? (isOver ? Colors.danger : Colors.success) : isRunning ? Colors.primary : Colors.textSecondary;
+
+  return (
+    <SafeAreaView style={styles.safeArea} edges={['top']}>
+      {/* Header */}
+      <View style={styles.header}>
+        <Pressable
+          onPress={() => router.back()}
+          style={styles.iconButton}
+          accessibilityRole="button"
+          accessibilityLabel="Go back">
+          <Ionicons name="chevron-back" size={24} color={Colors.text} />
+        </Pressable>
+        <Text style={styles.headerTitle}>Task</Text>
+        <Pressable
+          onPress={() =>
+            router.replace(`/edit-task?id=${task.id}&name=${task.name}&priority=${task.priority}`)
+          }
+          style={styles.iconButton}
+          accessibilityRole="button"
+          accessibilityLabel="Edit task">
+          <Ionicons name="pencil-outline" size={20} color={Colors.text} />
+        </Pressable>
+      </View>
+
+      {/* Content */}
+      <View style={styles.container}>
+        <ScrollView
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={[
+            styles.scrollContent,
+            { paddingBottom: Math.max(insets.bottom + 16, 32) },
+          ]}>
+          {/* Title */}
+          <Text style={[styles.title, isCompleted && styles.titleCompleted]}>{task.name}</Text>
+
+          {/* Badges: project + priority + status */}
+          <View style={styles.badgesRow}>
+            {project && (
+              <View style={[styles.badge, { backgroundColor: `${project.color || Colors.primary}20` }]}>
+                <View style={[styles.badgeDot, { backgroundColor: project.color || Colors.primary }]} />
+                <Text style={[styles.badgeText, { color: project.color || Colors.primary }]}>
+                  {project.name}
+                </Text>
+              </View>
+            )}
+            <View style={[styles.badge, { backgroundColor: `${priorityColor}20` }]}>
+              <View style={[styles.badgeDot, { backgroundColor: priorityColor }]} />
+              <Text style={[styles.badgeText, { color: priorityColor }]}>
+                {priorityName.charAt(0).toUpperCase() + priorityName.slice(1)}
+              </Text>
+            </View>
+            {isRunning && (
+              <View style={[styles.badge, { backgroundColor: `${Colors.primary}20` }]}>
+                <View style={[styles.runningDot]} />
+                <Text style={[styles.badgeText, { color: Colors.primary }]}>Running</Text>
+              </View>
+            )}
+          </View>
+
+          {/* Tags */}
+          {tags.length > 0 && (
+            <View style={styles.tagsRow}>
+              {tags.map((tag) => {
+                const color = tag.color || Colors.primary;
+                return (
+                  <View
+                    key={tag.id}
+                    style={[styles.tagChip, { backgroundColor: `${color}20`, borderColor: `${color}50` }]}>
+                    <Text style={[styles.tagText, { color }]}>{tag.name}</Text>
+                  </View>
+                );
+              })}
+            </View>
+          )}
+
+          {/* Description */}
+          {task.description ? (
+            <View style={styles.section}>
+              <Text style={styles.sectionLabel}>DESCRIPTION</Text>
+              <View style={styles.descriptionBlock}>
+                <Text style={styles.description}>{task.description}</Text>
+              </View>
+            </View>
+          ) : null}
+
+          {/* Time stats */}
+          <View style={styles.section}>
+            <Text style={styles.sectionLabel}>TIME</Text>
+            <View style={styles.statsGrid}>
+              <View style={styles.statCard}>
+                <Text style={styles.statLabel}>ELAPSED</Text>
+                <Text style={[styles.statValue, { color: elapsedColor }]}>
+                  {secondsToDisplay(elapsedSeconds)}
+                </Text>
+              </View>
+              <View style={styles.statDivider} />
+              <View style={styles.statCard}>
+                <Text style={styles.statLabel}>TARGET</Text>
+                <Text style={styles.statValue}>
+                  {task.estimated_minutes ? minutesToDisplay(task.estimated_minutes) : '—'}
+                </Text>
+              </View>
+            </View>
+          </View>
+
+          {/* Dates */}
+          <View style={styles.section}>
+            <Text style={styles.sectionLabel}>DATES</Text>
+            <View style={styles.statsGrid}>
+              <View style={styles.statCard}>
+                <Text style={styles.statLabel}>DUE</Text>
+                <Text style={styles.statValue}>{formatDate(task.due_date)}</Text>
+              </View>
+              <View style={styles.statDivider} />
+              <View style={styles.statCard}>
+                <Text style={styles.statLabel}>CREATED</Text>
+                <Text style={styles.statValue}>{formatDate(task.created_at)}</Text>
+              </View>
+            </View>
+            {isCompleted && task.completed_at && (
+              <View style={[styles.statsGrid, { marginTop: 8 }]}>
+                <View style={[styles.statCard, { flex: 1 }]}>
+                  <Text style={styles.statLabel}>COMPLETED</Text>
+                  <Text style={[styles.statValue, { color: Colors.success }]}>
+                    {formatDate(task.completed_at)}
+                  </Text>
+                </View>
+              </View>
+            )}
+          </View>
+
+          {/* Completion notes */}
+          {isCompleted && task.completion_notes ? (
+            <View style={styles.section}>
+              <Text style={styles.sectionLabel}>NOTES</Text>
+              <View style={styles.descriptionBlock}>
+                <Text style={styles.description}>{task.completion_notes}</Text>
+              </View>
+            </View>
+          ) : null}
+
+          {/* Actions */}
+          {!isCompleted && (
+            <TaskCardActions
+              isRunning={isRunning}
+              onStart={handleStart}
+              onPause={handlePause}
+              onComplete={handleCompleteClick}
+            />
+          )}
+        </ScrollView>
+      </View>
+
+      <CompletionNotesSheet
+        task={task}
+        visible={showCompletion}
+        onClose={() => setShowCompletion(false)}
+        onSubmit={handleCompletionSubmit}
+      />
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  safeArea: {
+    flex: 1,
+    backgroundColor: Colors.background,
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+  },
+  iconButton: {
+    width: 44,
+    height: 44,
+    backgroundColor: Colors.backgroundSecondary,
+    borderRadius: 22,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  headerTitle: {
+    fontSize: 20,
+    fontWeight: '800',
+    color: Colors.text,
+  },
+  container: {
+    flex: 1,
+    backgroundColor: Colors.backgroundSecondary,
+    borderTopLeftRadius: 40,
+    borderTopRightRadius: 40,
+    marginHorizontal: 12,
+    overflow: 'hidden',
+  },
+  scrollContent: {
+    padding: 24,
+  },
+  title: {
+    fontSize: 28,
+    fontWeight: '800',
+    color: Colors.text,
+    letterSpacing: -0.5,
+    marginBottom: 14,
+    lineHeight: 34,
+  },
+  titleCompleted: {
+    textDecorationLine: 'line-through',
+    color: Colors.textMuted,
+  },
+  badgesRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    marginBottom: 14,
+  },
+  badge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 20,
+  },
+  badgeDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+  },
+  runningDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: Colors.primary,
+  },
+  badgeText: {
+    fontSize: 12,
+    fontWeight: '700',
+  },
+  tagsRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 6,
+    marginBottom: 24,
+  },
+  tagChip: {
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 12,
+    borderWidth: 1,
+  },
+  tagText: {
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  section: {
+    marginBottom: 20,
+  },
+  sectionLabel: {
+    fontSize: 10,
+    fontWeight: '900',
+    color: Colors.textMuted,
+    letterSpacing: 2,
+    marginBottom: 10,
+  },
+  descriptionBlock: {
+    backgroundColor: Colors.backgroundTertiary,
+    borderRadius: 16,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: Colors.border,
+  },
+  description: {
+    fontSize: 15,
+    color: Colors.textSecondary,
+    lineHeight: 22,
+  },
+  statsGrid: {
+    flexDirection: 'row',
+    backgroundColor: Colors.backgroundTertiary,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    overflow: 'hidden',
+  },
+  statCard: {
+    flex: 1,
+    paddingVertical: 16,
+    paddingHorizontal: 20,
+    alignItems: 'center',
+  },
+  statDivider: {
+    width: 1,
+    backgroundColor: Colors.border,
+  },
+  statLabel: {
+    fontSize: 9,
+    fontWeight: '900',
+    color: Colors.textMuted,
+    letterSpacing: 1.5,
+    marginBottom: 6,
+  },
+  statValue: {
+    fontSize: 18,
+    fontWeight: '800',
+    color: Colors.textSecondary,
+    fontVariant: ['tabular-nums'],
+  },
+});

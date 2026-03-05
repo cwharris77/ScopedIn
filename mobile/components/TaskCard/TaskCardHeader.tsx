@@ -1,5 +1,5 @@
 /**
- * TaskCard header: title (tap to edit) + overflow menu
+ * TaskCard header: title + overflow menu (View / Edit / Reopen / Delete)
  */
 
 import { Colors } from '@/constants/colors';
@@ -22,21 +22,24 @@ export function TaskCardHeader({ task, isCompleted, onReopen, onDelete }: TaskCa
   const [overflowOpen, setOverflowOpen] = useState(false);
   const pendingDeleteRef = useRef<string | null>(null);
 
+  const handleView = () => {
+    router.push(`/view-task?id=${task.id}`);
+  };
+
   const handleEdit = () => {
     router.push(`/edit-task?id=${task.id}&name=${task.name}&priority=${task.priority}`);
   };
 
   return (
     <View style={styles.headerRow}>
-      <Pressable
-        onPress={handleEdit}
-        style={({ pressed }) => [styles.titleWrap, pressed && styles.titlePressed]}
-        accessibilityRole="button"
-        accessibilityLabel={`Edit task: ${task.name}`}>
-        <Text style={[styles.title, isCompleted && styles.titleCompleted]} numberOfLines={2}>
+      <View style={styles.titleWrap}>
+        <Text
+          style={[styles.title, isCompleted && styles.titleCompleted]}
+          numberOfLines={1}
+          ellipsizeMode="tail">
           {task.name}
         </Text>
-      </Pressable>
+      </View>
       <View style={styles.overflowWrap}>
         <Popover
           isVisible={overflowOpen}
@@ -64,11 +67,21 @@ export function TaskCardHeader({ task, isCompleted, onReopen, onDelete }: TaskCa
           backgroundStyle={styles.overflowBackdrop}>
           <Pressable
             onPress={() => {
+              setOverflowOpen(false);
+              handleView();
+            }}
+            style={styles.overflowItem}
+            accessibilityLabel="View task">
+            <Ionicons name="eye-outline" size={18} color={Colors.text} />
+            <Text style={styles.overflowItemText}>View</Text>
+          </Pressable>
+          <Pressable
+            onPress={() => {
               pendingDeleteRef.current = null;
               setOverflowOpen(false);
               handleEdit();
             }}
-            style={styles.overflowItem}
+            style={[styles.overflowItem, styles.overflowItemBordered]}
             accessibilityLabel="Edit task">
             <Ionicons name="pencil-outline" size={18} color={Colors.text} />
             <Text style={styles.overflowItemText}>Edit</Text>
@@ -80,7 +93,7 @@ export function TaskCardHeader({ task, isCompleted, onReopen, onDelete }: TaskCa
                 setOverflowOpen(false);
                 onReopen(task.id);
               }}
-              style={styles.overflowItem}
+              style={[styles.overflowItem, styles.overflowItemBordered]}
               accessibilityLabel="Reopen task">
               <Ionicons name="refresh-outline" size={18} color={Colors.primary} />
               <Text style={[styles.overflowItemText, { color: Colors.primary }]}>Reopen</Text>
@@ -144,6 +157,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 12,
   },
+  overflowItemBordered: {
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: Colors.border,
+  },
   overflowItemText: {
     fontSize: 14,
     fontWeight: '600',
@@ -158,9 +175,6 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     color: Colors.text,
     letterSpacing: -0.5,
-  },
-  titlePressed: {
-    opacity: 0.7,
   },
   titleCompleted: {
     textDecorationLine: 'line-through',
