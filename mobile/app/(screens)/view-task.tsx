@@ -41,7 +41,7 @@ function formatDate(iso: string | null | undefined): string {
 export default function ViewTaskScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { tasks, startTask, pauseTask, completeTask } = useTasks();
+  const { tasks, loading: tasksLoading, startTask, pauseTask, completeTask } = useTasks();
   const { getTagsForTask } = useTaskTags();
   const { projects } = useProjects();
 
@@ -59,16 +59,22 @@ export default function ViewTaskScreen() {
   }, [isRunning]);
 
   const handleStart = useCallback(async () => {
-    const { data } = await startTask(id as string);
-    posthog.capture(POSTHOG_EVENTS.TASK_STARTED, {
-      priority: data?.priority ?? null,
-      has_project: Boolean(data?.project_id),
-    });
+    if (!id || typeof id !== 'string') return;
+    const { data } = await startTask(id);
+    if (data) {
+      posthog.capture(POSTHOG_EVENTS.TASK_STARTED, {
+        priority: data.priority ?? null,
+        has_project: Boolean(data.project_id),
+      });
+    }
   }, [startTask, id]);
 
   const handlePause = useCallback(async () => {
-    await pauseTask(id as string);
-    posthog.capture(POSTHOG_EVENTS.TASK_PAUSED);
+    if (!id || typeof id !== 'string') return;
+    const { data } = await pauseTask(id);
+    if (data) {
+      posthog.capture(POSTHOG_EVENTS.TASK_PAUSED);
+    }
   }, [pauseTask, id]);
 
   const handleCompleteClick = useCallback(() => {
@@ -77,8 +83,8 @@ export default function ViewTaskScreen() {
 
   const handleCompletionSubmit = useCallback(
     async (notes: string | null) => {
-      if (!task) return;
-      await completeTask(id as string, { completion_notes: notes ?? undefined });
+      if (!task || !id || typeof id !== 'string') return;
+      await completeTask(id, { completion_notes: notes ?? undefined });
       posthog.capture(POSTHOG_EVENTS.TASK_COMPLETED, {
         priority: task.priority,
         has_project: Boolean(task.project_id),
@@ -90,10 +96,20 @@ export default function ViewTaskScreen() {
     [completeTask, id, task, router]
   );
 
-  if (!task) {
+  if (tasksLoading) {
     return (
       <SafeAreaView style={styles.safeArea}>
         <ActivityIndicator size="large" color={Colors.primary} />
+      </SafeAreaView>
+    );
+  }
+
+  if (!task) {
+    return (
+      <SafeAreaView style={styles.safeArea}>
+        <View style={styles.notFoundContainer}>
+          <Text style={styles.notFoundText}>Task not found</Text>
+        </View>
       </SafeAreaView>
     );
   }
@@ -305,6 +321,17 @@ const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
     backgroundColor: Colors.background,
+  },
+  notFoundContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 24,
+  },
+  notFoundText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: Colors.textSecondary,
   },
   header: {
     flexDirection: 'row',

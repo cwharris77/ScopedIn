@@ -1,3 +1,4 @@
+import { Colors } from '@/constants/colors';
 import { AuthProvider, useAuth } from '@/contexts/AuthContext';
 import { ProjectsProvider } from '@/contexts/ProjectsContext';
 import { TagsProvider } from '@/contexts/TagsContext';
@@ -113,7 +114,11 @@ function RootLayoutNav() {
 
   return (
     <>
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: '#181922' } }}>
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          contentStyle: { backgroundColor: Colors.background },
+        }}>
         <Stack.Screen name="auth" options={{ title: 'Sign In' }} />
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="(screens)" />

@@ -1,13 +1,11 @@
 'use client';
 
-import { createClient } from '@/lib/supabase/client';
+import { useViewTask } from '@/hooks/useViewTask';
 import { TASK_STATUS, TaskPriorityValueName, type TaskPriorityValue } from '@shared/constants';
-import { Project, Tag, Task } from '@shared/types';
 import { minutesToDisplay, secondsToDisplay } from '@shared/utils';
 import { ArrowLeft, Check, Pause, Pencil, Play, RotateCcw, Tag as TagIcon } from 'lucide-react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
-import { useCallback, useEffect, useRef, useState } from 'react';
 
 const PRIORITY_COLORS: Record<string, string> = {
   low: 'text-low-priority',
@@ -33,103 +31,18 @@ function formatDate(iso: string | null | undefined): string {
 export default function ViewTaskContent() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
-  const supabase = createClient();
 
-  const [task, setTask] = useState<Task | null>(null);
-  const [tags, setTags] = useState<Tag[]>([]);
-  const [project, setProject] = useState<Project | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [now, setNow] = useState(() => Date.now());
-  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
-
-  const fetchTask = useCallback(async () => {
-    const { data: taskData } = await supabase.from('tasks').select('*').eq('id', id).single();
-    if (!taskData) {
-      setLoading(false);
-      return;
-    }
-    setTask(taskData);
-
-    const [tagsRes, taskTagsRes] = await Promise.all([
-      supabase.from('tags').select('*').eq('user_id', taskData.user_id),
-      supabase.from('task_tags').select('tag_id').eq('task_id', id),
-    ]);
-
-    const tagIdSet = new Set(taskTagsRes.data?.map((tt) => tt.tag_id) || []);
-    setTags(tagsRes.data?.filter((t) => tagIdSet.has(t.id)) || []);
-
-    if (taskData.project_id) {
-      const { data: proj } = await supabase
-        .from('projects')
-        .select('*')
-        .eq('id', taskData.project_id)
-        .single();
-      setProject(proj);
-    }
-
-    setLoading(false);
-  }, [id, supabase]);
-
-  useEffect(() => {
-    queueMicrotask(() => void fetchTask());
-  }, [fetchTask]);
-
-  useEffect(() => {
-    if (task?.status === TASK_STATUS.RUNNING) {
-      intervalRef.current = setInterval(() => setNow(Date.now()), 1000);
-    } else {
-      if (intervalRef.current) clearInterval(intervalRef.current);
-    }
-    return () => {
-      if (intervalRef.current) clearInterval(intervalRef.current);
-    };
-  }, [task?.status]);
-
-  const handleStart = async () => {
-    if (!task) return;
-    await supabase
-      .from('tasks')
-      .update({ status: 'running', started_at: new Date().toISOString() })
-      .eq('id', id);
-    await fetchTask();
-  };
-
-  const handlePause = async () => {
-    if (!task) return;
-    const elapsed = task.started_at
-      ? (task.actual_seconds || 0) +
-        Math.floor((Date.now() - new Date(task.started_at).getTime()) / 1000)
-      : task.actual_seconds || 0;
-    await supabase
-      .from('tasks')
-      .update({ status: 'paused', actual_seconds: elapsed, started_at: null })
-      .eq('id', id);
-    await fetchTask();
-  };
-
-  const handleComplete = async () => {
-    if (!task) return;
-    const elapsed = task.started_at
-      ? (task.actual_seconds || 0) +
-        Math.floor((Date.now() - new Date(task.started_at).getTime()) / 1000)
-      : task.actual_seconds || 0;
-    await supabase
-      .from('tasks')
-      .update({
-        status: 'completed',
-        actual_seconds: elapsed,
-        started_at: null,
-        completed_at: new Date().toISOString(),
-      })
-      .eq('id', id);
-    await fetchTask();
-  };
-
-  const handleReopen = async () => {
-    if (!task) return;
-    await supabase.from('tasks').update({ status: 'pending', completed_at: null }).eq('id', id);
-    await fetchTask();
-  };
+  const {
+    task,
+    tags,
+    project,
+    loading,
+    now,
+    handleStart,
+    handlePause,
+    handleComplete,
+    handleReopen,
+  } = useViewTask(id);
 
   if (loading) {
     return (

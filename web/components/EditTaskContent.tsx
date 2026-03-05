@@ -166,7 +166,7 @@ export default function EditTaskContent() {
         href={viewPath}
         className="text-text-secondary mb-6 flex items-center gap-2 transition hover:text-white">
         <ArrowLeft size={20} />
-        Back to tasks
+        Back to task
       </Link>
 
       <div className="bg-background-secondary space-y-8 rounded-xl p-6">
