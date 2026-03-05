@@ -19,6 +19,9 @@ sql_paths = [
 ]
 
 # --- Auth: disable email confirmation for local dev/testing ---
+# WARNING: enable_confirmations = false is for LOCAL/CI only. Do NOT copy this
+# setting to production or non-local environments. Always confirm email settings
+# when deploying to production.
 [auth.email]
 enable_confirmations = false
 

@@ -90,14 +90,14 @@ export default function ViewTaskScreen() {
   }, []);
 
   const handleCompletionSubmit = useCallback(
-    async (notes: string | null) => {
-      if (!task || !id || typeof id !== 'string') return;
+    async (notes: string | null): Promise<boolean> => {
+      if (!task || !id || typeof id !== 'string') return false;
       const { data, error } = await completeTask(id, {
         completion_notes: notes ?? undefined,
       });
       if (error || !data) {
         Alert.alert('Error', 'Failed to complete task. Please try again.');
-        return;
+        return false;
       }
       posthog.capture(POSTHOG_EVENTS.TASK_COMPLETED, {
         priority: task.priority,
@@ -106,6 +106,7 @@ export default function ViewTaskScreen() {
       });
       setShowCompletion(false);
       router.back();
+      return true;
     },
     [completeTask, id, task, router]
   );

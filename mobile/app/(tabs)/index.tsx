@@ -153,15 +153,19 @@ export default function HomeScreen() {
   }, []); // tasksRef is a ref — stable, not a dep
 
   const handleCompletionSubmit = useCallback(
-    async (notes: string | null) => {
-      if (!completingTask) return;
-      await completeTask(completingTask.id, { completion_notes: notes ?? undefined });
+    async (notes: string | null): Promise<boolean> => {
+      if (!completingTask) return false;
+      const { data, error } = await completeTask(completingTask.id, {
+        completion_notes: notes ?? undefined,
+      });
+      if (error || !data) return false;
       posthog.capture(POSTHOG_EVENTS.TASK_COMPLETED, {
         has_completion_notes: Boolean(notes),
         priority: completingTask.task.priority,
         has_project: Boolean(completingTask.task.project_id),
       });
       setCompletingTask(null);
+      return true;
     },
     [completingTask, completeTask]
   );
