@@ -4,7 +4,7 @@ import {
   DAY_NAMES_FULL,
   getEventColor,
   getPriorityName,
-  getSourceLabel,
+  // getSourceLabel — reserved for source integrations (e.g. calendar sync)
   MONTH_NAMES,
 } from '@shared/services/calendar/service';
 import type { CalendarEventColorMode } from '@shared/hooks/useCalendarColorMode';
@@ -62,7 +62,7 @@ export function CalendarDayView({
           <div className="flex flex-col gap-2">
             {selectedTasks.map(({ task, event }) => {
               const color = getEventColor(event, task, colorOptions);
-              const source = getSourceLabel(event.origin);
+              // source badge reserved for source integrations (e.g. calendar sync)
               const est = task.estimated_minutes ? minutesToDisplay(task.estimated_minutes) : '—';
               return (
                 <button
@@ -88,13 +88,9 @@ export function CalendarDayView({
                             getPriorityName(task.priority).slice(1)
                           : colorMode === 'project' && task.project_id
                             ? 'Project'
-                            : (source ?? 'ScopedIn')}
+                            : 'ScopedIn'}
                       </span>
-                      {source && (
-                        <span className="rounded-full bg-primary/20 px-2 py-0.5 text-[10px] font-semibold text-primary-light">
-                          {source}
-                        </span>
-                      )}
+                      {/* source badge reserved for source integrations (e.g. calendar sync) */}
                     </div>
                   </div>
                   <span className="font-mono text-[11px] text-text-muted shrink-0">~{est}</span>
