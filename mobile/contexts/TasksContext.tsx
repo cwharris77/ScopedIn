@@ -32,8 +32,6 @@ export function TasksProvider({ children }: { children: ReactNode }) {
             taskName: task.name,
             priority: priorityName,
             estimatedMinutes: task.estimated_minutes ?? undefined,
-            elapsedSeconds: 0,
-            startedAt: task.started_at,
           });
         }
         await cancelDueDate(task.id);

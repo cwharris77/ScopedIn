@@ -23,12 +23,6 @@ const PRIORITY_COLORS = {
   high: '#EF4444',
 };
 
-function formatElapsed(seconds: number): string {
-  const h = Math.floor(seconds / 3600);
-  const m = Math.floor((seconds % 3600) / 60);
-  return `${h}:${String(m).padStart(2, '0')}`;
-}
-
 function priorityColor(priority?: 'low' | 'medium' | 'high'): string {
   return priority ? PRIORITY_COLORS[priority] : COLORS.primary;
 }
@@ -99,16 +93,10 @@ export function TaskWidget({ state, nextTask }: TaskWidgetProps) {
               />
             </FlexWidget>
 
-            {/* Elapsed time hero */}
-            <TextWidget
-              text={formatElapsed(state.elapsedSeconds)}
-              style={{ fontSize: 26, color: COLORS.primary, marginTop: 4 } as any}
-            />
-
             {/* Task name */}
             <TextWidget
               text={state.taskName}
-              style={{ fontSize: 14, color: COLORS.text, maxLines: 2, marginTop: 2 } as any}
+              style={{ fontSize: 16, color: COLORS.text, maxLines: 2, marginTop: 4 } as any}
             />
 
             {/* Buttons */}
