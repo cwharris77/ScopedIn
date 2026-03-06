@@ -189,7 +189,7 @@ export default function ViewTaskContent() {
 
           {/* Due date pill — always shown */}
           <div
-            className={`flex items-center gap-1.5 rounded-full px-3 py-2 ${
+            className={`flex w-fit items-center gap-1.5 rounded-full px-3 py-2 ${
               task.due_date ? DUE_STATUS_BG[dueUrgency.status] : 'bg-text-muted/20'
             }`}>
             <Calendar
