@@ -92,15 +92,14 @@ export function addNotificationResponseListener(): () => void {
         p_task_id: data.taskId,
         p_user_id: userId,
       });
-      const { setWidgetTaskState, getWidgetNextTaskState } = await import('@/widgets/widgetState');
+      const { getWidgetNextTaskState } = await import('@/widgets/widgetState');
       const { requestWidgetUpdate } = await import('react-native-android-widget');
       const { TaskWidget } = await import('@/widgets/TaskWidget');
       const React = await import('react');
-      await setWidgetTaskState(null);
       const nextTask = await getWidgetNextTaskState();
       requestWidgetUpdate({
         widgetName: 'Task',
-        renderWidget: () => React.createElement(TaskWidget, { state: null, nextTask }),
+        renderWidget: () => React.createElement(TaskWidget, { nextTask }),
       });
     } else if (actionIdentifier === 'KEEP_GOING' && data.taskName) {
       const startedAt = new Date().toISOString();
