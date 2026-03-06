@@ -23,13 +23,20 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Add label
+      - uses: actions/checkout@v4
+
+      - name: Add labels
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
+          VERSION="v$(jq -r '.expo.version' mobile/app.json)"
+          gh label create "$VERSION" --color "0EA5E9" --force
           gh label create "supabase version table update required" --color "F59E0B" --force
-          gh pr edit "${{ github.event.pull_request.number }}" --add-label "supabase version table update required"
+          gh pr edit "$PR_NUMBER" \
+            --add-label "$VERSION" \
+            --add-label "supabase version table update required"
 
   tag:
     name: Create version tag
