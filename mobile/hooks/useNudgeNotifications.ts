@@ -11,7 +11,7 @@ import {
   useNotificationsEnabled,
 } from '@/hooks/useNotificationsEnabled';
 import * as Notifications from 'expo-notifications';
-import * as BackgroundFetch from 'expo-background-fetch';
+import * as BackgroundTask from 'expo-background-task';
 import * as TaskManager from 'expo-task-manager';
 import { useCallback } from 'react';
 import { Platform } from 'react-native';
@@ -137,27 +137,23 @@ export async function registerIdleNudgeTask(): Promise<void> {
   if (Platform.OS === 'web') return;
 
   TaskManager.defineTask(IDLE_BACKGROUND_TASK, async () => {
-    if (!(await getNotificationsIdleEnabled())) return BackgroundFetch.BackgroundFetchResult.NoData;
+    if (!(await getNotificationsIdleEnabled())) return;
 
     const hour = new Date().getHours();
-    if (hour < 9 || hour > 18) return BackgroundFetch.BackgroundFetchResult.NoData;
+    if (hour < 9 || hour > 18) return;
 
     const { data } = await supabase.auth.getSession();
     const userId = data?.session?.user?.id;
-    if (!userId) return BackgroundFetch.BackgroundFetchResult.NoData;
+    if (!userId) return;
 
     const shouldShow = await shouldShowIdleNudge(userId);
     if (shouldShow) {
       await presentIdleNudge();
     }
-
-    return BackgroundFetch.BackgroundFetchResult.NewData;
   });
 
-  await BackgroundFetch.registerTaskAsync(IDLE_BACKGROUND_TASK, {
+  await BackgroundTask.registerTaskAsync(IDLE_BACKGROUND_TASK, {
     minimumInterval: 60 * 60,
-    stopOnTerminate: false,
-    startOnBoot: true,
   });
 }
 
