@@ -1,6 +1,7 @@
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase, Task, TaskInsert } from "@/lib/supabase";
 import { TASK_STATUS } from "@shared/constants/tasks";
+import type { RecurrenceInterval } from "@shared/validation/taskForm";
 import { useCallback, useEffect, useState } from "react";
 
 /**
@@ -299,9 +300,32 @@ export function useTasks() {
         setTasks((prev) => prev.map((t) => (t.id === id ? (data as Task) : t)));
       }
 
+      // Spawn next recurrence instance immediately after completion
+      const recurrence = task.recurrence_interval as RecurrenceInterval | null;
+      if (!error && recurrence) {
+        let nextDueDate: string | null = null;
+        if (task.due_date) {
+          const d = new Date(task.due_date);
+          if (recurrence === 'daily') d.setDate(d.getDate() + 1);
+          else if (recurrence === 'weekly') d.setDate(d.getDate() + 7);
+          else if (recurrence === 'monthly') d.setMonth(d.getMonth() + 1);
+          nextDueDate = d.toISOString().split('T')[0];
+        }
+        await addTask({
+          name: task.name,
+          description: task.description,
+          priority: task.priority,
+          estimated_minutes: task.estimated_minutes,
+          project_id: task.project_id,
+          status: TASK_STATUS.PENDING,
+          recurrence_interval: recurrence,
+          due_date: nextDueDate,
+        });
+      }
+
       return { data: data as Task, error: null };
     },
-    [tasks, session?.user.id, fetchTasks]
+    [tasks, session?.user.id, fetchTasks, addTask]
   );
 
   /**
