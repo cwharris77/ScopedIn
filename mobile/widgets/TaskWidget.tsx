@@ -15,7 +15,6 @@ const COLORS = {
   text: '#f3f4f6',
   textSecondary: '#9ca3af',
   primary: '#087f8c',
-  border: '#433e3f',
 };
 
 const PRIORITY_COLORS = {
