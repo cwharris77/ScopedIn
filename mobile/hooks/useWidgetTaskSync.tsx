@@ -26,7 +26,7 @@ type Task = {
 
 function pickNextTask(tasks: Task[]): WidgetNextTaskState {
   const today = new Date().toISOString().slice(0, 10);
-  const candidates = tasks.filter((t) => t.status !== 'completed' && t.status !== 'in_progress');
+  const candidates = tasks.filter((t) => t.status !== 'completed' && t.status !== 'running');
 
   if (candidates.length === 0) return null;
 
