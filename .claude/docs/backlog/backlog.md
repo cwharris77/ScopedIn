@@ -161,8 +161,8 @@ _(none remaining)_
 - [ ] **[web] `EditTaskContent` creates `supabase` client inline (not memoized)** — `web/components/EditTaskContent.tsx:21`
   `const supabase = createClient()` at the component body creates a new client instance on every render. `fetchTask` has `supabase` as a `useCallback` dep, so it re-creates on every render too, causing the `useEffect` to fire on every keystroke (while the user types in the form). Fix: `useMemo(() => createClient(), [])`, matching the pattern in `useViewTask.ts:35`.
 
-- [ ] **[web] `ViewTaskContent` uses `router.back()` with no fallback** — `web/components/ViewTaskContent.tsx:132`
-  Direct navigation to `/tasks/:id` (from notification, shared link, etc.) leaves no browser history — `router.back()` silently does nothing. Add a fallback: `router.canGoBack() ? router.back() : router.push('/')`.
+- [x] **[web] `ViewTaskContent` uses `router.back()` with no fallback** — Fixed 2026-03-05
+  Replaced `router.back()` with `router.push('/', { scroll: false })` to avoid infinite back loops and ensure reliable navigation to home when there is no usable history.
 
 - [ ] **[web] `SettingsContent` uses `alert()` for error display** — `web/components/SettingsContent.tsx:35,61`
   Two `alert()` calls in the account deletion flow. `alert()` blocks the thread and is visually jarring. Replace with inline error state rendered in the UI.
