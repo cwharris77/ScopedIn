@@ -9,7 +9,6 @@ import {
   secondsToHoursMinsSecs,
 } from '@shared/utils/time';
 import { ArrowLeft, ChevronDown } from 'lucide-react';
-import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { TaskFormFields } from './TaskFormFields';
@@ -162,12 +161,13 @@ export default function EditTaskContent() {
 
   return (
     <div className="mx-auto max-w-2xl">
-      <Link
-        href={viewPath}
+      <button
+        type="button"
+        onClick={() => router.back()}
         className="text-text-secondary mb-6 flex items-center gap-2 transition hover:text-white">
         <ArrowLeft size={20} />
         Back to task
-      </Link>
+      </button>
 
       <div className="bg-background-secondary space-y-8 rounded-xl p-6">
         <h1 className="pageheader">Edit Task</h1>
@@ -306,11 +306,12 @@ export default function EditTaskContent() {
             className="hover:bg-primary-dark rounded-lg bg-primary px-6 py-2.5 font-semibold text-white transition disabled:opacity-50 w-1/3">
             {saving ? 'Saving…' : 'Save Changes'}
           </button>
-          <Link
-            href={viewPath}
+          <button
+            type="button"
+            onClick={() => router.back()}
             className="border-border text-text-secondary rounded-lg border px-6 py-2.5 transition hover:text-white w-1/3 flex items-center justify-center">
             Cancel
-          </Link>
+          </button>
         </div>
       </div>
     </div>
