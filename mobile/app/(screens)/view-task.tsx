@@ -4,7 +4,8 @@
 
 import { CompletionNotesSheet } from '@/components/CompletionNotesSheet';
 import { SubtaskList } from '@/components/SubtaskList';
-import { TaskCardActions } from '@/components/TaskCard/TaskCardActions';
+import { TaskTimerFloatingBar } from '@/components/TaskTimerFloatingBar';
+import { PAGE_BOTTOM_PADDING } from '@/constants/layout';
 import { TimeEfficiencyBar } from '@/components/TimeEfficiencyBar';
 import { Colors } from '@/constants/colors';
 import {
@@ -247,78 +248,104 @@ export default function ViewTaskScreen() {
       <View style={styles.container}>
         <ScrollView
           showsVerticalScrollIndicator={false}
-          contentContainerStyle={styles.scrollContent}>
-          {/* Title */}
-          <Text style={[styles.title, isCompleted && styles.titleCompleted]}>{task.name}</Text>
-
-          {/* Badges: project + priority + category + status */}
-          <View style={styles.badgesRow}>
-            {project && (
-              <View
-                style={[styles.badge, { backgroundColor: `${project.color || Colors.primary}20` }]}>
-                <View
-                  style={[styles.badgeDot, { backgroundColor: project.color || Colors.primary }]}
-                />
-                <Text style={[styles.badgeText, { color: project.color || Colors.primary }]}>
-                  {project.name}
-                </Text>
-              </View>
-            )}
-            <View style={[styles.badge, { backgroundColor: `${priorityColor}20` }]}>
-              <View style={[styles.badgeDot, { backgroundColor: priorityColor }]} />
-              <Text style={[styles.badgeText, { color: priorityColor }]}>
+          contentContainerStyle={[
+            styles.scrollContent,
+            !isCompleted && { paddingBottom: PAGE_BOTTOM_PADDING },
+          ]}>
+          {/* Title + priority inline */}
+          <View style={styles.titleRow}>
+            <Text style={[styles.title, isCompleted && styles.titleCompleted]} numberOfLines={2}>
+              {task.name}
+            </Text>
+            <View
+              style={[
+                styles.priorityBadge,
+                { backgroundColor: `${priorityColor}20`, borderColor: `${priorityColor}50` },
+              ]}>
+              <Text style={[styles.priorityBadgeText, { color: priorityColor }]}>
                 {priorityName.charAt(0).toUpperCase() + priorityName.slice(1)} Priority
               </Text>
             </View>
-            {category && (
-              <View style={[styles.badge, { backgroundColor: `${Colors.textMuted}20` }]}>
-                <Text style={[styles.badgeText, { color: Colors.textMuted }]}>{category}</Text>
-              </View>
-            )}
-            {isRunning && (
-              <View style={[styles.badge, { backgroundColor: `${Colors.primary}20` }]}>
-                <View style={[styles.runningDot]} />
-                <Text style={[styles.badgeText, { color: Colors.primary }]}>Running</Text>
-              </View>
-            )}
           </View>
+
+          {/* Project */}
+          {(project || category || isRunning) && (
+            <View style={styles.metaSection}>
+              <Text style={styles.sectionLabel}>PROJECT</Text>
+              <View style={styles.badgesRow}>
+                {project && (
+                  <View
+                    style={[
+                      styles.badge,
+                      { backgroundColor: `${project.color || Colors.primary}20` },
+                    ]}>
+                    <View
+                      style={[
+                        styles.badgeDot,
+                        { backgroundColor: project.color || Colors.primary },
+                      ]}
+                    />
+                    <Text
+                      style={[styles.badgeText, { color: project.color || Colors.primary }]}>
+                      {project.name}
+                    </Text>
+                  </View>
+                )}
+                {category && (
+                  <View style={[styles.badge, { backgroundColor: `${Colors.textMuted}20` }]}>
+                    <Text style={[styles.badgeText, { color: Colors.textMuted }]}>
+                      {category}
+                    </Text>
+                  </View>
+                )}
+                {isRunning && (
+                  <View style={[styles.badge, { backgroundColor: `${Colors.primary}20` }]}>
+                    <View style={[styles.runningDot]} />
+                    <Text style={[styles.badgeText, { color: Colors.primary }]}>Running</Text>
+                  </View>
+                )}
+              </View>
+            </View>
+          )}
 
           {/* Tags */}
           {tags.length > 0 && (
-            <View style={styles.tagsRow}>
-              {tags.map((tag) => {
-                const color = tag.color || Colors.primary;
-                return (
-                  <View
-                    key={tag.id}
-                    style={[
-                      styles.tagChip,
-                      { backgroundColor: `${color}20`, borderColor: `${color}50` },
-                    ]}>
-                    <Text style={[styles.tagText, { color }]}>{tag.name}</Text>
-                  </View>
-                );
-              })}
+            <View style={styles.metaSection}>
+              <Text style={styles.sectionLabel}>TAGS</Text>
+              <View style={styles.tagsRow}>
+                {tags.map((tag) => {
+                  const color = tag.color || Colors.primary;
+                  return (
+                    <View
+                      key={tag.id}
+                      style={[
+                        styles.tagChip,
+                        { backgroundColor: `${color}20`, borderColor: `${color}50` },
+                      ]}>
+                      <Text style={[styles.tagText, { color }]}>{tag.name}</Text>
+                    </View>
+                  );
+                })}
+              </View>
             </View>
           )}
 
           {/* Description */}
-          {task.description ? (
-            <View style={styles.section}>
-              <Text style={styles.sectionLabel}>DESCRIPTION</Text>
-              <View style={styles.descriptionBlock}>
-                <Text style={styles.description}>{task.description}</Text>
-              </View>
-            </View>
-          ) : null}
-
-          {/* Subtasks */}
           <View style={styles.section}>
-            {subtasks.length > 0 && (
-              <Text style={styles.progress}>
-                {subtasks.filter((s) => s.completed).length}/{subtasks.length} completed
+            <Text style={styles.sectionLabel}>DESCRIPTION</Text>
+            <View style={styles.descriptionBlock}>
+              <Text
+                style={[
+                  styles.description,
+                  !task.description && styles.descriptionPlaceholder,
+                ]}>
+                {task.description || 'No description'}
               </Text>
-            )}
+            </View>
+          </View>
+
+          {/* Check List */}
+          <View style={styles.section}>
             <SubtaskList
               subtasks={subtasks}
               onToggle={toggleSubtask}
@@ -373,12 +400,6 @@ export default function ViewTaskScreen() {
                 </View>
               </View>
             )}
-            <View style={[styles.statsGrid, { marginTop: 8 }]}>
-              <View style={[styles.statCard, { flex: 1 }]}>
-                <Text style={styles.statLabel}>LAST UPDATED</Text>
-                <Text style={styles.statValue}>{formatDate(task.updated_at)}</Text>
-              </View>
-            </View>
           </View>
 
           {/* Completion notes */}
@@ -482,17 +503,19 @@ export default function ViewTaskScreen() {
             </View>
           )}
 
-          {/* Actions */}
-          {!isCompleted && (
-            <TaskCardActions
-              isRunning={isRunning}
-              onStart={handleStart}
-              onPause={handlePause}
-              onComplete={handleCompleteClick}
-            />
-          )}
         </ScrollView>
       </View>
+
+      {/* Floating timer bar */}
+      {!isCompleted && (
+        <TaskTimerFloatingBar
+          elapsedSeconds={elapsedSeconds}
+          estimatedMinutes={task.estimated_minutes}
+          isRunning={isRunning}
+          onStart={handleStart}
+          onPause={handlePause}
+        />
+      )}
 
       <CompletionNotesSheet
         task={task}
@@ -543,35 +566,50 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: Colors.backgroundSecondary,
-    borderTopLeftRadius: 40,
-    borderTopRightRadius: 40,
-    borderBottomLeftRadius: 20,
-    borderBottomRightRadius: 20,
+    borderRadius: 32,
     marginHorizontal: 12,
-    marginBottom: 12,
     overflow: 'hidden',
   },
   scrollContent: {
     padding: 24,
     paddingBottom: 32,
   },
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 12,
+    marginBottom: 14,
+  },
   title: {
+    flex: 1,
     fontSize: 28,
     fontWeight: '800',
     color: Colors.text,
     letterSpacing: -0.5,
-    marginBottom: 14,
     lineHeight: 34,
   },
   titleCompleted: {
     textDecorationLine: 'line-through',
     color: Colors.textMuted,
   },
+  priorityBadge: {
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 20,
+    borderWidth: 1,
+    alignSelf: 'flex-start',
+  },
+  priorityBadgeText: {
+    fontSize: 12,
+    fontWeight: '700',
+  },
+  metaSection: {
+    marginBottom: 20,
+  },
   badgesRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 8,
-    marginBottom: 14,
   },
   badge: {
     flexDirection: 'row',
@@ -600,7 +638,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 6,
-    marginBottom: 24,
   },
   tagChip: {
     paddingHorizontal: 10,
@@ -614,12 +651,6 @@ const styles = StyleSheet.create({
   },
   section: {
     marginBottom: 20,
-  },
-  progress: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: Colors.textMuted,
-    marginBottom: 8,
   },
   sectionLabel: {
     fontSize: 10,
@@ -658,6 +689,9 @@ const styles = StyleSheet.create({
     fontSize: 15,
     color: Colors.textSecondary,
     lineHeight: 22,
+  },
+  descriptionPlaceholder: {
+    color: Colors.textMuted,
   },
   statsGrid: {
     flexDirection: 'row',

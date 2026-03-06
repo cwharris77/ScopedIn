@@ -220,7 +220,7 @@ export default function ViewTaskContent() {
           </div>
         )}
 
-        {/* Subtasks */}
+        {/* Check List */}
         <div>
           <SubtaskList taskId={task.id} />
         </div>

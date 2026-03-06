@@ -16,7 +16,9 @@ export function SubtaskList({ taskId }: { taskId: string }) {
 
   return (
     <div className="space-y-2">
-      <h3 className="text-text-muted text-xs font-semibold uppercase tracking-widest">Subtasks</h3>
+      <h3 className="text-text-muted text-xs font-semibold uppercase tracking-widest">
+        Check List
+      </h3>
       {subtasks.length > 0 && (
         <p className="text-text-muted text-xs">
           {subtasks.filter((s) => s.completed).length}/{subtasks.length} completed
@@ -47,7 +49,7 @@ export function SubtaskList({ taskId }: { taskId: string }) {
           value={newTitle}
           onChange={(e) => setNewTitle(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && handleAdd()}
-          placeholder="Add subtask..."
+          placeholder="Add item..."
           className="border-border placeholder-text-muted focus:border-primary flex-1 border-b bg-transparent py-1 text-sm text-white outline-none focus:border-[#087f8c]"
         />
       </div>

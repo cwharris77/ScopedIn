@@ -13,6 +13,7 @@ type Props = {
 
 export function SubtaskList({ subtasks, onToggle, onDelete, onAdd }: Props) {
   const [newTitle, setNewTitle] = useState('');
+  const [focused, setFocused] = useState(false);
 
   const handleAdd = () => {
     const title = newTitle.trim();
@@ -23,7 +24,7 @@ export function SubtaskList({ subtasks, onToggle, onDelete, onAdd }: Props) {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.sectionLabel}>SUBTASKS</Text>
+      <Text style={styles.sectionLabel}>CHECK LIST</Text>
       {subtasks.map((s) => (
         <View key={s.id} style={styles.row}>
           <Pressable onPress={() => onToggle(s.id, !s.completed)} style={styles.checkbox}>
@@ -39,16 +40,25 @@ export function SubtaskList({ subtasks, onToggle, onDelete, onAdd }: Props) {
           </Pressable>
         </View>
       ))}
-      <View style={styles.addRow}>
+      <View style={[styles.addCard, focused && styles.addCardFocused]}>
         <TextInput
           style={styles.input}
-          placeholder="Add subtask..."
+          placeholder="Add item..."
           placeholderTextColor={Colors.textMuted}
           value={newTitle}
           onChangeText={setNewTitle}
           onSubmitEditing={handleAdd}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
           returnKeyType="done"
         />
+        <Pressable onPress={handleAdd} style={styles.addButton}>
+          <Ionicons
+            name="checkmark-circle-outline"
+            size={20}
+            color={newTitle.trim() ? Colors.primary : Colors.textMuted}
+          />
+        </Pressable>
       </View>
     </View>
   );
@@ -62,12 +72,25 @@ const styles = StyleSheet.create({
   title: { flex: 1, fontSize: 15, color: Colors.text },
   titleCompleted: { textDecorationLine: 'line-through', color: Colors.textMuted },
   delete: { padding: 4 },
-  addRow: { marginTop: 4 },
+  addCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginTop: 8,
+    padding: 12,
+    backgroundColor: Colors.backgroundSecondary,
+    borderRadius: 12,
+    borderWidth: 2,
+    borderColor: Colors.border,
+  },
+  addCardFocused: {
+    borderColor: Colors.primary,
+  },
+  addButton: { padding: 2 },
   input: {
+    flex: 1,
     fontSize: 15,
     color: Colors.text,
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.border,
-    paddingVertical: 6,
+    paddingVertical: 4,
   },
 });
