@@ -54,6 +54,7 @@ export default function AddTaskScreen() {
       hoursStr: expectedHours,
       minutesStr: expectedMins,
       secondsStr: expectedSecs,
+      recurrence_interval: recurrenceInterval,
     });
 
     if (!result.success) {

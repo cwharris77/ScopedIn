@@ -126,6 +126,7 @@ export default function EditTaskScreen() {
       actualHoursStr: actualHours,
       actualMinutesStr: actualMins,
       actualSecondsStr: actualSecs,
+      recurrence_interval: recurrenceInterval,
     });
 
     if (!result.success) {
