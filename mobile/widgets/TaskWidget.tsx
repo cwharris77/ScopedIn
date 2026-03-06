@@ -53,7 +53,6 @@ export function TaskWidget({ state, nextTask }: TaskWidgetProps) {
           backgroundColor: COLORS.background,
           borderRadius: 16,
           flexDirection: 'row',
-          overflow: 'hidden',
         } as any
       }>
       {/* Left accent bar */}
@@ -63,6 +62,8 @@ export function TaskWidget({ state, nextTask }: TaskWidgetProps) {
             width: 4,
             height: 'match_parent',
             backgroundColor: accentColor,
+            borderTopLeftRadius: 16,
+            borderBottomLeftRadius: 16,
           } as any
         }
       />
@@ -111,7 +112,7 @@ export function TaskWidget({ state, nextTask }: TaskWidgetProps) {
             />
 
             {/* Buttons */}
-            <FlexWidget style={{ flexDirection: 'row', marginTop: 10, gap: 8 } as any}>
+            <FlexWidget style={{ flexDirection: 'row', marginTop: 10 } as any}>
               <FlexWidget
                 clickAction="PAUSE_TASK"
                 clickActionData={{ taskId: state.taskId }}
@@ -123,6 +124,7 @@ export function TaskWidget({ state, nextTask }: TaskWidgetProps) {
                     padding: 8,
                     alignItems: 'center',
                     justifyContent: 'center',
+                    marginRight: 8,
                   } as any
                 }>
                 <TextWidget text="⏸ Pause" style={{ fontSize: 13, color: COLORS.text } as any} />
