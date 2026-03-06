@@ -1,14 +1,13 @@
 'use no memo';
 
 /**
- * Android home screen widget: shows active task with details, or "Tap to start tracking".
- * Clicking anywhere opens the app; Pause/Complete buttons have their own actions.
- * No timer — updates when app opens or task changes.
+ * Android home screen widget: shows active task with elapsed time and controls,
+ * or the next queued task when idle. Clicking anywhere opens the app.
  */
 
 import React from 'react';
 import { FlexWidget, TextWidget } from 'react-native-android-widget';
-import type { WidgetTaskState } from './widgetState';
+import type { WidgetTaskState, WidgetNextTaskState } from './widgetState';
 
 const COLORS = {
   background: '#181922',
@@ -19,12 +18,30 @@ const COLORS = {
   border: '#433e3f',
 };
 
-export type TaskWidgetProps = {
-  state: WidgetTaskState;
+const PRIORITY_COLORS = {
+  low: '#10b981',
+  medium: '#f59e0b',
+  high: '#EF4444',
 };
 
-export function TaskWidget({ state }: TaskWidgetProps) {
+function formatElapsed(seconds: number): string {
+  const h = Math.floor(seconds / 3600);
+  const m = Math.floor((seconds % 3600) / 60);
+  return `${h}:${String(m).padStart(2, '0')}`;
+}
+
+function priorityColor(priority?: 'low' | 'medium' | 'high'): string {
+  return priority ? PRIORITY_COLORS[priority] : COLORS.primary;
+}
+
+export type TaskWidgetProps = {
+  state: WidgetTaskState;
+  nextTask: WidgetNextTaskState;
+};
+
+export function TaskWidget({ state, nextTask }: TaskWidgetProps) {
   const running = state != null;
+  const accentColor = running ? priorityColor(state.priority) : priorityColor(nextTask?.priority);
 
   return (
     <FlexWidget
@@ -36,111 +53,160 @@ export function TaskWidget({ state }: TaskWidgetProps) {
           width: 'match_parent',
           backgroundColor: COLORS.background,
           borderRadius: 16,
-          padding: 16,
-          flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: 'space-between',
+          flexDirection: 'row',
+          overflow: 'hidden',
         } as any
       }>
-      {running ? (
-        <FlexWidget
-          style={
-            {
-              flexDirection: 'column',
-              flex: 1,
-              width: '100%',
-              alignItems: 'center',
-            } as any
-          }>
-          <FlexWidget
-            style={
-              {
-                flex: 1,
-                width: '100%',
-                alignItems: 'center',
-              } as any
-            }>
+      {/* Left accent bar */}
+      <FlexWidget
+        style={
+          {
+            width: 4,
+            height: 'match_parent',
+            backgroundColor: accentColor,
+          } as any
+        }
+      />
+
+      {/* Main content */}
+      <FlexWidget
+        style={
+          {
+            flex: 1,
+            padding: 14,
+            flexDirection: 'column',
+            justifyContent: 'space-between',
+          } as any
+        }>
+        {running ? (
+          <>
+            {/* Header: priority dot + project */}
+            <FlexWidget style={{ flexDirection: 'row', alignItems: 'center' } as any}>
+              <FlexWidget
+                style={
+                  {
+                    width: 8,
+                    height: 8,
+                    borderRadius: 4,
+                    backgroundColor: accentColor,
+                    marginRight: 6,
+                  } as any
+                }
+              />
+              <TextWidget
+                text={[state.priority, state.projectName].filter(Boolean).join(' · ')}
+                style={{ fontSize: 11, color: COLORS.textSecondary } as any}
+              />
+            </FlexWidget>
+
+            {/* Elapsed time hero */}
+            <TextWidget
+              text={formatElapsed(state.elapsedSeconds)}
+              style={{ fontSize: 26, color: COLORS.primary, marginTop: 4 } as any}
+            />
+
+            {/* Task name */}
             <TextWidget
               text={state.taskName}
-              style={
-                {
-                  fontSize: 16,
-                  color: COLORS.text,
-                  maxLines: 2,
-                } as any
-              }
+              style={{ fontSize: 14, color: COLORS.text, maxLines: 2, marginTop: 2 } as any}
             />
-            {(state.priority || state.estimatedMinutes != null || state.projectName) && (
-              <FlexWidget style={{ marginTop: 8 } as any}>
-                <TextWidget
-                  text={[
-                    state.priority && `Priority: ${state.priority}`,
-                    state.estimatedMinutes != null && `Est. ${state.estimatedMinutes} min`,
-                    state.projectName,
-                  ]
-                    .filter(Boolean)
-                    .join(' · ')}
-                  style={{ fontSize: 12, color: COLORS.textSecondary } as any}
-                />
+
+            {/* Buttons */}
+            <FlexWidget style={{ flexDirection: 'row', marginTop: 10, gap: 8 } as any}>
+              <FlexWidget
+                clickAction="PAUSE_TASK"
+                clickActionData={{ taskId: state.taskId }}
+                style={
+                  {
+                    flex: 1,
+                    backgroundColor: COLORS.backgroundCard,
+                    borderRadius: 8,
+                    padding: 8,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  } as any
+                }>
+                <TextWidget text="⏸ Pause" style={{ fontSize: 13, color: COLORS.text } as any} />
               </FlexWidget>
+              <FlexWidget
+                clickAction="COMPLETE_TASK"
+                clickActionData={{ taskId: state.taskId }}
+                style={
+                  {
+                    flex: 1,
+                    backgroundColor: COLORS.primary,
+                    borderRadius: 8,
+                    padding: 8,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  } as any
+                }>
+                <TextWidget text="✓ Done" style={{ fontSize: 13, color: COLORS.text } as any} />
+              </FlexWidget>
+            </FlexWidget>
+          </>
+        ) : (
+          <>
+            {/* Idle: Up next label */}
+            <TextWidget
+              text="UP NEXT"
+              style={{ fontSize: 10, color: COLORS.textSecondary, letterSpacing: 1 } as any}
+            />
+
+            {nextTask ? (
+              <>
+                {/* Header: priority dot + project */}
+                <FlexWidget
+                  style={{ flexDirection: 'row', alignItems: 'center', marginTop: 6 } as any}>
+                  <FlexWidget
+                    style={
+                      {
+                        width: 8,
+                        height: 8,
+                        borderRadius: 4,
+                        backgroundColor: accentColor,
+                        marginRight: 6,
+                      } as any
+                    }
+                  />
+                  <TextWidget
+                    text={[nextTask.priority, nextTask.projectName].filter(Boolean).join(' · ')}
+                    style={{ fontSize: 11, color: COLORS.textSecondary } as any}
+                  />
+                </FlexWidget>
+
+                {/* Task name */}
+                <TextWidget
+                  text={nextTask.taskName}
+                  style={{ fontSize: 15, color: COLORS.text, maxLines: 2, marginTop: 4 } as any}
+                />
+              </>
+            ) : (
+              <TextWidget
+                text="Nothing queued"
+                style={{ fontSize: 15, color: COLORS.textSecondary, marginTop: 6 } as any}
+              />
             )}
-          </FlexWidget>
-          <FlexWidget
-            style={
-              {
-                flexDirection: 'row',
-                width: '100%',
-              } as any
-            }>
-            <FlexWidget
-              clickAction="PAUSE_TASK"
-              clickActionData={{ taskId: state.taskId }}
-              style={
-                {
-                  flex: 1,
-                  backgroundColor: COLORS.backgroundCard,
-                  borderRadius: 8,
-                  padding: 10,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                } as any
-              }>
-              <TextWidget text="Pause" style={{ fontSize: 14, color: COLORS.text } as any} />
+
+            {/* Open App button */}
+            <FlexWidget style={{ marginTop: 10 } as any}>
+              <FlexWidget
+                clickAction="OPEN_APP"
+                style={
+                  {
+                    backgroundColor: COLORS.backgroundCard,
+                    borderRadius: 8,
+                    padding: 8,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  } as any
+                }>
+                <TextWidget text="Open App" style={{ fontSize: 13, color: COLORS.text } as any} />
+              </FlexWidget>
             </FlexWidget>
-            <FlexWidget
-              clickAction="COMPLETE_TASK"
-              clickActionData={{ taskId: state.taskId }}
-              style={
-                {
-                  flex: 1,
-                  backgroundColor: COLORS.primary,
-                  borderRadius: 8,
-                  padding: 10,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                } as any
-              }>
-              <TextWidget text="Complete" style={{ fontSize: 14, color: COLORS.text } as any} />
-            </FlexWidget>
-          </FlexWidget>
-        </FlexWidget>
-      ) : (
-        <FlexWidget
-          style={
-            {
-              flexDirection: 'column',
-              flex: 1,
-              justifyContent: 'center',
-              alignItems: 'center',
-              minHeight: 80,
-            } as any
-          }>
-          <TextWidget
-            text="Tap to start tracking"
-            style={{ fontSize: 16, color: COLORS.text } as any}
-          />
-        </FlexWidget>
-      )}
+          </>
+        )}
+      </FlexWidget>
     </FlexWidget>
   );
 }
