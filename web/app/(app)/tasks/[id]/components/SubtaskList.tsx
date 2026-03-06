@@ -17,8 +17,8 @@ export function SubtaskList({ taskId }: { taskId: string }) {
 
   return (
     <div className="space-y-2">
-      <h3 className="text-text-muted text-xs font-semibold uppercase tracking-widest">
-        Check List
+      <h3 className="text-text-muted text-[10px] font-black uppercase tracking-[0.2em]">
+        CHECK LIST
       </h3>
       {subtasks.length > 0 && (
         <p className="text-text-muted text-xs">

@@ -150,8 +150,8 @@ export function useViewTask(id: string | undefined) {
 
   const handleComplete = useCallback(
     async (options?: { completion_notes?: string }) => {
-      if (!id) return;
-      await completeTask(id, options);
+      if (!id) return { data: null, error: 'No id' };
+      return completeTask(id, options);
     },
     [id, completeTask]
   );

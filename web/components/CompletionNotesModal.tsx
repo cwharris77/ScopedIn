@@ -9,7 +9,8 @@ interface CompletionNotesModalProps {
   task: Task;
   isOpen: boolean;
   onClose: () => void;
-  onSubmit: (notes: string | null) => void;
+  /** Sync or async. If async returns false, modal stays open. */
+  onSubmit: (notes: string | null) => void | Promise<boolean | void>;
 }
 
 export function CompletionNotesModal({
@@ -30,20 +31,23 @@ export function CompletionNotesModal({
     });
   };
 
-  const handleDone = () => {
+  const handleDone = async () => {
     const parts: string[] = [];
     if (selected.size > 0) {
       parts.push(Array.from(selected).join(', '));
     }
     if (details.trim()) parts.push(details.trim());
-    onSubmit(parts.length > 0 ? parts.join('. ') : null);
+    const notes = parts.length > 0 ? parts.join('. ') : null;
+    const result = await Promise.resolve(onSubmit(notes));
+    if (result === false) return;
     setSelected(new Set());
     setDetails('');
     onClose();
   };
 
-  const handleSkip = () => {
-    onSubmit(null);
+  const handleSkip = async () => {
+    const result = await Promise.resolve(onSubmit(null));
+    if (result === false) return;
     setSelected(new Set());
     setDetails('');
     onClose();
