@@ -14,6 +14,9 @@
 
 **Notifications + widget:** Already designed at `.claude/docs/plans/tasks/2026-03-05-nudging-widget-notifications-design.md`. Implement after this plan in the same app rebuild cycle.
 
+**Design decisions:**
+- No Complete button in the task view floating bar — completion is done from the task list (TaskCard) only. Keeps the floating bar focused on Start/Pause/Tracked.
+
 ---
 
 ## Task 1: Recurring Tasks — Database Migration
