@@ -16,21 +16,26 @@ vi.mock('@/contexts/AuthContext', () => ({
 }));
 
 const mockSupabaseClient = vi.hoisted(() => {
+  const updateBuilder = {
+    eq: vi.fn().mockResolvedValue({ data: null, error: null }),
+  };
+  const deleteBuilder = {
+    eq: vi.fn().mockResolvedValue({ data: null, error: null }),
+  };
   const chain = {
     select: vi.fn().mockReturnThis(),
     eq: vi.fn().mockReturnThis(),
-    order: vi.fn().mockReturnThis(),
+    order: vi.fn().mockResolvedValue({ data: [], error: null }),
     insert: vi.fn().mockReturnThis(),
-    update: vi.fn().mockReturnThis(),
-    delete: vi.fn().mockReturnThis(),
+    update: vi.fn().mockReturnValue(updateBuilder),
+    delete: vi.fn().mockReturnValue(deleteBuilder),
     single: vi.fn().mockResolvedValue({ data: null, error: null }),
-    then: function (onFulfilled: (res: { data: unknown; error: unknown }) => unknown) {
-      return Promise.resolve({ data: [], error: null }).then(onFulfilled);
-    },
   };
   return {
     from: vi.fn().mockReturnValue(chain),
     _chain: chain,
+    _updateBuilder: updateBuilder,
+    _deleteBuilder: deleteBuilder,
   };
 });
 
@@ -45,13 +50,13 @@ describe('useSubtasks', () => {
     vi.clearAllMocks();
     supabase = mockSupabaseClient;
     mockAuthContext.session = { user: { id: 'test-user-id' } };
+    supabase._chain.order.mockResolvedValue({ data: [], error: null });
+    supabase._chain.single.mockResolvedValue({ data: null, error: null });
+    supabase._updateBuilder.eq.mockResolvedValue({ data: null, error: null });
+    supabase._deleteBuilder.eq.mockResolvedValue({ data: null, error: null });
   });
 
   it('returns subtasks, loading, addSubtask, toggleSubtask, deleteSubtask', () => {
-    supabase._chain.then = function (onFulfilled: (res: { data: unknown; error: null }) => unknown) {
-      return Promise.resolve({ data: [], error: null }).then(onFulfilled);
-    };
-
     const { result } = renderHook(() => useSubtasks('task-1'));
 
     expect(result.current).toHaveProperty('subtasks');
@@ -77,11 +82,7 @@ describe('useSubtasks', () => {
           created_at: new Date().toISOString(),
         },
       ];
-      supabase._chain.then = function (
-        onFulfilled: (res: { data: typeof mockSubtasks; error: null }) => unknown
-      ) {
-        return Promise.resolve({ data: mockSubtasks, error: null }).then(onFulfilled);
-      };
+      supabase._chain.order.mockResolvedValue({ data: mockSubtasks, error: null });
 
       const { result } = renderHook(() => useSubtasks('task-1'));
 
@@ -114,6 +115,7 @@ describe('useSubtasks', () => {
         expect(result.current.loading).toBe(false);
       });
 
+      expect(result.current.subtasks).toEqual([]);
       expect(supabase.from).not.toHaveBeenCalled();
       mockAuthContext.session = { user: { id: 'test-user-id' } };
     });
@@ -121,9 +123,6 @@ describe('useSubtasks', () => {
 
   describe('addSubtask', () => {
     it('inserts with user_id, task_id, title, position equal to list length', async () => {
-      supabase._chain.then = function (onFulfilled: (res: { data: unknown; error: null }) => unknown) {
-        return Promise.resolve({ data: [], error: null }).then(onFulfilled);
-      };
       const newSubtask = {
         id: 'st-new',
         task_id: 'task-1',
@@ -159,10 +158,6 @@ describe('useSubtasks', () => {
 
   describe('toggleSubtask', () => {
     it('updates completed boolean for given subtask id', async () => {
-      supabase._chain.then = function (onFulfilled: (res: { data: unknown; error: null }) => unknown) {
-        return Promise.resolve({ data: [], error: null }).then(onFulfilled);
-      };
-
       const { result } = renderHook(() => useSubtasks('task-1'));
 
       await waitFor(() => {
@@ -175,17 +170,12 @@ describe('useSubtasks', () => {
 
       expect(supabase.from).toHaveBeenCalledWith('subtasks');
       expect(supabase._chain.update).toHaveBeenCalledWith({ completed: true });
-      expect(supabase._chain.eq).toHaveBeenCalledWith('id', 'st-1');
+      expect(supabase._updateBuilder.eq).toHaveBeenCalledWith('id', 'st-1');
     });
   });
 
   describe('deleteSubtask', () => {
     it('removes subtask by id', async () => {
-      supabase._chain.then = function (onFulfilled: (res: { data: unknown; error: null }) => unknown) {
-        return Promise.resolve({ data: [], error: null }).then(onFulfilled);
-      };
-      supabase._chain.delete.mockReturnThis();
-
       const { result } = renderHook(() => useSubtasks('task-1'));
 
       await waitFor(() => {
@@ -198,7 +188,7 @@ describe('useSubtasks', () => {
 
       expect(supabase.from).toHaveBeenCalledWith('subtasks');
       expect(supabase._chain.delete).toHaveBeenCalled();
-      expect(supabase._chain.eq).toHaveBeenCalledWith('id', 'st-1');
+      expect(supabase._deleteBuilder.eq).toHaveBeenCalledWith('id', 'st-1');
     });
   });
 });

@@ -157,15 +157,15 @@ export default function ViewTaskScreen() {
   );
   const handleToggleSubtask = useCallback(
     async (subtaskId: string, completed: boolean) => {
-      await toggleSubtask(subtaskId, completed);
-      refetchTasks(true);
+      const { error } = await toggleSubtask(subtaskId, completed);
+      if (!error) refetchTasks(true);
     },
     [toggleSubtask, refetchTasks]
   );
   const handleDeleteSubtask = useCallback(
     async (subtaskId: string) => {
-      await deleteSubtask(subtaskId);
-      refetchTasks(true);
+      const { error } = await deleteSubtask(subtaskId);
+      if (!error) refetchTasks(true);
     },
     [deleteSubtask, refetchTasks]
   );
@@ -291,15 +291,49 @@ export default function ViewTaskScreen() {
             </View>
           </View>
 
-          {/* Project */}
-          {(project || category || isRunning) && (
+          {/* Due date pill — top left under title, always shown */}
+          <View style={styles.duePillRow}>
+            <View
+              style={[
+                styles.duePill,
+                task.due_date
+                  ? {
+                      backgroundColor: `${DUE_STATUS_COLORS[dueUrgency.status] || Colors.textSecondary}20`,
+                    }
+                  : styles.duePillEmpty,
+              ]}>
+              <Ionicons
+                name="calendar-outline"
+                size={14}
+                color={
+                  task.due_date
+                    ? DUE_STATUS_COLORS[dueUrgency.status] || Colors.textSecondary
+                    : Colors.textMuted
+                }
+              />
+              <Text
+                style={[
+                  styles.duePillText,
+                  task.due_date
+                    ? { color: DUE_STATUS_COLORS[dueUrgency.status] || Colors.textSecondary }
+                    : styles.duePillTextEmpty,
+                ]}
+                numberOfLines={1}>
+                {task.due_date ? dueUrgency.text : 'No due date'}
+              </Text>
+            </View>
+          </View>
+
+          <View style={styles.headerDivider} />
+
+          {/* Project + Tags — compact single row */}
+          {(project || category || isRunning || tags.length > 0) && (
             <View style={styles.metaSection}>
-              <Text style={styles.sectionLabel}>PROJECT</Text>
-              <View style={styles.badgesRow}>
+              <View style={styles.metaRow}>
                 {project && (
                   <View
                     style={[
-                      styles.badge,
+                      styles.metaChip,
                       { backgroundColor: `${project.color || Colors.primary}20` },
                     ]}>
                     <View
@@ -308,41 +342,38 @@ export default function ViewTaskScreen() {
                         { backgroundColor: project.color || Colors.primary },
                       ]}
                     />
-                    <Text style={[styles.badgeText, { color: project.color || Colors.primary }]}>
+                    <Text
+                      style={[styles.metaChipText, { color: project.color || Colors.primary }]}
+                      numberOfLines={1}>
                       {project.name}
                     </Text>
                   </View>
                 )}
                 {category && (
-                  <View style={[styles.badge, { backgroundColor: `${Colors.textMuted}20` }]}>
-                    <Text style={[styles.badgeText, { color: Colors.textMuted }]}>{category}</Text>
+                  <View style={[styles.metaChip, { backgroundColor: `${Colors.textMuted}20` }]}>
+                    <Text style={[styles.metaChipText, { color: Colors.textMuted }]}>
+                      {category}
+                    </Text>
                   </View>
                 )}
                 {isRunning && (
-                  <View style={[styles.badge, { backgroundColor: `${Colors.primary}20` }]}>
-                    <View style={[styles.runningDot]} />
-                    <Text style={[styles.badgeText, { color: Colors.primary }]}>Running</Text>
+                  <View style={[styles.metaChip, { backgroundColor: `${Colors.primary}20` }]}>
+                    <View style={styles.runningDot} />
+                    <Text style={[styles.metaChipText, { color: Colors.primary }]}>Running</Text>
                   </View>
                 )}
-              </View>
-            </View>
-          )}
-
-          {/* Tags */}
-          {tags.length > 0 && (
-            <View style={styles.metaSection}>
-              <Text style={styles.sectionLabel}>TAGS</Text>
-              <View style={styles.tagsRow}>
                 {tags.map((tag) => {
                   const color = tag.color || Colors.primary;
                   return (
                     <View
                       key={tag.id}
                       style={[
-                        styles.tagChip,
+                        styles.metaChip,
                         { backgroundColor: `${color}20`, borderColor: `${color}50` },
                       ]}>
-                      <Text style={[styles.tagText, { color }]}>{tag.name}</Text>
+                      <Text style={[styles.metaChipText, { color }]} numberOfLines={1}>
+                        {tag.name}
+                      </Text>
                     </View>
                   );
                 })}
@@ -353,22 +384,9 @@ export default function ViewTaskScreen() {
           {/* Description */}
           <View style={styles.section}>
             <Text style={styles.sectionLabel}>DESCRIPTION</Text>
-            <View style={styles.descriptionBlock}>
-              <Text
-                style={[styles.description, !task.description && styles.descriptionPlaceholder]}>
-                {task.description || 'No description'}
-              </Text>
-            </View>
-          </View>
-
-          {/* Check List */}
-          <View style={styles.section}>
-            <SubtaskList
-              subtasks={subtasks}
-              onToggle={handleToggleSubtask}
-              onDelete={handleDeleteSubtask}
-              onAdd={handleAddSubtask}
-            />
+            <Text style={[styles.description, !task.description && styles.descriptionPlaceholder]}>
+              {task.description || 'No description'}
+            </Text>
           </View>
 
           {/* Time efficiency */}
@@ -387,28 +405,32 @@ export default function ViewTaskScreen() {
             </View>
           </View>
 
+          {/* Check List */}
+          <View style={styles.section}>
+            <SubtaskList
+              subtasks={subtasks}
+              onToggle={handleToggleSubtask}
+              onDelete={handleDeleteSubtask}
+              onAdd={handleAddSubtask}
+            />
+          </View>
+
           {/* Dates */}
           <View style={styles.section}>
             <Text style={styles.sectionLabel}>DATES</Text>
             <View style={styles.statsGrid}>
               <View style={styles.statCard}>
-                <Text style={styles.statLabel}>DUE</Text>
-                {task.due_date ? (
-                  <Text style={[styles.statValue, { color: DUE_STATUS_COLORS[dueUrgency.status] }]}>
-                    {dueUrgency.text}
-                  </Text>
-                ) : (
-                  <Text style={styles.statValue}>—</Text>
-                )}
-              </View>
-              <View style={styles.statDivider} />
-              <View style={styles.statCard}>
                 <Text style={styles.statLabel}>CREATED</Text>
                 <Text style={styles.statValue}>{formatDate(task.created_at)}</Text>
               </View>
+              <View style={styles.statDivider} />
+              <View style={styles.statCard}>
+                <Text style={styles.statLabel}>LAST UPDATED</Text>
+                <Text style={styles.statValue}>{formatDate(task.updated_at)}</Text>
+              </View>
             </View>
             {isCompleted && task.completed_at && (
-              <View style={[styles.statsGrid, { marginTop: 8 }]}>
+              <View style={[styles.statsGrid, { marginTop: 6 }]}>
                 <View style={[styles.statCard, { flex: 1 }]}>
                   <Text style={styles.statLabel}>COMPLETED</Text>
                   <Text style={[styles.statValue, { color: Colors.success }]}>
@@ -620,53 +642,48 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   metaSection: {
-    marginBottom: 20,
+    marginBottom: 16,
+    paddingBottom: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.border,
   },
-  badgesRow: {
+  metaRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 8,
-  },
-  badge: {
-    flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 20,
+  },
+  metaChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: 'transparent',
+    maxWidth: 140,
+  },
+  metaChipText: {
+    fontSize: 11,
+    fontWeight: '600',
   },
   badgeDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
+    width: 5,
+    height: 5,
+    borderRadius: 2.5,
   },
   runningDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
+    width: 5,
+    height: 5,
+    borderRadius: 2.5,
     backgroundColor: Colors.primary,
-  },
-  badgeText: {
-    fontSize: 12,
-    fontWeight: '700',
-  },
-  tagsRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 6,
-  },
-  tagChip: {
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 12,
-    borderWidth: 1,
-  },
-  tagText: {
-    fontSize: 12,
-    fontWeight: '600',
   },
   section: {
     marginBottom: 20,
+    paddingBottom: 20,
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.border,
   },
   sectionLabel: {
     fontSize: 10,
@@ -709,18 +726,47 @@ const styles = StyleSheet.create({
   descriptionPlaceholder: {
     color: Colors.textMuted,
   },
+  duePillRow: {
+    flexDirection: 'row',
+    justifyContent: 'flex-start',
+    marginTop: 8,
+    marginBottom: 14,
+  },
+  duePill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 999,
+  },
+  duePillEmpty: {
+    backgroundColor: `${Colors.textMuted}20`,
+  },
+  duePillText: {
+    fontSize: 14,
+    fontWeight: '700',
+  },
+  duePillTextEmpty: {
+    color: Colors.textMuted,
+  },
+  headerDivider: {
+    height: 1,
+    backgroundColor: Colors.border,
+    marginBottom: 20,
+  },
   statsGrid: {
     flexDirection: 'row',
     backgroundColor: Colors.backgroundTertiary,
-    borderRadius: 16,
+    borderRadius: 12,
     borderWidth: 1,
     borderColor: Colors.border,
     overflow: 'hidden',
   },
   statCard: {
     flex: 1,
-    paddingVertical: 20,
-    paddingHorizontal: 20,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
     alignItems: 'center',
   },
   statDivider: {
@@ -728,15 +774,15 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.border,
   },
   statLabel: {
-    fontSize: 9,
-    fontWeight: '900',
+    fontSize: 8,
+    fontWeight: '700',
     color: Colors.textMuted,
-    letterSpacing: 1.5,
-    marginBottom: 8,
+    letterSpacing: 1,
+    marginBottom: 4,
   },
   statValue: {
-    fontSize: 20,
-    fontWeight: '800',
+    fontSize: 13,
+    fontWeight: '700',
     color: Colors.textSecondary,
     fontVariant: ['tabular-nums'],
   },

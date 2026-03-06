@@ -4,7 +4,7 @@
 
 import { Colors } from '@/constants/colors';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { StyleSheet, View } from 'react-native';
+import { type StyleProp, type ViewStyle, StyleSheet, View } from 'react-native';
 
 export interface FloatingBarProps {
   children: React.ReactNode;
@@ -21,7 +21,7 @@ export interface FloatingBarProps {
   /** Override bottom padding (e.g. from tab navigator insets). When set, minBottomPadding is ignored. */
   bottomPadding?: number;
   /** Extra wrapper styles (e.g. paddingHorizontal for centering) */
-  wrapperStyle?: object;
+  wrapperStyle?: StyleProp<ViewStyle>;
 }
 
 const CONTAINER_SHADOW = '0 12px 16px rgba(0, 0, 0, 0.4)';

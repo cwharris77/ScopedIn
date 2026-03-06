@@ -17,6 +17,7 @@ export function useSubtasks(taskId: string | null) {
       return;
     }
     if (!session?.user.id) {
+      setSubtasks([]);
       setLoading(false);
       return;
     }
@@ -69,6 +70,7 @@ export function useSubtasks(taskId: string | null) {
       setSubtasks((prev) => prev.map((s) => (s.id === id ? { ...s, completed } : s)));
       const { error } = await supabase.from('subtasks').update({ completed }).eq('id', id);
       if (error) await fetchSubtasks();
+      return { error };
     },
     [fetchSubtasks],
   );
@@ -78,6 +80,7 @@ export function useSubtasks(taskId: string | null) {
       setSubtasks((prev) => prev.filter((s) => s.id !== id));
       const { error } = await supabase.from('subtasks').delete().eq('id', id);
       if (error) await fetchSubtasks();
+      return { error };
     },
     [fetchSubtasks],
   );

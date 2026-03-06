@@ -314,8 +314,11 @@ export function useTasks() {
             d.setUTCDate(d.getUTCDate() + 7);
           } else if (recurrence === 'monthly') {
             const origDay = d.getUTCDate();
-            d.setUTCMonth(d.getUTCMonth() + 1);
-            const lastDay = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate();
+            const targetYear = d.getUTCFullYear();
+            const targetMonth = d.getUTCMonth() + 1;
+            const lastDay = new Date(Date.UTC(targetYear, targetMonth + 1, 0)).getUTCDate();
+            d.setUTCFullYear(targetYear);
+            d.setUTCMonth(targetMonth);
             d.setUTCDate(Math.min(origDay, lastDay));
           }
           nextDueDate = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;

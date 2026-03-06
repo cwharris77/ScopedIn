@@ -5,6 +5,16 @@ export const MAX_ESTIMATED_HOURS = 10;
 export const RECURRENCE_INTERVALS = ['daily', 'weekly', 'monthly'] as const;
 export type RecurrenceInterval = (typeof RECURRENCE_INTERVALS)[number];
 
+/** Validates and parses recurrence_interval from DB/API; returns null for invalid values. */
+export function parseRecurrenceInterval(
+  value: unknown
+): RecurrenceInterval | null {
+  if (value == null || typeof value !== 'string') return null;
+  return RECURRENCE_INTERVALS.includes(value as RecurrenceInterval)
+    ? (value as RecurrenceInterval)
+    : null;
+}
+
 /** Parse string to number, treating empty as fallback */
 function toNum(s: string, defaultVal: number) {
   const n = parseInt(s, 10);

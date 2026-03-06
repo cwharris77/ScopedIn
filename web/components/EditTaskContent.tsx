@@ -3,6 +3,7 @@
 import {
   editTaskFormSchema,
   formStringsToEstimatedMinutes,
+  parseRecurrenceInterval,
   RECURRENCE_INTERVALS,
   type RecurrenceInterval,
 } from '@shared/validation/taskForm';
@@ -64,7 +65,7 @@ export default function EditTaskContent() {
       setActualSecondsStr(String(as));
       setProjectId(data.project_id || null);
       setDueDate(data.due_date ? String(data.due_date).slice(0, 10) : '');
-      setRecurrenceInterval((data.recurrence_interval as RecurrenceInterval) ?? null);
+      setRecurrenceInterval(parseRecurrenceInterval(data.recurrence_interval));
 
       // Fetch tags and projects
       const [tagsRes, projectsRes] = await Promise.all([
@@ -172,7 +173,13 @@ export default function EditTaskContent() {
     <div className="mx-auto max-w-2xl">
       <button
         type="button"
-        onClick={() => router.back()}
+        onClick={() => {
+          if (typeof window !== 'undefined' && (window.history.state?.idx ?? 0) > 0) {
+            router.back();
+          } else {
+            router.push(viewPath);
+          }
+        }}
         className="text-text-secondary mb-6 flex items-center gap-2 transition hover:text-white">
         <ArrowLeft size={20} />
         Back to task
@@ -292,9 +299,7 @@ export default function EditTaskContent() {
           <select
             id="recurrence"
             value={recurrenceInterval ?? ''}
-            onChange={(e) =>
-              setRecurrenceInterval((e.target.value || null) as RecurrenceInterval | null)
-            }
+            onChange={(e) => setRecurrenceInterval(parseRecurrenceInterval(e.target.value || null))}
             className="border-border w-full rounded-lg border bg-background p-3 text-white outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/50">
             <option value="">Does not repeat</option>
             {RECURRENCE_INTERVALS.map((interval) => (
@@ -343,7 +348,13 @@ export default function EditTaskContent() {
           </button>
           <button
             type="button"
-            onClick={() => router.back()}
+            onClick={() => {
+              if (typeof window !== 'undefined' && (window.history.state?.idx ?? 0) > 0) {
+                router.back();
+              } else {
+                router.push(viewPath);
+              }
+            }}
             className="border-border text-text-secondary rounded-lg border px-6 py-2.5 transition hover:text-white w-1/3 flex items-center justify-center">
             Cancel
           </button>

@@ -28,7 +28,7 @@ END;
 $$;
 
 CREATE TRIGGER trg_sync_subtask_counts
-AFTER INSERT OR UPDATE OR DELETE ON public.subtasks
+AFTER INSERT OR UPDATE OF task_id, completed OR DELETE ON public.subtasks
 FOR EACH ROW EXECUTE FUNCTION public.sync_subtask_counts();
 
 -- Backfill counts for existing subtasks
