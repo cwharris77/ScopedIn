@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { Project, Task, Tag } from '@shared/types';
 import { TASK_STATUS, TaskPriorityValueName, type TaskPriorityValue } from '@shared/constants';
 import { secondsToDisplay, minutesToDisplay } from '@shared/utils';
-import { Play, Pause, Check, Trash2, Clock, RotateCcw, Pencil } from 'lucide-react';
+import { Play, Pause, Check, Trash2, Clock, RotateCcw, Pencil, CheckCheck } from 'lucide-react';
 import Link from 'next/link';
 
 interface TaskCardProps {
@@ -67,13 +67,21 @@ export function TaskCard({
       {/* Main info - full width on mobile */}
       <div className="min-w-0 flex-1 w-full">
         <div className="flex flex-col gap-2 md:flex-row md:flex-wrap md:items-center md:gap-3">
-          <Link
-            href={`/tasks/${task.id}`}
-            className={`w-full break-words font-semibold transition hover:text-primary min-w-0 md:w-auto ${
-              isCompleted ? 'text-text-muted line-through hover:text-primary' : 'text-white'
-            }`}>
-            {task.name}
-          </Link>
+          <div className="flex min-w-0 flex-1 flex-col gap-1">
+            <Link
+              href={`/tasks/${task.id}`}
+              className={`w-full break-words font-semibold transition hover:text-primary min-w-0 md:w-auto ${
+                isCompleted ? 'text-text-muted line-through hover:text-primary' : 'text-white'
+              }`}>
+              {task.name}
+            </Link>
+            {task.subtask_count > 0 && (
+              <span className="text-text-muted flex items-center gap-1 text-xs">
+                <CheckCheck size={12} />
+                {task.subtask_completed_count}/{task.subtask_count}
+              </span>
+            )}
+          </div>
           {tags && tags.length > 0 && (
             <div className="flex w-fit flex-wrap gap-2 md:gap-3">
               {tags.slice(0, 3).map((tag) => (

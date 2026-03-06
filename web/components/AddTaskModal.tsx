@@ -1,6 +1,10 @@
 'use client';
 
-import { addTaskFormSchema, formStringsToEstimatedMinutes } from '@shared/validation/taskForm';
+import {
+  addTaskFormSchema,
+  formStringsToEstimatedMinutes,
+  type RecurrenceInterval,
+} from '@shared/validation/taskForm';
 import { useEffect, useRef, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { TaskPriority } from '@shared/constants';
@@ -27,6 +31,7 @@ export function AddTaskModal({ isOpen, onClose, onAdd }: AddTaskModalProps) {
   const [projectId, setProjectId] = useState<string | null>(null);
   const [projectDropdownOpen, setProjectDropdownOpen] = useState(false);
   const [dueDate, setDueDate] = useState<string>('');
+  const [recurrenceInterval, setRecurrenceInterval] = useState<RecurrenceInterval | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const nameRef = useRef<HTMLInputElement>(null);
 
@@ -65,6 +70,7 @@ export function AddTaskModal({ isOpen, onClose, onAdd }: AddTaskModalProps) {
       hoursStr,
       minutesStr,
       secondsStr,
+      recurrence_interval: recurrenceInterval,
     });
     if (!result.success) {
       const first = result.error.issues[0];
@@ -82,6 +88,7 @@ export function AddTaskModal({ isOpen, onClose, onAdd }: AddTaskModalProps) {
         status: 'pending',
         project_id: projectId,
         due_date: dueDate || null,
+        recurrence_interval: recurrenceInterval,
       },
       Array.from(selectedTagIds)
     );
@@ -214,6 +221,32 @@ export function AddTaskModal({ isOpen, onClose, onAdd }: AddTaskModalProps) {
               onChange={(e) => setDueDate(e.target.value)}
               className="border-border placeholder-text-muted w-full rounded-lg border bg-background px-3 py-2 text-sm text-white outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/50"
             />
+          </div>
+
+          {/* Repeats */}
+          <div>
+            <label
+              htmlFor="recurrence"
+              className="text-text-secondary mb-1.5 block text-sm font-medium">
+              Repeats
+            </label>
+            <select
+              id="recurrence"
+              value={recurrenceInterval ?? ''}
+              onChange={(e) =>
+                setRecurrenceInterval((e.target.value || null) as RecurrenceInterval | null)
+              }
+              className="border-border placeholder-text-muted w-full rounded-lg border bg-background px-3 py-2 text-sm text-white outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/50">
+              <option value="">Does not repeat</option>
+              <option value="daily">Daily</option>
+              <option value="weekly">Weekly</option>
+              <option value="monthly">Monthly</option>
+            </select>
+            {recurrenceInterval && (
+              <p className="text-text-muted mt-1.5 text-xs">
+                Completing this task will create a new one with the same details and next due date.
+              </p>
+            )}
           </div>
 
           {submitError && <p className="text-danger text-sm">{submitError}</p>}

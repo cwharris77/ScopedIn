@@ -18,16 +18,14 @@ export function RecurrencePicker({ value, onChange }: Props) {
     <View style={styles.row}>
       <Pressable
         style={[styles.chip, value === null && styles.chipActive]}
-        onPress={() => onChange(null)}
-      >
+        onPress={() => onChange(null)}>
         <Text style={[styles.chipText, value === null && styles.chipTextActive]}>None</Text>
       </Pressable>
       {RECURRENCE_INTERVALS.map((interval) => (
         <Pressable
           key={interval}
           style={[styles.chip, value === interval && styles.chipActive]}
-          onPress={() => onChange(interval)}
-        >
+          onPress={() => onChange(interval)}>
           <Text style={[styles.chipText, value === interval && styles.chipTextActive]}>
             {LABELS[interval]}
           </Text>

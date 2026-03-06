@@ -1,6 +1,10 @@
 'use client';
 
-import { editTaskFormSchema, formStringsToEstimatedMinutes } from '@shared/validation/taskForm';
+import {
+  editTaskFormSchema,
+  formStringsToEstimatedMinutes,
+  type RecurrenceInterval,
+} from '@shared/validation/taskForm';
 import { createClient } from '@/lib/supabase/client';
 import { Project, Tag, Task } from '@shared/types';
 import {
@@ -35,6 +39,7 @@ export default function EditTaskContent() {
   const [actualSecondsStr, setActualSecondsStr] = useState('0');
   const [projectId, setProjectId] = useState<string | null>(null);
   const [dueDate, setDueDate] = useState<string>('');
+  const [recurrenceInterval, setRecurrenceInterval] = useState<RecurrenceInterval | null>(null);
   const [projects, setProjects] = useState<Project[]>([]);
   const [projectDropdownOpen, setProjectDropdownOpen] = useState(false);
   const [allTags, setAllTags] = useState<Tag[]>([]);
@@ -58,6 +63,7 @@ export default function EditTaskContent() {
       setActualSecondsStr(String(as));
       setProjectId(data.project_id || null);
       setDueDate(data.due_date ? String(data.due_date).slice(0, 10) : '');
+      setRecurrenceInterval((data.recurrence_interval as RecurrenceInterval) ?? null);
 
       // Fetch tags and projects
       const [tagsRes, projectsRes] = await Promise.all([
@@ -102,6 +108,7 @@ export default function EditTaskContent() {
       actualHoursStr,
       actualMinutesStr,
       actualSecondsStr,
+      recurrence_interval: recurrenceInterval,
     });
     if (!result.success) {
       const first = result.error.issues[0];
@@ -123,6 +130,7 @@ export default function EditTaskContent() {
       actual_seconds: actualSeconds,
       project_id: projectId,
       due_date: dueDate ? `${dueDate}T12:00:00.000Z` : null,
+      recurrence_interval: recurrenceInterval,
     };
     if (task.status === 'running' && task.started_at) {
       updates.started_at = new Date().toISOString();
@@ -272,6 +280,30 @@ export default function EditTaskContent() {
               className="text-text-muted mt-1 text-xs hover:text-white">
               Clear due date
             </button>
+          )}
+        </div>
+
+        {/* Repeats */}
+        <div>
+          <label htmlFor="recurrence" className="text-text-secondary mb-1 block text-sm">
+            Repeats
+          </label>
+          <select
+            id="recurrence"
+            value={recurrenceInterval ?? ''}
+            onChange={(e) =>
+              setRecurrenceInterval((e.target.value || null) as RecurrenceInterval | null)
+            }
+            className="border-border w-full rounded-lg border bg-background p-3 text-white outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/50">
+            <option value="">Does not repeat</option>
+            <option value="daily">Daily</option>
+            <option value="weekly">Weekly</option>
+            <option value="monthly">Monthly</option>
+          </select>
+          {recurrenceInterval && (
+            <p className="text-text-muted mt-1.5 text-xs">
+              Completing this task will create a new one with the same details and next due date.
+            </p>
           )}
         </div>
 

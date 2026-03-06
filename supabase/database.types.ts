@@ -299,6 +299,8 @@ export type Database = {
           recurrence_interval: string | null
           started_at: string | null
           status: string | null
+          subtask_count: number
+          subtask_completed_count: number
           updated_at: string
           user_id: string
         }
@@ -318,6 +320,8 @@ export type Database = {
           recurrence_interval?: string | null
           started_at?: string | null
           status?: string | null
+          subtask_count?: number
+          subtask_completed_count?: number
           updated_at?: string
           user_id: string
         }
@@ -337,6 +341,8 @@ export type Database = {
           recurrence_interval?: string | null
           started_at?: string | null
           status?: string | null
+          subtask_count?: number
+          subtask_completed_count?: number
           updated_at?: string
           user_id?: string
         }

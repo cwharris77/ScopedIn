@@ -283,6 +283,12 @@ export default function EditTaskScreen() {
             <View style={styles.inputGroup}>
               <Text style={styles.label}>REPEATS</Text>
               <RecurrencePicker value={recurrenceInterval} onChange={setRecurrenceInterval} />
+              {recurrenceInterval && (
+                <Text style={styles.helperText}>
+                  Completing this task will create a new one with the same details and next due
+                  date.
+                </Text>
+              )}
             </View>
 
             {/* Duration Input */}
@@ -576,6 +582,12 @@ const styles = StyleSheet.create({
     color: Colors.textMuted,
     marginTop: 8,
     letterSpacing: 1,
+  },
+  helperText: {
+    fontSize: 12,
+    color: Colors.textMuted,
+    marginTop: 8,
+    lineHeight: 18,
   },
   durationSeparator: {
     fontSize: 24,
