@@ -3,6 +3,7 @@
  */
 
 import { CompletionNotesSheet } from '@/components/CompletionNotesSheet';
+import { SubtaskList } from '@/components/SubtaskList';
 import { TaskCardActions } from '@/components/TaskCard/TaskCardActions';
 import { TimeEfficiencyBar } from '@/components/TimeEfficiencyBar';
 import { Colors } from '@/constants/colors';
@@ -26,6 +27,7 @@ import {
   getTimeToCompletionStory,
 } from '@shared/utils/time';
 import { useNow } from '@shared/hooks/useNow';
+import { useSubtasks } from '@shared/hooks/useSubtasks';
 import { useTaskSessions } from '@shared/hooks/useTaskSessions';
 import { supabase } from '@/lib/supabase';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -142,6 +144,7 @@ export default function ViewTaskScreen() {
     [tasks, task?.project_id, task?.id]
   );
   const { sessions } = useTaskSessions(supabase, task?.id ?? null);
+  const { subtasks, addSubtask, toggleSubtask, deleteSubtask } = useSubtasks(id ?? null);
 
   const handleStart = useCallback(async () => {
     if (!id || typeof id !== 'string') return;
@@ -308,6 +311,21 @@ export default function ViewTaskScreen() {
               </View>
             </View>
           ) : null}
+
+          {/* Subtasks */}
+          <View style={styles.section}>
+            {subtasks.length > 0 && (
+              <Text style={styles.progress}>
+                {subtasks.filter((s) => s.completed).length}/{subtasks.length} completed
+              </Text>
+            )}
+            <SubtaskList
+              subtasks={subtasks}
+              onToggle={toggleSubtask}
+              onDelete={deleteSubtask}
+              onAdd={addSubtask}
+            />
+          </View>
 
           {/* Time efficiency */}
           <View style={styles.section}>
@@ -596,6 +614,12 @@ const styles = StyleSheet.create({
   },
   section: {
     marginBottom: 20,
+  },
+  progress: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: Colors.textMuted,
+    marginBottom: 8,
   },
   sectionLabel: {
     fontSize: 10,
