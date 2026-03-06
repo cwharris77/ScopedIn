@@ -20,21 +20,20 @@ type Task = {
   name: string;
   priority?: number | null;
   project?: { name: string } | null;
-  due_date?: string | null;
+  updated_at?: string | null;
   status: string | null;
 };
 
 function pickNextTask(tasks: Task[]): WidgetNextTaskState {
-  const today = new Date().toISOString().slice(0, 10);
   const candidates = tasks.filter((t) => t.status !== 'completed' && t.status !== 'running' && t.status != null);
 
   if (candidates.length === 0) return null;
 
+  // Most recently updated task first
   const sorted = [...candidates].sort((a, b) => {
-    const aDueToday = a.due_date?.slice(0, 10) === today ? 1 : 0;
-    const bDueToday = b.due_date?.slice(0, 10) === today ? 1 : 0;
-    if (bDueToday !== aDueToday) return bDueToday - aDueToday;
-    return (b.priority ?? 5) - (a.priority ?? 5);
+    const aTime = a.updated_at ?? '';
+    const bTime = b.updated_at ?? '';
+    return bTime.localeCompare(aTime);
   });
 
   const t = sorted[0];
