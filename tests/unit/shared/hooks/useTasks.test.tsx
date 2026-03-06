@@ -21,8 +21,8 @@ vi.mock('@/contexts/AuthContext', () => ({
   useAuth: () => mockAuthContext,
 }));
 
-// Mock supabase client
-const mockSupabaseClient = () => {
+// Mock supabase client — hoisted so vi.mock can reference it
+const mockSupabaseClient = vi.hoisted(() => () => {
   const mockChain = {
     select: vi.fn().mockReturnThis(),
     eq: vi.fn().mockReturnThis(),
@@ -46,19 +46,20 @@ const mockSupabaseClient = () => {
     _chain: mockChain,
     _rpc: mockRpc,
   };
-};
+});
+
+const mockSupabase = vi.hoisted(() => mockSupabaseClient());
 
 vi.mock('@/lib/supabase', () => ({
-  supabase: mockSupabaseClient(),
+  supabase: mockSupabase,
 }));
 
 describe('useTasks', () => {
-  let supabase: ReturnType<typeof mockSupabaseClient>;
+  let supabase: ReturnType<ReturnType<typeof mockSupabaseClient>>;
 
   beforeEach(() => {
     vi.clearAllMocks();
-    supabase = mockSupabaseClient();
-    (require('@/lib/supabase').supabase as any) = supabase;
+    supabase = mockSupabase;
   });
 
   describe('fetchTasks', () => {
@@ -238,10 +239,13 @@ describe('useTasks', () => {
       const task1 = mockTask({ id: 'task-1' });
       const task2 = mockTask({ id: 'task-2' });
 
+      let callCount = 0;
       supabase._chain.then = function (onFulfilled: any) {
-        return Promise.resolve({ data: [task1, task2], error: null }).then(onFulfilled);
+        callCount++;
+        const payload =
+          callCount === 1 ? { data: [task1, task2], error: null } : { data: null, error: null };
+        return Promise.resolve(payload).then(onFulfilled);
       };
-      supabase._chain.then.mockReturnValue(Promise.resolve({ data: null, error: null }));
 
       const { result } = renderHook(() => useTasks());
 
@@ -701,10 +705,12 @@ describe('useTasks', () => {
       const initialTasks = [mockTask({ id: 'task-1' })];
       const updatedTasks = [mockTask({ id: 'task-1' }), mockTask({ id: 'task-2' })];
 
-      supabase._chain.then = vi
-        .fn()
-        .mockReturnValueOnce(Promise.resolve({ data: initialTasks, error: null }))
-        .mockReturnValueOnce(Promise.resolve({ data: updatedTasks, error: null }));
+      let fetchCallCount = 0;
+      supabase._chain.then = function (onFulfilled: any) {
+        fetchCallCount++;
+        const data = fetchCallCount === 1 ? initialTasks : updatedTasks;
+        return Promise.resolve({ data, error: null }).then(onFulfilled);
+      };
 
       const { result } = renderHook(() => useTasks());
 

@@ -6,9 +6,19 @@ import { TaskTagsProvider } from '@/contexts/TaskTagsContext';
 import { TasksProvider } from '@/contexts/TasksContext';
 import { posthog } from '@/lib/posthog';
 import { ForceUpdateModal } from '@/components/ForceUpdateModal';
+import { InAppNotificationToast } from '@/components/InAppNotificationToast';
 import { OTASplashOverlay } from '@/components/OTASplashOverlay';
+import { InAppNotificationProvider } from '@/contexts/InAppNotificationContext';
 import { useForceUpdate } from '@/hooks/useForceUpdate';
 import { useOTAUpdate } from '@/hooks/useOTAUpdate';
+import {
+  addNotificationResponseListener,
+  setupNotificationCategories,
+  setupNotificationHandler,
+} from '@/notifications/setup';
+import { registerIdleNudgeTask } from '@/hooks/useNudgeNotifications';
+import * as Notifications from 'expo-notifications';
+import { Platform, Animated, StyleSheet } from 'react-native';
 import { Logtail } from '@logtail/browser';
 import { ReactNativeGrabRoot } from 'react-native-grab';
 import * as Sentry from '@sentry/react-native';
@@ -17,7 +27,6 @@ import { Stack, useGlobalSearchParams, usePathname, useRouter, useSegments } fro
 import * as SplashScreen from 'expo-splash-screen';
 import { PostHogProvider } from 'posthog-react-native';
 import { useEffect, useRef, useState } from 'react';
-import { Animated, StyleSheet } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import '../global.css';
 
@@ -138,6 +147,26 @@ function RootLayout() {
     SplashScreen.hideAsync().catch(() => {});
   }, []);
 
+  // Notifications: setup handler, categories, response listener, idle nudge task
+  useEffect(() => {
+    if (Platform.OS === 'web') return;
+
+    setupNotificationHandler();
+    setupNotificationCategories().catch((e) =>
+      console.warn('Failed to setup notification categories:', e)
+    );
+
+    const removeResponseListener = addNotificationResponseListener();
+
+    registerIdleNudgeTask().catch((e) => console.warn('Failed to register idle nudge task:', e));
+
+    Notifications.requestPermissionsAsync().catch((e) =>
+      console.warn('Failed to request notification permissions:', e)
+    );
+
+    return removeResponseListener;
+  }, []);
+
   // Fade out our overlay once OTA check is complete
   useEffect(() => {
     if (otaReady) {
@@ -162,15 +191,18 @@ function RootLayout() {
         }}>
         <SafeAreaProvider>
           <AuthProvider>
-            <TasksProvider>
-              <ProjectsProvider>
-                <TagsProvider>
-                  <TaskTagsProvider>
-                    <RootLayoutNav />
-                  </TaskTagsProvider>
-                </TagsProvider>
-              </ProjectsProvider>
-            </TasksProvider>
+            <InAppNotificationProvider>
+              <TasksProvider>
+                <ProjectsProvider>
+                  <TagsProvider>
+                    <TaskTagsProvider>
+                      <RootLayoutNav />
+                    </TaskTagsProvider>
+                  </TagsProvider>
+                </ProjectsProvider>
+              </TasksProvider>
+              <InAppNotificationToast />
+            </InAppNotificationProvider>
           </AuthProvider>
         </SafeAreaProvider>
         {showOverlay && (

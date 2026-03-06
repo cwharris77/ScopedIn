@@ -4,6 +4,13 @@ Rolling summary of recent work. Most recent first. Keep last ~10 sessions.
 
 ---
 
+## 2026-03-06 — Milestone 1 (recurring + subtasks) verification + fixes
+- Milestone 1 plan (2026-03-05-milestone-1-recurring-subtasks.md) tasks 1–10 were already implemented
+- Fixed mobile FloatingBar maxWidth type: cast to `DimensionValue` for React Native ViewStyle
+- Fixed formatDueUrgency time test: changed due date from 2024-01-18T12:00Z to 2024-01-17T18:00Z for timezone-stable "Due in 3 days" assertion
+- Design decision: no Complete button in task view floating bar — completion from task list only
+- Remaining: useViewTask.test.ts failures (supabase._chain.then mock) — pre-existing, not from milestone 1
+
 ## 2026-03-04 — OTA updates + force update modal
 - Installed `expo-updates` (SDK 55 compatible version via `npx expo install`)
 - `app.json`: added `runtimeVersion.policy: appVersion` and `updates.url` pointing to EAS project

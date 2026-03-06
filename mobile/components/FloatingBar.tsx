@@ -4,7 +4,13 @@
 
 import { Colors } from '@/constants/colors';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { type StyleProp, type ViewStyle, StyleSheet, View } from 'react-native';
+import {
+  type DimensionValue,
+  type StyleProp,
+  type ViewStyle,
+  StyleSheet,
+  View,
+} from 'react-native';
 
 export interface FloatingBarProps {
   children: React.ReactNode;
@@ -39,11 +45,11 @@ export function FloatingBar({
   const insets = useSafeAreaInsets();
   const bottomPadding = bottomPaddingProp ?? Math.max(insets.bottom, minBottomPadding);
 
-  const containerStyle = [
+  const containerStyle: StyleProp<ViewStyle> = [
     styles.container,
     {
       height,
-      maxWidth: typeof maxWidth === 'string' ? maxWidth : maxWidth,
+      maxWidth: maxWidth as DimensionValue,
       borderRadius,
       paddingHorizontal: containerPaddingHorizontal,
     },

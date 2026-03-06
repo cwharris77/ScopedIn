@@ -189,10 +189,6 @@ export default function ViewTaskScreen() {
     }
   }, [pauseTask, id]);
 
-  const handleCompleteClick = useCallback(() => {
-    setShowCompletion(true);
-  }, []);
-
   const handleCompletionSubmit = useCallback(
     async (notes: string | null): Promise<boolean> => {
       if (!task || !id || typeof id !== 'string') return false;

@@ -11,15 +11,7 @@ import {
   minutesToDisplay,
   secondsToDisplay,
 } from '@shared/utils';
-import {
-  ArrowLeft,
-  Calendar,
-  Check,
-  Pause,
-  Pencil,
-  Play,
-  RotateCcw,
-} from 'lucide-react';
+import { ArrowLeft, Calendar, Check, Pause, Pencil, Play, RotateCcw } from 'lucide-react';
 import { SubtaskList } from '@/app/(app)/tasks/[id]/components/SubtaskList';
 import { CompletionNotesModal } from '@/components/CompletionNotesModal';
 import Link from 'next/link';
