@@ -39,7 +39,7 @@ supabase/        # Supabase config, migrations, edge functions
 ## Tech Stack
 
 ### Mobile
-- Expo SDK 54 with Expo Router
+- Expo SDK 55 with Expo Router
 - TypeScript (strict mode)
 - React Native + NativeWind (TailwindCSS)
 - React Context (`AuthContext`, `TasksContext`)
@@ -63,6 +63,24 @@ supabase/        # Supabase config, migrations, edge functions
 - Priority: low `#10b981`, medium `#f59e0b`, high `#EF4444`
 
 Never hardcode hex values inline — use theme constants.
+
+## Observability
+
+- Error tracking: BetterStack Sentry-compatible DSN via `@sentry/react-native` + `@sentry/nextjs`
+- Structured logs: `@logtail/browser` (web) + `@logtail/js` (mobile) → `web/lib/logger.ts`, `mobile/lib/logger.ts`
+- Env vars: `EXPO_PUBLIC_SENTRY_DSN`, `NEXT_PUBLIC_SENTRY_DSN`, `EXPO_PUBLIC_BETTERSTACK_TOKEN`, `NEXT_PUBLIC_BETTERSTACK_TOKEN`
+
+## OTA + Force Update
+
+- `expo-updates` — OTA delivery; publish with `eas update --channel production --message "..."`
+- `mobile/hooks/useOTAUpdate.ts` — checks on launch, shows `OTASplashOverlay.tsx` while downloading
+- `mobile/hooks/useForceUpdate.ts` — reads `android_min_version` from `app_config` Supabase table
+- To force a store update: change `android_min_version` in Supabase dashboard
+
+## CI/CD
+
+- EAS Android build: `mobile/.eas/workflows/build-android.yml` — triggers on `mobile/**` pushes to `main`
+- `app_config` table in Supabase: public-read, stores `android_min_version`
 
 ## Environment
 

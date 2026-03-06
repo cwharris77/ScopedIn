@@ -38,7 +38,3 @@ Task management app: mobile (React Native/Expo) + web (Next.js), monorepo.
 - Preferences → `.claude/rules/memory-preferences.md`
 - Decisions → `.claude/rules/memory-decisions.md`
 - Sessions → `.claude/rules/memory-sessions.md`
-
-## Instructions
-
-For every project, write a detailed `FOR[cooper].md` that explains the whole project in plain language — architecture, structure, tech decisions, bugs encountered and fixed, lessons learned. Make it engaging; use analogies and anecdotes. Not boring docs.

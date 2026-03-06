@@ -39,3 +39,9 @@ Tests live in `tests/unit/{web,shared,mobile}/` and `tests/e2e/`.
 - `npm run generate-types` — Regenerate Supabase types into `shared/types/supabase.ts`
 - `npm run functions:serve` — Serve edge functions locally
 - `npm run functions:deploy` — Deploy edge functions
+
+## EAS / OTA
+- `eas update --channel production --message "..."` — Push OTA update to production
+- `eas update --channel preview --message "..."` — Push OTA update to preview
+- `eas env:create` — Add EAS environment variable (replaces deprecated `eas secret:create`)
+- `eas build --platform android --profile production` — Trigger production Android build
