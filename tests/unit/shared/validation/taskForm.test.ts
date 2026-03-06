@@ -5,6 +5,40 @@ import {
   MAX_ESTIMATED_HOURS,
 } from '@shared/validation/taskForm';
 
+describe('recurrence validation', () => {
+  it('accepts null recurrence_interval', () => {
+    const result = addTaskFormSchema.safeParse({
+      title: 'Test',
+      hoursStr: '0',
+      minutesStr: '30',
+      recurrence_interval: null,
+    });
+    expect(result.success).toBe(true);
+  });
+
+  it('accepts valid intervals', () => {
+    for (const interval of ['daily', 'weekly', 'monthly']) {
+      const result = addTaskFormSchema.safeParse({
+        title: 'Test',
+        hoursStr: '0',
+        minutesStr: '30',
+        recurrence_interval: interval,
+      });
+      expect(result.success).toBe(true);
+    }
+  });
+
+  it('rejects invalid interval', () => {
+    const result = addTaskFormSchema.safeParse({
+      title: 'Test',
+      hoursStr: '0',
+      minutesStr: '30',
+      recurrence_interval: 'hourly',
+    });
+    expect(result.success).toBe(false);
+  });
+});
+
 describe('formStringsToEstimatedMinutes', () => {
   it('uses default minutes when minutesStr is empty', () => {
     expect(formStringsToEstimatedMinutes('0', '', '0', 30)).toBe(30);
