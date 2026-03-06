@@ -92,6 +92,15 @@ export function addNotificationResponseListener(): () => void {
         p_task_id: data.taskId,
         p_user_id: userId,
       });
+      const { setWidgetTaskState } = await import('@/widgets/widgetState');
+      const { requestWidgetUpdate } = await import('react-native-android-widget');
+      const { TaskWidget } = await import('@/widgets/TaskWidget');
+      const React = await import('react');
+      await setWidgetTaskState(null);
+      requestWidgetUpdate({
+        widgetName: 'Task',
+        renderWidget: () => React.createElement(TaskWidget, { state: null }),
+      });
     } else if (actionIdentifier === 'KEEP_GOING' && data.taskName) {
       const startedAt = new Date().toISOString();
       await rescheduleOverrunForKeepGoing(data.taskId, data.taskName, startedAt);
