@@ -147,16 +147,18 @@ export default function ViewTaskContent() {
     const result = await handleComplete({ completion_notes: notes ?? undefined });
     if (!result || result.error) return false;
     setShowCompletion(false);
-    router.back();
+    router.push('/', { scroll: false });
     return true;
   };
+
+  const handleBack = () => router.push('/', { scroll: false });
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
       {/* Back + Edit header */}
       <div className="flex items-center justify-between">
         <button
-          onClick={() => router.back()}
+          onClick={handleBack}
           className="text-text-secondary flex items-center gap-2 transition hover:text-white"
           aria-label="Go back">
           <ArrowLeft size={20} />
