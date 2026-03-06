@@ -23,6 +23,13 @@
     "plugins": [
       ["expo-router"],
       [
+        "expo-notifications",
+        {
+          "color": "#087f8c",
+          "defaultChannel": "default"
+        }
+      ],
+      [
         "expo-splash-screen",
         {
           "image": "./assets/icons/splash-icon-light.png",
