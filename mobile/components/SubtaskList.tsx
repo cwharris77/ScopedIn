@@ -27,7 +27,12 @@ export function SubtaskList({ subtasks, onToggle, onDelete, onAdd }: Props) {
       <Text style={styles.sectionLabel}>CHECK LIST</Text>
       {subtasks.map((s) => (
         <View key={s.id} style={styles.row}>
-          <Pressable onPress={() => onToggle(s.id, !s.completed)} style={styles.checkbox}>
+          <Pressable
+            onPress={() => onToggle(s.id, !s.completed)}
+            style={styles.checkbox}
+            accessibilityRole="button"
+            accessibilityLabel={`Toggle subtask: ${s.title}`}
+            accessibilityState={{ checked: s.completed }}>
             <Ionicons
               name={s.completed ? 'checkbox' : 'square-outline'}
               size={20}
@@ -35,7 +40,11 @@ export function SubtaskList({ subtasks, onToggle, onDelete, onAdd }: Props) {
             />
           </Pressable>
           <Text style={[styles.title, s.completed && styles.titleCompleted]}>{s.title}</Text>
-          <Pressable onPress={() => onDelete(s.id)} style={styles.delete}>
+          <Pressable
+            onPress={() => onDelete(s.id)}
+            style={styles.delete}
+            accessibilityRole="button"
+            accessibilityLabel={`Delete subtask: ${s.title}`}>
             <Ionicons name="close" size={16} color={Colors.textMuted} />
           </Pressable>
         </View>

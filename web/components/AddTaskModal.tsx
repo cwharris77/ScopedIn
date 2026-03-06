@@ -3,6 +3,7 @@
 import {
   addTaskFormSchema,
   formStringsToEstimatedMinutes,
+  RECURRENCE_INTERVALS,
   type RecurrenceInterval,
 } from '@shared/validation/taskForm';
 import { useEffect, useRef, useState } from 'react';
@@ -238,9 +239,11 @@ export function AddTaskModal({ isOpen, onClose, onAdd }: AddTaskModalProps) {
               }
               className="border-border placeholder-text-muted w-full rounded-lg border bg-background px-3 py-2 text-sm text-white outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/50">
               <option value="">Does not repeat</option>
-              <option value="daily">Daily</option>
-              <option value="weekly">Weekly</option>
-              <option value="monthly">Monthly</option>
+              {RECURRENCE_INTERVALS.map((interval) => (
+                <option key={interval} value={interval}>
+                  {interval.charAt(0).toUpperCase() + interval.slice(1)}
+                </option>
+              ))}
             </select>
             {recurrenceInterval && (
               <p className="text-text-muted mt-1.5 text-xs">

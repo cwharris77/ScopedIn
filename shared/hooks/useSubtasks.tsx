@@ -13,9 +13,13 @@ export function useSubtasks(taskId: string | null) {
   const fetchSubtasks = useCallback(async () => {
     if (!taskId) {
       setSubtasks([]);
+      setLoading(false);
       return;
     }
-    if (!session?.user.id) return;
+    if (!session?.user.id) {
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     const { data } = await supabase
       .from('subtasks')

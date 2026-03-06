@@ -305,22 +305,42 @@ export function useTasks() {
       if (!error && recurrence) {
         let nextDueDate: string | null = null;
         if (task.due_date) {
-          const d = new Date(task.due_date);
-          if (recurrence === 'daily') d.setDate(d.getDate() + 1);
-          else if (recurrence === 'weekly') d.setDate(d.getDate() + 7);
-          else if (recurrence === 'monthly') d.setMonth(d.getMonth() + 1);
-          nextDueDate = d.toISOString().split('T')[0];
+          // Parse YYYY-MM-DD as UTC to avoid timezone shifts
+          const [y, m, day] = task.due_date.split('-').map(Number);
+          const d = new Date(Date.UTC(y, m - 1, day));
+          if (recurrence === 'daily') {
+            d.setUTCDate(d.getUTCDate() + 1);
+          } else if (recurrence === 'weekly') {
+            d.setUTCDate(d.getUTCDate() + 7);
+          } else if (recurrence === 'monthly') {
+            const origDay = d.getUTCDate();
+            d.setUTCMonth(d.getUTCMonth() + 1);
+            const lastDay = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate();
+            d.setUTCDate(Math.min(origDay, lastDay));
+          }
+          nextDueDate = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
         }
-        await addTask({
-          name: task.name,
-          description: task.description,
-          priority: task.priority,
-          estimated_minutes: task.estimated_minutes,
-          project_id: task.project_id,
-          status: TASK_STATUS.PENDING,
-          recurrence_interval: recurrence,
-          due_date: nextDueDate,
-        });
+        try {
+          const { error: addError } = await addTask({
+            name: task.name,
+            description: task.description,
+            priority: task.priority,
+            estimated_minutes: task.estimated_minutes,
+            project_id: task.project_id,
+            status: TASK_STATUS.PENDING,
+            recurrence_interval: recurrence,
+            due_date: nextDueDate,
+          });
+          if (addError) {
+            console.error('Error spawning recurrence task:', addError);
+            await fetchTasks();
+            return { data: null, error: addError };
+          }
+        } catch (err) {
+          console.error('Error spawning recurrence task:', err);
+          await fetchTasks();
+          return { data: null, error: err instanceof Error ? err : new Error(String(err)) };
+        }
       }
 
       return { data: data as Task, error: null };

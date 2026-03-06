@@ -285,17 +285,14 @@ export default function ViewTaskScreen() {
                         { backgroundColor: project.color || Colors.primary },
                       ]}
                     />
-                    <Text
-                      style={[styles.badgeText, { color: project.color || Colors.primary }]}>
+                    <Text style={[styles.badgeText, { color: project.color || Colors.primary }]}>
                       {project.name}
                     </Text>
                   </View>
                 )}
                 {category && (
                   <View style={[styles.badge, { backgroundColor: `${Colors.textMuted}20` }]}>
-                    <Text style={[styles.badgeText, { color: Colors.textMuted }]}>
-                      {category}
-                    </Text>
+                    <Text style={[styles.badgeText, { color: Colors.textMuted }]}>{category}</Text>
                   </View>
                 )}
                 {isRunning && (
@@ -335,10 +332,7 @@ export default function ViewTaskScreen() {
             <Text style={styles.sectionLabel}>DESCRIPTION</Text>
             <View style={styles.descriptionBlock}>
               <Text
-                style={[
-                  styles.description,
-                  !task.description && styles.descriptionPlaceholder,
-                ]}>
+                style={[styles.description, !task.description && styles.descriptionPlaceholder]}>
                 {task.description || 'No description'}
               </Text>
             </View>
@@ -502,7 +496,6 @@ export default function ViewTaskScreen() {
               </View>
             </View>
           )}
-
         </ScrollView>
       </View>
 

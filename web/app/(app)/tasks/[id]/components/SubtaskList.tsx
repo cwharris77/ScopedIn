@@ -1,11 +1,12 @@
 'use client';
 
 import { useSubtasks } from '@shared/hooks/useSubtasks';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 
 export function SubtaskList({ taskId }: { taskId: string }) {
   const { subtasks, addSubtask, toggleSubtask, deleteSubtask } = useSubtasks(taskId);
   const [newTitle, setNewTitle] = useState('');
+  const completedCount = useMemo(() => subtasks.filter((s) => s.completed).length, [subtasks]);
 
   const handleAdd = async () => {
     const title = newTitle.trim();
@@ -21,7 +22,7 @@ export function SubtaskList({ taskId }: { taskId: string }) {
       </h3>
       {subtasks.length > 0 && (
         <p className="text-text-muted text-xs">
-          {subtasks.filter((s) => s.completed).length}/{subtasks.length} completed
+          {completedCount}/{subtasks.length} completed
         </p>
       )}
       {subtasks.map((s) => (
@@ -31,14 +32,17 @@ export function SubtaskList({ taskId }: { taskId: string }) {
             checked={s.completed}
             onChange={() => toggleSubtask(s.id, !s.completed)}
             className="accent-primary h-4 w-4 cursor-pointer"
+            aria-label={`Mark subtask ${s.title} complete`}
           />
           <span
             className={`flex-1 text-sm ${s.completed ? 'text-text-muted line-through' : 'text-white'}`}>
             {s.title}
           </span>
           <button
+            type="button"
             onClick={() => deleteSubtask(s.id)}
-            className="text-text-muted hover:text-danger opacity-0 transition-opacity group-hover:opacity-100">
+            className="text-text-muted hover:text-danger opacity-0 transition-opacity group-hover:opacity-100"
+            aria-label={`Delete subtask ${s.title}`}>
             ×
           </button>
         </div>

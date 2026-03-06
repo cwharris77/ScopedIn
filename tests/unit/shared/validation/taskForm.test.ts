@@ -6,36 +6,76 @@ import {
 } from '@shared/validation/taskForm';
 
 describe('recurrence validation', () => {
-  it('accepts null recurrence_interval', () => {
-    const result = addTaskFormSchema.safeParse({
-      title: 'Test',
-      hoursStr: '0',
-      minutesStr: '30',
-      recurrence_interval: null,
-    });
-    expect(result.success).toBe(true);
-  });
-
-  it('accepts valid intervals', () => {
-    for (const interval of ['daily', 'weekly', 'monthly']) {
+  describe('addTaskFormSchema', () => {
+    it('accepts null recurrence_interval', () => {
       const result = addTaskFormSchema.safeParse({
         title: 'Test',
         hoursStr: '0',
         minutesStr: '30',
-        recurrence_interval: interval,
+        recurrence_interval: null,
       });
       expect(result.success).toBe(true);
-    }
+    });
+
+    it('accepts valid intervals', () => {
+      for (const interval of ['daily', 'weekly', 'monthly']) {
+        const result = addTaskFormSchema.safeParse({
+          title: 'Test',
+          hoursStr: '0',
+          minutesStr: '30',
+          recurrence_interval: interval,
+        });
+        expect(result.success).toBe(true);
+      }
+    });
+
+    it('rejects invalid interval', () => {
+      const result = addTaskFormSchema.safeParse({
+        title: 'Test',
+        hoursStr: '0',
+        minutesStr: '30',
+        recurrence_interval: 'hourly',
+      });
+      expect(result.success).toBe(false);
+    });
   });
 
-  it('rejects invalid interval', () => {
-    const result = addTaskFormSchema.safeParse({
-      title: 'Test',
+  describe('editTaskFormSchema', () => {
+    const baseEditPayload = {
+      title: 'Edit task',
       hoursStr: '0',
       minutesStr: '30',
-      recurrence_interval: 'hourly',
+      secondsStr: '0',
+      actualHoursStr: '0',
+      actualMinutesStr: '0',
+      actualSecondsStr: '0',
+    };
+
+    it('accepts null recurrence_interval', () => {
+      const result = editTaskFormSchema.safeParse({
+        ...baseEditPayload,
+        recurrence_interval: null,
+      });
+      expect(result.success).toBe(true);
     });
-    expect(result.success).toBe(false);
+
+    it('accepts valid intervals', () => {
+      for (const interval of ['daily', 'weekly', 'monthly']) {
+        const result = editTaskFormSchema.safeParse({
+          ...baseEditPayload,
+          recurrence_interval: interval,
+        });
+        expect(result.success).toBe(true);
+      }
+    });
+
+    it('rejects invalid interval', () => {
+      const result = editTaskFormSchema.safeParse({
+        ...baseEditPayload,
+        recurrence_interval: 'hourly',
+      });
+      expect(result.success).toBe(false);
+    });
   });
 });
 

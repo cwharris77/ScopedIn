@@ -13,8 +13,15 @@ ALTER TABLE public.subtasks ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "Users manage own subtasks"
   ON public.subtasks
   FOR ALL
-  USING ((SELECT auth.uid()) = user_id)
-  WITH CHECK ((SELECT auth.uid()) = user_id);
+  USING (
+    (SELECT auth.uid()) = user_id
+    AND EXISTS (SELECT 1 FROM public.tasks t WHERE t.id = task_id AND t.user_id = auth.uid())
+  )
+  WITH CHECK (
+    (SELECT auth.uid()) = user_id
+    AND EXISTS (SELECT 1 FROM public.tasks t WHERE t.id = task_id AND t.user_id = auth.uid())
+  );
 
 CREATE INDEX idx_subtasks_task_id ON public.subtasks(task_id);
+CREATE INDEX idx_subtasks_task_id_position ON public.subtasks(task_id, position);
 CREATE INDEX idx_subtasks_user_id ON public.subtasks(user_id);
