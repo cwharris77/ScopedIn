@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "hooks": {
+    "sessionEnd": [
+      {
+        "command": "bash .cursor/hooks/plans-cleanup.sh"
+      }
+    ],
+    "afterFileEdit": [
+      {
+        "command": "bash .cursor/hooks/plans-cleanup.sh"
+      }
+    ]
+  }
+}

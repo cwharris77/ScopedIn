@@ -8,7 +8,7 @@ Task management app: mobile (React Native/Expo) + web (Next.js), monorepo.
 - Commands → `.claude/rules/commands.md`
 - Best practices & pitfalls → `.claude/rules/best-practices.md`
 - Backlog → `.claude/docs/backlog/`
-- Plans → `.claude/docs/plans/`
+- Plans → `.claude/docs/plans/` (see INDEX.md for structure)
 - Research → `.claude/docs/research/`
 
 ## Code Style
