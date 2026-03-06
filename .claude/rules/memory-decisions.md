@@ -15,3 +15,4 @@ Past architectural and design decisions made in this project. Reference for cons
 | 2026-03-01 | BetterStack error tracking via Sentry SDK (not actual Sentry) | BetterStack provides a Sentry-compatible DSN; use `eas env:create` to set EAS env vars (`eas secret:create` is deprecated) |
 | 2026-03-01 | `web/lib/logger.ts` uses `@logtail/browser` for structured logs | Separate from error tracking; needs `NEXT_PUBLIC_BETTERSTACK_TOKEN` env var |
 | 2026-03-01 | EAS workflow scoped to `mobile/**` path filter | Avoid triggering Android builds on web-only changes |
+| 2026-03-05 | Local DB workflow: write migration file, then `supabase db reset` to apply locally. NEVER use `supabase db push` (pushes to remote). NEVER apply migrations to remote directly. | Cooper's explicit rule |

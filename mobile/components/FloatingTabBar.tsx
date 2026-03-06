@@ -2,6 +2,7 @@
  * Floating Tab Bar - 4 icon-only tabs + center FAB
  */
 
+import { FloatingBar } from '@/components/FloatingBar';
 import { Colors } from '@/constants/colors';
 import { FLOATING_TAB_BAR_BOTTOM, FLOATING_TAB_BAR_HEIGHT } from '@/constants/layout';
 import { Ionicons } from '@expo/vector-icons';
@@ -41,41 +42,38 @@ const TABS: {
 
 export function FloatingTabBar({ state, navigation, insets }: BottomTabBarProps) {
   const router = useRouter();
-  const bottomInset = insets?.bottom ?? 0;
+  const bottomPadding = Math.max(insets?.bottom ?? 0, FLOATING_TAB_BAR_BOTTOM);
 
   return (
-    <View
-      style={[styles.wrapper, { paddingBottom: Math.max(bottomInset, FLOATING_TAB_BAR_BOTTOM) }]}
-      pointerEvents="box-none">
-      <View style={styles.container}>
-        {/* Tasks */}
-        <TabButton
-          icon={TABS[0].icon}
-          focused={state.index === 0}
-          onPress={() => navigation.navigate(TABS[0].route)}
-        />
-        {/* Manage */}
-        <TabButton
-          icon={TABS[1].icon}
-          focused={state.index === 1}
-          onPress={() => navigation.navigate(TABS[1].route)}
-        />
-        {/* FAB */}
-        <AddTabButton onPress={() => router.push('/(screens)/add-task')} />
-        {/* Insights */}
-        <TabButton
-          icon={TABS[2].icon}
-          focused={state.index === 2}
-          onPress={() => navigation.navigate(TABS[2].route)}
-        />
-        {/* Settings */}
-        <TabButton
-          icon={TABS[3].icon}
-          focused={state.index === 3}
-          onPress={() => navigation.navigate(TABS[3].route)}
-        />
-      </View>
-    </View>
+    <FloatingBar
+      height={FLOATING_TAB_BAR_HEIGHT}
+      maxWidth="85%"
+      borderRadius={32}
+      containerPaddingHorizontal={8}
+      minBottomPadding={FLOATING_TAB_BAR_BOTTOM}
+      bottomPadding={bottomPadding}>
+      <TabButton
+        icon={TABS[0].icon}
+        focused={state.index === 0}
+        onPress={() => navigation.navigate(TABS[0].route)}
+      />
+      <TabButton
+        icon={TABS[1].icon}
+        focused={state.index === 1}
+        onPress={() => navigation.navigate(TABS[1].route)}
+      />
+      <AddTabButton onPress={() => router.push('/(screens)/add-task')} />
+      <TabButton
+        icon={TABS[2].icon}
+        focused={state.index === 2}
+        onPress={() => navigation.navigate(TABS[2].route)}
+      />
+      <TabButton
+        icon={TABS[3].icon}
+        focused={state.index === 3}
+        onPress={() => navigation.navigate(TABS[3].route)}
+      />
+    </FloatingBar>
   );
 }
 
@@ -114,32 +112,6 @@ function AddTabButton({ onPress }: { onPress: () => void }) {
 }
 
 const styles = StyleSheet.create({
-  wrapper: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    width: '100%',
-    backgroundColor: 'transparent',
-    paddingTop: 12,
-    paddingBottom: FLOATING_TAB_BAR_BOTTOM,
-    alignItems: 'center',
-    elevation: 0,
-    shadowOpacity: 0,
-  },
-  container: {
-    maxWidth: '85%',
-    height: FLOATING_TAB_BAR_HEIGHT,
-    backgroundColor: Colors.backgroundSecondary,
-    borderRadius: 32,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 8,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    boxShadow: '0 12px 16px rgba(0, 0, 0, 0.4)',
-  },
   tabButton: {
     alignItems: 'center',
     justifyContent: 'center',

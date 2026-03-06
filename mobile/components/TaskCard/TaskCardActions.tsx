@@ -12,22 +12,31 @@ interface TaskCardActionsProps {
   onStart: () => void;
   onPause: () => void;
   onComplete: () => void;
+  /** When true, only show the Finish button (timer controls are elsewhere, e.g. floating bar) */
+  hideTimerControls?: boolean;
 }
 
-function TaskCardActionsInner({ isRunning, onStart, onPause, onComplete }: TaskCardActionsProps) {
+function TaskCardActionsInner({
+  isRunning,
+  onStart,
+  onPause,
+  onComplete,
+  hideTimerControls,
+}: TaskCardActionsProps) {
   return (
     <View style={styles.buttonRow}>
-      {isRunning ? (
-        <Pressable onPress={onPause} style={[styles.primaryButton, styles.pauseButton]}>
-          <Ionicons name="pause" size={20} color={Colors.white} />
-          <Text style={styles.buttonText}>Pause</Text>
-        </Pressable>
-      ) : (
-        <Pressable onPress={onStart} style={[styles.primaryButton, styles.startButton]}>
-          <Ionicons name="play" size={20} color={Colors.white} />
-          <Text style={styles.buttonText}>Start</Text>
-        </Pressable>
-      )}
+      {!hideTimerControls &&
+        (isRunning ? (
+          <Pressable onPress={onPause} style={[styles.primaryButton, styles.pauseButton]}>
+            <Ionicons name="pause" size={20} color={Colors.white} />
+            <Text style={styles.buttonText}>Pause</Text>
+          </Pressable>
+        ) : (
+          <Pressable onPress={onStart} style={[styles.primaryButton, styles.startButton]}>
+            <Ionicons name="play" size={20} color={Colors.white} />
+            <Text style={styles.buttonText}>Start</Text>
+          </Pressable>
+        ))}
       <View style={{ flex: 1 }}>
         <Pressable onPress={onComplete}>
           {({ pressed }) => (

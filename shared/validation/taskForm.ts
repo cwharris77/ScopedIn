@@ -2,6 +2,19 @@ import { z } from 'zod';
 
 export const MAX_ESTIMATED_HOURS = 10;
 
+export const RECURRENCE_INTERVALS = ['daily', 'weekly', 'monthly'] as const;
+export type RecurrenceInterval = (typeof RECURRENCE_INTERVALS)[number];
+
+/** Validates and parses recurrence_interval from DB/API; returns null for invalid values. */
+export function parseRecurrenceInterval(
+  value: unknown
+): RecurrenceInterval | null {
+  if (value == null || typeof value !== 'string') return null;
+  return RECURRENCE_INTERVALS.includes(value as RecurrenceInterval)
+    ? (value as RecurrenceInterval)
+    : null;
+}
+
 /** Parse string to number, treating empty as fallback */
 function toNum(s: string, defaultVal: number) {
   const n = parseInt(s, 10);
@@ -33,6 +46,7 @@ export const addTaskFormSchema = z
     hoursStr: z.string(),
     minutesStr: z.string(),
     secondsStr: z.string().optional(),
+    recurrence_interval: z.enum(RECURRENCE_INTERVALS).nullable().optional(),
   })
   .refine(
     (data) => {
@@ -57,6 +71,7 @@ export const editTaskFormSchema = z
     actualHoursStr: z.string(),
     actualMinutesStr: z.string(),
     actualSecondsStr: z.string().optional(),
+    recurrence_interval: z.enum(RECURRENCE_INTERVALS).nullable().optional(),
   })
   .refine(
     (data) => {

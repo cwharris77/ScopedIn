@@ -1,6 +1,12 @@
 'use client';
 
-import { editTaskFormSchema, formStringsToEstimatedMinutes } from '@shared/validation/taskForm';
+import {
+  editTaskFormSchema,
+  formStringsToEstimatedMinutes,
+  parseRecurrenceInterval,
+  RECURRENCE_INTERVALS,
+  type RecurrenceInterval,
+} from '@shared/validation/taskForm';
 import { createClient } from '@/lib/supabase/client';
 import { Project, Tag, Task } from '@shared/types';
 import {
@@ -9,7 +15,6 @@ import {
   secondsToHoursMinsSecs,
 } from '@shared/utils/time';
 import { ArrowLeft, ChevronDown } from 'lucide-react';
-import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { TaskFormFields } from './TaskFormFields';
@@ -36,6 +41,7 @@ export default function EditTaskContent() {
   const [actualSecondsStr, setActualSecondsStr] = useState('0');
   const [projectId, setProjectId] = useState<string | null>(null);
   const [dueDate, setDueDate] = useState<string>('');
+  const [recurrenceInterval, setRecurrenceInterval] = useState<RecurrenceInterval | null>(null);
   const [projects, setProjects] = useState<Project[]>([]);
   const [projectDropdownOpen, setProjectDropdownOpen] = useState(false);
   const [allTags, setAllTags] = useState<Tag[]>([]);
@@ -59,6 +65,7 @@ export default function EditTaskContent() {
       setActualSecondsStr(String(as));
       setProjectId(data.project_id || null);
       setDueDate(data.due_date ? String(data.due_date).slice(0, 10) : '');
+      setRecurrenceInterval(parseRecurrenceInterval(data.recurrence_interval));
 
       // Fetch tags and projects
       const [tagsRes, projectsRes] = await Promise.all([
@@ -103,6 +110,7 @@ export default function EditTaskContent() {
       actualHoursStr,
       actualMinutesStr,
       actualSecondsStr,
+      recurrence_interval: recurrenceInterval,
     });
     if (!result.success) {
       const first = result.error.issues[0];
@@ -124,6 +132,7 @@ export default function EditTaskContent() {
       actual_seconds: actualSeconds,
       project_id: projectId,
       due_date: dueDate ? `${dueDate}T12:00:00.000Z` : null,
+      recurrence_interval: recurrenceInterval,
     };
     if (task.status === 'running' && task.started_at) {
       updates.started_at = new Date().toISOString();
@@ -162,12 +171,19 @@ export default function EditTaskContent() {
 
   return (
     <div className="mx-auto max-w-2xl">
-      <Link
-        href={viewPath}
+      <button
+        type="button"
+        onClick={() => {
+          if (typeof window !== 'undefined' && (window.history.state?.idx ?? 0) > 0) {
+            router.back();
+          } else {
+            router.push(viewPath);
+          }
+        }}
         className="text-text-secondary mb-6 flex items-center gap-2 transition hover:text-white">
         <ArrowLeft size={20} />
         Back to task
-      </Link>
+      </button>
 
       <div className="bg-background-secondary space-y-8 rounded-xl p-6">
         <h1 className="pageheader">Edit Task</h1>
@@ -275,6 +291,30 @@ export default function EditTaskContent() {
           )}
         </div>
 
+        {/* Repeats */}
+        <div>
+          <label htmlFor="recurrence" className="text-text-secondary mb-1 block text-sm">
+            Repeats
+          </label>
+          <select
+            id="recurrence"
+            value={recurrenceInterval ?? ''}
+            onChange={(e) => setRecurrenceInterval(parseRecurrenceInterval(e.target.value || null))}
+            className="border-border w-full rounded-lg border bg-background p-3 text-white outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/50">
+            <option value="">Does not repeat</option>
+            {RECURRENCE_INTERVALS.map((interval) => (
+              <option key={interval} value={interval}>
+                {interval.charAt(0).toUpperCase() + interval.slice(1)}
+              </option>
+            ))}
+          </select>
+          {recurrenceInterval && (
+            <p className="text-text-muted mt-1.5 text-xs">
+              Completing this task will create a new one with the same details and next due date.
+            </p>
+          )}
+        </div>
+
         {submitError && <p className="text-danger text-sm">{submitError}</p>}
         <TaskFormFields
           tags={allTags}
@@ -306,11 +346,18 @@ export default function EditTaskContent() {
             className="hover:bg-primary-dark rounded-lg bg-primary px-6 py-2.5 font-semibold text-white transition disabled:opacity-50 w-1/3">
             {saving ? 'Saving…' : 'Save Changes'}
           </button>
-          <Link
-            href={viewPath}
+          <button
+            type="button"
+            onClick={() => {
+              if (typeof window !== 'undefined' && (window.history.state?.idx ?? 0) > 0) {
+                router.back();
+              } else {
+                router.push(viewPath);
+              }
+            }}
             className="border-border text-text-secondary rounded-lg border px-6 py-2.5 transition hover:text-white w-1/3 flex items-center justify-center">
             Cancel
-          </Link>
+          </button>
         </div>
       </div>
     </div>

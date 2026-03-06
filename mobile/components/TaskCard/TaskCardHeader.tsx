@@ -39,6 +39,14 @@ export function TaskCardHeader({ task, isCompleted, onReopen, onDelete }: TaskCa
           ellipsizeMode="tail">
           {task.name}
         </Text>
+        {task.subtask_count > 0 && (
+          <View style={styles.subtaskBadge}>
+            <Ionicons name="checkmark-done-outline" size={12} color={Colors.textMuted} />
+            <Text style={styles.subtaskText}>
+              {task.subtask_completed_count}/{task.subtask_count}
+            </Text>
+          </View>
+        )}
       </View>
       <View style={styles.overflowWrap}>
         <Popover
@@ -180,4 +188,6 @@ const styles = StyleSheet.create({
     textDecorationLine: 'line-through',
     color: Colors.textMuted,
   },
+  subtaskBadge: { flexDirection: 'row', alignItems: 'center', gap: 3, marginTop: 2 },
+  subtaskText: { fontSize: 12, color: Colors.textMuted },
 });

@@ -128,6 +128,44 @@ export type Database = {
         }
         Relationships: []
       }
+      subtasks: {
+        Row: {
+          completed: boolean
+          created_at: string
+          id: string
+          position: number
+          task_id: string
+          title: string
+          user_id: string
+        }
+        Insert: {
+          completed?: boolean
+          created_at?: string
+          id?: string
+          position?: number
+          task_id: string
+          title: string
+          user_id: string
+        }
+        Update: {
+          completed?: boolean
+          created_at?: string
+          id?: string
+          position?: number
+          task_id?: string
+          title?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "subtasks_task_id_fkey"
+            columns: ["task_id"]
+            isOneToOne: false
+            referencedRelation: "tasks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       tags: {
         Row: {
           color: string | null
@@ -258,8 +296,11 @@ export type Database = {
           name: string
           priority: number
           project_id: string | null
+          recurrence_interval: string | null
           started_at: string | null
           status: string | null
+          subtask_count: number
+          subtask_completed_count: number
           updated_at: string
           user_id: string
         }
@@ -276,8 +317,11 @@ export type Database = {
           name: string
           priority?: number
           project_id?: string | null
+          recurrence_interval?: string | null
           started_at?: string | null
           status?: string | null
+          subtask_count?: number
+          subtask_completed_count?: number
           updated_at?: string
           user_id: string
         }
@@ -294,8 +338,11 @@ export type Database = {
           name?: string
           priority?: number
           project_id?: string | null
+          recurrence_interval?: string | null
           started_at?: string | null
           status?: string | null
+          subtask_count?: number
+          subtask_completed_count?: number
           updated_at?: string
           user_id?: string
         }
@@ -481,6 +528,7 @@ export type Database = {
           name: string
           priority: number
           project_id: string | null
+          recurrence_interval: string | null
           started_at: string | null
           status: string | null
           updated_at: string
@@ -509,6 +557,7 @@ export type Database = {
           name: string
           priority: number
           project_id: string | null
+          recurrence_interval: string | null
           started_at: string | null
           status: string | null
           updated_at: string
@@ -540,6 +589,7 @@ export type Database = {
           name: string
           priority: number
           project_id: string | null
+          recurrence_interval: string | null
           started_at: string | null
           status: string | null
           updated_at: string

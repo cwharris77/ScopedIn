@@ -12,6 +12,7 @@ import {
   secondsToDisplay,
 } from '@shared/utils';
 import { ArrowLeft, Check, Pause, Pencil, Play, RotateCcw, Tag as TagIcon } from 'lucide-react';
+import { SubtaskList } from '@/app/(app)/tasks/[id]/components/SubtaskList';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 
@@ -218,6 +219,11 @@ export default function ViewTaskContent() {
             </p>
           </div>
         )}
+
+        {/* Check List */}
+        <div>
+          <SubtaskList taskId={task.id} />
+        </div>
 
         {/* Time efficiency */}
         <div>
