@@ -2,6 +2,12 @@ import { Colors } from '@/constants/colors';
 import { PAGE_BOTTOM_PADDING } from '@/constants/layout';
 import { useAuth } from '@/contexts/AuthContext';
 import { useNotificationsEnabled } from '@/hooks/useNotificationsEnabled';
+import {
+  TEST_DELAY_SECONDS,
+  triggerDueDateTest,
+  triggerIdleTest,
+  triggerOverrunTest,
+} from '@/notifications/testNotifications';
 import { posthog } from '@/lib/posthog';
 import { POSTHOG_EVENTS } from '@shared/constants/posthog';
 import { getSupabaseUrl, supabase } from '@/lib/supabase';
@@ -162,6 +168,36 @@ export default function SettingsTab() {
               )}
             </View>
           </View>
+          {__DEV__ && (
+            <>
+              <Text style={styles.testSectionHint}>
+                Tap a button to fire that notification in {TEST_DELAY_SECONDS} seconds.
+              </Text>
+              <View style={styles.testButtons}>
+                <Pressable
+                  style={styles.testBtn}
+                  onPress={triggerOverrunTest}
+                  accessibilityRole="button"
+                  accessibilityLabel="Test long-running task alert">
+                  <Text style={styles.testBtnText}>Test overrun</Text>
+                </Pressable>
+                <Pressable
+                  style={styles.testBtn}
+                  onPress={triggerDueDateTest}
+                  accessibilityRole="button"
+                  accessibilityLabel="Test due-date reminder">
+                  <Text style={styles.testBtnText}>Test due-date</Text>
+                </Pressable>
+                <Pressable
+                  style={styles.testBtn}
+                  onPress={triggerIdleTest}
+                  accessibilityRole="button"
+                  accessibilityLabel="Test idle nudge">
+                  <Text style={styles.testBtnText}>Test idle</Text>
+                </Pressable>
+              </View>
+            </>
+          )}
         </View>
 
         <View style={styles.section}>
@@ -408,6 +444,29 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: Colors.textMuted,
     marginTop: 2,
+  },
+  testSectionHint: {
+    fontSize: 12,
+    color: Colors.textMuted,
+    marginTop: 2,
+    marginBottom: 8,
+  },
+  testButtons: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  testBtn: {
+    backgroundColor: Colors.backgroundTertiary,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: Colors.border,
+  },
+  testBtnText: {
+    fontSize: 13,
+    color: Colors.textSecondary,
   },
   goalsCard: {
     backgroundColor: Colors.backgroundSecondary,

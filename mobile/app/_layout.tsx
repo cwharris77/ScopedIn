@@ -6,7 +6,9 @@ import { TaskTagsProvider } from '@/contexts/TaskTagsContext';
 import { TasksProvider } from '@/contexts/TasksContext';
 import { posthog } from '@/lib/posthog';
 import { ForceUpdateModal } from '@/components/ForceUpdateModal';
+import { InAppNotificationToast } from '@/components/InAppNotificationToast';
 import { OTASplashOverlay } from '@/components/OTASplashOverlay';
+import { InAppNotificationProvider } from '@/contexts/InAppNotificationContext';
 import { useForceUpdate } from '@/hooks/useForceUpdate';
 import { useOTAUpdate } from '@/hooks/useOTAUpdate';
 import {
@@ -189,15 +191,18 @@ function RootLayout() {
         }}>
         <SafeAreaProvider>
           <AuthProvider>
-            <TasksProvider>
-              <ProjectsProvider>
-                <TagsProvider>
-                  <TaskTagsProvider>
-                    <RootLayoutNav />
-                  </TaskTagsProvider>
-                </TagsProvider>
-              </ProjectsProvider>
-            </TasksProvider>
+            <InAppNotificationProvider>
+              <TasksProvider>
+                <ProjectsProvider>
+                  <TagsProvider>
+                    <TaskTagsProvider>
+                      <RootLayoutNav />
+                    </TaskTagsProvider>
+                  </TagsProvider>
+                </ProjectsProvider>
+              </TasksProvider>
+              <InAppNotificationToast />
+            </InAppNotificationProvider>
           </AuthProvider>
         </SafeAreaProvider>
         {showOverlay && (

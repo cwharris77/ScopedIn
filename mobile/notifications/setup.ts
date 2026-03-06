@@ -1,11 +1,13 @@
 /**
  * Notification setup: categories, handler, response listener.
  * Called from app root (_layout.tsx).
+ * When app is in foreground: suppress system notification, show in-app toast instead.
+ * When app is in background or closed: show regular system notification.
  */
 
 import { supabase } from '@/lib/supabase';
 import * as Notifications from 'expo-notifications';
-import { Platform } from 'react-native';
+import { AppState, Platform } from 'react-native';
 import { rescheduleOverrunForKeepGoing } from '@/hooks/useTaskNotifications';
 
 const TASK_OVERRUN_CATEGORY = 'TASK_OVERRUN';
@@ -31,13 +33,41 @@ export function setupNotificationHandler(): void {
   if (Platform.OS === 'web') return;
 
   Notifications.setNotificationHandler({
-    handleNotification: async () => ({
-      shouldShowBanner: true,
-      shouldShowList: true,
-      shouldPlaySound: true,
-      shouldSetBadge: false,
-    }),
+    handleNotification: async () => {
+      const inForeground = AppState.currentState === 'active';
+      return {
+        shouldShowBanner: !inForeground,
+        shouldShowList: !inForeground,
+        shouldPlaySound: true,
+        shouldSetBadge: false,
+      };
+    },
   });
+}
+
+export type ForegroundNotification = {
+  title: string;
+  body: string;
+  data?: Record<string, unknown>;
+};
+
+/** Register listener for notifications received while app is in foreground. Calls onForegroundNotification to show in-app toast. */
+export function addForegroundNotificationListener(
+  onForegroundNotification: (n: ForegroundNotification) => void
+): () => void {
+  if (Platform.OS === 'web') return () => {};
+
+  const sub = Notifications.addNotificationReceivedListener((notification) => {
+    if (AppState.currentState !== 'active') return;
+    const { title, body, data } = notification.request.content;
+    onForegroundNotification({
+      title: title ?? '',
+      body: body ?? '',
+      data: (data as Record<string, unknown>) ?? undefined,
+    });
+  });
+
+  return () => sub.remove();
 }
 
 export function addNotificationResponseListener(): () => void {
