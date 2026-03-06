@@ -95,28 +95,28 @@ export function TaskWidget({ nextTask }: TaskWidgetProps) {
                     .filter(Boolean)
                     .join(' · ') || 'No priority'
                 }
-                style={{ fontSize: 11, color: COLORS.textSecondary } as any}
+                style={{ fontSize: 13, color: COLORS.textSecondary } as any}
               />
             </FlexWidget>
 
             {/* Task name */}
             <TextWidget
               text={nextTask.taskName}
-              style={{ fontSize: 15, color: COLORS.text, maxLines: 2, marginTop: 6 } as any}
+              style={{ fontSize: 20, color: COLORS.text, maxLines: 2, marginTop: 8 } as any}
             />
 
             {/* Estimated time */}
             {nextTask.estimatedMinutes != null ? (
               <TextWidget
                 text={`Est. ${nextTask.estimatedMinutes} min`}
-                style={{ fontSize: 11, color: COLORS.textSecondary, marginTop: 4 } as any}
+                style={{ fontSize: 13, color: COLORS.textSecondary, marginTop: 6 } as any}
               />
             ) : null}
           </FlexWidget>
         ) : (
           <TextWidget
             text="No tasks yet"
-            style={{ fontSize: 15, color: COLORS.textSecondary } as any}
+            style={{ fontSize: 18, color: COLORS.textSecondary } as any}
           />
         )}
       </FlexWidget>
