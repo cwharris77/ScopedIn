@@ -8,7 +8,7 @@ import type { WidgetTaskHandlerProps } from 'react-native-android-widget';
 import { requestWidgetUpdate } from 'react-native-android-widget';
 import { supabase } from '@/lib/supabase';
 import { TaskWidget } from './TaskWidget';
-import { getWidgetTaskState, setWidgetTaskState } from './widgetState';
+import { getWidgetTaskState, getWidgetNextTaskState, setWidgetTaskState } from './widgetState';
 
 const WIDGET_NAME = 'Task';
 
@@ -20,8 +20,11 @@ export async function taskWidgetTaskHandler(props: WidgetTaskHandlerProps) {
   switch (widgetAction) {
     case 'WIDGET_ADDED':
     case 'WIDGET_UPDATE': {
-      const state = await getWidgetTaskState();
-      renderWidget(<TaskWidget state={state} />);
+      const [state, nextTask] = await Promise.all([
+        getWidgetTaskState(),
+        getWidgetNextTaskState(),
+      ]);
+      renderWidget(<TaskWidget state={state} nextTask={nextTask} />);
       break;
     }
 
@@ -40,9 +43,10 @@ export async function taskWidgetTaskHandler(props: WidgetTaskHandlerProps) {
           });
         }
         await setWidgetTaskState(null);
+        const nextTask = await getWidgetNextTaskState();
         requestWidgetUpdate({
           widgetName: WIDGET_NAME,
-          renderWidget: () => <TaskWidget state={null} />,
+          renderWidget: () => <TaskWidget state={null} nextTask={nextTask} />,
         });
       } else if (clickAction === 'COMPLETE_TASK' && taskId) {
         const { data: sessionData } = await supabase.auth.getSession();
@@ -54,9 +58,10 @@ export async function taskWidgetTaskHandler(props: WidgetTaskHandlerProps) {
           });
         }
         await setWidgetTaskState(null);
+        const nextTask = await getWidgetNextTaskState();
         requestWidgetUpdate({
           widgetName: WIDGET_NAME,
-          renderWidget: () => <TaskWidget state={null} />,
+          renderWidget: () => <TaskWidget state={null} nextTask={nextTask} />,
         });
       }
       // OPEN_APP is handled by the library
