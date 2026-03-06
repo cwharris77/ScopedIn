@@ -6,6 +6,7 @@
 import { DatePicker } from '@/components/DatePicker';
 import { PriorityPicker } from '@/components/PriorityPicker';
 import { ProjectPicker } from '@/components/ProjectPicker';
+import { RecurrencePicker } from '@/components/RecurrencePicker';
 import { TagChipPicker } from '@/components/TagChipPicker';
 import { Colors } from '@/constants/colors';
 import {
@@ -15,7 +16,11 @@ import {
   TaskPriorityValueName,
   TaskURLParams,
 } from '@/constants/tasks';
-import { editTaskFormSchema, formStringsToEstimatedMinutes } from '@shared/validation/taskForm';
+import {
+  editTaskFormSchema,
+  formStringsToEstimatedMinutes,
+  RecurrenceInterval,
+} from '@shared/validation/taskForm';
 import {
   getElapsedSeconds,
   hoursMinsSecondsToSeconds,
@@ -64,6 +69,7 @@ export default function EditTaskScreen() {
   const [actualSecs, setActualSecs] = useState('0');
   const [projectId, setProjectId] = useState<string | null>(null);
   const [dueDate, setDueDate] = useState<string>('');
+  const [recurrenceInterval, setRecurrenceInterval] = useState<RecurrenceInterval | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -85,6 +91,7 @@ export default function EditTaskScreen() {
       setActualSecs(String(as));
       setProjectId(task.project_id || null);
       setDueDate(task.due_date ? String(task.due_date).slice(0, 10) : '');
+      setRecurrenceInterval((task.recurrence_interval as RecurrenceInterval) ?? null);
       setIsLoading(false);
     } else if (id) {
       // Task not found
@@ -119,6 +126,7 @@ export default function EditTaskScreen() {
       actualHoursStr: actualHours,
       actualMinutesStr: actualMins,
       actualSecondsStr: actualSecs,
+      recurrence_interval: recurrenceInterval,
     });
 
     if (!result.success) {
@@ -141,6 +149,7 @@ export default function EditTaskScreen() {
       actual_seconds: actualSeconds,
       project_id: projectId,
       due_date: dueDate ? `${dueDate}T12:00:00.000Z` : null,
+      recurrence_interval: recurrenceInterval,
     };
     // If task is running, reset started_at so the new actual_seconds becomes the timer base
     if (task?.status === 'running' && task.started_at) {
@@ -268,6 +277,18 @@ export default function EditTaskScreen() {
             <View style={styles.inputGroup}>
               <Text style={styles.label}>DUE DATE (OPTIONAL)</Text>
               <DatePicker value={dueDate} onChange={setDueDate} />
+            </View>
+
+            {/* Recurrence */}
+            <View style={styles.inputGroup}>
+              <Text style={styles.label}>REPEATS</Text>
+              <RecurrencePicker value={recurrenceInterval} onChange={setRecurrenceInterval} />
+              {recurrenceInterval && (
+                <Text style={styles.helperText}>
+                  Completing this task will create a new one with the same details and next due
+                  date.
+                </Text>
+              )}
             </View>
 
             {/* Duration Input */}
@@ -561,6 +582,12 @@ const styles = StyleSheet.create({
     color: Colors.textMuted,
     marginTop: 8,
     letterSpacing: 1,
+  },
+  helperText: {
+    fontSize: 12,
+    color: Colors.textMuted,
+    marginTop: 8,
+    lineHeight: 18,
   },
   durationSeparator: {
     fontSize: 24,

@@ -1,6 +1,7 @@
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase, Task, TaskInsert } from "@/lib/supabase";
 import { TASK_STATUS } from "@shared/constants/tasks";
+import type { RecurrenceInterval } from "@shared/validation/taskForm";
 import { useCallback, useEffect, useState } from "react";
 
 /**
@@ -34,7 +35,7 @@ export function useTasks() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<MinimalPostgrestError | null>(null);
 
-  const fetchTasks = useCallback(async () => {
+  const fetchTasks = useCallback(async (silent = false) => {
     if (!session?.user.id) {
       setLoading(false);
       return;
@@ -42,7 +43,7 @@ export function useTasks() {
 
     const cutoff = new Date(Date.now() - 90 * 24 * 60 * 60 * 1000).toISOString();
 
-    setLoading(true);
+    if (!silent) setLoading(true);
     const { data, error } = await supabase
       .from("tasks")
       .select("*")
@@ -55,7 +56,7 @@ export function useTasks() {
     } else {
       setTasks(data || []);
     }
-    setLoading(false);
+    if (!silent) setLoading(false);
   }, [session?.user.id]);
 
   useEffect(() => {
@@ -299,9 +300,55 @@ export function useTasks() {
         setTasks((prev) => prev.map((t) => (t.id === id ? (data as Task) : t)));
       }
 
+      // Spawn next recurrence instance immediately after completion
+      const recurrence = task.recurrence_interval as RecurrenceInterval | null;
+      if (!error && recurrence) {
+        let nextDueDate: string | null = null;
+        if (task.due_date) {
+          // Parse YYYY-MM-DD as UTC to avoid timezone shifts
+          const [y, m, day] = task.due_date.split('-').map(Number);
+          const d = new Date(Date.UTC(y, m - 1, day));
+          if (recurrence === 'daily') {
+            d.setUTCDate(d.getUTCDate() + 1);
+          } else if (recurrence === 'weekly') {
+            d.setUTCDate(d.getUTCDate() + 7);
+          } else if (recurrence === 'monthly') {
+            const origDay = d.getUTCDate();
+            const targetYear = d.getUTCFullYear();
+            const targetMonth = d.getUTCMonth() + 1;
+            const lastDay = new Date(Date.UTC(targetYear, targetMonth + 1, 0)).getUTCDate();
+            d.setUTCFullYear(targetYear);
+            d.setUTCMonth(targetMonth);
+            d.setUTCDate(Math.min(origDay, lastDay));
+          }
+          nextDueDate = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
+        }
+        try {
+          const { error: addError } = await addTask({
+            name: task.name,
+            description: task.description,
+            priority: task.priority,
+            estimated_minutes: task.estimated_minutes,
+            project_id: task.project_id,
+            status: TASK_STATUS.PENDING,
+            recurrence_interval: recurrence,
+            due_date: nextDueDate,
+          });
+          if (addError) {
+            console.error('Error spawning recurrence task:', addError);
+            await fetchTasks();
+            return { data: null, error: addError };
+          }
+        } catch (err) {
+          console.error('Error spawning recurrence task:', err);
+          await fetchTasks();
+          return { data: null, error: err instanceof Error ? err : new Error(String(err)) };
+        }
+      }
+
       return { data: data as Task, error: null };
     },
-    [tasks, session?.user.id, fetchTasks]
+    [tasks, session?.user.id, fetchTasks, addTask]
   );
 
   /**
