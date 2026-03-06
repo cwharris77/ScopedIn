@@ -275,7 +275,8 @@ describe('formatDueUrgency', () => {
   });
 
   it('returns "Due in X days" for due dates 3-7 days away', () => {
-    const dueDate = new Date('2024-01-18T12:00:00Z').toISOString(); // 3 days from now
+    // Use a due date that yields 3 days after setHours(23,59,59) in both UTC and PST
+    const dueDate = new Date('2024-01-17T18:00:00Z').toISOString();
     expect(formatDueUrgency(dueDate)).toEqual({ text: 'Due in 3 days', status: 'future' });
   });
 

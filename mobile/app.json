@@ -22,6 +22,14 @@
     },
     "plugins": [
       ["expo-router"],
+      ["expo-background-task"],
+      [
+        "expo-notifications",
+        {
+          "color": "#087f8c",
+          "defaultChannel": "default"
+        }
+      ],
       [
         "expo-splash-screen",
         {
@@ -38,7 +46,25 @@
           "faceIDPermission": "Allow $(PRODUCT_NAME) to access your Face ID biometric data."
         }
       ],
-      "expo-web-browser"
+      "expo-web-browser",
+      [
+        "react-native-android-widget",
+        {
+          "widgets": [
+            {
+              "name": "Task",
+              "label": "ScopedIn Task",
+              "minWidth": "320dp",
+              "minHeight": "120dp",
+              "targetCellWidth": 5,
+              "targetCellHeight": 2,
+              "description": "View and control your active task",
+              "previewImage": "./assets/widget-preview/task.png",
+              "updatePeriodMillis": 1800000
+            }
+          ]
+        }
+      ]
     ],
     "orientation": "portrait",
     "icon": "./assets/icon.png",
