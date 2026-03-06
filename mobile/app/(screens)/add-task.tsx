@@ -6,10 +6,15 @@
 import { DatePicker } from '@/components/DatePicker';
 import { PriorityPicker } from '@/components/PriorityPicker';
 import { ProjectPicker } from '@/components/ProjectPicker';
+import { RecurrencePicker } from '@/components/RecurrencePicker';
 import { TagChipPicker } from '@/components/TagChipPicker';
 import { Colors } from '@/constants/colors';
 import { TaskPriority, TaskPriorityName, TASK_STATUS } from '@/constants/tasks';
-import { addTaskFormSchema, formStringsToEstimatedMinutes } from '@shared/validation/taskForm';
+import {
+  addTaskFormSchema,
+  formStringsToEstimatedMinutes,
+  RecurrenceInterval,
+} from '@shared/validation/taskForm';
 import { useTaskTags } from '@/contexts/TaskTagsContext';
 import { useTasks } from '@/contexts/TasksContext';
 import { posthog } from '@/lib/posthog';
@@ -35,6 +40,7 @@ export default function AddTaskScreen() {
   const [expectedSecs, setExpectedSecs] = useState('0');
   const [projectId, setProjectId] = useState<string | null>(null);
   const [dueDate, setDueDate] = useState<string>(due_date ?? '');
+  const [recurrenceInterval, setRecurrenceInterval] = useState<RecurrenceInterval | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleClose = () => {
@@ -72,6 +78,7 @@ export default function AddTaskScreen() {
       status: TASK_STATUS.PENDING,
       project_id: projectId,
       due_date: dueDate || null,
+      recurrence_interval: recurrenceInterval,
     });
 
     if (error) {
@@ -170,6 +177,12 @@ export default function AddTaskScreen() {
           <View style={styles.inputGroup}>
             <Text style={styles.label}>DUE DATE (OPTIONAL)</Text>
             <DatePicker value={dueDate} onChange={setDueDate} />
+          </View>
+
+          {/* Recurrence */}
+          <View style={styles.inputGroup}>
+            <Text style={styles.label}>REPEATS</Text>
+            <RecurrencePicker value={recurrenceInterval} onChange={setRecurrenceInterval} />
           </View>
 
           {/* Duration Input */}
