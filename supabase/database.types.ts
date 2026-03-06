@@ -1,3 +1,4 @@
+Connecting to db 5432
 export type Json =
   | string
   | number
@@ -258,6 +259,7 @@ export type Database = {
           name: string
           priority: number
           project_id: string | null
+          recurrence_interval: string | null
           started_at: string | null
           status: string | null
           updated_at: string
@@ -276,6 +278,7 @@ export type Database = {
           name: string
           priority?: number
           project_id?: string | null
+          recurrence_interval?: string | null
           started_at?: string | null
           status?: string | null
           updated_at?: string
@@ -294,6 +297,7 @@ export type Database = {
           name?: string
           priority?: number
           project_id?: string | null
+          recurrence_interval?: string | null
           started_at?: string | null
           status?: string | null
           updated_at?: string
@@ -481,6 +485,7 @@ export type Database = {
           name: string
           priority: number
           project_id: string | null
+          recurrence_interval: string | null
           started_at: string | null
           status: string | null
           updated_at: string
@@ -509,6 +514,7 @@ export type Database = {
           name: string
           priority: number
           project_id: string | null
+          recurrence_interval: string | null
           started_at: string | null
           status: string | null
           updated_at: string
@@ -540,6 +546,7 @@ export type Database = {
           name: string
           priority: number
           project_id: string | null
+          recurrence_interval: string | null
           started_at: string | null
           status: string | null
           updated_at: string
