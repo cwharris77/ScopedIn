@@ -405,7 +405,7 @@ Add a test in `tests/unit/shared/utils/accuracy.test.ts` that exports the formul
 
 ## Execution Options
 
-**Plan complete and saved to `docs/plans/2026-02-22-shared-code-refactoring-plan.md`.**
+**Plan complete and saved to `docs/plans/infrastructure/2026-02-22-shared-code-refactoring-plan.md`.**
 
 Two execution options:
 

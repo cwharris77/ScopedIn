@@ -12,7 +12,7 @@
 - Recurring next instance: created immediately on completion (simpler, more responsive)
 - Subtasks blocking completion: warning only, not blocked
 
-**Notifications + widget:** Already designed at `.claude/docs/plans/2026-03-05-nudging-widget-notifications-design.md`. Implement after this plan in the same app rebuild cycle.
+**Notifications + widget:** Already designed at `.claude/docs/plans/tasks/2026-03-05-nudging-widget-notifications-design.md`. Implement after this plan in the same app rebuild cycle.
 
 ---
 
