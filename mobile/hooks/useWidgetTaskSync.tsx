@@ -21,12 +21,12 @@ type Task = {
   priority?: number | null;
   project?: { name: string } | null;
   due_date?: string | null;
-  status: string;
+  status: string | null;
 };
 
 function pickNextTask(tasks: Task[]): WidgetNextTaskState {
   const today = new Date().toISOString().slice(0, 10);
-  const candidates = tasks.filter((t) => t.status !== 'completed' && t.status !== 'running');
+  const candidates = tasks.filter((t) => t.status !== 'completed' && t.status !== 'running' && t.status != null);
 
   if (candidates.length === 0) return null;
 
