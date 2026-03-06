@@ -50,8 +50,6 @@ function pickNextTask(tasks: Task[]): WidgetNextTaskState {
 }
 
 export function useWidgetTaskSync() {
-  // Note: elapsedSeconds in WidgetTaskState is a snapshot written at start time.
-  // The widget does not live-update — it shows elapsed as of the last app interaction.
   const updateWidget = useCallback((state: Parameters<typeof setWidgetTaskState>[0]) => {
     if (Platform.OS !== 'android') return;
 

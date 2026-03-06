@@ -13,8 +13,6 @@ export type WidgetTaskState = {
   priority?: 'low' | 'medium' | 'high';
   estimatedMinutes?: number;
   projectName?: string;
-  elapsedSeconds: number;
-  startedAt: string; // ISO timestamp
 } | null;
 
 export async function getWidgetTaskState(): Promise<WidgetTaskState> {
