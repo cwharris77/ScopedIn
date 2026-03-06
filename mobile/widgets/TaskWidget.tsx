@@ -79,7 +79,7 @@ export function TaskWidget({ state, nextTask }: TaskWidgetProps) {
           } as any
         }>
         {running ? (
-          <>
+          <FlexWidget style={{ flexDirection: 'column', flex: 1 } as any}>
             {/* Header: priority dot + project */}
             <FlexWidget style={{ flexDirection: 'row', alignItems: 'center' } as any}>
               <FlexWidget
@@ -145,9 +145,9 @@ export function TaskWidget({ state, nextTask }: TaskWidgetProps) {
                 <TextWidget text="✓ Done" style={{ fontSize: 13, color: COLORS.text } as any} />
               </FlexWidget>
             </FlexWidget>
-          </>
+          </FlexWidget>
         ) : (
-          <>
+          <FlexWidget style={{ flexDirection: 'column', flex: 1 } as any}>
             {/* Idle: Up next label */}
             <TextWidget
               text="UP NEXT"
@@ -155,7 +155,7 @@ export function TaskWidget({ state, nextTask }: TaskWidgetProps) {
             />
 
             {nextTask ? (
-              <>
+              <FlexWidget style={{ flexDirection: 'column' } as any}>
                 {/* Header: priority dot + project */}
                 <FlexWidget
                   style={{ flexDirection: 'row', alignItems: 'center', marginTop: 6 } as any}>
@@ -181,7 +181,7 @@ export function TaskWidget({ state, nextTask }: TaskWidgetProps) {
                   text={nextTask.taskName}
                   style={{ fontSize: 15, color: COLORS.text, maxLines: 2, marginTop: 4 } as any}
                 />
-              </>
+              </FlexWidget>
             ) : (
               <TextWidget
                 text="Nothing queued"
@@ -205,7 +205,7 @@ export function TaskWidget({ state, nextTask }: TaskWidgetProps) {
                 <TextWidget text="Open App" style={{ fontSize: 13, color: COLORS.text } as any} />
               </FlexWidget>
             </FlexWidget>
-          </>
+          </FlexWidget>
         )}
       </FlexWidget>
     </FlexWidget>
