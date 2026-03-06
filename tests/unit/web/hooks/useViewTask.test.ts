@@ -4,10 +4,11 @@
  */
 
 import { renderHook, waitFor, act } from '@testing-library/react';
-import { describe, expect, it, vi, beforeEach } from 'vitest';
+import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
 import { useViewTask } from '@/hooks/useViewTask';
 import { TASK_STATUS } from '@shared/constants/tasks';
 import { mockTask, mockTag, mockProject } from '../../../helpers/fixtures';
+import { mockPostgrestChain } from '../../../helpers/mocks';
 
 // Mock useTasks hook
 const mockUseTasks = {
@@ -23,36 +24,43 @@ vi.mock('@shared/hooks/useTasks', () => ({
   useTasks: () => mockUseTasks,
 }));
 
-// Mock Supabase client
-const mockSupabaseClient = () => {
-  const mockChain = {
-    select: vi.fn().mockReturnThis(),
-    eq: vi.fn().mockReturnThis(),
-    neq: vi.fn().mockReturnThis(),
-    limit: vi.fn().mockReturnThis(),
-    order: vi.fn().mockReturnThis(),
-    single: vi.fn().mockResolvedValue({ data: null, error: null }),
-    then: function (onFulfilled: any) {
-      return Promise.resolve({ data: null, error: null }).then(onFulfilled);
-    },
-  };
-
-  return {
-    from: vi.fn().mockReturnValue(mockChain),
-    _chain: mockChain,
-  };
+// Per-query results: tests set these; from() returns chains that resolve to them.
+// For "tasks": 1st in each fetch = main task; 2nd (after projects) = siblings.
+let prevTable = '';
+const mockQueryResults: Record<string, { data: unknown; error: unknown }> = {
+  tasks: { data: null, error: null },
+  tags: { data: [], error: null },
+  task_tags: { data: [], error: null },
+  task_sessions: { data: [], error: null },
+  projects: { data: null, error: null },
+  tasks_siblings: { data: [], error: null },
 };
 
+const mockSupabase = vi.hoisted(() => ({
+  from: vi.fn().mockImplementation((table: string) => {
+    const key =
+      table === 'tasks'
+        ? (prevTable === 'projects' ? 'tasks_siblings' : 'tasks')
+        : table;
+    prevTable = table;
+    return mockPostgrestChain(mockQueryResults[key] ?? { data: [], error: null });
+  }),
+}));
+
 vi.mock('@/lib/supabase/client', () => ({
-  createClient: () => mockSupabaseClient(),
+  createClient: () => mockSupabase,
 }));
 
 describe('useViewTask', () => {
-  let supabase: ReturnType<typeof mockSupabaseClient>;
-
   beforeEach(() => {
     vi.clearAllMocks();
-    supabase = mockSupabaseClient();
+    prevTable = '';
+    mockQueryResults.tasks = { data: null, error: null };
+    mockQueryResults.tags = { data: [], error: null };
+    mockQueryResults.task_tags = { data: [], error: null };
+    mockQueryResults.task_sessions = { data: [], error: null };
+    mockQueryResults.projects = { data: null, error: null };
+    mockQueryResults.tasks_siblings = { data: [], error: null };
     mockUseTasks.tasks = [];
     mockUseTasks.startTask.mockResolvedValue({ data: null, error: null });
     mockUseTasks.pauseTask.mockResolvedValue({ data: null, error: null });
@@ -96,17 +104,10 @@ describe('useViewTask', () => {
         },
       ];
 
-      // Setup mock responses
-      supabase._chain.single.mockResolvedValueOnce({ data: task, error: null });
-
-      const tagsResponse = { data: tags, error: null };
-      const taskTagsResponse = { data: [{ tag_id: 'tag-1' }], error: null };
-      const sessionsResponse = { data: sessions, error: null };
-
-      supabase._chain.then
-        .mockResolvedValueOnce(tagsResponse) // tags query
-        .mockResolvedValueOnce(taskTagsResponse) // task_tags query
-        .mockResolvedValueOnce(sessionsResponse); // sessions query
+      mockQueryResults.tasks = { data: task, error: null };
+      mockQueryResults.tags = { data: tags, error: null };
+      mockQueryResults.task_tags = { data: [{ tag_id: 'tag-1' }], error: null };
+      mockQueryResults.task_sessions = { data: sessions, error: null };
 
       const { result } = renderHook(() => useViewTask('task-123'));
 
@@ -131,15 +132,12 @@ describe('useViewTask', () => {
         { id: 'sibling-2', name: 'Sibling 2', status: 'completed' },
       ];
 
-      supabase._chain.single
-        .mockResolvedValueOnce({ data: task, error: null })
-        .mockResolvedValueOnce({ data: project, error: null });
-
-      supabase._chain.then
-        .mockResolvedValueOnce({ data: [], error: null }) // tags
-        .mockResolvedValueOnce({ data: [], error: null }) // task_tags
-        .mockResolvedValueOnce({ data: [], error: null }) // sessions
-        .mockResolvedValueOnce({ data: siblingTasks, error: null }); // sibling tasks
+      mockQueryResults.tasks = { data: task, error: null };
+      mockQueryResults.tags = { data: [], error: null };
+      mockQueryResults.task_tags = { data: [], error: null };
+      mockQueryResults.task_sessions = { data: [], error: null };
+      mockQueryResults.projects = { data: project, error: null };
+      mockQueryResults.tasks_siblings = { data: siblingTasks, error: null };
 
       const { result } = renderHook(() => useViewTask('task-123'));
 
@@ -154,7 +152,7 @@ describe('useViewTask', () => {
     it('handles task not found', async () => {
       const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
       const mockError = { message: 'Not found', code: '404' };
-      supabase._chain.single.mockResolvedValue({ data: null, error: mockError });
+      mockQueryResults.tasks = { data: null, error: mockError };
 
       const { result } = renderHook(() => useViewTask('nonexistent'));
 
@@ -173,8 +171,8 @@ describe('useViewTask', () => {
       const task = mockTask({ id: 'task-123', user_id: 'user-1' });
       const mockError = { message: 'Tags error', code: '500' };
 
-      supabase._chain.single.mockResolvedValueOnce({ data: task, error: null });
-      supabase._chain.then.mockResolvedValueOnce({ data: null, error: mockError });
+      mockQueryResults.tasks = { data: task, error: null };
+      mockQueryResults.tags = { data: null, error: mockError };
 
       const { result } = renderHook(() => useViewTask('task-123'));
 
@@ -194,14 +192,11 @@ describe('useViewTask', () => {
       const task = mockTask({ id: 'task-123', user_id: 'user-1', project_id: 'project-1' });
       const mockError = { message: 'Project error', code: '500' };
 
-      supabase._chain.single
-        .mockResolvedValueOnce({ data: task, error: null })
-        .mockResolvedValueOnce({ data: null, error: mockError });
-
-      supabase._chain.then
-        .mockResolvedValueOnce({ data: [], error: null }) // tags
-        .mockResolvedValueOnce({ data: [], error: null }) // task_tags
-        .mockResolvedValueOnce({ data: [], error: null }); // sessions
+      mockQueryResults.tasks = { data: task, error: null };
+      mockQueryResults.tags = { data: [], error: null };
+      mockQueryResults.task_tags = { data: [], error: null };
+      mockQueryResults.task_sessions = { data: [], error: null };
+      mockQueryResults.projects = { data: null, error: mockError };
 
       const { result } = renderHook(() => useViewTask('task-123'));
 
@@ -222,7 +217,7 @@ describe('useViewTask', () => {
       const contextTask = mockTask({ id: 'task-123', name: 'Context Task' });
       mockUseTasks.tasks = [contextTask];
 
-      supabase._chain.single.mockResolvedValue({ data: null, error: null });
+      mockQueryResults.tasks = { data: null, error: null };
 
       const { result } = renderHook(() => useViewTask('task-123'));
 
@@ -238,7 +233,7 @@ describe('useViewTask', () => {
       const fetchedTask = mockTask({ id: 'task-123', name: 'Fetched Task' });
       mockUseTasks.tasks = [contextTask];
 
-      supabase._chain.single.mockResolvedValue({ data: fetchedTask, error: null });
+      mockQueryResults.tasks = { data: fetchedTask, error: null };
 
       const { result } = renderHook(() => useViewTask('task-123'));
 
@@ -252,7 +247,7 @@ describe('useViewTask', () => {
 
   describe('elapsed time calculation', () => {
     beforeEach(() => {
-      vi.useFakeTimers();
+      vi.useFakeTimers({ shouldAdvanceTime: true });
       vi.setSystemTime(new Date('2024-01-15T12:00:00Z'));
     });
 
@@ -268,8 +263,10 @@ describe('useViewTask', () => {
       });
       mockUseTasks.tasks = [task];
 
-      supabase._chain.single.mockResolvedValue({ data: task, error: null });
-      supabase._chain.then.mockResolvedValue({ data: [], error: null });
+      mockQueryResults.tasks = { data: task, error: null };
+      mockQueryResults.tags = { data: [], error: null };
+      mockQueryResults.task_tags = { data: [], error: null };
+      mockQueryResults.task_sessions = { data: [], error: null };
 
       const { result } = renderHook(() => useViewTask('task-123'));
 
@@ -290,8 +287,10 @@ describe('useViewTask', () => {
       });
       mockUseTasks.tasks = [task];
 
-      supabase._chain.single.mockResolvedValue({ data: task, error: null });
-      supabase._chain.then.mockResolvedValue({ data: [], error: null });
+      mockQueryResults.tasks = { data: task, error: null };
+      mockQueryResults.tags = { data: [], error: null };
+      mockQueryResults.task_tags = { data: [], error: null };
+      mockQueryResults.task_sessions = { data: [], error: null };
 
       const { result } = renderHook(() => useViewTask('task-123'));
 
@@ -388,8 +387,10 @@ describe('useViewTask', () => {
     it('calls ensureTaskLoaded when fetchedTask is set', async () => {
       const task = mockTask({ id: 'task-123', name: 'Fetched Task' });
 
-      supabase._chain.single.mockResolvedValue({ data: task, error: null });
-      supabase._chain.then.mockResolvedValue({ data: [], error: null });
+      mockQueryResults.tasks = { data: task, error: null };
+      mockQueryResults.tags = { data: [], error: null };
+      mockQueryResults.task_tags = { data: [], error: null };
+      mockQueryResults.task_sessions = { data: [], error: null };
 
       const { result } = renderHook(() => useViewTask('task-123'));
 
@@ -409,11 +410,10 @@ describe('useViewTask', () => {
       const initialTask = mockTask({ id: 'task-123', name: 'Initial' });
       const updatedTask = mockTask({ id: 'task-123', name: 'Updated' });
 
-      supabase._chain.single
-        .mockResolvedValueOnce({ data: initialTask, error: null })
-        .mockResolvedValueOnce({ data: updatedTask, error: null });
-
-      supabase._chain.then.mockResolvedValue({ data: [], error: null });
+      mockQueryResults.tasks = { data: initialTask, error: null };
+      mockQueryResults.tags = { data: [], error: null };
+      mockQueryResults.task_tags = { data: [], error: null };
+      mockQueryResults.task_sessions = { data: [], error: null };
 
       const { result } = renderHook(() => useViewTask('task-123'));
 
@@ -422,6 +422,8 @@ describe('useViewTask', () => {
       });
 
       expect(result.current.task).toMatchObject({ name: 'Initial' });
+
+      mockQueryResults.tasks = { data: updatedTask, error: null };
 
       await act(async () => {
         await result.current.fetchTask();
@@ -456,11 +458,10 @@ describe('useViewTask', () => {
         },
       ];
 
-      supabase._chain.single.mockResolvedValue({ data: task, error: null });
-      supabase._chain.then
-        .mockResolvedValueOnce({ data: [], error: null }) // tags
-        .mockResolvedValueOnce({ data: [], error: null }) // task_tags
-        .mockResolvedValueOnce({ data: sessions, error: null }); // sessions
+      mockQueryResults.tasks = { data: task, error: null };
+      mockQueryResults.tags = { data: [], error: null };
+      mockQueryResults.task_tags = { data: [], error: null };
+      mockQueryResults.task_sessions = { data: sessions, error: null };
 
       const { result } = renderHook(() => useViewTask('task-123'));
 
@@ -476,15 +477,12 @@ describe('useViewTask', () => {
       const task = mockTask({ id: 'task-123', project_id: 'project-1' });
       const project = mockProject({ id: 'project-1' });
 
-      supabase._chain.single
-        .mockResolvedValueOnce({ data: task, error: null })
-        .mockResolvedValueOnce({ data: project, error: null });
-
-      supabase._chain.then
-        .mockResolvedValueOnce({ data: [], error: null })
-        .mockResolvedValueOnce({ data: [], error: null })
-        .mockResolvedValueOnce({ data: [], error: null })
-        .mockResolvedValueOnce({ data: [], error: null });
+      mockQueryResults.tasks = { data: task, error: null };
+      mockQueryResults.tags = { data: [], error: null };
+      mockQueryResults.task_tags = { data: [], error: null };
+      mockQueryResults.task_sessions = { data: [], error: null };
+      mockQueryResults.projects = { data: project, error: null };
+      mockQueryResults.tasks_siblings = { data: [], error: null };
 
       const { result } = renderHook(() => useViewTask('task-123'));
 
@@ -492,7 +490,9 @@ describe('useViewTask', () => {
         expect(result.current.loading).toBe(false);
       });
 
-      expect(supabase._chain.limit).toHaveBeenCalledWith(8);
+      // Siblings query is 6th from() call (tasks, tags, task_tags, task_sessions, projects, tasks)
+      const siblingsChain = mockSupabase.from.mock.results[5]?.value;
+      expect(siblingsChain?.limit).toHaveBeenCalledWith(8);
     });
   });
 });

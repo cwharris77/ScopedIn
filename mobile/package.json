@@ -2,7 +2,7 @@
   "name": "mobile",
   "version": "1.0.0",
   "private": true,
-  "main": "expo-router/entry",
+  "main": "index.ts",
   "scripts": {
     "start": "expo start",
     "android": "expo run:android",
@@ -45,6 +45,7 @@
     "react-hook-form": "^7.71.2",
     "react-icons": "^5.5.0",
     "react-native": "~0.83.2",
+    "react-native-android-widget": "^0.20.1",
     "react-native-css-interop": "0.2.2",
     "react-native-grab": "^1.0.0-rc.1",
     "react-native-popover-view": "^6.1.0",

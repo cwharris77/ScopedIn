@@ -1,6 +1,7 @@
 import { useTasks as useTasksHook } from '@shared/hooks/useTasks';
 import { useTaskNotifications } from '@/hooks/useTaskNotifications';
 import { useNudgeNotifications } from '@/hooks/useNudgeNotifications';
+import { useWidgetTaskSync } from '@/hooks/useWidgetTaskSync';
 import { createContext, ReactNode, useCallback, useContext } from 'react';
 
 const TasksContext = createContext<ReturnType<typeof useTasksHook> | null>(null);
@@ -9,6 +10,7 @@ export function TasksProvider({ children }: { children: ReactNode }) {
   const tasksValue = useTasksHook();
   const { schedule: scheduleOverrun, cancel: cancelOverrun } = useTaskNotifications();
   const { scheduleDueDate, cancelDueDate } = useNudgeNotifications();
+  const { updateWidget } = useWidgetTaskSync();
 
   const startTask = useCallback(
     async (id: string) => {
@@ -17,31 +19,45 @@ export function TasksProvider({ children }: { children: ReactNode }) {
         const task = result.data;
         if (task.started_at) {
           await scheduleOverrun(task.id, task.name, task.estimated_minutes, task.started_at);
+          const priorityName: 'low' | 'medium' | 'high' =
+            task.priority === 1 ? 'low' : task.priority === 10 ? 'high' : 'medium';
+          updateWidget({
+            taskId: task.id,
+            taskName: task.name,
+            priority: priorityName,
+            estimatedMinutes: task.estimated_minutes ?? undefined,
+          });
         }
         await cancelDueDate(task.id);
       }
       return result;
     },
-    [tasksValue, scheduleOverrun, cancelDueDate]
+    [tasksValue, scheduleOverrun, cancelDueDate, updateWidget]
   );
 
   const pauseTask = useCallback(
     async (id: string) => {
       const result = await tasksValue.pauseTask(id);
-      if (!result.error) await cancelOverrun(id);
+      if (!result.error) {
+        await cancelOverrun(id);
+        updateWidget(null);
+      }
       return result;
     },
-    [tasksValue, cancelOverrun]
+    [tasksValue, cancelOverrun, updateWidget]
   );
 
   const completeTask = useCallback(
     async (id: string, options?: { completion_notes?: string }) => {
       const result = await tasksValue.completeTask(id, options);
-      if (!result.error) await cancelOverrun(id);
+      if (!result.error) {
+        await cancelOverrun(id);
+        updateWidget(null);
+      }
       if (result.data) await cancelDueDate(result.data.id);
       return result;
     },
-    [tasksValue, cancelOverrun, cancelDueDate]
+    [tasksValue, cancelOverrun, cancelDueDate, updateWidget]
   );
 
   const addTask = useCallback(
