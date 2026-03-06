@@ -1,5 +1,5 @@
 /**
- * Syncs the active running task and next-task suggestion to widget state.
+ * Syncs the most recently updated task to widget state and requests widget updates.
  * Called from TasksContext when task state changes or tasks load.
  */
 
@@ -8,10 +8,8 @@ import { Platform } from 'react-native';
 import { requestWidgetUpdate } from 'react-native-android-widget';
 import { TaskWidget } from '@/widgets/TaskWidget';
 import {
-  setWidgetTaskState,
-  getWidgetNextTaskState,
   setWidgetNextTaskState,
-  getWidgetTaskState,
+  getWidgetNextTaskState,
   type WidgetNextTaskState,
 } from '@/widgets/widgetState';
 
@@ -22,10 +20,12 @@ type Task = {
   project?: { name: string } | null;
   updated_at?: string | null;
   status: string | null;
+  estimated_minutes?: number | null;
 };
 
 function pickNextTask(tasks: Task[]): WidgetNextTaskState {
-  const candidates = tasks.filter((t) => t.status !== 'completed' && t.status !== 'running' && t.status != null);
+  // Include all non-completed tasks (running tasks are fine to show)
+  const candidates = tasks.filter((t) => t.status !== 'completed' && t.status != null);
 
   if (candidates.length === 0) return null;
 
@@ -45,18 +45,19 @@ function pickNextTask(tasks: Task[]): WidgetNextTaskState {
     taskName: t.name,
     priority: t.priority != null ? priorityName : undefined,
     projectName: t.project?.name ?? undefined,
+    status: t.status ?? undefined,
+    estimatedMinutes: t.estimated_minutes ?? undefined,
   };
 }
 
 export function useWidgetTaskSync() {
-  const updateWidget = useCallback((state: Parameters<typeof setWidgetTaskState>[0]) => {
+  const updateWidget = useCallback(() => {
     if (Platform.OS !== 'android') return;
 
-    setWidgetTaskState(state).then(async () => {
-      const nextTask = await getWidgetNextTaskState();
+    getWidgetNextTaskState().then((nextTask) => {
       requestWidgetUpdate({
         widgetName: 'Task',
-        renderWidget: () => <TaskWidget state={state} nextTask={nextTask} />,
+        renderWidget: () => <TaskWidget nextTask={nextTask} />,
       });
     });
   }, []);
@@ -65,14 +66,11 @@ export function useWidgetTaskSync() {
     if (Platform.OS !== 'android') return;
 
     const next = pickNextTask(tasks);
-    setWidgetNextTaskState(next).then(async () => {
-      const activeState = await getWidgetTaskState();
-      if (!activeState) {
-        requestWidgetUpdate({
-          widgetName: 'Task',
-          renderWidget: () => <TaskWidget state={null} nextTask={next} />,
-        });
-      }
+    setWidgetNextTaskState(next).then(() => {
+      requestWidgetUpdate({
+        widgetName: 'Task',
+        renderWidget: () => <TaskWidget nextTask={next} />,
+      });
     });
   }, []);
 

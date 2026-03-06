@@ -25,14 +25,7 @@ export function TasksProvider({ children }: { children: ReactNode }) {
         const task = result.data;
         if (task.started_at) {
           await scheduleOverrun(task.id, task.name, task.estimated_minutes, task.started_at);
-          const priorityName: 'low' | 'medium' | 'high' =
-            task.priority === 1 ? 'low' : task.priority === 10 ? 'high' : 'medium';
-          updateWidget({
-            taskId: task.id,
-            taskName: task.name,
-            priority: priorityName,
-            estimatedMinutes: task.estimated_minutes ?? undefined,
-          });
+          updateWidget();
         }
         await cancelDueDate(task.id);
       }
@@ -46,7 +39,7 @@ export function TasksProvider({ children }: { children: ReactNode }) {
       const result = await tasksValue.pauseTask(id);
       if (!result.error) {
         await cancelOverrun(id);
-        updateWidget(null);
+        updateWidget();
       }
       return result;
     },
@@ -58,7 +51,7 @@ export function TasksProvider({ children }: { children: ReactNode }) {
       const result = await tasksValue.completeTask(id, options);
       if (!result.error) {
         await cancelOverrun(id);
-        updateWidget(null);
+        updateWidget();
       }
       if (result.data) await cancelDueDate(result.data.id);
       return result;

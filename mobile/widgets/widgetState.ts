@@ -44,6 +44,8 @@ export type WidgetNextTaskState = {
   taskName: string;
   priority?: 'low' | 'medium' | 'high';
   projectName?: string;
+  status?: string;
+  estimatedMinutes?: number;
 } | null;
 
 export async function getWidgetNextTaskState(): Promise<WidgetNextTaskState> {
