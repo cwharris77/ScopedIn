@@ -4,7 +4,7 @@
 
 **Goal:** Add a `## Best Practices` section to `CLAUDE.md` with principles-first guidance for Claude Code instances.
 
-**Architecture:** Single edit to `CLAUDE.md` — insert a new section after `## Theme Colors` and before `## Environment`. Content is derived from the approved design doc at `docs/plans/2026-02-24-best-practices-design.md`.
+**Architecture:** Single edit to `CLAUDE.md` — insert a new section after `## Theme Colors` and before `## Environment`. Content is derived from the approved design doc at `.claude/docs/plans/ux/2026-02-24-best-practices-design.md`.
 
 **Tech Stack:** Markdown only — no code changes.
 
@@ -68,6 +68,6 @@ Read `CLAUDE.md` and confirm:
 **Step 4: Commit**
 
 ```bash
-git add CLAUDE.md docs/plans/2026-02-24-best-practices-design.md docs/plans/2026-02-24-best-practices-claude-md.md
+git add CLAUDE.md .claude/docs/plans/ux/2026-02-24-best-practices-design.md .claude/docs/plans/infrastructure/2026-02-24-best-practices-claude-md.md
 git commit -m "docs: add best practices section to CLAUDE.md"
 ```
