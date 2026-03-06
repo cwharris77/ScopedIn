@@ -1,6 +1,7 @@
 import { Colors } from '@/constants/colors';
 import { PAGE_BOTTOM_PADDING } from '@/constants/layout';
 import { useAuth } from '@/contexts/AuthContext';
+import { useNotificationsEnabled } from '@/hooks/useNotificationsEnabled';
 import { posthog } from '@/lib/posthog';
 import { POSTHOG_EVENTS } from '@shared/constants/posthog';
 import { getSupabaseUrl, supabase } from '@/lib/supabase';
@@ -14,6 +15,7 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
+  Switch,
   Text,
   TextInput,
   View,
@@ -23,6 +25,15 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 export default function SettingsTab() {
   const { session, signOut } = useAuth();
   const { goals, addGoal, deactivateGoal, loading: goalsLoading } = useGoals();
+  const {
+    overrun: overrunEnabled,
+    dueDate: dueDateEnabled,
+    idle: idleEnabled,
+    setOverrun,
+    setDueDate,
+    setIdle,
+    loading: notificationsLoading,
+  } = useNotificationsEnabled();
   const [deleting, setDeleting] = useState(false);
   const [newGoalType, setNewGoalType] = useState<'accuracy' | 'cadence'>('accuracy');
   const [newGoalValue, setNewGoalValue] = useState('85');
@@ -92,6 +103,67 @@ export default function SettingsTab() {
       </View>
 
       <ScrollView style={styles.content} contentContainerStyle={styles.scrollContent}>
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Notifications</Text>
+          <View style={styles.card}>
+            <View style={styles.row}>
+              <Ionicons name="time-outline" size={20} color={Colors.textSecondary} />
+              <View style={styles.notificationRowContent}>
+                <Text style={styles.rowText}>Long-running task alert</Text>
+                <Text style={styles.notificationHint}>
+                  When a task runs past 1.25× its estimate
+                </Text>
+              </View>
+              {!notificationsLoading && (
+                <Switch
+                  value={overrunEnabled}
+                  onValueChange={setOverrun}
+                  trackColor={{ false: Colors.border, true: Colors.primary + '80' }}
+                  thumbColor={overrunEnabled ? Colors.primary : Colors.textMuted}
+                  accessibilityLabel="Long-running task alert"
+                  accessibilityState={{ checked: overrunEnabled }}
+                />
+              )}
+            </View>
+            <View style={styles.divider} />
+            <View style={styles.row}>
+              <Ionicons name="calendar-outline" size={20} color={Colors.textSecondary} />
+              <View style={styles.notificationRowContent}>
+                <Text style={styles.rowText}>Due-date reminder</Text>
+                <Text style={styles.notificationHint}>9am on the day a task is due</Text>
+              </View>
+              {!notificationsLoading && (
+                <Switch
+                  value={dueDateEnabled}
+                  onValueChange={setDueDate}
+                  trackColor={{ false: Colors.border, true: Colors.primary + '80' }}
+                  thumbColor={dueDateEnabled ? Colors.primary : Colors.textMuted}
+                  accessibilityLabel="Due-date reminder"
+                  accessibilityState={{ checked: dueDateEnabled }}
+                />
+              )}
+            </View>
+            <View style={styles.divider} />
+            <View style={styles.row}>
+              <Ionicons name="notifications-outline" size={20} color={Colors.textSecondary} />
+              <View style={styles.notificationRowContent}>
+                <Text style={styles.rowText}>Idle nudge</Text>
+                <Text style={styles.notificationHint}>10am and 2pm if nothing tracked today</Text>
+              </View>
+              {!notificationsLoading && (
+                <Switch
+                  value={idleEnabled}
+                  onValueChange={setIdle}
+                  trackColor={{ false: Colors.border, true: Colors.primary + '80' }}
+                  thumbColor={idleEnabled ? Colors.primary : Colors.textMuted}
+                  accessibilityLabel="Idle nudge"
+                  accessibilityState={{ checked: idleEnabled }}
+                />
+              )}
+            </View>
+          </View>
+        </View>
+
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Goals</Text>
           <Text style={styles.goalsHint}>
@@ -327,6 +399,15 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: Colors.textMuted,
     marginBottom: 8,
+  },
+  notificationRowContent: {
+    flex: 1,
+    marginRight: 12,
+  },
+  notificationHint: {
+    fontSize: 12,
+    color: Colors.textMuted,
+    marginTop: 2,
   },
   goalsCard: {
     backgroundColor: Colors.backgroundSecondary,
