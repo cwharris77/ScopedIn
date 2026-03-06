@@ -95,6 +95,7 @@ export default function ViewTaskScreen() {
     pauseTask,
     completeTask,
     ensureTaskLoaded,
+    refetch: refetchTasks,
   } = useTasks();
   const { getTagsForTask } = useTaskTags();
   const { projects } = useProjects();
@@ -146,6 +147,28 @@ export default function ViewTaskScreen() {
   );
   const { sessions } = useTaskSessions(supabase, task?.id ?? null);
   const { subtasks, addSubtask, toggleSubtask, deleteSubtask } = useSubtasks(id ?? null);
+
+  const handleAddSubtask = useCallback(
+    async (title: string) => {
+      const result = await addSubtask(title);
+      if (!result?.error) refetchTasks(true);
+    },
+    [addSubtask, refetchTasks]
+  );
+  const handleToggleSubtask = useCallback(
+    async (subtaskId: string, completed: boolean) => {
+      await toggleSubtask(subtaskId, completed);
+      refetchTasks(true);
+    },
+    [toggleSubtask, refetchTasks]
+  );
+  const handleDeleteSubtask = useCallback(
+    async (subtaskId: string) => {
+      await deleteSubtask(subtaskId);
+      refetchTasks(true);
+    },
+    [deleteSubtask, refetchTasks]
+  );
 
   const handleStart = useCallback(async () => {
     if (!id || typeof id !== 'string') return;
@@ -342,9 +365,9 @@ export default function ViewTaskScreen() {
           <View style={styles.section}>
             <SubtaskList
               subtasks={subtasks}
-              onToggle={toggleSubtask}
-              onDelete={deleteSubtask}
-              onAdd={addSubtask}
+              onToggle={handleToggleSubtask}
+              onDelete={handleDeleteSubtask}
+              onAdd={handleAddSubtask}
             />
           </View>
 

@@ -35,7 +35,7 @@ export function useTasks() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<MinimalPostgrestError | null>(null);
 
-  const fetchTasks = useCallback(async () => {
+  const fetchTasks = useCallback(async (silent = false) => {
     if (!session?.user.id) {
       setLoading(false);
       return;
@@ -43,7 +43,7 @@ export function useTasks() {
 
     const cutoff = new Date(Date.now() - 90 * 24 * 60 * 60 * 1000).toISOString();
 
-    setLoading(true);
+    if (!silent) setLoading(true);
     const { data, error } = await supabase
       .from("tasks")
       .select("*")
@@ -56,7 +56,7 @@ export function useTasks() {
     } else {
       setTasks(data || []);
     }
-    setLoading(false);
+    if (!silent) setLoading(false);
   }, [session?.user.id]);
 
   useEffect(() => {
