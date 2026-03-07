@@ -111,7 +111,7 @@ Deno.serve(async (req) => {
     }
 
     // Fetch user tier
-    const { data: profile, error: profileError } = await supabase
+    const { data: profile } = await supabase
       .from('user_profiles')
       .select('tier')
       .eq('id', user.id)
@@ -170,20 +170,6 @@ Deno.serve(async (req) => {
     let credits = creditsRow?.credits ?? 0;
     let resetAt = creditsRow?.reset_at ?? new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
 
-    // Reset credits if period has passed — only when tier is known to avoid downgrading pro users
-    const now = Date.now();
-    const resetAtMs = new Date(resetAt).getTime();
-    const tierIsKnown = !profileError && Object.prototype.hasOwnProperty.call(CREDITS_PER_WEEK, tier);
-    if (now >= resetAtMs && tierIsKnown) {
-      const perWeek = CREDITS_PER_WEEK[tier];
-      credits = perWeek;
-      const newResetAt = new Date(now + 7 * 24 * 60 * 60 * 1000).toISOString();
-      resetAt = newResetAt;
-      await supabase
-        .from('ai_insights_credits')
-        .update({ credits, reset_at: newResetAt })
-        .eq('user_id', user.id);
-    }
 
     // Load latest analysis (one row per user, most recent)
     const { data: latest, error: latestError } = await supabase
@@ -392,38 +378,51 @@ Deno.serve(async (req) => {
       }
     }
 
-    const insertPayload: Record<string, unknown> = {
-      user_id: user.id,
-      analysis,
-      completed_count: completedCount,
-    };
-    if (goalsSnapshot.length > 0) {
-      insertPayload.goals_snapshot = goalsSnapshot;
-    }
-    if (milestonesHit.length > 0) {
-      insertPayload.milestones_hit = milestonesHit;
-    }
+    // Atomically: decrement credit + insert analysis in one transaction
+    const { data: rpcData, error: rpcError } = await supabase.rpc('consume_ai_credit_and_save', {
+      p_user_id: user.id,
+      p_tier: tier,
+      p_completed_count: completedCount,
+      p_analysis: analysis,
+      p_goals_snapshot: goalsSnapshot.length > 0 ? goalsSnapshot : null,
+      p_milestones_hit: milestonesHit.length > 0 ? milestonesHit : null,
+    });
 
-    const { error: insertError } = await supabase
-      .from('task_analyses')
-      .insert(insertPayload);
-
-    if (insertError) {
-      console.error('[analyze-tasks] Failed to save analysis:', insertError.message, insertError);
+    if (rpcError) {
+      console.error('[analyze-tasks] RPC error:', rpcError.message, rpcError);
     }
 
-    // Deduct 1 credit
-    const newCredits = Math.max(0, credits - 1);
-    await supabase
-      .from('ai_insights_credits')
-      .update({ credits: newCredits })
-      .eq('user_id', user.id);
+    const rpcStatus = (rpcData as any)?.status;
+
+    if (rpcStatus === 'insufficient_credits') {
+      // Concurrent request used the last credit while Gemini was running
+      console.warn('[analyze-tasks] Credit race: out of credits after Gemini completed');
+      const raceResetAt = (rpcData as any)?.credits_reset_at ?? resetAt;
+      if (latest) {
+        return new Response(
+          JSON.stringify({ ...(latest.analysis as object), ...creditsPayload(0, raceResetAt) }),
+          { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+      return new Response(
+        JSON.stringify({
+          error_type: 'OUT_OF_CREDITS',
+          error: 'Out of AI insight credits',
+          credits_remaining: 0,
+          credits_reset_at: raceResetAt,
+        }),
+        { status: 402, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    const newCredits =
+      typeof (rpcData as any)?.credits_remaining === 'number'
+        ? (rpcData as any).credits_remaining
+        : Math.max(0, credits - 1);
+    const newResetAt = (rpcData as any)?.credits_reset_at ?? resetAt;
 
     return new Response(
-      JSON.stringify({
-        ...analysis,
-        ...creditsPayload(newCredits, resetAt),
-      }),
+      JSON.stringify({ ...analysis, ...creditsPayload(newCredits, newResetAt) }),
       { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
   } catch (error) {
