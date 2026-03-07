@@ -354,7 +354,7 @@ export default function AnalyticsScreen() {
               </View>
             )}
 
-            <View style={{ alignItems: 'center' }}>
+            <View style={styles.centerAligned}>
               {typeof analysis.credits_remaining === 'number' && analysis.credits_remaining < 1 ? (
                 <>
                   <View style={[styles.regenerateButton, styles.regenerateButtonDisabled]}>
@@ -365,20 +365,10 @@ export default function AnalyticsScreen() {
                       name="refresh-outline"
                       size={16}
                       color={Colors.textMuted}
-                      style={{ marginLeft: 6 }}
+                      style={styles.iconSpacing}
                     />
                   </View>
-                  <Text
-                    style={[
-                      styles.recText,
-                      {
-                        textAlign: 'center',
-                        color: Colors.textMuted,
-                        fontSize: 12,
-                        marginTop: 8,
-                        fontStyle: 'normal',
-                      },
-                    ]}>
+                  <Text style={[styles.recText, styles.outOfCreditsText]}>
                     {analysis.credits_reset_at
                       ? `Out of credits this week. Resets ${new Date(
                           analysis.credits_reset_at
@@ -401,7 +391,7 @@ export default function AnalyticsScreen() {
                     name="refresh-outline"
                     size={16}
                     color={Colors.primary}
-                    style={{ marginLeft: 6 }}
+                    style={styles.iconSpacing}
                   />
                 </Pressable>
               )}
@@ -695,6 +685,19 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 12,
     color: Colors.text,
+  },
+  centerAligned: {
+    alignItems: 'center' as const,
+  },
+  outOfCreditsText: {
+    textAlign: 'center' as const,
+    color: Colors.textMuted,
+    fontSize: 12,
+    marginTop: 8,
+    fontStyle: 'normal' as const,
+  },
+  iconSpacing: {
+    marginLeft: 6,
   },
   emptyState: {
     flex: 1,

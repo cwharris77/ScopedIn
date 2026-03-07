@@ -52,9 +52,10 @@ export const analyzeTaskPerformance = async (
 ): Promise<AIAnalysisResult> => {
   console.log('[geminiService] Starting task performance analysis...');
 
-  const timeoutPromise = new Promise<never>((_, reject) =>
-    setTimeout(() => reject(new Error('TIMEOUT')), timeoutMs)
-  );
+  let timeoutId: ReturnType<typeof setTimeout>;
+  const timeoutPromise = new Promise<never>((_, reject) => {
+    timeoutId = setTimeout(() => reject(new Error('TIMEOUT')), timeoutMs);
+  });
 
   try {
     const invokePromise = forceRegen
@@ -71,7 +72,9 @@ export const analyzeTaskPerformance = async (
         // FunctionsHttpError exposes context: Response — parse the body for error_type
         if (typeof error?.context?.json === 'function') {
           const body = await error.context.json();
-          if (typeof body?.error_type === 'string') errorCode = body.error_type as AIAnalysisErrorCode;
+          if (typeof body?.error_type === 'string' && body.error_type in AI_ANALYSIS_ERROR_MESSAGES) {
+            errorCode = body.error_type as AIAnalysisErrorCode;
+          }
         }
       } catch {
         // ignore parse failure
@@ -89,6 +92,8 @@ export const analyzeTaskPerformance = async (
     }
     console.error('[geminiService] Gemini Analysis Error:', err);
     return { data: null, errorCode: 'UNKNOWN' };
+  } finally {
+    clearTimeout(timeoutId!);
   }
 };
 

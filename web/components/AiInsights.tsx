@@ -157,6 +157,7 @@ export function AiInsights() {
                 <Info size={14} className="text-text-muted" />
                 <button
                   disabled
+                  aria-label={`Regenerate — out of credits${resetDate ? `; resets ${resetDate}` : ''}`}
                   className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background-secondary px-3 py-1.5 text-xs font-semibold text-text-muted opacity-50 cursor-not-allowed">
                   Regenerate
                   <RefreshCw size={12} />

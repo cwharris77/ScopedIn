@@ -111,7 +111,7 @@ Deno.serve(async (req) => {
     }
 
     // Fetch user tier
-    const { data: profile } = await supabase
+    const { data: profile, error: profileError } = await supabase
       .from('user_profiles')
       .select('tier')
       .eq('id', user.id)
@@ -170,11 +170,12 @@ Deno.serve(async (req) => {
     let credits = creditsRow?.credits ?? 0;
     let resetAt = creditsRow?.reset_at ?? new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
 
-    // Reset credits if period has passed
+    // Reset credits if period has passed — only when tier is known to avoid downgrading pro users
     const now = Date.now();
     const resetAtMs = new Date(resetAt).getTime();
-    if (now >= resetAtMs) {
-      const perWeek = CREDITS_PER_WEEK[tier] ?? CREDITS_PER_WEEK.free;
+    const tierIsKnown = !profileError && Object.prototype.hasOwnProperty.call(CREDITS_PER_WEEK, tier);
+    if (now >= resetAtMs && tierIsKnown) {
+      const perWeek = CREDITS_PER_WEEK[tier];
       credits = perWeek;
       const newResetAt = new Date(now + 7 * 24 * 60 * 60 * 1000).toISOString();
       resetAt = newResetAt;
@@ -338,7 +339,7 @@ Deno.serve(async (req) => {
             },
             recommendations: {
               type: Type.ARRAY,
-              maxItems: 2,
+              maxItems: 1,
               items: { type: Type.STRING },
             },
           },
