@@ -1,11 +1,6 @@
 -- Atomic RPC: check + reset + decrement credits + insert analysis in one transaction.
 -- Prevents concurrent requests from double-spending credits and ensures the credit
 -- decrement and analysis insert are always consistent.
--- Also removes the authenticated UPDATE policy on ai_insights_credits — all writes
--- now go through this SECURITY DEFINER function.
-
--- Drop the permissive UPDATE policy (mutations handled by SECURITY DEFINER RPC only)
-DROP POLICY IF EXISTS "Users can update own credits" ON public.ai_insights_credits;
 
 CREATE OR REPLACE FUNCTION public.consume_ai_credit_and_save(
   p_user_id      uuid,

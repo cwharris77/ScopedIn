@@ -17,11 +17,6 @@ CREATE POLICY "Users can view own credits"
   ON public.ai_insights_credits FOR SELECT TO authenticated
   USING ((SELECT auth.uid()) = user_id);
 
-CREATE POLICY "Users can update own credits"
-  ON public.ai_insights_credits FOR UPDATE TO authenticated
-  USING ((SELECT auth.uid()) = user_id)
-  WITH CHECK ((SELECT auth.uid()) = user_id);
-
 -- No INSERT for users; rows created by trigger + migration backfill
 
 -- Backfill existing users with free-tier credits (7/week)

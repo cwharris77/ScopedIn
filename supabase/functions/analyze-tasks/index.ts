@@ -14,6 +14,12 @@ const REGEN_TASK_THRESHOLD = 3;
 const CREDITS_PER_WEEK: Record<string, number> = { free: 7, pro: 30 };
 const MODEL = 'gemini-2.0-flash';
 
+/** RPC consume_ai_credit_and_save response shape. */
+type ConsumeCreditsResult =
+  | { status: 'ok'; credits_remaining: number; credits_reset_at: string }
+  | { status: 'insufficient_credits'; credits_remaining: 0; credits_reset_at: string }
+  | { status: 'db_failure'; message?: string };
+
 function creditsPayload(credits: number, resetAt: string) {
   return { credits_remaining: credits, credits_reset_at: resetAt };
 }
@@ -388,38 +394,64 @@ Deno.serve(async (req) => {
       p_milestones_hit: milestonesHit.length > 0 ? milestonesHit : null,
     });
 
-    if (rpcError) {
-      console.error('[analyze-tasks] RPC error:', rpcError.message, rpcError);
-    }
+    const rpcResult = rpcData as ConsumeCreditsResult | null;
+    const rpcStatus = rpcResult?.status;
 
-    const rpcStatus = (rpcData as any)?.status;
+    // Persistence failure: RPC client error or non-success status — do NOT return new analysis
+    if (rpcError || rpcStatus !== 'ok') {
+      if (rpcError) {
+        console.error('[analyze-tasks] RPC error:', rpcError.message, rpcError);
+      }
+      if (rpcStatus && rpcStatus !== 'insufficient_credits') {
+        console.error('[analyze-tasks] RPC persistence failure:', rpcStatus, rpcResult);
+      }
 
-    if (rpcStatus === 'insufficient_credits') {
-      // Concurrent request used the last credit while Gemini was running
-      console.warn('[analyze-tasks] Credit race: out of credits after Gemini completed');
-      const raceResetAt = (rpcData as any)?.credits_reset_at ?? resetAt;
+      if (rpcStatus === 'insufficient_credits') {
+        // Concurrent request used the last credit while Gemini was running
+        console.warn('[analyze-tasks] Credit race: out of credits after Gemini completed');
+        const raceResetAt = rpcResult && 'credits_reset_at' in rpcResult ? rpcResult.credits_reset_at : resetAt;
+        if (latest) {
+          return new Response(
+            JSON.stringify({ ...(latest.analysis as object), ...creditsPayload(0, raceResetAt) }),
+            { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+          );
+        }
+        return new Response(
+          JSON.stringify({
+            error_type: 'OUT_OF_CREDITS',
+            error: 'Out of AI insight credits',
+            credits_remaining: 0,
+            credits_reset_at: raceResetAt,
+          }),
+          { status: 402, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+
+      // db_failure or rpcError: return prior analysis if available, else 5xx
       if (latest) {
         return new Response(
-          JSON.stringify({ ...(latest.analysis as object), ...creditsPayload(0, raceResetAt) }),
+          JSON.stringify({ ...(latest.analysis as object), ...creditsPayload(credits, resetAt) }),
           { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
         );
       }
       return new Response(
         JSON.stringify({
-          error_type: 'OUT_OF_CREDITS',
-          error: 'Out of AI insight credits',
-          credits_remaining: 0,
-          credits_reset_at: raceResetAt,
+          error_type: 'SERVICE_UNAVAILABLE',
+          error: 'Failed to save AI analysis',
+          detail: rpcError?.message ?? (rpcResult && 'message' in rpcResult ? rpcResult.message : rpcStatus),
+          rpc_status: rpcStatus ?? 'unknown',
         }),
-        { status: 402, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        { status: 503, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
+    // Success: analysis persisted, credit deducted (rpcResult is 'ok' variant here)
     const newCredits =
-      typeof (rpcData as any)?.credits_remaining === 'number'
-        ? (rpcData as any).credits_remaining
+      rpcResult && 'credits_remaining' in rpcResult && typeof rpcResult.credits_remaining === 'number'
+        ? rpcResult.credits_remaining
         : Math.max(0, credits - 1);
-    const newResetAt = (rpcData as any)?.credits_reset_at ?? resetAt;
+    const newResetAt =
+      rpcResult && 'credits_reset_at' in rpcResult ? rpcResult.credits_reset_at : resetAt;
 
     return new Response(
       JSON.stringify({ ...analysis, ...creditsPayload(newCredits, newResetAt) }),
