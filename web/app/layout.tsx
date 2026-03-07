@@ -2,6 +2,7 @@ import { DeferredScripts } from '@/components/DeferredScripts';
 import { AuthProvider } from '@/contexts/AuthContext';
 import type { Metadata } from 'next';
 import { Geist, Geist_Mono } from 'next/font/google';
+import { Toaster } from 'sonner';
 import './globals.css';
 
 const geistSans = Geist({
@@ -32,6 +33,7 @@ export default function RootLayout({
     <html lang="en">
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
         <AuthProvider>{children}</AuthProvider>
+        <Toaster theme="dark" position="top-right" duration={6000} closeButton />
         <DeferredScripts />
       </body>
     </html>

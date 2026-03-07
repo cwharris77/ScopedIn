@@ -4,10 +4,10 @@ Plans are organized by domain. Use this index to find plans quickly.
 
 ## Active / Recent
 
+- [widget redesign plan](tasks/2026-03-06-widget-redesign-plan.md)
+- [widget redesign design](tasks/2026-03-06-widget-redesign-design.md)
 - [recurrence redesign plan](tasks/2026-03-06-recurrence-redesign-plan.md)
 - [nudging widget notifications design](tasks/2026-03-05-nudging-widget-notifications-design.md)
-- [milestone 1 recurring subtasks](tasks/2026-03-05-milestone-1-recurring-subtasks.md)
-- [task detail ux overhaul](tasks/2026-03-04-task-detail-ux-overhaul.md)
 
 ## By Domain
 
@@ -84,6 +84,8 @@ Tasks, due dates, completion notes, recurrence, subtasks, milestones, digest.
 - 2026-03-05-milestone-1-recurring-subtasks.md
 - 2026-03-05-nudging-widget-notifications-design.md
 - 2026-03-06-recurrence-redesign-plan.md
+- 2026-03-06-widget-redesign-design.md
+- 2026-03-06-widget-redesign-plan.md
 
 ### ux/
 

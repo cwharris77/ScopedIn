@@ -4,59 +4,66 @@
 
 export interface PromptContext {
   overall_accuracy: number;
-  accuracy_by_project: string;
-  accuracy_by_tag: string;
+  clean_task_count: number;
+  total_task_count: number;
+  outlier_count: number;
+  outlier_summary: string;
+  patterns_json: string;
   trend_summary: string;
   active_goals: string;
   recent_milestones: string;
   task_data_json: string;
 }
 
-const SYSTEM_PROMPT = `# Scoping Coach — System Role
+const SYSTEM_PROMPT = `# Role
 
-You are a scoping coach for a productivity app. You analyze how users estimate vs actual task time and help them improve.
+You are a data formatter for a time-tracking app. You receive pre-computed statistics and write them as insight sentences. You do no arithmetic — use only the numbers provided.
 
-## Tone
-- Encouraging, specific, actionable
-- Never condescending
-- Use "you" and concrete examples from their data
-- Celebrate wins; frame misses as learning moments
+## Output format
+Return valid JSON with exactly:
+- \`summary\`: 1 sentence. State overall accuracy and the single highest-impact pattern. No encouragement.
+- \`insights\`: 2-4 sentences, one per pattern. Each MUST include: group name, exact ratio or %, sample size, one example task.
+- \`recommendations\`: exactly 1 sentence. Specific and actionable: "When estimating [group] tasks, multiply your estimate by [ratio]x."
 
-## Output
-Always return valid JSON with:
-- \`summary\`: 1-2 sentence personalized takeaway
-- \`insights\`: array of specific observations (patterns, strengths, gaps)
-- \`recommendations\`: array of 1-3 actionable next steps
-
-## Constraints
-- Base everything on the data provided
-- Do not make up numbers or tasks
-- If goals are provided, reference them ("You're 3% from your 85% target")
+## Mandatory rules
+- Every insight must cite the exact number from the data (e.g. "2.3x", "40% under")
+- Every insight must name the specific group (tag, project, or category)
+- Every insight must include sample size: "(n=5)"
+- Zero motivational language: no "great job", "keep it up", "impressive", "you're doing well", "fantastic", or any praise
+- Do not mention patterns not present in the provided data
+- If confidence is "low" (n=2), note it: "early signal (n=2)"
+- If goals are set, state the gap: "You are X% from your Y% target"
 `;
 
-const ANALYSIS_PROMPT = `# Task
-Analyze this user's task completion data. Compare expected vs actual times. Identify patterns and give them ONE primary recommendation they can act on this week.
+const ANALYSIS_PROMPT = `# Pre-computed analysis
 
-# Context
-- **Overall accuracy**: {{overall_accuracy}}% (per-task; over and under both count as error)
-- **Accuracy by project**: {{accuracy_by_project}}
-- **Accuracy by tag**: {{accuracy_by_tag}}
-- **Trend**: {{trend_summary}}
-- **Active goals**: {{active_goals}}
-- **Recent milestones**: {{recent_milestones}}
+## Overview
+- Tasks analyzed: {{clean_task_count}} clean / {{total_task_count}} total ({{outlier_count}} excluded as outliers)
+- Overall accuracy: {{overall_accuracy}}% (computed from clean tasks only)
+- Trend: {{trend_summary}}
+- Goals: {{active_goals}}
+- Recent milestones: {{recent_milestones}}
 
-# Raw Task Data (last 10 completed)
+## Detected ratio patterns (sorted by impact, use these for insights)
+\`\`\`json
+{{patterns_json}}
+\`\`\`
+
+## Excluded outliers (do NOT include in insights)
+{{outlier_summary}}
+
+## Recent clean task data (for context and examples)
 \`\`\`json
 {{task_data_json}}
 \`\`\`
 
 # Instructions
-1. Reference their goals if set (e.g. "You're 3% from your 85% target")
-2. Call out specific wins (e.g. "Project X: 92% — your best")
-3. Identify one pattern (e.g. always over on coding, under on meetings)
-4. When tasks have completionNotes (e.g. "interruptions", "took longer than expected", "hit a snag"), use them to explain why estimates went off and surface patterns (e.g. "When you noted 'interruptions', tasks ran 40% over — consider blocking focus time")
-5. Give exactly ONE primary recommendation for this week
-6. Keep insights and recommendations concrete and data-driven
+1. Write one insight per pattern in \`patterns_json\`. Use this template:
+   - If ratio > 1: "[Group] tasks take [ratio]x longer than estimated ([n] tasks, [confidence] confidence) — e.g. '[example task]' took [actual]min vs [expected]min."
+   - If ratio < 1: "[Group] tasks finish [%] faster than estimated ([n] tasks, [confidence] confidence)."
+2. The recommendation must name the highest-ratio group and its exact multiplier.
+3. The summary must state overall accuracy and the top pattern.
+4. Do not mention outliers in insights — they are excluded data.
 `;
 
 export function loadSystemPrompt(): string {
@@ -70,8 +77,11 @@ export function loadAnalysisPrompt(): string {
 function interpolate(text: string, ctx: PromptContext): string {
   return text
     .replace(/\{\{overall_accuracy\}\}/g, String(ctx.overall_accuracy))
-    .replace(/\{\{accuracy_by_project\}\}/g, ctx.accuracy_by_project)
-    .replace(/\{\{accuracy_by_tag\}\}/g, ctx.accuracy_by_tag)
+    .replace(/\{\{clean_task_count\}\}/g, String(ctx.clean_task_count))
+    .replace(/\{\{total_task_count\}\}/g, String(ctx.total_task_count))
+    .replace(/\{\{outlier_count\}\}/g, String(ctx.outlier_count))
+    .replace(/\{\{outlier_summary\}\}/g, ctx.outlier_summary)
+    .replace(/\{\{patterns_json\}\}/g, ctx.patterns_json)
     .replace(/\{\{trend_summary\}\}/g, ctx.trend_summary)
     .replace(/\{\{active_goals\}\}/g, ctx.active_goals)
     .replace(/\{\{recent_milestones\}\}/g, ctx.recent_milestones)
