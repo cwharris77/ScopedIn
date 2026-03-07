@@ -14,6 +14,11 @@ const REGEN_TASK_THRESHOLD = 3;
 const CREDITS_PER_WEEK: Record<string, number> = { free: 7, pro: 30 };
 const MODEL = 'gemini-2.0-flash';
 
+/** RPC refresh_ai_credits_if_expired response shape. */
+type RefreshCreditsResult =
+  | { status: 'ok'; credits_remaining: number; credits_reset_at: string }
+  | { status: 'db_failure'; message?: string };
+
 /** RPC consume_ai_credit_and_save response shape. */
 type ConsumeCreditsResult =
   | { status: 'ok'; credits_remaining: number; credits_reset_at: string }
@@ -117,12 +122,19 @@ Deno.serve(async (req) => {
     }
 
     // Fetch user tier
-    const { data: profile } = await supabase
+    const { data: profile, error: profileError } = await supabase
       .from('user_profiles')
       .select('tier')
       .eq('id', user.id)
       .maybeSingle();
 
+    if (profileError) {
+      console.error('[analyze-tasks] Failed to fetch user tier:', profileError.message, profileError);
+      return new Response(
+        JSON.stringify({ error: 'Failed to load profile', detail: profileError.message }),
+        { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
     const tier = profile?.tier ?? 'free';
 
     // Count completed tasks for this user
@@ -176,6 +188,21 @@ Deno.serve(async (req) => {
     let credits = creditsRow?.credits ?? 0;
     let resetAt = creditsRow?.reset_at ?? new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
 
+    // Apply reset before enforcing: if no row or reset_at expired, refresh and use updated balance
+    const resetAtDate = new Date(resetAt);
+    const now = new Date();
+    if (!creditsRow || resetAtDate <= now) {
+      const { data: refreshData } = await supabase.rpc('refresh_ai_credits_if_expired', {
+        p_user_id: user.id,
+        p_tier: tier,
+      });
+      const refreshResult = refreshData as RefreshCreditsResult | null;
+      if (refreshResult?.status === 'ok') {
+        credits = refreshResult.credits_remaining;
+        resetAt = refreshResult.credits_reset_at;
+      }
+      // If refresh failed (db_failure), keep credits/resetAt as-is; gate may still block
+    }
 
     // Load latest analysis (one row per user, most recent)
     const { data: latest, error: latestError } = await supabase
@@ -343,7 +370,7 @@ Deno.serve(async (req) => {
 
     const text = response.text;
     if (!text) {
-      console.error('[analyze-tasks] Gemini returned no text:', JSON.stringify(response));
+      console.error('[analyze-tasks] Gemini returned no text:', { model: MODEL });
       return new Response(
         JSON.stringify({ error_type: 'SERVICE_UNAVAILABLE', error: 'Empty response from Gemini' }),
         { status: 502, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
@@ -359,7 +386,10 @@ Deno.serve(async (req) => {
         analysis = salvaged;
         console.warn('[analyze-tasks] Recovered from truncated JSON');
       } else {
-        console.error('[analyze-tasks] Failed to parse Gemini response:', text.slice(0, 500), parseError);
+        console.error(
+          '[analyze-tasks] Failed to parse Gemini response:',
+          { textLength: text.length, parseError: parseError instanceof Error ? parseError.message : String(parseError) }
+        );
         return new Response(
           JSON.stringify({
             error_type: 'SERVICE_UNAVAILABLE',
