@@ -17,3 +17,8 @@ Past architectural and design decisions made in this project. Reference for cons
 | 2026-03-01 | EAS workflow scoped to `mobile/**` path filter | Avoid triggering Android builds on web-only changes |
 | 2026-03-05 | Local DB workflow: write migration file, then `supabase db reset` to apply locally. NEVER use `supabase db push` (pushes to remote). NEVER apply migrations to remote directly. | Cooper's explicit rule |
 | 2026-03-06 | No Complete button in task view floating bar | Completion from task list (TaskCard) only; keeps floating bar focused on Start/Pause/Tracked |
+| 2026-03-07 | Gemini model: `gemini-2.0-flash` (not `gemini-2.5-flash-lite`) | `gemini-2.5-flash-lite` doesn't reliably follow `responseSchema` + system instructions; reverted to `gemini-2.0-flash` |
+| 2026-03-07 | Gemini system prompt via `config.systemInstruction`, not concatenated into `contents` | Model enforces brevity/format constraints only when passed as `systemInstruction` |
+| 2026-03-07 | Shared error type `AIAnalysisErrorCode` in `shared/services/llm/service.ts` | Server returns `error_type` field; client maps to user-facing copy via `AI_ANALYSIS_ERROR_MESSAGES`; swap copy by updating the map |
+| 2026-03-07 | Mobile toasts: `react-native-toast-message` with dark theme config in `mobile/components/ToastConfig.tsx` | Replaced `InAppNotificationContext`; foreground push notifications + AI errors both use `Toast.show()` |
+| 2026-03-07 | Web toasts: `sonner` with `<Toaster theme="dark" position="bottom-right" />` in root layout | No shadcn setup yet; sonner is what shadcn uses under the hood anyway |

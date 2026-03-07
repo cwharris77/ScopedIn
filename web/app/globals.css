@@ -27,6 +27,71 @@ body {
   font-family: Arial, Helvetica, sans-serif;
 }
 
+/* Sonner toast accents + timer bar */
+@keyframes toast-timer {
+  from { width: 100%; }
+  to { width: 0%; }
+}
+
+[data-sonner-toast] {
+  overflow: hidden !important;
+  background: var(--color-background-secondary) !important;
+  border-color: var(--color-border) !important;
+  color: var(--color-text-primary) !important;
+}
+
+[data-sonner-toast] [data-close-button] {
+  top: 6px !important;
+  right: 6px !important;
+  left: auto !important;
+  transform: none !important;
+  background: transparent !important;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  color: var(--color-text-muted) !important;
+}
+
+[data-sonner-toast] [data-close-button]:hover {
+  color: var(--color-text-primary) !important;
+  background: transparent !important;
+}
+
+[data-sonner-toast]::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  width: 100%;
+  animation: toast-timer 6s linear forwards;
+}
+
+[data-sonner-toast]:hover::after {
+  animation-play-state: paused;
+}
+
+[data-sonner-toast][data-type='error'] {
+  border: 1px solid var(--color-danger) !important;
+}
+[data-sonner-toast][data-type='error']::after {
+  background: var(--color-danger);
+}
+
+[data-sonner-toast][data-type='success'] {
+  border-left: 3px solid var(--color-success) !important;
+}
+[data-sonner-toast][data-type='success']::after {
+  background: var(--color-success);
+}
+
+[data-sonner-toast][data-type='info'] {
+  border-left: 3px solid var(--color-primary) !important;
+}
+[data-sonner-toast][data-type='info']::after {
+  background: var(--color-primary);
+}
+
 /* Defer off-screen rendering for long lists - improves initial paint */
 .task-card-item,
 .analytics-chart-item {

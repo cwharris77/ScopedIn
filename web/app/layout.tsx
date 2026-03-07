@@ -33,7 +33,7 @@ export default function RootLayout({
     <html lang="en">
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
         <AuthProvider>{children}</AuthProvider>
-        <Toaster theme="dark" position="bottom-right" />
+        <Toaster theme="dark" position="top-right" duration={6000} closeButton />
         <DeferredScripts />
       </body>
     </html>
