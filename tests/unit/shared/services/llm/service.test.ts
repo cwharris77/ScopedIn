@@ -40,6 +40,23 @@ describe("analyzeTaskPerformance", () => {
     expect(result).toBeNull();
   });
 
+  it("passes force_regen in body when forceRegen is true", async () => {
+    const expected: AIAnalysis = {
+      summary: "Fresh analysis",
+      insights: ["New insight"],
+      recommendations: ["New rec"],
+    };
+
+    const client = mockSupabaseClient();
+    client.functions.invoke.mockResolvedValue({ data: expected, error: null });
+
+    const result = await analyzeTaskPerformance(client, 60000, true);
+    expect(result).toEqual(expected);
+    expect(client.functions.invoke).toHaveBeenCalledWith("analyze-tasks", {
+      body: { force_regen: true },
+    });
+  });
+
   it("returns null on timeout", async () => {
     vi.useFakeTimers();
 

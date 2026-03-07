@@ -25,39 +25,45 @@ export default function AnalyticsScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchAnalysis = useCallback(async () => {
-    if (completedTasks.length === 0) return;
-    setLoading(true);
-    setError(null);
-    try {
-      const result = await analyzeTaskPerformance(supabase);
-      if (result) {
-        const hasContent =
-          (typeof result.summary === 'string' && result.summary.trim().length > 0) ||
-          (Array.isArray(result.insights) &&
-            result.insights.some((s) => typeof s === 'string' && s.trim().length > 0)) ||
-          (Array.isArray(result.recommendations) &&
-            result.recommendations.some((s) => typeof s === 'string' && s.trim().length > 0));
-        if (hasContent) {
-          setAnalysis(result);
-          posthog.capture(POSTHOG_EVENTS.AI_INSIGHTS_VIEWED, {
-            has_summary: typeof result.summary === 'string' && result.summary.trim().length > 0,
-            insights_count: result.insights?.length ?? 0,
-            recommendations_count: result.recommendations?.length ?? 0,
-            completed_tasks_count: completedTasks.length,
-          });
+  const TASK_MIN = 5;
+  const tasksNeeded = Math.max(0, TASK_MIN - completedTasks.length);
+
+  const fetchAnalysis = useCallback(
+    async (forceRegen = false) => {
+      if (completedTasks.length < TASK_MIN && !forceRegen) return;
+      setLoading(true);
+      setError(null);
+      try {
+        const result = await analyzeTaskPerformance(supabase, 60000, forceRegen);
+        if (result) {
+          const hasContent =
+            (typeof result.summary === 'string' && result.summary.trim().length > 0) ||
+            (Array.isArray(result.insights) &&
+              result.insights.some((s) => typeof s === 'string' && s.trim().length > 0)) ||
+            (Array.isArray(result.recommendations) &&
+              result.recommendations.some((s) => typeof s === 'string' && s.trim().length > 0));
+          if (hasContent) {
+            setAnalysis(result);
+            posthog.capture(POSTHOG_EVENTS.AI_INSIGHTS_VIEWED, {
+              has_summary: typeof result.summary === 'string' && result.summary.trim().length > 0,
+              insights_count: result.insights?.length ?? 0,
+              recommendations_count: result.recommendations?.length ?? 0,
+              completed_tasks_count: completedTasks.length,
+            });
+          } else {
+            setError('Analysis returned no content. Tap to retry.');
+          }
         } else {
-          setError('Analysis returned no content. Tap to retry.');
+          setError('Failed to load insights');
         }
-      } else {
-        setError('Failed to load insights');
+      } catch {
+        setError('An error occurred');
+      } finally {
+        setLoading(false);
       }
-    } catch {
-      setError('An error occurred');
-    } finally {
-      setLoading(false);
-    }
-  }, [completedTasks.length]);
+    },
+    [completedTasks.length]
+  );
 
   // run when tasks are loaded and we don't have analysis yet
   useEffect(() => {
@@ -218,7 +224,19 @@ export default function AnalyticsScreen() {
         </View>
 
         {/* AI Insights */}
-        {loading ? (
+        {tasksNeeded > 0 ? (
+          <View style={styles.insightCard}>
+            <View style={styles.insightHeader}>
+              <View style={styles.insightTitleRow}>
+                <Ionicons name="sparkles" size={24} color={Colors.primary} />
+                <Text style={styles.insightTitle}>AI Insights</Text>
+              </View>
+            </View>
+            <Text style={[styles.summaryText, { fontStyle: 'normal' }]}>
+              Complete {tasksNeeded} more task{tasksNeeded > 1 ? 's' : ''} to unlock AI insights.
+            </Text>
+          </View>
+        ) : loading ? (
           <View style={styles.loadingCard}>
             <Ionicons name="sparkles" size={24} color={Colors.primary} />
             <Text style={styles.loadingText}>Gemini is analyzing your scope…</Text>
@@ -249,7 +267,7 @@ export default function AnalyticsScreen() {
             <View style={styles.recCard}>
               <Text
                 style={[styles.recText, { textAlign: 'center', color: Colors.primary }]}
-                onPress={fetchAnalysis}>
+                onPress={() => fetchAnalysis(false)}>
                 Tap to retry analysis
               </Text>
             </View>
@@ -261,9 +279,16 @@ export default function AnalyticsScreen() {
                 <Ionicons name="sparkles" size={24} color={Colors.primary} />
                 <Text style={styles.insightTitle}>AI Insight</Text>
               </View>
-              <View style={styles.accuracyBadge}>
-                <Ionicons name="locate" size={14} color={Colors.text} />
-                <Text style={styles.accuracyText}>{stats.avgAccuracy}% Accuracy</Text>
+              <View style={styles.insightHeaderBadges}>
+                <View style={styles.accuracyBadge}>
+                  <Ionicons name="locate" size={14} color={Colors.text} />
+                  <Text style={styles.accuracyText}>{stats.avgAccuracy}% Accuracy</Text>
+                </View>
+                {typeof analysis.credits_remaining === 'number' && (
+                  <Text style={[styles.accuracyText, { marginLeft: 8 }]}>
+                    {analysis.credits_remaining} credit{analysis.credits_remaining !== 1 ? 's' : ''}
+                  </Text>
+                )}
               </View>
             </View>
 
@@ -300,6 +325,51 @@ export default function AnalyticsScreen() {
                 ))}
               </View>
             )}
+
+            <View style={styles.recCard}>
+              {typeof analysis.credits_remaining === 'number' && analysis.credits_remaining < 1 ? (
+                <>
+                  <Text
+                    style={[
+                      styles.recText,
+                      {
+                        textAlign: 'center',
+                        color: Colors.textMuted,
+                        opacity: 0.8,
+                      },
+                    ]}>
+                    Regenerate insights
+                  </Text>
+                  <Text
+                    style={[
+                      styles.recText,
+                      {
+                        textAlign: 'center',
+                        color: Colors.textMuted,
+                        fontSize: 12,
+                        marginTop: 4,
+                        fontStyle: 'normal',
+                      },
+                    ]}>
+                    {analysis.credits_reset_at
+                      ? `Out of credits this week. Resets ${new Date(
+                          analysis.credits_reset_at
+                        ).toLocaleDateString(undefined, {
+                          weekday: 'short',
+                          month: 'short',
+                          day: 'numeric',
+                        })}.`
+                      : 'Out of credits this week. Resets next week.'}
+                  </Text>
+                </>
+              ) : (
+                <Text
+                  style={[styles.recText, { textAlign: 'center', color: Colors.primary }]}
+                  onPress={() => fetchAnalysis(true)}>
+                  Regenerate insights
+                </Text>
+              )}
+            </View>
           </View>
         ) : null}
 
@@ -496,6 +566,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
+  },
+  insightHeaderBadges: {
+    flexDirection: 'row',
+    alignItems: 'center',
   },
   insightTitle: {
     fontSize: 20,

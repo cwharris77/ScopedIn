@@ -2,6 +2,10 @@ export interface AIAnalysis {
   summary: string;
   insights: string[];
   recommendations: string[];
+  /** Credits remaining for AI insights (credit-based tier) */
+  credits_remaining?: number;
+  /** ISO timestamp when credits reset */
+  credits_reset_at?: string;
 }
 
 /**
@@ -18,10 +22,12 @@ export interface MinimalSupabaseClient {
  * Gemini AI service for task performance analysis
  * Calls the analyze-tasks Supabase Edge Function
  * Includes a timeout to prevent hanging.
+ * @param forceRegen - If true, forces a new analysis even when cache is fresh (uses 1 credit)
  */
 export const analyzeTaskPerformance = async (
   supabase: MinimalSupabaseClient,
-  timeoutMs: number = 60000 // 60s timeout
+  timeoutMs: number = 60000, // 60s timeout
+  forceRegen: boolean = false
 ): Promise<AIAnalysis | null> => {
   console.log('[geminiService] Starting task performance analysis...');
 
@@ -29,9 +35,13 @@ export const analyzeTaskPerformance = async (
     setTimeout(() => reject(new Error('TIMEOUT')), timeoutMs)
   );
 
+  const invokeArgs = forceRegen
+    ? ['analyze-tasks', { body: { force_regen: true } }] as const
+    : (['analyze-tasks'] as const);
+
   try {
     const response = await Promise.race([
-      supabase.functions.invoke('analyze-tasks'),
+      supabase.functions.invoke(...invokeArgs),
       timeoutPromise,
     ]);
 

@@ -5,7 +5,8 @@ import { TASK_STATUS } from '@shared/constants';
 import { useTasks } from '@shared/hooks/useTasks';
 import { AIAnalysis, analyzeTaskPerformance } from '@shared/services/llm/service';
 import { logger } from '@shared/utils';
-import { Sparkles } from 'lucide-react';
+import { InfoTooltip } from './ui/Tooltip';
+import { Info, Sparkles } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
 export function AiInsights() {
@@ -17,27 +18,33 @@ export function AiInsights() {
 
   const completedTasks = tasks.filter((t) => t.status === TASK_STATUS.COMPLETED);
 
-  const fetchAnalysis = useCallback(async () => {
-    if (completedTasks.length === 0) {
-      setLoading(false);
-      return;
-    }
-    setLoading(true);
-    setError(null);
-    try {
-      const result = await analyzeTaskPerformance(supabase);
-      if (result) {
-        setAnalysis(result);
-      } else {
-        setError('Failed to generate insights. Please try again.');
+  const TASK_MIN = 5;
+  const tasksNeeded = Math.max(0, TASK_MIN - completedTasks.length);
+
+  const fetchAnalysis = useCallback(
+    async (forceRegen = false) => {
+      if (completedTasks.length < TASK_MIN && !forceRegen) {
+        setLoading(false);
+        return;
       }
-    } catch (err) {
-      logger.error(err instanceof Error ? err : new Error(String(err)));
-      setError('An error occurred while fetching insights.');
-    } finally {
-      setLoading(false);
-    }
-  }, [completedTasks.length, supabase]);
+      setLoading(true);
+      setError(null);
+      try {
+        const result = await analyzeTaskPerformance(supabase, 60000, forceRegen);
+        if (result) {
+          setAnalysis(result);
+        } else {
+          setError('Failed to generate insights. Please try again.');
+        }
+      } catch (err) {
+        logger.error(err instanceof Error ? err : new Error(String(err)));
+        setError('An error occurred while fetching insights.');
+      } finally {
+        setLoading(false);
+      }
+    },
+    [completedTasks.length, supabase]
+  );
 
   // run when tasks are loaded and we don't have analysis yet
   useEffect(() => {
@@ -49,6 +56,22 @@ export function AiInsights() {
 
     fetchAnalysis();
   }, [fetchAnalysis, analysis, error, tasksLoading]);
+
+  if (tasksNeeded > 0) {
+    return (
+      <div className="rounded-xl bg-background-secondary p-6">
+        <div className="flex flex-col gap-2">
+          <div className="flex items-center gap-2">
+            <Sparkles size={20} className="text-primary" />
+            <h2 className="text-lg font-semibold text-white">AI Insights</h2>
+          </div>
+          <p className="text-text-secondary text-sm">
+            Complete {tasksNeeded} more task{tasksNeeded > 1 ? 's' : ''} to unlock AI insights.
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   if (loading) {
     return (
@@ -70,7 +93,7 @@ export function AiInsights() {
             <p className="text-text-secondary">{error}</p>
           </div>
           <button
-            onClick={fetchAnalysis}
+            onClick={() => fetchAnalysis(false)}
             className="text-primary text-sm font-semibold hover:underline">
             Retry
           </button>
@@ -81,11 +104,54 @@ export function AiInsights() {
 
   if (!analysis) return null;
 
+  const outOfCredits =
+    typeof analysis.credits_remaining === 'number' && analysis.credits_remaining < 1;
+  const resetDate = analysis.credits_reset_at
+    ? new Date(analysis.credits_reset_at).toLocaleDateString(undefined, {
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric',
+      })
+    : null;
+
   return (
     <div className="rounded-xl bg-background-secondary p-6 space-y-4">
-      <div className="flex items-center gap-2">
-        <Sparkles size={20} className="text-primary" />
-        <h2 className="text-lg font-semibold text-white">AI Insights</h2>
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <Sparkles size={20} className="text-primary" />
+          <h2 className="text-lg font-semibold text-white">AI Insights</h2>
+        </div>
+        <div className="flex items-center gap-3">
+          {typeof analysis.credits_remaining === 'number' && (
+            <span className="text-xs text-text-muted">
+              {analysis.credits_remaining} credit{analysis.credits_remaining !== 1 ? 's' : ''} left
+            </span>
+          )}
+          {outOfCredits ? (
+            <InfoTooltip
+              content={
+                resetDate
+                  ? `Out of credits this week. Resets ${resetDate}.`
+                  : 'Out of credits this week. Resets next week.'
+              }
+              side="bottom">
+              <span className="inline-flex cursor-help items-center gap-1">
+                <Info size={14} className="text-text-muted" />
+                <button
+                  disabled
+                  className="text-primary text-xs font-semibold opacity-50 cursor-not-allowed no-underline">
+                  Regenerate
+                </button>
+              </span>
+            </InfoTooltip>
+          ) : (
+            <button
+              onClick={() => fetchAnalysis(true)}
+              className="text-primary text-xs font-semibold hover:underline">
+              Regenerate
+            </button>
+          )}
+        </div>
       </div>
 
       {analysis && (

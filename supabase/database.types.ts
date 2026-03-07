@@ -9,6 +9,24 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      ai_insights_credits: {
+        Row: {
+          credits: number
+          reset_at: string
+          user_id: string
+        }
+        Insert: {
+          credits?: number
+          reset_at: string
+          user_id: string
+        }
+        Update: {
+          credits?: number
+          reset_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       app_config: {
         Row: {
           key: string
@@ -299,8 +317,8 @@ export type Database = {
           recurrence_interval: string | null
           started_at: string | null
           status: string | null
-          subtask_count: number
           subtask_completed_count: number
+          subtask_count: number
           updated_at: string
           user_id: string
         }
@@ -320,8 +338,8 @@ export type Database = {
           recurrence_interval?: string | null
           started_at?: string | null
           status?: string | null
-          subtask_count?: number
           subtask_completed_count?: number
+          subtask_count?: number
           updated_at?: string
           user_id: string
         }
@@ -341,8 +359,8 @@ export type Database = {
           recurrence_interval?: string | null
           started_at?: string | null
           status?: string | null
-          subtask_count?: number
           subtask_completed_count?: number
+          subtask_count?: number
           updated_at?: string
           user_id?: string
         }
@@ -531,6 +549,8 @@ export type Database = {
           recurrence_interval: string | null
           started_at: string | null
           status: string | null
+          subtask_completed_count: number
+          subtask_count: number
           updated_at: string
           user_id: string
         }
@@ -560,6 +580,8 @@ export type Database = {
           recurrence_interval: string | null
           started_at: string | null
           status: string | null
+          subtask_completed_count: number
+          subtask_count: number
           updated_at: string
           user_id: string
         }
@@ -592,6 +614,8 @@ export type Database = {
           recurrence_interval: string | null
           started_at: string | null
           status: string | null
+          subtask_completed_count: number
+          subtask_count: number
           updated_at: string
           user_id: string
         }[]

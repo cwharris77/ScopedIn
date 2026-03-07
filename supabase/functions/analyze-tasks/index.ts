@@ -9,11 +9,14 @@ import {
 } from './goals.ts';
 import { buildAnalysisPrompt, loadSystemPrompt } from './prompts.ts';
 
-const TIER_LIMITS: Record<string, { cacheTtlMs: number; taskThreshold: number }> = {
-  free: { cacheTtlMs: 7 * 24 * 60 * 60 * 1000, taskThreshold: 5 },
-  pro: { cacheTtlMs: 3 * 24 * 60 * 60 * 1000, taskThreshold: 2 },
-};
+const TASK_MIN_FIRST = 5;
+const REGEN_TASK_THRESHOLD = 3;
+const CREDITS_PER_WEEK: Record<string, number> = { free: 7, pro: 30 };
 const MODEL = 'gemini-2.5-flash-lite';
+
+function creditsPayload(credits: number, resetAt: string) {
+  return { credits_remaining: credits, credits_reset_at: resetAt };
+}
 
 Deno.serve(async (req) => {
   const corsHeaders = getCorsHeaders(req);
@@ -23,6 +26,16 @@ Deno.serve(async (req) => {
   }
 
   console.log('[analyze-tasks] Function invoked');
+
+  let forceRegen = false;
+  try {
+    if (req.method === 'POST' && req.headers.get('Content-Type')?.includes('application/json')) {
+      const body = await req.json().catch(() => ({}));
+      forceRegen = body?.force_regen === true;
+    }
+  } catch {
+    // ignore body parse errors
+  }
 
   try {
     const authHeader = req.headers.get('Authorization');
@@ -62,7 +75,6 @@ Deno.serve(async (req) => {
       .maybeSingle();
 
     const tier = profile?.tier ?? 'free';
-    const limits = TIER_LIMITS[tier] ?? TIER_LIMITS.free;
 
     // Count completed tasks for this user
     const { count: completedCount, error: countError } = await supabase
@@ -87,8 +99,50 @@ Deno.serve(async (req) => {
       });
     }
 
-    // Check for cached analysis
-    const { data: cached, error: cacheError } = await supabase
+    if (completedCount < TASK_MIN_FIRST) {
+      return new Response(
+        JSON.stringify({
+          error: `Complete at least ${TASK_MIN_FIRST} tasks to unlock AI insights`,
+          tasks_needed: TASK_MIN_FIRST - completedCount,
+        }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    // Fetch credits (with reset logic)
+    const { data: creditsRow, error: creditsError } = await supabase
+      .from('ai_insights_credits')
+      .select('credits, reset_at')
+      .eq('user_id', user.id)
+      .maybeSingle();
+
+    if (creditsError) {
+      console.error('[analyze-tasks] Credits lookup error:', creditsError.message, creditsError);
+      return new Response(
+        JSON.stringify({ error: 'Failed to load credits', detail: creditsError.message }),
+        { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    let credits = creditsRow?.credits ?? 0;
+    let resetAt = creditsRow?.reset_at ?? new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
+
+    // Reset credits if period has passed
+    const now = Date.now();
+    const resetAtMs = new Date(resetAt).getTime();
+    if (now >= resetAtMs) {
+      const perWeek = CREDITS_PER_WEEK[tier] ?? CREDITS_PER_WEEK.free;
+      credits = perWeek;
+      const newResetAt = new Date(now + 7 * 24 * 60 * 60 * 1000).toISOString();
+      resetAt = newResetAt;
+      await supabase
+        .from('ai_insights_credits')
+        .update({ credits, reset_at: newResetAt })
+        .eq('user_id', user.id);
+    }
+
+    // Load latest analysis (one row per user, most recent)
+    const { data: latest, error: latestError } = await supabase
       .from('task_analyses')
       .select('*')
       .eq('user_id', user.id)
@@ -96,20 +150,44 @@ Deno.serve(async (req) => {
       .limit(1)
       .maybeSingle();
 
-    if (cacheError) {
-      console.error('[analyze-tasks] Cache lookup error:', cacheError.message, cacheError);
+    if (latestError) {
+      console.error('[analyze-tasks] Latest analysis lookup error:', latestError.message, latestError);
     }
 
-    if (cached) {
-      const ageMs = Date.now() - new Date(cached.created_at).getTime();
-      const newTasksSince = completedCount - cached.completed_count;
+    const newTasksSince = latest ? completedCount - latest.completed_count : Infinity;
+    const shouldRegen =
+      forceRegen || !latest || newTasksSince >= REGEN_TASK_THRESHOLD;
 
-      if (ageMs < limits.cacheTtlMs && newTasksSince < limits.taskThreshold) {
-        return new Response(JSON.stringify(cached.analysis), {
-          status: 200,
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        });
+    // Backend guard: never allow regen (including force) when out of credits
+    if (shouldRegen && credits < 1) {
+      if (latest) {
+        return new Response(
+          JSON.stringify({
+            ...(latest.analysis as object),
+            ...creditsPayload(0, resetAt),
+          }),
+          { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
       }
+      return new Response(
+        JSON.stringify({
+          error: 'Out of AI insight credits',
+          credits_remaining: 0,
+          credits_reset_at: resetAt,
+        }),
+        { status: 402, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    // Serve latest analysis if no regen needed
+    if (latest && !shouldRegen) {
+      return new Response(
+        JSON.stringify({
+          ...(latest.analysis as object),
+          ...creditsPayload(credits, resetAt),
+        }),
+        { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
     }
 
     // Richer fetch: project, tags, priority, time
@@ -264,13 +342,23 @@ Deno.serve(async (req) => {
       .insert(insertPayload);
 
     if (insertError) {
-      console.error('[analyze-tasks] Failed to cache analysis:', insertError.message, insertError);
+      console.error('[analyze-tasks] Failed to save analysis:', insertError.message, insertError);
     }
 
-    return new Response(JSON.stringify(analysis), {
-      status: 200,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    });
+    // Deduct 1 credit
+    const newCredits = Math.max(0, credits - 1);
+    await supabase
+      .from('ai_insights_credits')
+      .update({ credits: newCredits })
+      .eq('user_id', user.id);
+
+    return new Response(
+      JSON.stringify({
+        ...analysis,
+        ...creditsPayload(newCredits, resetAt),
+      }),
+      { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+    );
   } catch (error) {
     const errMsg = error instanceof Error ? error.message : String(error);
     const errStack = error instanceof Error ? error.stack : undefined;
