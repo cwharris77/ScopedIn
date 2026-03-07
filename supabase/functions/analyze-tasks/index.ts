@@ -275,10 +275,23 @@ Deno.serve(async (req) => {
         ? 'None yet'
         : recentMilestones.map((m) => `${m.milestone_type} on ${m.achieved_at.slice(0, 10)}`).join('; ');
 
+    const outlierSummary =
+      richerData.outliers.length === 0
+        ? 'None'
+        : richerData.outliers
+            .map(
+              (o) =>
+                `"${o.title}" (${o.reason.replace(/_/g, ' ')}, actual ${o.actualMin}min vs ${o.expectedMin}min estimated)`
+            )
+            .join('; ');
+
     const promptContext = {
       overall_accuracy: richerData.overallAccuracy,
-      accuracy_by_project: JSON.stringify(richerData.accuracyByProject),
-      accuracy_by_tag: JSON.stringify(richerData.accuracyByTag),
+      clean_task_count: richerData.cleanTasks.length,
+      total_task_count: richerData.tasks.length,
+      outlier_count: richerData.outliers.length,
+      outlier_summary: outlierSummary,
+      patterns_json: JSON.stringify(richerData.ratioPatterns, null, 2),
       trend_summary: richerData.trendSummary,
       active_goals: activeGoalsStr,
       recent_milestones: recentMilestonesStr,
