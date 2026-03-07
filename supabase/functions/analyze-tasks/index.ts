@@ -12,10 +12,53 @@ import { buildAnalysisPrompt, loadSystemPrompt } from './prompts.ts';
 const TASK_MIN_FIRST = 5;
 const REGEN_TASK_THRESHOLD = 3;
 const CREDITS_PER_WEEK: Record<string, number> = { free: 7, pro: 30 };
-const MODEL = 'gemini-2.5-flash-lite';
+const MODEL = 'gemini-2.0-flash';
 
 function creditsPayload(credits: number, resetAt: string) {
   return { credits_remaining: credits, credits_reset_at: resetAt };
+}
+
+function classifyGeminiError(error: unknown): 'RATE_LIMITED' | 'SERVICE_UNAVAILABLE' {
+  if (error instanceof Error) {
+    const status = (error as any).status;
+    const msg = error.message.toLowerCase();
+    if (
+      status === 429 ||
+      msg.includes('quota') ||
+      msg.includes('resource_exhausted') ||
+      msg.includes('rate limit') ||
+      msg.includes('429')
+    ) {
+      return 'RATE_LIMITED';
+    }
+  }
+  return 'SERVICE_UNAVAILABLE';
+}
+
+/**
+ * Attempts to recover valid JSON from a truncated Gemini response.
+ * When the model repeats and hits maxOutputTokens, the JSON can be cut mid-string.
+ */
+function salvageTruncatedJson(text: string): Record<string, unknown> | null {
+  const summaryStart = text.indexOf('"summary":');
+  if (summaryStart < 0) return null;
+  const valueStart = text.indexOf('"', summaryStart + 10) + 1;
+  if (valueStart <= 0) return null;
+
+  const summaryContent = text.substring(valueStart);
+  const lastSentence = Math.max(
+    summaryContent.lastIndexOf('. '),
+    summaryContent.lastIndexOf('! '),
+    summaryContent.lastIndexOf('? ')
+  );
+  const cut = lastSentence >= 0 ? valueStart + lastSentence + 1 : valueStart + Math.min(300, summaryContent.length);
+  const truncated = text.substring(0, cut);
+  const fixed = truncated + '", "insights": [], "recommendations": []}';
+  try {
+    return JSON.parse(fixed) as Record<string, unknown>;
+  } catch {
+    return null;
+  }
 }
 
 Deno.serve(async (req) => {
@@ -171,6 +214,7 @@ Deno.serve(async (req) => {
       }
       return new Response(
         JSON.stringify({
+          error_type: 'OUT_OF_CREDITS',
           error: 'Out of AI insight credits',
           credits_remaining: 0,
           credits_reset_at: resetAt,
@@ -246,29 +290,29 @@ Deno.serve(async (req) => {
       buildAnalysisPrompt(promptContext),
     ]);
 
-    const fullPrompt = `${systemPrompt}\n\n---\n\n${userPrompt}`;
-
     const apiKey = Deno.env.get('GEMINI_API_KEY');
     if (!apiKey) {
       console.error('[analyze-tasks] GEMINI_API_KEY not set in Edge Function secrets');
-      return new Response(JSON.stringify({ error: 'Gemini API key not configured' }), {
-        status: 502,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
+      return new Response(
+        JSON.stringify({ error_type: 'SERVICE_UNAVAILABLE', error: 'Gemini API key not configured' }),
+        { status: 502, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
     }
 
     const ai = new GoogleGenAI({ apiKey });
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 50000);
+    const timeout = setTimeout(() => controller.abort(), 140000); // 140s — Gemini can be slow; Supabase allows ~150s request idle
 
     console.log(
       `[analyze-tasks] Generating content with ${MODEL} (${richerData.tasks.length} tasks, tier=${tier})...`
     );
     const response = await ai.models.generateContent({
       model: MODEL,
-      contents: fullPrompt,
+      contents: userPrompt,
       config: {
         abortSignal: controller.signal,
+        systemInstruction: systemPrompt,
+        maxOutputTokens: 1024,
         responseMimeType: 'application/json',
         responseSchema: {
           type: Type.OBJECT,
@@ -276,10 +320,12 @@ Deno.serve(async (req) => {
             summary: { type: Type.STRING },
             insights: {
               type: Type.ARRAY,
+              maxItems: 4,
               items: { type: Type.STRING },
             },
             recommendations: {
               type: Type.ARRAY,
+              maxItems: 2,
               items: { type: Type.STRING },
             },
           },
@@ -292,24 +338,31 @@ Deno.serve(async (req) => {
     const text = response.text;
     if (!text) {
       console.error('[analyze-tasks] Gemini returned no text:', JSON.stringify(response));
-      return new Response(JSON.stringify({ error: 'Empty response from Gemini' }), {
-        status: 502,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
+      return new Response(
+        JSON.stringify({ error_type: 'SERVICE_UNAVAILABLE', error: 'Empty response from Gemini' }),
+        { status: 502, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
     }
 
     let analysis: Record<string, unknown>;
     try {
       analysis = JSON.parse(text) as Record<string, unknown>;
     } catch (parseError) {
-      console.error('[analyze-tasks] Failed to parse Gemini response:', text, parseError);
-      return new Response(
-        JSON.stringify({
-          error: 'Invalid JSON from Gemini',
-          detail: parseError instanceof Error ? parseError.message : String(parseError),
-        }),
-        { status: 502, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
+      const salvaged = salvageTruncatedJson(text);
+      if (salvaged) {
+        analysis = salvaged;
+        console.warn('[analyze-tasks] Recovered from truncated JSON');
+      } else {
+        console.error('[analyze-tasks] Failed to parse Gemini response:', text.slice(0, 500), parseError);
+        return new Response(
+          JSON.stringify({
+            error_type: 'SERVICE_UNAVAILABLE',
+            error: 'Invalid JSON from Gemini',
+            detail: parseError instanceof Error ? parseError.message : String(parseError),
+          }),
+          { status: 502, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
     }
 
     // Compute checkpoints and milestones (runs after analysis to avoid blocking response)
@@ -364,18 +417,19 @@ Deno.serve(async (req) => {
     const errStack = error instanceof Error ? error.stack : undefined;
     console.error('[analyze-tasks] Uncaught error:', errMsg, errStack ?? error);
 
-    if (error instanceof DOMException && error.name === 'AbortError') {
-      return new Response(JSON.stringify({ error: 'Gemini request timed out' }), {
-        status: 504,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
+    if (error?.name === 'AbortError') {
+      return new Response(
+        JSON.stringify({ error_type: 'TIMEOUT', error: 'Gemini request timed out' }),
+        { status: 504, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
     }
+    const errorType = classifyGeminiError(error);
     return new Response(
-      JSON.stringify({
-        error: 'Internal server error',
-        detail: errMsg,
-      }),
-      { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      JSON.stringify({ error_type: errorType, error: 'Internal server error', detail: errMsg }),
+      {
+        status: errorType === 'RATE_LIMITED' ? 429 : 500,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      }
     );
   }
 });

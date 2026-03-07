@@ -12,9 +12,23 @@ import { POSTHOG_EVENTS } from '@shared/constants/posthog';
 import { supabase } from '@/lib/supabase';
 import { calculatePerTaskAccuracy } from '@/utils/accuracy';
 import { Ionicons } from '@expo/vector-icons';
-import { AIAnalysis, analyzeTaskPerformance } from '@shared/services/llm/service';
+import {
+  AI_ANALYSIS_ERROR_MESSAGES,
+  AIAnalysis,
+  analyzeTaskPerformance,
+  fetchLatestTaskAnalysis,
+} from '@shared/services/llm/service';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import Toast from 'react-native-toast-message';
+import {
+  ActivityIndicator,
+  Pressable,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function AnalyticsScreen() {
@@ -23,7 +37,7 @@ export default function AnalyticsScreen() {
   const [analysis, setAnalysis] = useState<AIAnalysis | null>(null);
   const [loading, setLoading] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [hasError, setHasError] = useState(false);
 
   const TASK_MIN = 5;
   const tasksNeeded = Math.max(0, TASK_MIN - completedTasks.length);
@@ -32,32 +46,57 @@ export default function AnalyticsScreen() {
     async (forceRegen = false) => {
       if (completedTasks.length < TASK_MIN && !forceRegen) return;
       setLoading(true);
-      setError(null);
+      setHasError(false);
       try {
-        const result = await analyzeTaskPerformance(supabase, 60000, forceRegen);
-        if (result) {
+        const { data, errorCode } = await analyzeTaskPerformance(supabase, undefined, forceRegen);
+        if (data) {
           const hasContent =
-            (typeof result.summary === 'string' && result.summary.trim().length > 0) ||
-            (Array.isArray(result.insights) &&
-              result.insights.some((s) => typeof s === 'string' && s.trim().length > 0)) ||
-            (Array.isArray(result.recommendations) &&
-              result.recommendations.some((s) => typeof s === 'string' && s.trim().length > 0));
+            (typeof data.summary === 'string' && data.summary.trim().length > 0) ||
+            (Array.isArray(data.insights) &&
+              data.insights.some((s) => typeof s === 'string' && s.trim().length > 0)) ||
+            (Array.isArray(data.recommendations) &&
+              data.recommendations.some((s) => typeof s === 'string' && s.trim().length > 0));
           if (hasContent) {
-            setAnalysis(result);
+            setAnalysis(data);
             posthog.capture(POSTHOG_EVENTS.AI_INSIGHTS_VIEWED, {
-              has_summary: typeof result.summary === 'string' && result.summary.trim().length > 0,
-              insights_count: result.insights?.length ?? 0,
-              recommendations_count: result.recommendations?.length ?? 0,
+              has_summary: typeof data.summary === 'string' && data.summary.trim().length > 0,
+              insights_count: data.insights?.length ?? 0,
+              recommendations_count: data.recommendations?.length ?? 0,
               completed_tasks_count: completedTasks.length,
             });
           } else {
-            setError('Analysis returned no content. Tap to retry.');
+            Toast.show({
+              type: 'error',
+              text1: 'Insights',
+              text2: AI_ANALYSIS_ERROR_MESSAGES['UNKNOWN'],
+            });
+            setHasError(true);
           }
         } else {
-          setError('Failed to load insights');
+          Toast.show({
+            type: 'error',
+            text1: 'Insights',
+            text2: AI_ANALYSIS_ERROR_MESSAGES[errorCode ?? 'UNKNOWN'],
+          });
+          const fallback = await fetchLatestTaskAnalysis(supabase).catch(() => null);
+          if (fallback) {
+            setAnalysis(fallback);
+          } else {
+            setHasError(true);
+          }
         }
       } catch {
-        setError('An error occurred');
+        Toast.show({
+          type: 'error',
+          text1: 'Insights',
+          text2: AI_ANALYSIS_ERROR_MESSAGES['UNKNOWN'],
+        });
+        const fallback = await fetchLatestTaskAnalysis(supabase).catch(() => null);
+        if (fallback) {
+          setAnalysis(fallback);
+        } else {
+          setHasError(true);
+        }
       } finally {
         setLoading(false);
       }
@@ -68,9 +107,9 @@ export default function AnalyticsScreen() {
   // run when tasks are loaded and we don't have analysis yet
   useEffect(() => {
     if (tasksLoading) return;
-    if (analysis || error) return;
+    if (analysis || hasError) return;
     fetchAnalysis();
-  }, [fetchAnalysis, analysis, error, tasksLoading]);
+  }, [fetchAnalysis, analysis, hasError, tasksLoading]);
 
   const handleRefresh = async () => {
     setRefreshing(true);
@@ -241,36 +280,17 @@ export default function AnalyticsScreen() {
             <Ionicons name="sparkles" size={24} color={Colors.primary} />
             <Text style={styles.loadingText}>Gemini is analyzing your scope…</Text>
           </View>
-        ) : error ? (
-          <View
-            style={[
-              styles.insightCard,
-              {
-                backgroundColor: Colors.backgroundSecondary,
-                borderStyle: 'dashed',
-                borderWidth: 1,
-                borderColor: Colors.border,
-              },
-            ]}>
-            <View style={styles.insightHeader}>
-              <View style={styles.insightTitleRow}>
-                <Ionicons name="alert-circle-outline" size={24} color={Colors.warning} />
-                <Text style={[styles.insightTitle, { color: Colors.text }]}>Insight Error</Text>
-              </View>
-            </View>
-            <Text
-              style={[styles.summaryText, { color: Colors.textSecondary, fontStyle: 'normal' }]}>
-              {error === 'Failed to load insights'
-                ? 'Analysis timed out or failed. This can happen if the AI is busy.'
-                : 'Something went wrong while generating insights.'}
-            </Text>
-            <View style={styles.recCard}>
-              <Text
-                style={[styles.recText, { textAlign: 'center', color: Colors.primary }]}
-                onPress={() => fetchAnalysis(false)}>
-                Tap to retry analysis
+        ) : hasError && !analysis ? (
+          <View style={styles.insightCard}>
+            <Pressable
+              onPress={() => fetchAnalysis(true)}
+              hitSlop={16}
+              accessibilityRole="button"
+              accessibilityLabel="Retry analysis">
+              <Text style={[styles.recText, { textAlign: 'center', color: Colors.primary }]}>
+                Tap to retry
               </Text>
-            </View>
+            </Pressable>
           </View>
         ) : analysis ? (
           <View style={styles.insightCard}>
@@ -278,6 +298,13 @@ export default function AnalyticsScreen() {
               <View style={styles.insightTitleRow}>
                 <Ionicons name="sparkles" size={24} color={Colors.primary} />
                 <Text style={styles.insightTitle}>AI Insight</Text>
+                {loading && (
+                  <ActivityIndicator
+                    size="small"
+                    color={Colors.textMuted}
+                    style={{ marginLeft: 6 }}
+                  />
+                )}
               </View>
               <View style={styles.insightHeaderBadges}>
                 <View style={styles.accuracyBadge}>
@@ -285,8 +312,9 @@ export default function AnalyticsScreen() {
                   <Text style={styles.accuracyText}>{stats.avgAccuracy}% Accuracy</Text>
                 </View>
                 {typeof analysis.credits_remaining === 'number' && (
-                  <Text style={[styles.accuracyText, { marginLeft: 8 }]}>
-                    {analysis.credits_remaining} credit{analysis.credits_remaining !== 1 ? 's' : ''}
+                  <Text style={[styles.accuracyText, { marginLeft: 8, color: Colors.warning }]}>
+                    {analysis.credits_remaining} credit
+                    {analysis.credits_remaining !== 1 ? 's' : ''} left
                   </Text>
                 )}
               </View>
@@ -326,20 +354,20 @@ export default function AnalyticsScreen() {
               </View>
             )}
 
-            <View style={styles.recCard}>
+            <View style={{ alignItems: 'center' }}>
               {typeof analysis.credits_remaining === 'number' && analysis.credits_remaining < 1 ? (
                 <>
-                  <Text
-                    style={[
-                      styles.recText,
-                      {
-                        textAlign: 'center',
-                        color: Colors.textMuted,
-                        opacity: 0.8,
-                      },
-                    ]}>
-                    Regenerate insights
-                  </Text>
+                  <View style={[styles.regenerateButton, styles.regenerateButtonDisabled]}>
+                    <Text style={[styles.regenerateButtonText, { color: Colors.textMuted }]}>
+                      Regenerate insights
+                    </Text>
+                    <Ionicons
+                      name="refresh-outline"
+                      size={16}
+                      color={Colors.textMuted}
+                      style={{ marginLeft: 6 }}
+                    />
+                  </View>
                   <Text
                     style={[
                       styles.recText,
@@ -347,7 +375,7 @@ export default function AnalyticsScreen() {
                         textAlign: 'center',
                         color: Colors.textMuted,
                         fontSize: 12,
-                        marginTop: 4,
+                        marginTop: 8,
                         fontStyle: 'normal',
                       },
                     ]}>
@@ -363,11 +391,19 @@ export default function AnalyticsScreen() {
                   </Text>
                 </>
               ) : (
-                <Text
-                  style={[styles.recText, { textAlign: 'center', color: Colors.primary }]}
-                  onPress={() => fetchAnalysis(true)}>
-                  Regenerate insights
-                </Text>
+                <Pressable
+                  style={styles.regenerateButton}
+                  onPress={() => fetchAnalysis(true)}
+                  accessibilityRole="button"
+                  accessibilityLabel="Regenerate insights">
+                  <Text style={styles.regenerateButtonText}>Regenerate insights</Text>
+                  <Ionicons
+                    name="refresh-outline"
+                    size={16}
+                    color={Colors.primary}
+                    style={{ marginLeft: 6 }}
+                  />
+                </Pressable>
               )}
             </View>
           </View>
@@ -633,6 +669,27 @@ const styles = StyleSheet.create({
     marginBottom: 8,
     borderWidth: 1,
     borderColor: Colors.border,
+  },
+  regenerateButton: {
+    flexDirection: 'row',
+    alignSelf: 'center',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 20,
+    paddingVertical: 12,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: Colors.primary,
+    backgroundColor: Colors.backgroundSecondary,
+  },
+  regenerateButtonDisabled: {
+    borderColor: Colors.border,
+    opacity: 0.6,
+  },
+  regenerateButtonText: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: Colors.primary,
   },
   recText: {
     flex: 1,

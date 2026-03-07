@@ -1,12 +1,13 @@
 import {
   analyzeTaskPerformance,
+  fetchLatestTaskAnalysis,
   type AIAnalysis,
 } from "@shared/services/llm/service";
 import { describe, expect, it, vi } from "vitest";
 import { mockSupabaseClient } from "../../../../helpers/mocks";
 
 describe("analyzeTaskPerformance", () => {
-  it("returns AIAnalysis data on success", async () => {
+  it("returns data with null errorCode on success", async () => {
     const expected: AIAnalysis = {
       summary: "Good performance",
       insights: ["Insight 1"],
@@ -17,11 +18,12 @@ describe("analyzeTaskPerformance", () => {
     client.functions.invoke.mockResolvedValue({ data: expected, error: null });
 
     const result = await analyzeTaskPerformance(client);
-    expect(result).toEqual(expected);
+    expect(result.data).toEqual(expected);
+    expect(result.errorCode).toBeNull();
     expect(client.functions.invoke).toHaveBeenCalledWith("analyze-tasks");
   });
 
-  it("returns null on edge function error", async () => {
+  it("returns UNKNOWN errorCode on generic edge function error", async () => {
     const client = mockSupabaseClient();
     client.functions.invoke.mockResolvedValue({
       data: null,
@@ -29,15 +31,32 @@ describe("analyzeTaskPerformance", () => {
     });
 
     const result = await analyzeTaskPerformance(client);
-    expect(result).toBeNull();
+    expect(result.data).toBeNull();
+    expect(result.errorCode).toBe("UNKNOWN");
   });
 
-  it("returns null on network error", async () => {
+  it("extracts error_type from error response body", async () => {
+    const client = mockSupabaseClient();
+    client.functions.invoke.mockResolvedValue({
+      data: null,
+      error: {
+        message: "Too many requests",
+        context: { json: async () => ({ error_type: "RATE_LIMITED" }) },
+      },
+    });
+
+    const result = await analyzeTaskPerformance(client);
+    expect(result.data).toBeNull();
+    expect(result.errorCode).toBe("RATE_LIMITED");
+  });
+
+  it("returns UNKNOWN errorCode on network error", async () => {
     const client = mockSupabaseClient();
     client.functions.invoke.mockRejectedValue(new Error("Network failure"));
 
     const result = await analyzeTaskPerformance(client);
-    expect(result).toBeNull();
+    expect(result.data).toBeNull();
+    expect(result.errorCode).toBe("UNKNOWN");
   });
 
   it("passes force_regen in body when forceRegen is true", async () => {
@@ -51,13 +70,14 @@ describe("analyzeTaskPerformance", () => {
     client.functions.invoke.mockResolvedValue({ data: expected, error: null });
 
     const result = await analyzeTaskPerformance(client, 60000, true);
-    expect(result).toEqual(expected);
+    expect(result.data).toEqual(expected);
+    expect(result.errorCode).toBeNull();
     expect(client.functions.invoke).toHaveBeenCalledWith("analyze-tasks", {
       body: { force_regen: true },
     });
   });
 
-  it("returns null on timeout", async () => {
+  it("returns TIMEOUT errorCode on timeout", async () => {
     vi.useFakeTimers();
 
     const client = mockSupabaseClient();
@@ -69,8 +89,62 @@ describe("analyzeTaskPerformance", () => {
     vi.advanceTimersByTime(150);
 
     const result = await promise;
-    expect(result).toBeNull();
+    expect(result.data).toBeNull();
+    expect(result.errorCode).toBe("TIMEOUT");
 
     vi.useRealTimers();
+  });
+});
+
+describe("fetchLatestTaskAnalysis", () => {
+  it("returns AIAnalysis when latest exists", async () => {
+    const stored = {
+      summary: "Cached summary",
+      insights: ["Cached insight"],
+      recommendations: ["Cached rec"],
+    };
+    const chain = {
+      select: vi.fn().mockReturnThis(),
+      order: vi.fn().mockReturnThis(),
+      limit: vi.fn().mockReturnThis(),
+      maybeSingle: vi.fn().mockResolvedValue({ data: { analysis: stored }, error: null }),
+    };
+    const client = { from: vi.fn().mockReturnValue(chain) };
+
+    const result = await fetchLatestTaskAnalysis(client);
+    expect(result).toEqual(stored);
+    expect(client.from).toHaveBeenCalledWith("task_analyses");
+    expect(chain.select).toHaveBeenCalledWith("analysis");
+    expect(chain.order).toHaveBeenCalledWith("created_at", { ascending: false });
+    expect(chain.limit).toHaveBeenCalledWith(1);
+  });
+
+  it("returns null when no analysis exists", async () => {
+    const chain = {
+      select: vi.fn().mockReturnThis(),
+      order: vi.fn().mockReturnThis(),
+      limit: vi.fn().mockReturnThis(),
+      maybeSingle: vi.fn().mockResolvedValue({ data: null, error: null }),
+    };
+    const client = { from: vi.fn().mockReturnValue(chain) };
+
+    const result = await fetchLatestTaskAnalysis(client);
+    expect(result).toBeNull();
+  });
+
+  it("returns null when analysis has invalid shape", async () => {
+    const chain = {
+      select: vi.fn().mockReturnThis(),
+      order: vi.fn().mockReturnThis(),
+      limit: vi.fn().mockReturnThis(),
+      maybeSingle: vi.fn().mockResolvedValue({
+        data: { analysis: { insights: [] } },
+        error: null,
+      }),
+    };
+    const client = { from: vi.fn().mockReturnValue(chain) };
+
+    const result = await fetchLatestTaskAnalysis(client);
+    expect(result).toBeNull();
   });
 });

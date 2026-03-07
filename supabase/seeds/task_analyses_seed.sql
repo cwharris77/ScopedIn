@@ -1,16 +1,16 @@
 -- task_analyses (1 per user with tasks, realistic Gemini-style output)
 INSERT INTO public.task_analyses (id, user_id, completed_count, analysis, created_at) VALUES
   ('aaaa3001-0000-4000-8000-000000000001', '11111111-1111-4111-8111-111111111111', 5, '{
-    "summary": "You completed 5 tasks over the past two weeks, primarily focused on roadmap planning and user research. Your estimation accuracy averages around 105%, meaning you slightly overestimate task duration — a good sign of planning maturity.",
+    "summary": "You completed 5 tasks over the past two weeks, focused on the ScopedIn launch. Your estimation accuracy averages around 98% — design and onboarding work ran slightly over, while App Store copy came in under estimate.",
     "insights": [
-      "Meeting-type tasks consistently take less time than estimated, suggesting you could tighten those estimates.",
-      "Research tasks tend to run over — the user interviews took 90 minutes longer than planned.",
-      "You have a productive pattern of front-loading high-priority work early in the week."
+      "Onboarding and design tasks took 15–20% longer than estimated — add buffer for iteration cycles.",
+      "You shipped App Store listing copy faster than planned — writing tasks may be well-scoped for you.",
+      "Ship v1.0 to TestFlight is in progress — you are 30 min into a 60 min estimate."
     ],
     "recommendations": [
-      "Consider breaking research tasks into smaller chunks to improve accuracy.",
-      "Your blocked task on synthesizing findings has been paused for 8 days — consider unblocking it or removing the dependency.",
-      "Add buffer time to interview sessions to account for participant scheduling delays."
+      "Record demo video and share with beta testers are due soon — prioritize to keep launch momentum.",
+      "Consider batching the launch blog post with the demo video for a focused content session.",
+      "Your weekly review habit is strong — keep using it to stay aligned with launch goals."
     ]
   }', NOW() - INTERVAL '2 days'),
 
