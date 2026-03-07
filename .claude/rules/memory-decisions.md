@@ -19,6 +19,12 @@ Past architectural and design decisions made in this project. Reference for cons
 | 2026-03-06 | No Complete button in task view floating bar | Completion from task list (TaskCard) only; keeps floating bar focused on Start/Pause/Tracked |
 | 2026-03-07 | Gemini model: `gemini-2.0-flash` (not `gemini-2.5-flash-lite`) | `gemini-2.5-flash-lite` doesn't reliably follow `responseSchema` + system instructions; reverted to `gemini-2.0-flash` |
 | 2026-03-07 | Gemini system prompt via `config.systemInstruction`, not concatenated into `contents` | Model enforces brevity/format constraints only when passed as `systemInstruction` |
+| 2026-03-07 | Shared error type `AIAnalysisErrorCode` in `shared/services/llm/service.ts` | Server returns `error_type` field; client maps to user-facing copy via `AI_ANALYSIS_ERROR_MESSAGES` |
+| 2026-03-07 | Mobile toasts: `react-native-toast-message` with dark theme config in `mobile/components/ToastConfig.tsx` | Replaced `InAppNotificationContext`; foreground push notifications + AI errors both use `Toast.show()` |
+| 2026-03-07 | Web toasts: `sonner` with `<Toaster theme="dark" position="top-right" />` in root layout | No shadcn setup; sonner is what shadcn uses under the hood anyway |
+| 2026-03-07 | `shared/utils/aiPatterns.ts` mirrors Deno edge function outlier/pattern logic | Deno can't import from npm workspace; maintain both copies in sync |
+| 2026-03-07 | Gemini model: `gemini-2.0-flash` (not `gemini-2.5-flash-lite`) | `gemini-2.5-flash-lite` doesn't reliably follow `responseSchema` + system instructions; reverted to `gemini-2.0-flash` |
+| 2026-03-07 | Gemini system prompt via `config.systemInstruction`, not concatenated into `contents` | Model enforces brevity/format constraints only when passed as `systemInstruction` |
 | 2026-03-07 | Shared error type `AIAnalysisErrorCode` in `shared/services/llm/service.ts` | Server returns `error_type` field; client maps to user-facing copy via `AI_ANALYSIS_ERROR_MESSAGES`; swap copy by updating the map |
 | 2026-03-07 | Mobile toasts: `react-native-toast-message` with dark theme config in `mobile/components/ToastConfig.tsx` | Replaced `InAppNotificationContext`; foreground push notifications + AI errors both use `Toast.show()` |
 | 2026-03-07 | Web toasts: `sonner` with `<Toaster theme="dark" position="bottom-right" />` in root layout | No shadcn setup yet; sonner is what shadcn uses under the hood anyway |

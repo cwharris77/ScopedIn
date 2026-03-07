@@ -14,6 +14,27 @@ Rolling summary of recent work. Most recent first. Keep last ~10 sessions.
 - Mobile toasts: `react-native-toast-message` installed; replaced `InAppNotificationContext` + `InAppNotificationToast` entirely — foreground push notifications now call `Toast.show()` directly in `_layout.tsx`; `mobile/components/ToastConfig.tsx` has dark-themed config matching app colors
 - Curly/smart quotes (U+2018/U+2019) introduced by Claude edits cause `TS1127: Invalid character` — fix with `python3 -c "content.replace('\u2018', \"'\").replace('\u2019', \"'\")"`
 
+## 2026-03-07 — AI analysis fix + shared error types + toasts
+- Root cause of AI rambling: `gemini-2.5-flash-lite` doesn't follow `responseSchema` reliably; switched back to `gemini-2.0-flash`
+- System prompt must be passed via `config.systemInstruction`, not merged into `contents`
+- Added `maxOutputTokens: 1024`, `maxItems` on array fields in `responseSchema`
+- Shared error type: `AIAnalysisErrorCode` + `AI_ANALYSIS_ERROR_MESSAGES` in `shared/services/llm/service.ts`; `analyzeTaskPerformance` returns `{ data, errorCode }`
+- Edge function returns `error_type` on all error responses; client reads via `error.context.json()`
+- Web toasts: `sonner` installed; `<Toaster theme="dark" position="top-right" duration={6000} closeButton />` in root layout; timer bar + brand color styling in `globals.css`
+- Mobile toasts: `react-native-toast-message`; replaced `InAppNotificationContext` + `InAppNotificationToast` entirely; `ToastConfig.tsx` for dark-themed config
+
+## 2026-03-07 — AI insight rebuild (outlier detection + ratio patterns)
+- `TASK_LIMIT` increased 10→50, `PROMPT_TASK_LIMIT=10`
+- `detectOutliers`: flags `no_time_tracked` (null/0 seconds), `possible_timer_runaway` (>480min), `statistical_outlier` (>3x or <0.25x overall median ratio)
+- `computeRatioPatterns`: median actual/expected ratio per tag/project/category; only surfaces >20% deviation; confidence low/medium/high at 2/3-4/5+ samples
+- `RicherTaskData` updated: `cleanTasks`, `outliers`, `ratioPatterns`, `taskDataForPrompt` with explicit `ratio` field
+- `fetchRicherTaskData`: accuracy computed from clean tasks only
+- Prompts rewritten: data formatter role (not coach), mandatory `group/ratio/n` citation format, zero praise words
+- `PromptContext` updated: `clean_task_count`, `total_task_count`, `outlier_count`, `outlier_summary`, `patterns_json`
+- `shared/utils/aiPatterns.ts`: `SlimTask`-typed pure functions for testing (Deno can't import from workspace)
+- 12 unit tests in `tests/unit/shared/services/llm/aiPatterns.test.ts`, all pass
+- `npm run test:shared` is pre-existing broken (`-c shared` looks for config in `shared/`); use `npx vitest run tests/unit/shared/` directly
+
 ## 2026-03-06 — Milestone 1 (recurring + subtasks) verification + fixes
 - Milestone 1 plan (2026-03-05-milestone-1-recurring-subtasks.md) tasks 1–10 were already implemented
 - Fixed mobile FloatingBar maxWidth type: cast to `DimensionValue` for React Native ViewStyle
