@@ -12,6 +12,7 @@ import { POSTHOG_EVENTS } from '@shared/constants/posthog';
 import { supabase } from '@/lib/supabase';
 import { calculatePerTaskAccuracy } from '@/utils/accuracy';
 import { Ionicons } from '@expo/vector-icons';
+import { AI_INSIGHTS_TASK_MIN } from '@shared/constants';
 import {
   AI_ANALYSIS_ERROR_MESSAGES,
   AIAnalysis,
@@ -39,12 +40,11 @@ export default function AnalyticsScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [hasError, setHasError] = useState(false);
 
-  const TASK_MIN = 5;
-  const tasksNeeded = Math.max(0, TASK_MIN - completedTasks.length);
+  const tasksNeeded = Math.max(0, AI_INSIGHTS_TASK_MIN - completedTasks.length);
 
   const fetchAnalysis = useCallback(
     async (forceRegen = false) => {
-      if (completedTasks.length < TASK_MIN && !forceRegen) return;
+      if (completedTasks.length < AI_INSIGHTS_TASK_MIN && !forceRegen) return;
       setLoading(true);
       setHasError(false);
       try {

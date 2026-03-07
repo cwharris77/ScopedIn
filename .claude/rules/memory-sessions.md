@@ -6,22 +6,13 @@ Rolling summary of recent work. Most recent first. Keep last ~10 sessions.
 
 ## 2026-03-07 — AI analysis fix + shared error types + toasts
 - Root cause of AI rambling: `gemini-2.5-flash-lite` was swapped in (commit `da6f23f`) and doesn't reliably follow `responseSchema` + complex prompts. Switched back to `gemini-2.0-flash`.
-- System prompt was being merged into `contents` instead of `config.systemInstruction` — Gemini doesn't enforce brevity constraints unless passed via `systemInstruction`
+- System prompt must be passed via `config.systemInstruction`, not merged into `contents` — Gemini doesn't enforce brevity constraints unless passed as `systemInstruction`
 - Added `maxOutputTokens: 1024` and `maxItems` on array fields in `responseSchema` to prevent runaway generation
 - Shared error type system: `AIAnalysisErrorCode` + `AI_ANALYSIS_ERROR_MESSAGES` in `shared/services/llm/service.ts`; `analyzeTaskPerformance` now returns `{ data, errorCode }` instead of `AIAnalysis | null`
 - Edge function returns `error_type` field on all error responses; client reads it from `error.context.json()` (Supabase `FunctionsHttpError` exposes raw Response on `.context`)
-- Web toasts: `sonner` installed, `<Toaster theme="dark" position="bottom-right" />` in root layout, `toast.error()` in `AiInsights.tsx`
-- Mobile toasts: `react-native-toast-message` installed; replaced `InAppNotificationContext` + `InAppNotificationToast` entirely — foreground push notifications now call `Toast.show()` directly in `_layout.tsx`; `mobile/components/ToastConfig.tsx` has dark-themed config matching app colors
+- Web toasts: `sonner` installed; `<Toaster theme="dark" position="top-right" duration={6000} closeButton />` in root layout; timer bar + brand color styling in `globals.css`; `toast.error()` in `AiInsights.tsx`
+- Mobile toasts: `react-native-toast-message` installed; replaced `InAppNotificationContext` + `InAppNotificationToast` entirely — foreground push notifications now call `Toast.show()` directly in `_layout.tsx`; `mobile/components/ToastConfig.tsx` has dark-themed config matching app colors; shared error type `AIAnalysisErrorCode` + `AI_ANALYSIS_ERROR_MESSAGES` for consistent copy
 - Curly/smart quotes (U+2018/U+2019) introduced by Claude edits cause `TS1127: Invalid character` — fix with `python3 -c "content.replace('\u2018', \"'\").replace('\u2019', \"'\")"`
-
-## 2026-03-07 — AI analysis fix + shared error types + toasts
-- Root cause of AI rambling: `gemini-2.5-flash-lite` doesn't follow `responseSchema` reliably; switched back to `gemini-2.0-flash`
-- System prompt must be passed via `config.systemInstruction`, not merged into `contents`
-- Added `maxOutputTokens: 1024`, `maxItems` on array fields in `responseSchema`
-- Shared error type: `AIAnalysisErrorCode` + `AI_ANALYSIS_ERROR_MESSAGES` in `shared/services/llm/service.ts`; `analyzeTaskPerformance` returns `{ data, errorCode }`
-- Edge function returns `error_type` on all error responses; client reads via `error.context.json()`
-- Web toasts: `sonner` installed; `<Toaster theme="dark" position="top-right" duration={6000} closeButton />` in root layout; timer bar + brand color styling in `globals.css`
-- Mobile toasts: `react-native-toast-message`; replaced `InAppNotificationContext` + `InAppNotificationToast` entirely; `ToastConfig.tsx` for dark-themed config
 
 ## 2026-03-07 — AI insight rebuild (outlier detection + ratio patterns)
 - `TASK_LIMIT` increased 10→50, `PROMPT_TASK_LIMIT=10`

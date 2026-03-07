@@ -1,7 +1,7 @@
 'use client';
 
 import { createClient } from '@/lib/supabase/client';
-import { TASK_STATUS } from '@shared/constants';
+import { AI_INSIGHTS_TASK_MIN, TASK_STATUS } from '@shared/constants';
 import { useTasks } from '@shared/hooks/useTasks';
 import {
   AI_ANALYSIS_ERROR_MESSAGES,
@@ -24,12 +24,11 @@ export function AiInsights() {
 
   const completedTasks = tasks.filter((t) => t.status === TASK_STATUS.COMPLETED);
 
-  const TASK_MIN = 5;
-  const tasksNeeded = Math.max(0, TASK_MIN - completedTasks.length);
+  const tasksNeeded = Math.max(0, AI_INSIGHTS_TASK_MIN - completedTasks.length);
 
   const fetchAnalysis = useCallback(
     async (forceRegen = false) => {
-      if (completedTasks.length < TASK_MIN && !forceRegen) {
+      if (completedTasks.length < AI_INSIGHTS_TASK_MIN && !forceRegen) {
         setLoading(false);
         return;
       }

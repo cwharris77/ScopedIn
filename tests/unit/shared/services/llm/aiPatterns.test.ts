@@ -1,11 +1,20 @@
 import { computeRatioPatterns, detectOutliers } from '@shared/utils/aiPatterns';
 import { describe, expect, it } from 'vitest';
 
-const task = (id: string, name: string, expectedMin: number, actualSec: number | null) => ({
+const task = (
+  id: string,
+  name: string,
+  expectedMin: number,
+  actualSec: number | null,
+  overrides?: { tagNames?: string[]; projectName?: string | null; category?: string | null }
+) => ({
   id,
   name,
   estimated_minutes: expectedMin,
   actual_seconds: actualSec,
+  tagNames: overrides?.tagNames ?? [],
+  projectName: overrides?.projectName ?? null,
+  category: overrides?.category ?? null,
 });
 
 describe('detectOutliers', () => {

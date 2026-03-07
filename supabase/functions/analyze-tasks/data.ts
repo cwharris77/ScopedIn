@@ -118,23 +118,24 @@ export function detectOutliers(tasks: TaskForAnalysis[]): {
   const cleanTasks: TaskForAnalysis[] = [];
 
   for (const t of tasks) {
-    const actualMin = Math.round((t.actual_seconds ?? 0) / 60);
+    const actualMinutesRaw = (t.actual_seconds ?? 0) / 60;
     const expectedMin = t.estimated_minutes;
+    const roundedDisplayMin = Math.round(actualMinutesRaw);
 
     if (!t.actual_seconds || t.actual_seconds === 0) {
-      flags.push({ taskId: t.id, title: t.name, reason: 'no_time_tracked', actualMin, expectedMin });
+      flags.push({ taskId: t.id, title: t.name, reason: 'no_time_tracked', actualMin: roundedDisplayMin, expectedMin });
       continue;
     }
 
-    if (actualMin > 480) {
-      flags.push({ taskId: t.id, title: t.name, reason: 'possible_timer_runaway', actualMin, expectedMin });
+    if (actualMinutesRaw > 480) {
+      flags.push({ taskId: t.id, title: t.name, reason: 'possible_timer_runaway', actualMin: roundedDisplayMin, expectedMin });
       continue;
     }
 
     if (expectedMin > 0) {
-      const ratio = actualMin / expectedMin;
+      const ratio = actualMinutesRaw / expectedMin;
       if (ratio > overallMedian * 3 || ratio < overallMedian * 0.25) {
-        flags.push({ taskId: t.id, title: t.name, reason: 'statistical_outlier', actualMin, expectedMin });
+        flags.push({ taskId: t.id, title: t.name, reason: 'statistical_outlier', actualMin: roundedDisplayMin, expectedMin });
         continue;
       }
     }
@@ -171,7 +172,7 @@ export function computeRatioPatterns(tasks: TaskForAnalysis[]): RatioPattern[] {
       eligible.length >= 5 ? 'high' : eligible.length >= 3 ? 'medium' : 'low';
     const exampleTasks = eligible.slice(0, 2).map((t) => ({
       title: t.name,
-      actualMin: Math.round((t.actual_seconds! / 60)),
+      actualMin: Math.round(t.actual_seconds! / 60),
       expectedMin: t.estimated_minutes,
     }));
 
@@ -233,7 +234,7 @@ export async function fetchRicherTaskData(
       completion_notes,
       priority,
       project_id,
-      projects(name, color),
+      project:projects(name, color),
       task_tags(tag_id, tags(name))
     `
     )
@@ -299,8 +300,9 @@ export async function fetchRicherTaskData(
       .filter((tt): tt is { tag_id: string; tags: { name: string } | null } => tt != null)
       .map((tt) => tt.tags?.name ?? '')
       .filter(Boolean);
-    const actualMin = Math.round((t.actual_seconds ?? 0) / 60);
+    const actualMinutesRaw = (t.actual_seconds ?? 0) / 60;
     const expectedMin = t.estimated_minutes;
+    const roundedDisplayMin = Math.round(actualMinutesRaw);
     return {
       title: t.name,
       category: t.category || 'Uncategorized',
@@ -308,8 +310,8 @@ export async function fetchRicherTaskData(
       tags: tagNames.length ? tagNames : ['Untagged'],
       priority: t.priority,
       expectedMin,
-      actualMin,
-      ratio: expectedMin > 0 ? Math.round((actualMin / expectedMin) * 100) / 100 : null,
+      actualMin: roundedDisplayMin,
+      ratio: expectedMin > 0 ? Math.round((actualMinutesRaw / expectedMin) * 100) / 100 : null,
       completedAt: t.completed_at,
       completionNotes: t.completion_notes ?? null,
     };

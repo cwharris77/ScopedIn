@@ -54,15 +54,16 @@ export function detectOutliers(tasks: SlimTask[]): {
   const cleanTasks: SlimTask[] = [];
 
   for (const t of tasks) {
-    const actualMin = Math.round((t.actual_seconds ?? 0) / 60);
+    const actualMinutes = (t.actual_seconds ?? 0) / 60;
     const expectedMin = t.estimated_minutes;
+    const actualMin = Math.round(actualMinutes); // rounded only for payload display
 
     if (!t.actual_seconds || t.actual_seconds === 0) {
       flags.push({ taskId: t.id, title: t.name, reason: 'no_time_tracked', actualMin, expectedMin });
       continue;
     }
 
-    if (actualMin > 480) {
+    if (actualMinutes > 480) {
       flags.push({
         taskId: t.id,
         title: t.name,
@@ -74,7 +75,7 @@ export function detectOutliers(tasks: SlimTask[]): {
     }
 
     if (expectedMin > 0) {
-      const ratio = actualMin / expectedMin;
+      const ratio = actualMinutes / expectedMin;
       if (ratio > overallMedian * 3 || ratio < overallMedian * 0.25) {
         flags.push({ taskId: t.id, title: t.name, reason: 'statistical_outlier', actualMin, expectedMin });
         continue;
