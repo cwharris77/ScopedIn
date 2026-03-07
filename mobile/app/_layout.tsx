@@ -6,18 +6,19 @@ import { TaskTagsProvider } from '@/contexts/TaskTagsContext';
 import { TasksProvider } from '@/contexts/TasksContext';
 import { posthog } from '@/lib/posthog';
 import { ForceUpdateModal } from '@/components/ForceUpdateModal';
-import { InAppNotificationToast } from '@/components/InAppNotificationToast';
 import { OTASplashOverlay } from '@/components/OTASplashOverlay';
-import { InAppNotificationProvider } from '@/contexts/InAppNotificationContext';
+import { toastConfig } from '@/components/ToastConfig';
 import { useForceUpdate } from '@/hooks/useForceUpdate';
 import { useOTAUpdate } from '@/hooks/useOTAUpdate';
 import {
+  addForegroundNotificationListener,
   addNotificationResponseListener,
   setupNotificationCategories,
   setupNotificationHandler,
 } from '@/notifications/setup';
 import { registerIdleNudgeTask } from '@/hooks/useNudgeNotifications';
 import * as Notifications from 'expo-notifications';
+import Toast from 'react-native-toast-message';
 import { Platform, Animated, StyleSheet } from 'react-native';
 import { Logtail } from '@logtail/browser';
 import { ReactNativeGrabRoot } from 'react-native-grab';
@@ -157,6 +158,9 @@ function RootLayout() {
     );
 
     const removeResponseListener = addNotificationResponseListener();
+    const removeForegroundListener = addForegroundNotificationListener(({ title, body }) => {
+      Toast.show({ type: 'info', text1: title, text2: body || undefined });
+    });
 
     registerIdleNudgeTask().catch((e) => console.warn('Failed to register idle nudge task:', e));
 
@@ -164,7 +168,10 @@ function RootLayout() {
       console.warn('Failed to request notification permissions:', e)
     );
 
-    return removeResponseListener;
+    return () => {
+      removeResponseListener();
+      removeForegroundListener();
+    };
   }, []);
 
   // Fade out our overlay once OTA check is complete
@@ -191,19 +198,17 @@ function RootLayout() {
         }}>
         <SafeAreaProvider>
           <AuthProvider>
-            <InAppNotificationProvider>
-              <TasksProvider>
-                <ProjectsProvider>
-                  <TagsProvider>
-                    <TaskTagsProvider>
-                      <RootLayoutNav />
-                    </TaskTagsProvider>
-                  </TagsProvider>
-                </ProjectsProvider>
-              </TasksProvider>
-              <InAppNotificationToast />
-            </InAppNotificationProvider>
+            <TasksProvider>
+              <ProjectsProvider>
+                <TagsProvider>
+                  <TaskTagsProvider>
+                    <RootLayoutNav />
+                  </TaskTagsProvider>
+                </TagsProvider>
+              </ProjectsProvider>
+            </TasksProvider>
           </AuthProvider>
+          <Toast config={toastConfig} />
         </SafeAreaProvider>
         {showOverlay && (
           <Animated.View

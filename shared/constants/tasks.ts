@@ -2,6 +2,11 @@
  * Task constants and derived types
  */
 
+// --- AI Insights ---
+
+/** Minimum completed tasks required to unlock AI insights. */
+export const AI_INSIGHTS_TASK_MIN = 5;
+
 // --- Status ---
 
 export const TASK_STATUS = {
