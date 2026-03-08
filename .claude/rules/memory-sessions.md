@@ -4,6 +4,17 @@ Rolling summary of recent work. Most recent first. Keep last ~10 sessions.
 
 ---
 
+## 2026-03-08 — P0 offline/UX critical fixes (3 PRs merged)
+- PR #87 `fix/no-network-state`: offline auth guard + offline empty state
+  - `AuthContext.tsx`: replaced async `onAuthStateChange` (race condition) with sync `isConnectedRef` via `NetInfo.addEventListener`; added `event !== 'SIGNED_OUT'` guard so explicit sign-outs work offline
+  - `useNetworkState.ts`: added `NetInfo.fetch()` on mount to seed initial state
+  - `index.tsx`: `onRefresh={isOffline ? undefined : handleRefresh}` — disables pull-to-refresh offline
+  - `TasksListView.tsx`: `isOffline?: boolean` prop → "No connection" empty state
+- PR #88 `fix/task-estimation-time`: estimation input defaults to 0, shows placeholder
+  - `add-task.tsx` + `edit-task.tsx`: `expectedMins` default `'0'`, display mapping `value={expectedMins === '0' ? '' : expectedMins}`, fallbacks `|| 0`
+  - `edit-task.tsx:319` was missing the display mapping that `add-task.tsx` already had
+- PR #89 `fix/notifications-permission-state`: AppState re-checks on foreground; `Alert.alert()` replaces Toast+openSettings; `status === 'denied'` guard
+
 ## 2026-03-07 — AI analysis fix + shared error types + toasts
 - Root cause of AI rambling: `gemini-2.5-flash-lite` was swapped in (commit `da6f23f`) and doesn't reliably follow `responseSchema` + complex prompts. Switched back to `gemini-2.0-flash`.
 - System prompt must be passed via `config.systemInstruction`, not merged into `contents` — Gemini doesn't enforce brevity constraints unless passed as `systemInstruction`
