@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { supabase } from '@/lib/supabase-client';
 import { getDb } from '@/lib/db';
-import { mergeTasks } from './syncMerge';
+import { mergeTasks } from './merge';
 import type { Task } from '@shared/types';
 
 const LAST_SYNCED_KEY = 'tasks_last_synced_at';

@@ -1,5 +1,5 @@
 import { useAuth } from '@/contexts/AuthContext';
-import { bootstrapLocalDb, syncTasks } from '@/services/syncService';
+import { bootstrapLocalDb, syncTasks } from '@/services/sync/service';
 import { useNetworkState } from '@/hooks/useNetworkState';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, AppStateStatus } from 'react-native';

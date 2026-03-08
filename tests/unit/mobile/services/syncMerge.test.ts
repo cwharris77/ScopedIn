@@ -1,4 +1,4 @@
-import { mergeTasks, type LocalTask, type RemoteTask } from '../../../../mobile/services/syncMerge';
+import { mergeTasks, type LocalTask, type RemoteTask } from '../../../../mobile/services/sync/merge';
 
 const base = {
   id: '1',
