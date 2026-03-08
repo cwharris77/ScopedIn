@@ -30,10 +30,19 @@ export function useSyncStatus() {
     }
   }, [session?.user.id, isConnected]);
 
+  const bootstrapAndSync = useCallback(
+    (userId: string) => {
+      void bootstrapLocalDb(userId)
+        .then(() => sync())
+        .catch((e) => setSyncError(e instanceof Error ? e.message : 'Bootstrap failed'));
+    },
+    [sync]
+  );
+
   // Bootstrap on first load when session + network are available
   useEffect(() => {
     if (!session?.user.id || !isConnected) return;
-    bootstrapLocalDb(session.user.id).then(() => sync());
+    bootstrapAndSync(session.user.id);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- intentionally only runs on session change
   }, [session?.user.id]);
 
@@ -41,10 +50,10 @@ export function useSyncStatus() {
   const prevConnected = useRef<boolean | null>(null);
   useEffect(() => {
     if (isConnected === true && prevConnected.current === false && session?.user.id) {
-      bootstrapLocalDb(session.user.id).then(() => sync());
+      bootstrapAndSync(session.user.id);
     }
     prevConnected.current = isConnected;
-  }, [isConnected, sync, session?.user.id]);
+  }, [isConnected, bootstrapAndSync, session?.user.id]);
 
   // Sync when app comes to foreground
   useEffect(() => {

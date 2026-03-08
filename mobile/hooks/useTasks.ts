@@ -3,6 +3,7 @@ import { getDb } from '@/lib/db';
 import { supabase } from '@/lib/supabase-client';
 import { calcElapsedSeconds } from '@/utils/timerMath';
 import type { Task, TaskInsert } from '@shared/types';
+import * as Crypto from 'expo-crypto';
 import { TASK_STATUS } from '@shared/constants/tasks';
 import type { RecurrenceInterval } from '@shared/validation/taskForm';
 import NetInfo from '@react-native-community/netinfo';
@@ -53,7 +54,7 @@ export function useTasks() {
       const db = await getDb();
       const ts = now();
       const task: Task = {
-        id: crypto.randomUUID(),
+        id: Crypto.randomUUID(),
         user_id: session.user.id,
         actual_seconds: 0,
         started_at: null,

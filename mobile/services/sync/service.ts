@@ -46,11 +46,11 @@ export async function syncTasks(userId: string): Promise<void> {
   for (const task of toUpsertLocally) {
     const { synced: _synced, ...fields } = task;
     const keys = Object.keys(fields);
-    const setClauses = keys.map((k) => `${k} = ?`).join(', ');
+    const setClauses = keys.map((k) => `${k} = excluded.${k}`).join(', ');
     await db.runAsync(
-      `INSERT OR REPLACE INTO tasks (${keys.join(', ')}, synced) VALUES (${keys.map(() => '?').join(', ')}, 1)
+      `INSERT INTO tasks (${keys.join(', ')}, synced) VALUES (${keys.map(() => '?').join(', ')}, 1)
        ON CONFLICT(id) DO UPDATE SET ${setClauses}, synced = 1`,
-      [...Object.values(fields), ...Object.values(fields)]
+      Object.values(fields)
     );
   }
 
