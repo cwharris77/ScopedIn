@@ -9,7 +9,7 @@ import { PAGE_BOTTOM_PADDING } from '@/constants/layout';
 import { SortOption, type TaskPriorityName } from '@/constants/tasks';
 import type { Project, Tag, Task } from '@/lib/supabase';
 import { Ionicons } from '@expo/vector-icons';
-import React, { useMemo } from 'react';
+import React, { useCallback, useMemo } from 'react';
 import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 
 type ListItem = { type: 'task'; task: Task } | { type: 'section'; title: string; count: number };
@@ -123,6 +123,33 @@ export function TasksListView({
     </View>
   );
 
+  const renderItem = useCallback(
+    ({ item }: { item: ListItem }) => {
+      if (item.type === 'section') {
+        return renderSectionHeader(item.title, item.count);
+      }
+      return (
+        <TaskCard
+          task={item.task}
+          project={item.task.project_id ? projectMap.get(item.task.project_id) : null}
+          tags={getTagsForTask(item.task.id)}
+          onStart={onStart}
+          onPause={onPause}
+          onComplete={onComplete}
+          onReopen={onReopen}
+          onDelete={onDelete}
+        />
+      );
+    },
+    [projectMap, getTagsForTask, onStart, onPause, onComplete, onReopen, onDelete],
+  );
+
+  const ItemSeparator = useCallback(
+    ({ leadingItem }: { leadingItem: ListItem }) =>
+      leadingItem.type === 'task' ? <View style={styles.separator} /> : null,
+    [],
+  );
+
   const listData = useMemo<ListItem[]>(() => {
     const items: ListItem[] = [];
     if (activeTasks.length > 0) {
@@ -203,29 +230,11 @@ export function TasksListView({
       <FlatList
         data={listData}
         contentInsetAdjustmentBehavior="automatic"
-        renderItem={({ item }) => {
-          if (item.type === 'section') {
-            return renderSectionHeader(item.title, item.count);
-          }
-          return (
-            <TaskCard
-              task={item.task}
-              project={item.task.project_id ? projectMap.get(item.task.project_id) : null}
-              tags={getTagsForTask(item.task.id)}
-              onStart={onStart}
-              onPause={onPause}
-              onComplete={onComplete}
-              onReopen={onReopen}
-              onDelete={onDelete}
-            />
-          );
-        }}
+        renderItem={renderItem}
         keyExtractor={(item) => (item.type === 'section' ? `section-${item.title}` : item.task.id)}
         ListHeaderComponent={listHeaderContent}
         contentContainerStyle={styles.listContent}
-        ItemSeparatorComponent={({ leadingItem }: { leadingItem: ListItem }) =>
-          leadingItem.type === 'task' ? <View style={styles.separator} /> : null
-        }
+        ItemSeparatorComponent={ItemSeparator}
         refreshControl={
           onRefresh ? (
             <RefreshControl

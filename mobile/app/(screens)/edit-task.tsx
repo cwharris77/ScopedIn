@@ -310,6 +310,7 @@ export default function EditTaskScreen() {
                     style={styles.durationInput}
                     maxLength={2}
                     accessibilityLabel="Estimated hours"
+                    underlineColorAndroid="transparent"
                   />
                   <Text style={styles.durationLabel}>HRS</Text>
                 </View>
@@ -328,6 +329,7 @@ export default function EditTaskScreen() {
                     style={styles.durationInput}
                     maxLength={2}
                     accessibilityLabel="Estimated minutes"
+                    underlineColorAndroid="transparent"
                   />
                   <Text style={styles.durationLabel}>MINS</Text>
                 </View>
@@ -346,6 +348,7 @@ export default function EditTaskScreen() {
                     style={styles.durationInput}
                     maxLength={2}
                     accessibilityLabel="Estimated seconds"
+                    underlineColorAndroid="transparent"
                   />
                   <Text style={styles.durationLabel}>SECS</Text>
                 </View>
@@ -380,6 +383,7 @@ export default function EditTaskScreen() {
                     style={styles.durationInput}
                     maxLength={2}
                     accessibilityLabel="Elapsed hours"
+                    underlineColorAndroid="transparent"
                   />
                   <Text style={styles.durationLabel}>HRS</Text>
                 </View>
@@ -398,6 +402,7 @@ export default function EditTaskScreen() {
                     style={styles.durationInput}
                     maxLength={2}
                     accessibilityLabel="Elapsed minutes"
+                    underlineColorAndroid="transparent"
                   />
                   <Text style={styles.durationLabel}>MINS</Text>
                 </View>
@@ -416,6 +421,7 @@ export default function EditTaskScreen() {
                     style={styles.durationInput}
                     maxLength={2}
                     accessibilityLabel="Elapsed seconds"
+                    underlineColorAndroid="transparent"
                   />
                   <Text style={styles.durationLabel}>SECS</Text>
                 </View>
