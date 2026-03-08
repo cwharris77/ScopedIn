@@ -40,6 +40,20 @@ Tests live in `tests/unit/{web,shared,mobile}/` and `tests/e2e/`.
 - `npm run functions:serve` — Serve edge functions locally
 - `npm run functions:deploy` — Deploy edge functions
 
+## Git Worktrees
+
+Env vars are shared across worktrees via `.envrc` + direnv. The `.envrc` uses
+`git rev-parse --git-common-dir` to resolve env files from the main repo root,
+so `.env`, `web/.env.local`, and `supabase/.env` are always found regardless of
+where the worktree lives.
+
+**One-time setup per worktree:**
+```bash
+direnv allow   # run once after cd'ing into a new worktree
+```
+
+After that, all env vars load automatically on every shell entry.
+
 ## EAS / OTA
 - `eas update --channel production --message "..."` — Push OTA update to production
 - `eas update --channel preview --message "..."` — Push OTA update to preview
