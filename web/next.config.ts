@@ -4,6 +4,10 @@ import type { NextConfig } from 'next';
 const nextConfig: NextConfig = {
   // This is required to support PostHog trailing slash API requests
   skipTrailingSlashRedirect: true,
+  turbopack: {
+    // Prevent Turbopack from scanning git worktrees inside the repo root
+    root: __dirname,
+  },
   experimental: {
     optimizePackageImports: ['lucide-react', '@radix-ui/react-tooltip'],
   },
