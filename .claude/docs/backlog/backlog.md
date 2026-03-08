@@ -158,6 +158,72 @@ _(none remaining)_
 
 ### Bug Backlog
 
+#### P0 — Critical (fix now)
+
+- [x] **[mobile] No network state shows "no tasks" + "not signed in"** — PR #87
+  Fixed: `AuthContext` guards against clearing session on offline token refresh failure; `TasksListView` shows "No connection" empty state when offline; new `useNetworkState` hook.
+
+- [ ] **[mobile] Notifications permission state broken** — `mobile/` notifications setup
+  If user denies notifications, toggles stay active and there's no path to re-enable. App should detect denied permission and surface a prompt to open Settings.
+
+- [ ] **[mobile] Task estimation time defaults to 30min when only hours entered** — `mobile/app/(modals)/add-task.tsx`, `edit-task.tsx`
+  Hours-only entry still defaults to 30 minutes for the minutes field. Users also can't set 0 minutes.
+
+#### P1 — High impact (quick wins)
+
+- [ ] **[web mobile] Hamburger menu not visible on Chrome mobile** — `web/`
+  Page starts too low in Chrome on mobile, cutting off the hamburger. Est: 5m.
+
+- [ ] **[mobile] Show full task titles in list view** — `mobile/components/TaskCard/TaskCardHeader.tsx`
+  Task name truncated to 1 line. Increase `numberOfLines` or remove cap. Est: 5m.
+
+- [ ] **[web mobile] Task form scrolls sideways on mobile web** — `web/components/AddTaskModal.tsx` or similar
+  Horizontal overflow on the task creation form on mobile web. Est: 5m.
+
+- [ ] **[mobile] Remove focus highlight box on time entry fields** — `mobile/app/(modals)/add-task.tsx`, `edit-task.tsx`
+  Highlight ring appears when tapping hour/minute inputs. Est: 2m.
+
+- [ ] **[web/mobile] PostHog sends events in dev/local** — `mobile/lib/posthog.ts`, `web/`
+  Dev sessions polluting analytics. Gate `posthog.capture` behind `!__DEV__` on mobile and `process.env.NODE_ENV !== 'development'` on web. Est: 3m.
+
+#### P2 — Medium effort
+
+- [ ] **[mobile/web] Projects have no onboarding description** — `mobile/app/(modals)/add-task.tsx`, `web/`
+  Users don't understand what projects are for. Add tooltip or muted hint text. Est: 10m.
+
+- [ ] **[mobile/web] Goals can be added multiple times (duplicate prevention)** — `mobile/`, `web/`
+  Already fixed on mobile settings screen — verify web parity.
+
+- [ ] **[web mobile] Tags popover overflows viewport on mobile web** — `web/components/TagChipPicker.tsx` or similar
+  Tags dropdown pushed off-screen when multiple tags selected. Also add outline to unselected tags. Est: 30m.
+
+- [ ] **[mobile] Calendar sidebar collapsible on mobile** — `mobile/app/(tabs)/_calendar/`
+  Remove collapsible sidebar on mobile; keep web always expanded. Est: 10m.
+
+- [ ] **[mobile/web] Fix PostHog + Sentry settings/config** — `mobile/lib/posthog.ts`, `web/lib/`
+  General settings cleanup. Est: 15m.
+
+#### P3 — Bigger work
+
+- [ ] **[mobile] Core flow: short tasks tedious to start/stop** — `mobile/`
+  Queue tasks so next one auto-starts when previous completes. Est: 2h.
+
+- [ ] **[mobile] Core problem: users forget to start task in ScopedIn** — `mobile/`
+  Paused. Explore AI or UX-based solution for prompting users to log their work. Est: 90m+.
+
+- [ ] **[web/mobile] Offline-first task storage** — design doc: `.claude/docs/plans/2026-03-08-offline-first-mobile.md`
+  Implementation plan: `.claude/docs/plans/2026-03-08-offline-first-mobile-plan.md`
+  Local SQLite on mobile, sync to Supabase on reconnect. Timer logic moves client-side. Web unchanged.
+
+#### Backlog / Future
+
+- [ ] **[mobile/web] Document ingestion → task creation** — `supabase/functions/`
+  Accept a list of documents, analyze them with AI, generate tasks. Est: 2.5h+.
+
+---
+
+### Bug Backlog (Web)
+
 - [ ] **[web] `EditTaskContent` creates `supabase` client inline (not memoized)** — `web/components/EditTaskContent.tsx:21`
   `const supabase = createClient()` at the component body creates a new client instance on every render. `fetchTask` has `supabase` as a `useCallback` dep, so it re-creates on every render too, causing the `useEffect` to fire on every keystroke (while the user types in the form). Fix: `useMemo(() => createClient(), [])`, matching the pattern in `useViewTask.ts:35`.
 
