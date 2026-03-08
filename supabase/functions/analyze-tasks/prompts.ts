@@ -27,7 +27,7 @@ Return valid JSON with exactly:
 
 ## Mandatory rules
 - Every insight must cite the exact number from the data (e.g. "2.3x", "40% under")
-- Every insight must name the specific group (tag, project, or category)
+- Every insight must name the specific group (tag or project)
 - Every insight must include sample size: "(n=5)"
 - Zero motivational language: no "great job", "keep it up", "impressive", "you're doing well", "fantastic", or any praise
 - Do not mention patterns not present in the provided data

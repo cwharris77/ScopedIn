@@ -15,7 +15,6 @@ export async function getDb(): Promise<SQLite.SQLiteDatabase> {
           name TEXT NOT NULL,
           status TEXT NOT NULL,
           priority INTEGER,
-          category TEXT,
           estimated_minutes INTEGER,
           actual_seconds INTEGER DEFAULT 0,
           started_at TEXT,
@@ -34,6 +33,13 @@ export async function getDb(): Promise<SQLite.SQLiteDatabase> {
         CREATE INDEX IF NOT EXISTS idx_tasks_user ON tasks (user_id);
         CREATE INDEX IF NOT EXISTS idx_tasks_synced ON tasks (synced);
       `);
+      // Migration: drop deprecated category column from existing installs
+      const col = await db.getFirstAsync<{ count: number }>(
+        `SELECT COUNT(*) as count FROM pragma_table_info('tasks') WHERE name = 'category'`
+      );
+      if (col?.count) {
+        await db.execAsync(`ALTER TABLE tasks DROP COLUMN category`);
+      }
       _db = db;
       return db;
     })();

@@ -63,7 +63,6 @@ export function useTasks() {
         description: null,
         project_id: null,
         due_date: null,
-        category: null,
         priority: null,
         recurrence_interval: null,
         subtask_count: 0,
@@ -73,13 +72,12 @@ export function useTasks() {
         updated_at: ts,
       } as Task;
 
-      await db.runAsync(`INSERT INTO tasks VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,0)`, [
+      await db.runAsync(`INSERT INTO tasks VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,0)`, [
         task.id,
         task.user_id,
         task.name,
         task.status,
         task.priority,
-        task.category,
         task.estimated_minutes,
         task.actual_seconds,
         task.started_at,

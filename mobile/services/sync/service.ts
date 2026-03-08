@@ -16,13 +16,17 @@ export async function syncTasks(userId: string): Promise<void> {
   );
 
   if (unsynced.length > 0) {
+    console.log('[sync] pushing', unsynced.length, 'unsynced tasks');
     const rows = unsynced.map(({ synced: _synced, ...task }) => task);
     const { error } = await supabase.from('tasks').upsert(rows, { onConflict: 'id' });
-    if (!error) {
-      const ids = unsynced.map((t) => t.id);
-      const placeholders = ids.map(() => '?').join(', ');
-      await db.runAsync(`UPDATE tasks SET synced = 1 WHERE id IN (${placeholders})`, ids);
+    if (error) {
+      console.error('[sync] push failed:', JSON.stringify(error));
+      throw new Error(`Push failed: ${error.message}`);
     }
+    const ids = unsynced.map((t) => t.id);
+    const placeholders = ids.map(() => '?').join(', ');
+    await db.runAsync(`UPDATE tasks SET synced = 1 WHERE id IN (${placeholders})`, ids);
+    console.log('[sync] push complete');
   }
 
   // 2. PULL — fetch remote changes since last sync
@@ -34,7 +38,11 @@ export async function syncTasks(userId: string): Promise<void> {
   }
 
   const { data: remoteRows, error: pullError } = await query;
-  if (pullError || !remoteRows) return;
+  if (pullError) {
+    console.error('[sync] pull failed:', JSON.stringify(pullError));
+    throw new Error(`Pull failed: ${pullError.message}`);
+  }
+  if (!remoteRows) return;
 
   // 3. MERGE
   const localRows = await db.getAllAsync<Task & { synced: number }>(

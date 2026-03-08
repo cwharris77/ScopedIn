@@ -9,7 +9,6 @@ import { calculatePerTaskAccuracy } from './accuracy.ts';
 export interface TaskForAnalysis {
   id: string;
   name: string;
-  category: string | null;
   estimated_minutes: number;
   actual_seconds: number | null;
   completed_at: string | null;
@@ -35,7 +34,7 @@ export type Confidence = 'low' | 'medium' | 'high';
 
 export interface RatioPattern {
   group: string;
-  groupType: 'tag' | 'project' | 'category';
+  groupType: 'tag' | 'project';
   medianRatio: number;
   sampleN: number;
   confidence: Confidence;
@@ -53,7 +52,6 @@ export interface RicherTaskData {
   trendSummary: string;
   taskDataForPrompt: Array<{
     title: string;
-    category: string;
     project: string;
     tags: string[];
     priority: number;
@@ -206,13 +204,6 @@ export function computeRatioPatterns(tasks: TaskForAnalysis[]): RatioPattern[] {
   }
   for (const [project, pts] of byProject) addPattern(pts, project, 'project');
 
-  const byCategory = new Map<string, TaskForAnalysis[]>();
-  for (const t of tasks) {
-    const name = t.category ?? 'Uncategorized';
-    byCategory.set(name, [...(byCategory.get(name) ?? []), t]);
-  }
-  for (const [category, cts] of byCategory) addPattern(cts, category, 'category');
-
   return patterns.sort((a, b) => Math.abs(b.medianRatio - 1) - Math.abs(a.medianRatio - 1));
 }
 
@@ -226,7 +217,6 @@ export async function fetchRicherTaskData(
       `
       id,
       name,
-      category,
       estimated_minutes,
       actual_seconds,
       completed_at,
@@ -305,7 +295,6 @@ export async function fetchRicherTaskData(
     const roundedDisplayMin = Math.round(actualMinutesRaw);
     return {
       title: t.name,
-      category: t.category || 'Uncategorized',
       project: t.project?.name ?? 'No project',
       tags: tagNames.length ? tagNames : ['Untagged'],
       priority: t.priority,

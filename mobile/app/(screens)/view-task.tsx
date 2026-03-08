@@ -233,9 +233,7 @@ export default function ViewTaskScreen() {
   const project = task.project_id ? projects.find((p) => p.id === task.project_id) : null;
   const priorityName = TaskPriorityValueName[task.priority as TaskPriorityValue] || 'medium';
   const priorityColor = PRIORITY_COLORS[priorityName];
-  const category = task.category
-    ? task.category.charAt(0).toUpperCase() + task.category.slice(1)
-    : null;
+
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
@@ -321,7 +319,7 @@ export default function ViewTaskScreen() {
           <View style={styles.headerDivider} />
 
           {/* Project + Tags — compact single row */}
-          {(project || category || isRunning || tags.length > 0) && (
+          {(project || isRunning || tags.length > 0) && (
             <View style={styles.metaSection}>
               <View style={styles.metaRow}>
                 {project && (
@@ -340,13 +338,6 @@ export default function ViewTaskScreen() {
                       style={[styles.metaChipText, { color: project.color || Colors.primary }]}
                       numberOfLines={1}>
                       {project.name}
-                    </Text>
-                  </View>
-                )}
-                {category && (
-                  <View style={[styles.metaChip, { backgroundColor: `${Colors.textMuted}20` }]}>
-                    <Text style={[styles.metaChipText, { color: Colors.textMuted }]}>
-                      {category}
                     </Text>
                   </View>
                 )}

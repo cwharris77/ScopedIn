@@ -35,7 +35,7 @@ import '../global.css';
 Sentry.init({
   dsn: process.env.EXPO_PUBLIC_SENTRY_DSN,
   tracesSampleRate: 1.0,
-  debug: __DEV__,
+  debug: false,
 });
 
 const logtail = process.env.EXPO_PUBLIC_BETTERSTACK_TOKEN

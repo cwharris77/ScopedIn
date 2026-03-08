@@ -39,17 +39,19 @@ export function useSyncStatus() {
     [sync]
   );
 
-  // Bootstrap on first load when session + network are available
+  // Bootstrap on first load when session + network are available.
+  // Depends on isConnected too: session often resolves before NetInfo, so isConnected
+  // may still be null when session first sets — this re-runs once it resolves.
   useEffect(() => {
     if (!session?.user.id || !isConnected) return;
     bootstrapAndSync(session.user.id);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- intentionally only runs on session change
-  }, [session?.user.id]);
+  }, [session?.user.id, isConnected, bootstrapAndSync]);
 
-  // Bootstrap + sync when network reconnects (handles sign-in-while-offline case)
+  // Sync when network reconnects. Guard against null→true (cold start with WiFi on)
+  // by treating any prior non-true state as a reconnect.
   const prevConnected = useRef<boolean | null>(null);
   useEffect(() => {
-    if (isConnected === true && prevConnected.current === false && session?.user.id) {
+    if (isConnected === true && prevConnected.current !== true && session?.user.id) {
       bootstrapAndSync(session.user.id);
     }
     prevConnected.current = isConnected;

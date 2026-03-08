@@ -18,14 +18,6 @@ export const TASK_STATUS = {
 
 export type TaskStatus = (typeof TASK_STATUS)[keyof typeof TASK_STATUS];
 
-// --- Categories ---
-
-export const CATEGORIES = ['work', 'coding', 'design', 'meeting', 'personal'] as const;
-
-export type Category = (typeof CATEGORIES)[number];
-
-export const CATEGORY_ALL = 'All' as const;
-
 // --- Priority ---
 
 export const TaskPriority = {

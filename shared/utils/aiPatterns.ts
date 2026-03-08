@@ -18,7 +18,7 @@ export type Confidence = 'low' | 'medium' | 'high';
 
 export interface RatioPattern {
   group: string;
-  groupType: 'tag' | 'project' | 'category';
+  groupType: 'tag' | 'project';
   medianRatio: number;
   sampleN: number;
   confidence: Confidence;
@@ -30,7 +30,6 @@ export interface SlimTask {
   name: string;
   estimated_minutes: number;
   actual_seconds: number | null;
-  category?: string | null;
   projectName?: string | null;
   tagNames?: string[];
 }
@@ -141,14 +140,6 @@ export function computeRatioPatterns(tasks: SlimTask[]): RatioPattern[] {
     byProject.set(name, [...(byProject.get(name) ?? []), t]);
   }
   for (const [project, pts] of byProject) addPattern(pts, project, 'project');
-
-  // Group by category
-  const byCategory = new Map<string, SlimTask[]>();
-  for (const t of tasks) {
-    const name = t.category ?? 'Uncategorized';
-    byCategory.set(name, [...(byCategory.get(name) ?? []), t]);
-  }
-  for (const [category, cts] of byCategory) addPattern(cts, category, 'category');
 
   return patterns.sort((a, b) => Math.abs(b.medianRatio - 1) - Math.abs(a.medianRatio - 1));
 }
