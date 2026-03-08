@@ -7,7 +7,7 @@ import { TaskCard } from '@/components/TaskCard';
 import { Colors } from '@/constants/colors';
 import { PAGE_BOTTOM_PADDING } from '@/constants/layout';
 import { SortOption, type TaskPriorityName } from '@/constants/tasks';
-import type { Project, Tag, Task } from '@/lib/supabase';
+import type { Project, Tag, Task } from '@shared/types';
 import { Ionicons } from '@expo/vector-icons';
 import React, { useCallback, useMemo } from 'react';
 import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';

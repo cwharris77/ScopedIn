@@ -1,4 +1,4 @@
-import { Task } from '@/lib/supabase';
+import { Task } from '@shared/types';
 import { useRouter } from 'expo-router';
 import { Text, TouchableOpacity } from 'react-native';
 

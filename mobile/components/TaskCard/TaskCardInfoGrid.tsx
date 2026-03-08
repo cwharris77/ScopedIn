@@ -7,7 +7,7 @@
 
 import { Colors } from '@/constants/colors';
 import { TaskPriorityValueName, type TaskPriorityValue } from '@/constants/tasks';
-import { Task } from '@/lib/supabase';
+import { Task } from '@shared/types';
 import { minutesToDisplay, secondsToDisplay } from '@shared/utils/time';
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';

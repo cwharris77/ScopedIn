@@ -10,7 +10,7 @@ import {
 } from '@/notifications/testNotifications';
 import { posthog } from '@/lib/posthog';
 import { POSTHOG_EVENTS } from '@shared/constants/posthog';
-import { getSupabaseUrl, supabase } from '@/lib/supabase';
+import { getSupabaseUrl, supabase } from '@/lib/supabase-client';
 import { useGoals } from '@shared/hooks/useGoals';
 import { Ionicons } from '@expo/vector-icons';
 import * as Linking from 'expo-linking';

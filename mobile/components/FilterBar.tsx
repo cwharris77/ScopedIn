@@ -5,7 +5,7 @@
 import { Dropdown } from '@/components/Dropdown';
 import { Colors } from '@/constants/colors';
 import { SORT_OPTIONS, SortOption, type TaskPriorityName } from '@/constants/tasks';
-import { Project, Tag } from '@/lib/supabase';
+import { Project, Tag } from '@shared/types';
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import {

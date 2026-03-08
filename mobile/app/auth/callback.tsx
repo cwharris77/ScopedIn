@@ -1,4 +1,4 @@
-import { supabase } from '@/lib/supabase';
+import { supabase } from '@/lib/supabase-client';
 import { Colors } from '@/constants/colors';
 import { logger } from '@shared/utils';
 import { useLocalSearchParams, useRouter } from 'expo-router';

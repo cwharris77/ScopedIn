@@ -3,7 +3,7 @@
  */
 
 import { Colors } from '@/constants/colors';
-import type { Task } from '@/lib/supabase';
+import type { Task } from '@shared/types';
 import { COMPLETION_REASONS } from '@shared/constants/completionReasons';
 import { Ionicons } from '@expo/vector-icons';
 import React, { useState } from 'react';
