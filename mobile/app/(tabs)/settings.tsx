@@ -14,10 +14,11 @@ import { getSupabaseUrl, supabase } from '@/lib/supabase';
 import { useGoals } from '@shared/hooks/useGoals';
 import { Ionicons } from '@expo/vector-icons';
 import * as Linking from 'expo-linking';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
+  Linking as RNLinking,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -39,8 +40,29 @@ export default function SettingsTab() {
     setDueDate,
     setIdle,
     loading: notificationsLoading,
+    permissionDenied,
   } = useNotificationsEnabled();
   const [deleting, setDeleting] = useState(false);
+
+  const handleNotificationToggle = useCallback(
+    (setter: (v: boolean) => void) =>
+      (value: boolean) => {
+        if (value && permissionDenied) {
+          Alert.alert(
+            'Notifications blocked',
+            'Enable notifications for ScopedIn in your device settings.',
+            [
+              { text: 'Cancel', style: 'cancel' },
+              { text: 'Go to Settings', onPress: () => RNLinking.openSettings() },
+            ]
+          );
+          return;
+        }
+        setter(value);
+      },
+    [permissionDenied]
+  );
+
   const [newGoalType, setNewGoalType] = useState<'accuracy' | 'cadence'>('accuracy');
   const [newGoalValue, setNewGoalValue] = useState('85');
   const [addingGoal, setAddingGoal] = useState(false);
@@ -123,7 +145,7 @@ export default function SettingsTab() {
               {!notificationsLoading && (
                 <Switch
                   value={overrunEnabled}
-                  onValueChange={setOverrun}
+                  onValueChange={handleNotificationToggle(setOverrun)}
                   trackColor={{ false: Colors.border, true: Colors.primary + '80' }}
                   thumbColor={overrunEnabled ? Colors.primary : Colors.textMuted}
                   accessibilityLabel="Long-running task alert"
@@ -141,7 +163,7 @@ export default function SettingsTab() {
               {!notificationsLoading && (
                 <Switch
                   value={dueDateEnabled}
-                  onValueChange={setDueDate}
+                  onValueChange={handleNotificationToggle(setDueDate)}
                   trackColor={{ false: Colors.border, true: Colors.primary + '80' }}
                   thumbColor={dueDateEnabled ? Colors.primary : Colors.textMuted}
                   accessibilityLabel="Due-date reminder"
@@ -159,7 +181,7 @@ export default function SettingsTab() {
               {!notificationsLoading && (
                 <Switch
                   value={idleEnabled}
-                  onValueChange={setIdle}
+                  onValueChange={handleNotificationToggle(setIdle)}
                   trackColor={{ false: Colors.border, true: Colors.primary + '80' }}
                   thumbColor={idleEnabled ? Colors.primary : Colors.textMuted}
                   accessibilityLabel="Idle nudge"
