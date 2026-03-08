@@ -33,12 +33,7 @@ export function TaskCardHeader({ task, isCompleted, onReopen, onDelete }: TaskCa
   return (
     <View style={styles.headerRow}>
       <View style={styles.titleWrap}>
-        <Text
-          style={[styles.title, isCompleted && styles.titleCompleted]}
-          numberOfLines={1}
-          ellipsizeMode="tail">
-          {task.name}
-        </Text>
+        <Text style={[styles.title, isCompleted && styles.titleCompleted]}>{task.name}</Text>
         {task.subtask_count > 0 && (
           <View style={styles.subtaskBadge}>
             <Ionicons name="checkmark-done-outline" size={12} color={Colors.textMuted} />

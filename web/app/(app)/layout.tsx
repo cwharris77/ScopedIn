@@ -14,15 +14,17 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen bg-background">
       <Sidebar isOpen={mobileMenuOpen} onClose={() => setMobileMenuOpen(false)} />
-      <main className="min-h-screen overflow-y-auto p-4 md:ml-64 md:p-8">
-        {/* Mobile menu button */}
-        <button
-          type="button"
-          onClick={() => setMobileMenuOpen(true)}
-          aria-label="Open menu"
-          className="text-text-secondary hover:text-primary mb-4 inline-flex items-center gap-2 rounded-lg p-2 transition md:hidden">
-          <Menu size={24} />
-        </button>
+      <main className="min-h-screen p-4 md:ml-64 md:p-8">
+        {/* Mobile menu button — sticky so it's always reachable while scrolling */}
+        <div className="bg-background sticky top-0 z-30 -mx-4 mb-4 px-4 py-2 md:hidden">
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen(true)}
+            aria-label="Open menu"
+            className="text-text-secondary hover:text-primary inline-flex items-center gap-2 rounded-lg p-2 transition">
+            <Menu size={24} />
+          </button>
+        </div>
         {children}
       </main>
     </div>
