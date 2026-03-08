@@ -224,7 +224,7 @@ export default function HomeScreen() {
             onComplete={handleCompleteClick}
             onReopen={handleReopenTask}
             onDelete={handleDeleteTask}
-            onRefresh={handleRefresh}
+            onRefresh={isOffline ? undefined : handleRefresh}
             refreshing={refreshing}
             isOffline={isOffline}
           />
