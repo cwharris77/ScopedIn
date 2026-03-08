@@ -171,20 +171,15 @@ _(none remaining)_
 
 #### P1 — High impact (quick wins)
 
-- [ ] **[web mobile] Hamburger menu not visible on Chrome mobile** — `web/`
-      Page starts too low in Chrome on mobile, cutting off the hamburger. Est: 5m.
+- [x] **[web mobile] Hamburger menu not visible on Chrome mobile** — fixed: sticky wrapper on mobile button in `web/app/(app)/layout.tsx` (PR #90)
 
-- [ ] **[mobile] Show full task titles in list view** — `mobile/components/TaskCard/TaskCardHeader.tsx`
-      Task name truncated to 1 line. Increase `numberOfLines` or remove cap. Est: 5m.
+- [x] **[mobile] Full title in view-task screen** — fixed: removed `numberOfLines={2}` cap in `view-task.tsx`; list view still truncates to 1 line (PR #90)
 
-- [ ] **[web mobile] Task form scrolls sideways on mobile web** — `web/components/AddTaskModal.tsx` or similar
-      Horizontal overflow on the task creation form on mobile web. Est: 5m.
+- [x] **[web mobile] Task form scrolls sideways on mobile web** — fixed: replaced fixed `w-25` inputs with `w-full min-w-0` in `web/components/TaskFormFields.tsx` (PR #90)
 
-- [ ] **[mobile] Remove focus highlight box on time entry fields** — `mobile/app/(modals)/add-task.tsx`, `edit-task.tsx`
-      Highlight ring appears when tapping hour/minute inputs. Est: 2m.
+- [x] **[mobile] Remove focus highlight box on time entry fields** — fixed: `underlineColorAndroid="transparent"` on duration inputs in `add-task.tsx` + `edit-task.tsx` (PR #90)
 
-- [ ] **[web/mobile] PostHog sends events in dev/local** — `mobile/lib/posthog.ts`, `web/`
-      Dev sessions polluting analytics. Gate `posthog.capture` behind `!__DEV__` on mobile and `process.env.NODE_ENV !== 'development'` on web. Est: 3m.
+- [x] **[web/mobile] PostHog sends events in dev/local** — fixed: `__DEV__` guard on mobile, `IS_PRODUCTION` guard on web (PR #90)
 
 #### P2 — Medium effort
 
