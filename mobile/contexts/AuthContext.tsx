@@ -2,6 +2,7 @@ import { getEmailRedirectUrl, getRedirectUrl, supabase } from '@/lib/supabase';
 import { posthog } from '@/lib/posthog';
 import { POSTHOG_EVENTS } from '@shared/constants/posthog';
 import { logger } from '@shared/utils';
+import NetInfo from '@react-native-community/netinfo';
 import { Session } from '@supabase/supabase-js';
 import * as QueryParams from 'expo-auth-session/build/QueryParams';
 import * as WebBrowser from 'expo-web-browser';
@@ -47,7 +48,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     // Listen for auth state changes
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
+    } = supabase.auth.onAuthStateChange(async (_event, session) => {
+      if (session === null) {
+        // Don't clear the session if we're offline — this is a token refresh
+        // failure caused by no network, not a real sign-out.
+        const netState = await NetInfo.fetch();
+        if (!netState.isConnected) return;
+      }
       setSession(session);
     });
 

@@ -15,6 +15,7 @@ import { useTasks } from '@/contexts/TasksContext';
 import { posthog } from '@/lib/posthog';
 import { POSTHOG_EVENTS } from '@shared/constants/posthog';
 import { Project } from '@/lib/supabase';
+import { useNetworkState } from '@/hooks/useNetworkState';
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -22,6 +23,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 export default function HomeScreen() {
   const { tasks, refetch, startTask, pauseTask, completeTask, markTaskInProgress, deleteTask } =
     useTasks();
+  const { isConnected } = useNetworkState();
+  const isOffline = isConnected === false;
   const { projects } = useProjects();
   const { tags } = useTags();
   const [calendarColorMode, setCalendarColorMode] = useCalendarColorMode({
@@ -223,6 +226,7 @@ export default function HomeScreen() {
             onDelete={handleDeleteTask}
             onRefresh={handleRefresh}
             refreshing={refreshing}
+            isOffline={isOffline}
           />
         </View>
         {/* Calendar view — mount when tasks exist so it initializes in background */}
