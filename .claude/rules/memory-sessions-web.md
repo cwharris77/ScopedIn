@@ -1,0 +1,29 @@
+# Memory: Sessions — Web
+
+Rolling summary of web (Next.js) work. Most recent first.
+
+---
+
+## 2026-03-08 — Web: category chip removed from ViewTaskContent
+- `web/components/ViewTaskContent.tsx`: removed `task.category` chip from meta row (column dropped)
+
+## 2026-03-08 — P1 quick fixes (PR #90)
+- `web/lib/posthog.tsx`: `IS_PRODUCTION` guard at init, effect entry, and provider render — no PostHog in dev
+- `web/app/(app)/layout.tsx`: hamburger button wrapped in `sticky top-0 z-30 bg-background` div — stays visible on Chrome mobile while scrolling
+- `web/components/TaskFormFields.tsx`: `w-25` → `w-full min-w-0` on duration inputs — fixes horizontal scroll on mobile web task form
+
+## 2026-03-07 — Web toasts
+- `sonner` installed; `<Toaster theme="dark" position="top-right" duration={6000} closeButton />` in root layout
+- Timer bar + brand color styling in `globals.css`; `toast.error()` in `AiInsights.tsx`
+
+## 2026-03-01 — Production readiness: privacy links, observability
+- Privacy policy link (`Linking.openURL('https://scopedin.app/privacy')`) on auth screens
+- `web/lib/logger.ts` — `@logtail/browser` for structured log shipping; needs `NEXT_PUBLIC_BETTERSTACK_TOKEN`
+- `withSentryConfig` wrapper in `web/next.config.ts`; BetterStack Sentry-compatible DSN → `NEXT_PUBLIC_SENTRY_DSN`
+
+## 2026-02-25 — TagChipPicker: fixed "New" button position
+- Moved "+ New" button into header row (label left, button right)
+- Optional `label` prop on `TagChipPicker`; falls back to inline button when omitted
+
+## 2026-02-25 — Due date picker
+- Web uses standard date input; mobile uses `@react-native-community/datetimepicker`
