@@ -10,7 +10,7 @@ import {
 } from '@/notifications/testNotifications';
 import { posthog } from '@/lib/posthog';
 import { POSTHOG_EVENTS } from '@shared/constants/posthog';
-import { getSupabaseUrl, supabase } from '@/lib/supabase';
+import { getSupabaseUrl, supabase } from '@/lib/supabase-client';
 import { useGoals } from '@shared/hooks/useGoals';
 import { Ionicons } from '@expo/vector-icons';
 import * as Linking from 'expo-linking';
@@ -45,21 +45,20 @@ export default function SettingsTab() {
   const [deleting, setDeleting] = useState(false);
 
   const handleNotificationToggle = useCallback(
-    (setter: (v: boolean) => void) =>
-      (value: boolean) => {
-        if (value && permissionDenied) {
-          Alert.alert(
-            'Notifications blocked',
-            'Enable notifications for ScopedIn in your device settings.',
-            [
-              { text: 'Cancel', style: 'cancel' },
-              { text: 'Go to Settings', onPress: () => RNLinking.openSettings() },
-            ]
-          );
-          return;
-        }
-        setter(value);
-      },
+    (setter: (v: boolean) => void) => (value: boolean) => {
+      if (value && permissionDenied) {
+        Alert.alert(
+          'Notifications blocked',
+          'Enable notifications for ScopedIn in your device settings.',
+          [
+            { text: 'Cancel', style: 'cancel' },
+            { text: 'Go to Settings', onPress: () => RNLinking.openSettings() },
+          ]
+        );
+        return;
+      }
+      setter(value);
+    },
     [permissionDenied]
   );
 

@@ -1,6 +1,5 @@
 import {
   TASK_STATUS,
-  CATEGORIES,
   TaskPriority,
   SORT_OPTIONS,
 } from '@shared/constants/tasks';
@@ -15,20 +14,6 @@ describe('TASK_STATUS', () => {
     expect(TASK_STATUS.RUNNING).toBe('running');
     expect(TASK_STATUS.PAUSED).toBe('paused');
     expect(TASK_STATUS.COMPLETED).toBe('completed');
-  });
-});
-
-describe('CATEGORIES', () => {
-  it('has 5 categories', () => {
-    expect(CATEGORIES).toHaveLength(5);
-  });
-
-  it('contains expected values', () => {
-    expect(CATEGORIES).toContain('work');
-    expect(CATEGORIES).toContain('coding');
-    expect(CATEGORIES).toContain('design');
-    expect(CATEGORIES).toContain('meeting');
-    expect(CATEGORIES).toContain('personal');
   });
 });
 

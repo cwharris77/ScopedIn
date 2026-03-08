@@ -14,7 +14,7 @@ import { useTaskTags } from '@/contexts/TaskTagsContext';
 import { useTasks } from '@/contexts/TasksContext';
 import { posthog } from '@/lib/posthog';
 import { POSTHOG_EVENTS } from '@shared/constants/posthog';
-import { Project } from '@/lib/supabase';
+import { Project } from '@shared/types';
 import { useNetworkState } from '@/hooks/useNetworkState';
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';

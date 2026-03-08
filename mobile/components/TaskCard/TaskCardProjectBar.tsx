@@ -3,7 +3,7 @@
  */
 
 import { Colors } from '@/constants/colors';
-import { Project } from '@/lib/supabase';
+import { Project } from '@shared/types';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 

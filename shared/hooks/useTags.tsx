@@ -1,5 +1,6 @@
 import { useAuth } from '@/contexts/AuthContext';
-import { supabase, Tag, TagInsert, TagUpdate } from '@/lib/supabase';
+import { supabase } from '@/lib/supabase';
+import type { Tag, TagInsert, TagUpdate } from '@shared/types';
 import { useCallback, useEffect, useState } from 'react';
 
 /**

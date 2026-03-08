@@ -3,7 +3,6 @@
  *
  * Tests that CHECK constraints on the tasks table enforce valid values:
  * - status: 'pending', 'running', 'paused', 'completed'
- * - category: 'work', 'coding', 'design', 'meeting', 'personal'
  * - priority: 1, 5, 10
  */
 
@@ -152,126 +151,6 @@ describe('CHECK Constraints Migration (add_check_constraints)', () => {
     });
   });
 
-  describe('tasks.category CHECK constraint', () => {
-    it('accepts valid category: work', async () => {
-      const { data, error } = await client
-        .from('tasks')
-        .insert({
-          user_id: userId,
-          name: 'Task with work category',
-          status: 'pending',
-          category: 'work',
-          estimated_minutes: 30,
-        })
-        .select()
-        .single();
-
-      expect(error).toBeNull();
-      expect(data?.category).toBe('work');
-    });
-
-    it('accepts valid category: coding', async () => {
-      const { data, error } = await client
-        .from('tasks')
-        .insert({
-          user_id: userId,
-          name: 'Task with coding category',
-          status: 'pending',
-          category: 'coding',
-          estimated_minutes: 30,
-        })
-        .select()
-        .single();
-
-      expect(error).toBeNull();
-      expect(data?.category).toBe('coding');
-    });
-
-    it('accepts valid category: design', async () => {
-      const { data, error } = await client
-        .from('tasks')
-        .insert({
-          user_id: userId,
-          name: 'Task with design category',
-          status: 'pending',
-          category: 'design',
-          estimated_minutes: 30,
-        })
-        .select()
-        .single();
-
-      expect(error).toBeNull();
-      expect(data?.category).toBe('design');
-    });
-
-    it('accepts valid category: meeting', async () => {
-      const { data, error } = await client
-        .from('tasks')
-        .insert({
-          user_id: userId,
-          name: 'Task with meeting category',
-          status: 'pending',
-          category: 'meeting',
-          estimated_minutes: 30,
-        })
-        .select()
-        .single();
-
-      expect(error).toBeNull();
-      expect(data?.category).toBe('meeting');
-    });
-
-    it('accepts valid category: personal', async () => {
-      const { data, error } = await client
-        .from('tasks')
-        .insert({
-          user_id: userId,
-          name: 'Task with personal category',
-          status: 'pending',
-          category: 'personal',
-          estimated_minutes: 30,
-        })
-        .select()
-        .single();
-
-      expect(error).toBeNull();
-      expect(data?.category).toBe('personal');
-    });
-
-    it('rejects invalid category value', async () => {
-      const { data, error } = await client
-        .from('tasks')
-        .insert({
-          user_id: userId,
-          name: 'Task with invalid category',
-          status: 'pending',
-          category: 'invalid_category' as any,
-          estimated_minutes: 30,
-        })
-        .select();
-
-      expect(error).toBeDefined();
-      expect(error?.message).toContain('tasks_category_check');
-      expect(data).toBeNull();
-    });
-
-    it('rejects category with incorrect casing', async () => {
-      const { data, error } = await client
-        .from('tasks')
-        .insert({
-          user_id: userId,
-          name: 'Task with uppercase category',
-          status: 'pending',
-          category: 'WORK' as any,
-          estimated_minutes: 30,
-        })
-        .select();
-
-      expect(error).toBeDefined();
-      expect(data).toBeNull();
-    });
-  });
-
   describe('tasks.priority CHECK constraint', () => {
     it('accepts valid priority: 1 (low)', async () => {
       const { data, error } = await client
@@ -400,7 +279,6 @@ describe('CHECK Constraints Migration (add_check_constraints)', () => {
           user_id: userId,
           name: 'Valid task with all constraints',
           status: 'running',
-          category: 'coding',
           priority: 10,
           estimated_minutes: 30,
         })
@@ -409,7 +287,6 @@ describe('CHECK Constraints Migration (add_check_constraints)', () => {
 
       expect(error).toBeNull();
       expect(data?.status).toBe('running');
-      expect(data?.category).toBe('coding');
       expect(data?.priority).toBe(10);
     });
 

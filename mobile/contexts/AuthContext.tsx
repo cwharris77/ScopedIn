@@ -1,4 +1,4 @@
-import { getEmailRedirectUrl, getRedirectUrl, supabase } from '@/lib/supabase';
+import { getEmailRedirectUrl, getRedirectUrl, supabase } from '@/lib/supabase-client';
 import { posthog } from '@/lib/posthog';
 import { POSTHOG_EVENTS } from '@shared/constants/posthog';
 import { logger } from '@shared/utils';

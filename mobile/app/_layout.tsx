@@ -10,6 +10,7 @@ import { OTASplashOverlay } from '@/components/OTASplashOverlay';
 import { toastConfig } from '@/components/ToastConfig';
 import { useForceUpdate } from '@/hooks/useForceUpdate';
 import { useOTAUpdate } from '@/hooks/useOTAUpdate';
+import { useSyncStatus } from '@/hooks/useSyncStatus';
 import {
   addForegroundNotificationListener,
   addNotificationResponseListener,
@@ -34,7 +35,7 @@ import '../global.css';
 Sentry.init({
   dsn: process.env.EXPO_PUBLIC_SENTRY_DSN,
   tracesSampleRate: 1.0,
-  debug: __DEV__,
+  debug: false,
 });
 
 const logtail = process.env.EXPO_PUBLIC_BETTERSTACK_TOKEN
@@ -54,6 +55,7 @@ SplashScreen.setOptions({
 function RootLayoutNav() {
   const { session, loading } = useAuth();
   const { updateRequired, openStore } = useForceUpdate();
+  useSyncStatus();
   const segments = useSegments();
   const path = usePathname();
   const params = useGlobalSearchParams();

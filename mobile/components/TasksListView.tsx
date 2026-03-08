@@ -7,7 +7,7 @@ import { TaskCard } from '@/components/TaskCard';
 import { Colors } from '@/constants/colors';
 import { PAGE_BOTTOM_PADDING } from '@/constants/layout';
 import { SortOption, type TaskPriorityName } from '@/constants/tasks';
-import type { Project, Tag, Task } from '@/lib/supabase';
+import type { Project, Tag, Task } from '@shared/types';
 import { Ionicons } from '@expo/vector-icons';
 import React, { useCallback, useMemo } from 'react';
 import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
@@ -98,7 +98,9 @@ export function TasksListView({
             <Ionicons name="cloud-offline-outline" size={48} color={Colors.textMuted} />
           </View>
           <Text style={styles.emptyTitle}>No connection</Text>
-          <Text style={styles.emptySubtitle}>Your tasks will appear when you're back online</Text>
+          <Text style={styles.emptySubtitle}>
+            Your tasks will appear when you&apos;re back online
+          </Text>
         </View>
       );
     }
@@ -141,13 +143,13 @@ export function TasksListView({
         />
       );
     },
-    [projectMap, getTagsForTask, onStart, onPause, onComplete, onReopen, onDelete],
+    [projectMap, getTagsForTask, onStart, onPause, onComplete, onReopen, onDelete]
   );
 
   const ItemSeparator = useCallback(
     ({ leadingItem }: { leadingItem: ListItem }) =>
       leadingItem.type === 'task' ? <View style={styles.separator} /> : null,
-    [],
+    []
   );
 
   const listData = useMemo<ListItem[]>(() => {
