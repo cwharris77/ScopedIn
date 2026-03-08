@@ -2,10 +2,11 @@ import { getEmailRedirectUrl, getRedirectUrl, supabase } from '@/lib/supabase';
 import { posthog } from '@/lib/posthog';
 import { POSTHOG_EVENTS } from '@shared/constants/posthog';
 import { logger } from '@shared/utils';
+import NetInfo from '@react-native-community/netinfo';
 import { Session } from '@supabase/supabase-js';
 import * as QueryParams from 'expo-auth-session/build/QueryParams';
 import * as WebBrowser from 'expo-web-browser';
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 
 WebBrowser.maybeCompleteAuthSession();
 const REDIRECT_URL = getRedirectUrl();
@@ -36,8 +37,15 @@ export const useAuth = () => useContext(AuthContext);
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
+  const isConnectedRef = useRef<boolean | null>(null);
 
   useEffect(() => {
+    // Track connectivity synchronously so onAuthStateChange can check it
+    // without an async hop (Supabase ignores returned Promises from the callback).
+    const netUnsubscribe = NetInfo.addEventListener((state) => {
+      isConnectedRef.current = state.isConnected;
+    });
+
     // Check for existing session on mount
     supabase.auth.getSession().then(({ data: { session } }) => {
       setSession(session);
@@ -47,11 +55,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     // Listen for auth state changes
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
+    } = supabase.auth.onAuthStateChange((event, session) => {
+      if (session === null && event !== 'SIGNED_OUT' && isConnectedRef.current === false) {
+        // Don't clear the session if we're offline — this is a token refresh
+        // failure caused by no network, not a real sign-out.
+        return;
+      }
       setSession(session);
     });
 
-    return () => subscription.unsubscribe();
+    return () => {
+      netUnsubscribe();
+      subscription.unsubscribe();
+    };
   }, []);
 
   const signInWithProvider = async (provider: 'google' | 'apple' | 'github') => {
