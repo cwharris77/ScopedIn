@@ -89,4 +89,3 @@ export const getRedirectUrl = () => {
 export const getEmailRedirectUrl = () => {
   return 'https://scopedin.app/auth/callback';
 };
-

@@ -98,7 +98,9 @@ export function TasksListView({
             <Ionicons name="cloud-offline-outline" size={48} color={Colors.textMuted} />
           </View>
           <Text style={styles.emptyTitle}>No connection</Text>
-          <Text style={styles.emptySubtitle}>Your tasks will appear when you're back online</Text>
+          <Text style={styles.emptySubtitle}>
+            Your tasks will appear when you&apos;re back online
+          </Text>
         </View>
       );
     }
@@ -141,13 +143,13 @@ export function TasksListView({
         />
       );
     },
-    [projectMap, getTagsForTask, onStart, onPause, onComplete, onReopen, onDelete],
+    [projectMap, getTagsForTask, onStart, onPause, onComplete, onReopen, onDelete]
   );
 
   const ItemSeparator = useCallback(
     ({ leadingItem }: { leadingItem: ListItem }) =>
       leadingItem.type === 'task' ? <View style={styles.separator} /> : null,
-    [],
+    []
   );
 
   const listData = useMemo<ListItem[]>(() => {

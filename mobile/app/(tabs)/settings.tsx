@@ -45,21 +45,20 @@ export default function SettingsTab() {
   const [deleting, setDeleting] = useState(false);
 
   const handleNotificationToggle = useCallback(
-    (setter: (v: boolean) => void) =>
-      (value: boolean) => {
-        if (value && permissionDenied) {
-          Alert.alert(
-            'Notifications blocked',
-            'Enable notifications for ScopedIn in your device settings.',
-            [
-              { text: 'Cancel', style: 'cancel' },
-              { text: 'Go to Settings', onPress: () => RNLinking.openSettings() },
-            ]
-          );
-          return;
-        }
-        setter(value);
-      },
+    (setter: (v: boolean) => void) => (value: boolean) => {
+      if (value && permissionDenied) {
+        Alert.alert(
+          'Notifications blocked',
+          'Enable notifications for ScopedIn in your device settings.',
+          [
+            { text: 'Cancel', style: 'cancel' },
+            { text: 'Go to Settings', onPress: () => RNLinking.openSettings() },
+          ]
+        );
+        return;
+      }
+      setter(value);
+    },
     [permissionDenied]
   );
 

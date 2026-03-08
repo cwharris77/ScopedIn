@@ -273,9 +273,7 @@ export default function ViewTaskScreen() {
           ]}>
           {/* Title + priority inline */}
           <View style={styles.titleRow}>
-            <Text style={[styles.title, isCompleted && styles.titleCompleted]}>
-              {task.name}
-            </Text>
+            <Text style={[styles.title, isCompleted && styles.titleCompleted]}>{task.name}</Text>
             <View
               style={[
                 styles.priorityBadge,

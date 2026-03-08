@@ -19,19 +19,13 @@ export async function syncTasks(userId: string): Promise<void> {
     const rows = unsynced.map(({ synced: _synced, ...task }) => task);
     const { error } = await supabase.from('tasks').upsert(rows, { onConflict: 'id' });
     if (!error) {
-      await db.runAsync(
-        `UPDATE tasks SET synced = 1 WHERE user_id = ? AND synced = 0`,
-        [userId]
-      );
+      await db.runAsync(`UPDATE tasks SET synced = 1 WHERE user_id = ? AND synced = 0`, [userId]);
     }
   }
 
   // 2. PULL — fetch remote changes since last sync
   const lastSyncedAt = await AsyncStorage.getItem(LAST_SYNCED_KEY);
-  const query = supabase
-    .from('tasks')
-    .select('*')
-    .eq('user_id', userId);
+  const query = supabase.from('tasks').select('*').eq('user_id', userId);
 
   if (lastSyncedAt) {
     query.gt('updated_at', lastSyncedAt);
@@ -70,10 +64,7 @@ export async function bootstrapLocalDb(userId: string): Promise<void> {
   const lastSyncedAt = await AsyncStorage.getItem(LAST_SYNCED_KEY);
   if (lastSyncedAt) return; // already bootstrapped
 
-  const { data, error } = await supabase
-    .from('tasks')
-    .select('*')
-    .eq('user_id', userId);
+  const { data, error } = await supabase.from('tasks').select('*').eq('user_id', userId);
 
   if (error || !data) return;
 

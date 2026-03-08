@@ -34,7 +34,8 @@ export function useSyncStatus() {
   useEffect(() => {
     if (!session?.user.id || !isConnected) return;
     bootstrapLocalDb(session.user.id).then(() => sync());
-  }, [session?.user.id]); // intentionally only runs on session change
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- intentionally only runs on session change
+  }, [session?.user.id]);
 
   // Sync when network reconnects
   const prevConnected = useRef<boolean | null>(null);
