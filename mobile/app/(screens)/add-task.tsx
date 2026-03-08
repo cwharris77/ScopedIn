@@ -36,7 +36,7 @@ export default function AddTaskScreen() {
   const [selectedTagIds, setSelectedTagIds] = useState<string[]>([]);
   const [priority, setPriority] = useState<TaskPriorityName>('medium');
   const [expectedHours, setExpectedHours] = useState('0');
-  const [expectedMins, setExpectedMins] = useState('30');
+  const [expectedMins, setExpectedMins] = useState('0');
   const [expectedSecs, setExpectedSecs] = useState('0');
   const [projectId, setProjectId] = useState<string | null>(null);
   const [dueDate, setDueDate] = useState<string>(due_date ?? '');
@@ -67,7 +67,7 @@ export default function AddTaskScreen() {
       expectedHours,
       expectedMins,
       expectedSecs,
-      30
+      0
     );
 
     setIsSubmitting(true);
@@ -216,14 +216,14 @@ export default function AddTaskScreen() {
               <Text style={styles.durationSeparator}>:</Text>
               <View style={styles.durationColumn}>
                 <TextInput
-                  value={expectedMins === '30' ? '' : expectedMins}
-                  placeholder="30"
+                  value={expectedMins === '0' ? '' : expectedMins}
+                  placeholder="0"
                   placeholderTextColor={Colors.textMuted}
                   onChangeText={(text) => {
                     const v = text.replace(/\D/g, '');
                     if (v === '' || parseInt(v) <= 59) setExpectedMins(v);
                   }}
-                  onBlur={() => setExpectedMins(String(parseInt(expectedMins) || 30))}
+                  onBlur={() => setExpectedMins(String(parseInt(expectedMins) || 0))}
                   keyboardType="number-pad"
                   style={styles.durationInput}
                   maxLength={2}
@@ -253,7 +253,7 @@ export default function AddTaskScreen() {
           </View>
           {(() => {
             const h = parseInt(expectedHours) || 0;
-            const m = parseInt(expectedMins) || 30;
+            const m = parseInt(expectedMins) || 0;
             const s = parseInt(expectedSecs) || 0;
             const totalHours = h + m / 60 + s / 3600;
             return totalHours > 10 ? (
@@ -266,7 +266,7 @@ export default function AddTaskScreen() {
           {/* Submit Button */}
           {(() => {
             const h = parseInt(expectedHours) || 0;
-            const m = parseInt(expectedMins) || 30;
+            const m = parseInt(expectedMins) || 0;
             const s = parseInt(expectedSecs) || 0;
             const totalH = h + m / 60 + s / 3600;
             const isDurationInvalid = totalH > 10;

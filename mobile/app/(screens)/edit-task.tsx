@@ -62,7 +62,7 @@ export default function EditTaskScreen() {
   const [selectedTagIds, setSelectedTagIds] = useState<string[]>([]);
   const [priority, setPriority] = useState<TaskPriorityName>('medium');
   const [expectedHours, setExpectedHours] = useState('0');
-  const [expectedMins, setExpectedMins] = useState('30');
+  const [expectedMins, setExpectedMins] = useState('0');
   const [expectedSecs, setExpectedSecs] = useState('0');
   const [actualHours, setActualHours] = useState('0');
   const [actualMins, setActualMins] = useState('0');
