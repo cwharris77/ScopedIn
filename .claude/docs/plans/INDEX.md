@@ -4,12 +4,21 @@ Plans are organized by domain. Use this index to find plans quickly.
 
 ## Active / Recent
 
+- [offline-first mobile plan](2026-03-08-offline-first-mobile-plan.md)
+- [offline-first mobile design](2026-03-08-offline-first-mobile.md)
+- [ai insight rebuild](2026-03-07-ai-insight-rebuild.md)
+- [time estimation picker plan](tasks/2026-03-07-time-estimation-picker-plan.md)
 - [widget redesign plan](tasks/2026-03-06-widget-redesign-plan.md)
 - [widget redesign design](tasks/2026-03-06-widget-redesign-design.md)
 - [recurrence redesign plan](tasks/2026-03-06-recurrence-redesign-plan.md)
-- [nudging widget notifications design](tasks/2026-03-05-nudging-widget-notifications-design.md)
 
 ## By Domain
+
+### ai/
+
+AI analysis, insight rebuild, Gemini integration.
+
+- 2026-03-07-ai-insight-rebuild.md
 
 ### admin/
 
@@ -53,6 +62,8 @@ Monorepo, production, Supabase, audits, shared code, performance.
 - 2026-02-24-best-practices-claude-md.md
 - 2026-02-28-production-readiness.md
 - 2026-03-01-fix-p1-supabase-backlog.md
+- 2026-03-08-offline-first-mobile-plan.md
+- 2026-03-08-offline-first-mobile.md
 
 ### projects/
 
@@ -86,6 +97,7 @@ Tasks, due dates, completion notes, recurrence, subtasks, milestones, digest.
 - 2026-03-06-recurrence-redesign-plan.md
 - 2026-03-06-widget-redesign-design.md
 - 2026-03-06-widget-redesign-plan.md
+- 2026-03-07-time-estimation-picker-plan.md
 
 ### ux/
 
