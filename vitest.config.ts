@@ -10,6 +10,7 @@ export default defineConfig({
     include: [
       "tests/unit/web/**/*.test.{ts,tsx}",
       "tests/unit/shared/**/*.test.{ts,tsx}",
+      "tests/unit/mobile/**/*.test.{ts,tsx}",
       "tests/integration/**/*.test.{ts,tsx}",
     ],
     setupFiles: ["tests/setup.ts"],
