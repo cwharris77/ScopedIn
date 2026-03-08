@@ -316,7 +316,7 @@ export default function EditTaskScreen() {
                 <Text style={styles.durationSeparator}>:</Text>
                 <View style={styles.durationColumn}>
                   <TextInput
-                    value={expectedMins}
+                    value={expectedMins === '0' ? '' : expectedMins}
                     placeholder="0"
                     placeholderTextColor={Colors.textMuted}
                     onChangeText={(text) => {
