@@ -76,7 +76,8 @@ export async function bootstrapLocalDb(userId: string): Promise<void> {
 
   const { data, error } = await supabase.from('tasks').select('*').eq('user_id', userId);
 
-  if (error || !data) return;
+  if (error) throw new Error(`Bootstrap fetch failed: ${error.message}`);
+  if (!data) return;
 
   const db = await getDb();
   for (const task of data) {

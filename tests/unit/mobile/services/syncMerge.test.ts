@@ -6,7 +6,6 @@ const base = {
   name: 'Task',
   status: 'pending',
   priority: 5,
-  category: 'work',
   estimated_minutes: 30,
   actual_seconds: 0,
   started_at: null,

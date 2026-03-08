@@ -4,9 +4,9 @@ Plans are organized by domain. Use this index to find plans quickly.
 
 ## Active / Recent
 
-- [offline-first mobile plan](2026-03-08-offline-first-mobile-plan.md)
-- [offline-first mobile design](2026-03-08-offline-first-mobile.md)
-- [ai insight rebuild](2026-03-07-ai-insight-rebuild.md)
+- [offline-first mobile plan](infrastructure/2026-03-08-offline-first-mobile-plan.md)
+- [offline-first mobile design](infrastructure/2026-03-08-offline-first-mobile.md)
+- [ai insight rebuild](ai/2026-03-07-ai-insight-rebuild.md)
 - [time estimation picker plan](tasks/2026-03-07-time-estimation-picker-plan.md)
 - [widget redesign plan](tasks/2026-03-06-widget-redesign-plan.md)
 - [widget redesign design](tasks/2026-03-06-widget-redesign-design.md)

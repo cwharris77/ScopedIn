@@ -204,7 +204,7 @@ export function useTasks() {
       if (recurrence) {
         let nextDueDate: string | null = null;
         if (task.due_date) {
-          const [y, m, day] = task.due_date.split('-').map(Number);
+          const [y, m, day] = task.due_date.split('T')[0].split('-').map(Number);
           const d = new Date(Date.UTC(y, m - 1, day));
           if (recurrence === 'daily') d.setUTCDate(d.getUTCDate() + 1);
           else if (recurrence === 'weekly') d.setUTCDate(d.getUTCDate() + 7);

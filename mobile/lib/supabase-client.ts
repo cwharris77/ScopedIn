@@ -14,12 +14,12 @@ const storage = {
     if (Platform.OS === 'web') return localStorage.getItem(key);
     const chunkCount = await SecureStore.getItemAsync(`${key}_chunks`);
     if (chunkCount) {
-      const chunks: string[] = [];
-      for (let i = 0; i < parseInt(chunkCount, 10); i++) {
-        const chunk = await SecureStore.getItemAsync(`${key}_chunk_${i}`);
-        if (chunk) chunks.push(chunk);
-      }
-      return chunks.join('');
+      const count = parseInt(chunkCount, 10);
+      const chunks = await Promise.all(
+        Array.from({ length: count }, (_, i) => SecureStore.getItemAsync(`${key}_chunk_${i}`))
+      );
+      if (chunks.some((c) => c == null)) return null; // partial write — treat as invalid
+      return (chunks as string[]).join('');
     }
     return await SecureStore.getItemAsync(key);
   },
@@ -50,14 +50,16 @@ const storage = {
   },
   removeItem: async (key: string): Promise<void> => {
     if (Platform.OS === 'web') return localStorage.removeItem(key);
+    // Always delete plain key — key may have been written unchunked in a prior session
+    await SecureStore.deleteItemAsync(key);
     const chunkCount = await SecureStore.getItemAsync(`${key}_chunks`);
     if (chunkCount) {
       await SecureStore.deleteItemAsync(`${key}_chunks`);
-      for (let i = 0; i < parseInt(chunkCount, 10); i++) {
-        await SecureStore.deleteItemAsync(`${key}_chunk_${i}`);
-      }
-    } else {
-      await SecureStore.deleteItemAsync(key);
+      await Promise.all(
+        Array.from({ length: parseInt(chunkCount, 10) }, (_, i) =>
+          SecureStore.deleteItemAsync(`${key}_chunk_${i}`)
+        )
+      );
     }
   },
 };
