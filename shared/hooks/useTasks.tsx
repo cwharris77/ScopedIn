@@ -1,5 +1,6 @@
 import { useAuth } from "@/contexts/AuthContext";
-import { supabase, Task, TaskInsert } from "@/lib/supabase";
+import { supabase } from "@/lib/supabase";
+import type { Task, TaskInsert } from "@shared/types";
 import { TASK_STATUS } from "@shared/constants/tasks";
 import type { RecurrenceInterval } from "@shared/validation/taskForm";
 import { useCallback, useEffect, useState } from "react";

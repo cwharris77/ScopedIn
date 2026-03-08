@@ -1,5 +1,6 @@
 import { useAuth } from '@/contexts/AuthContext';
-import { supabase, Tag } from '@/lib/supabase';
+import { supabase } from '@/lib/supabase';
+import type { Tag } from '@shared/types';
 import { useCallback, useEffect, useState } from 'react';
 
 const EMPTY_TAGS: Tag[] = [];

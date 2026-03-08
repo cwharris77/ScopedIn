@@ -1,5 +1,6 @@
 import { useAuth } from '@/contexts/AuthContext';
-import { Project, ProjectInsert, ProjectUpdate, supabase } from '@/lib/supabase';
+import { supabase } from '@/lib/supabase';
+import type { Project, ProjectInsert, ProjectUpdate } from '@shared/types';
 import { useCallback, useEffect, useState } from 'react';
 
 /**
