@@ -46,6 +46,7 @@ interface TasksListViewProps {
   onDelete: (id: string) => void;
   onRefresh?: () => void;
   refreshing?: boolean;
+  isOffline?: boolean;
 }
 
 export function TasksListView({
@@ -78,6 +79,7 @@ export function TasksListView({
   onDelete,
   onRefresh,
   refreshing = false,
+  isOffline = false,
 }: TasksListViewProps) {
   const renderSectionHeader = (title: string, count: number) => (
     <View style={styles.sectionHeader}>
@@ -88,15 +90,28 @@ export function TasksListView({
     </View>
   );
 
-  const renderEmptyState = () => (
-    <View style={styles.emptyState}>
-      <View style={styles.emptyIcon}>
-        <Ionicons name="time-outline" size={48} color={Colors.textMuted} />
+  const renderEmptyState = () => {
+    if (isOffline) {
+      return (
+        <View style={styles.emptyState}>
+          <View style={styles.emptyIcon}>
+            <Ionicons name="cloud-offline-outline" size={48} color={Colors.textMuted} />
+          </View>
+          <Text style={styles.emptyTitle}>No connection</Text>
+          <Text style={styles.emptySubtitle}>Your tasks will appear when you're back online</Text>
+        </View>
+      );
+    }
+    return (
+      <View style={styles.emptyState}>
+        <View style={styles.emptyIcon}>
+          <Ionicons name="time-outline" size={48} color={Colors.textMuted} />
+        </View>
+        <Text style={styles.emptyTitle}>Your timeline is empty</Text>
+        <Text style={styles.emptySubtitle}>Add a task to start tracking</Text>
       </View>
-      <Text style={styles.emptyTitle}>Your timeline is empty</Text>
-      <Text style={styles.emptySubtitle}>Add a task to start tracking</Text>
-    </View>
-  );
+    );
+  };
 
   const renderFilteredEmpty = () => (
     <View style={styles.emptyState}>
