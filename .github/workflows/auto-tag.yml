@@ -1,11 +1,6 @@
 name: Auto Tag on Version Bump
 
 on:
-  pull_request:
-    branches:
-      - main
-    paths:
-      - 'mobile/app.json'
   push:
     branches:
       - main
@@ -14,30 +9,8 @@ on:
 
 permissions:
   contents: write
-  pull-requests: write
 
 jobs:
-  label-pr:
-    name: Label PR with Supabase reminder
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Add labels
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GH_REPO: ${{ github.repository }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-        run: |
-          VERSION="v$(jq -r '.expo.version' mobile/app.json)"
-          gh label create "$VERSION" --color "0EA5E9" --force
-          gh label create "supabase version table update required" --color "F59E0B" --force
-          gh pr edit "$PR_NUMBER" \
-            --add-label "$VERSION" \
-            --add-label "supabase version table update required"
-
   tag:
     name: Create version tag
     if: github.event_name == 'push'
