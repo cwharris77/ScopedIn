@@ -25,6 +25,16 @@ const storage = {
   },
   setItem: async (key: string, value: string): Promise<void> => {
     if (Platform.OS === 'web') return localStorage.setItem(key, value);
+    // Clean up any previously stored chunks before writing new value
+    const prevCount = await SecureStore.getItemAsync(`${key}_chunks`);
+    if (prevCount) {
+      await SecureStore.deleteItemAsync(`${key}_chunks`);
+      await Promise.all(
+        Array.from({ length: parseInt(prevCount, 10) }, (_, i) =>
+          SecureStore.deleteItemAsync(`${key}_chunk_${i}`)
+        )
+      );
+    }
     if (value.length > CHUNK_SIZE) {
       const chunks: string[] = [];
       for (let i = 0; i < value.length; i += CHUNK_SIZE) {
@@ -35,7 +45,6 @@ const storage = {
         chunks.map((chunk, i) => SecureStore.setItemAsync(`${key}_chunk_${i}`, chunk))
       );
     } else {
-      await SecureStore.deleteItemAsync(`${key}_chunks`);
       await SecureStore.setItemAsync(key, value);
     }
   },
