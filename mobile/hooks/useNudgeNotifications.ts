@@ -4,7 +4,7 @@
  * Idle: background fetch checks if any task running/completed today; if not, show nudge.
  */
 
-import { supabase } from '@/lib/supabase';
+import { supabase } from '@/lib/supabase-client';
 import { useAuth } from '@/contexts/AuthContext';
 import {
   getNotificationsIdleEnabled,

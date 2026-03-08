@@ -1,5 +1,5 @@
 import { useAuth } from '@/contexts/AuthContext';
-import { supabase } from '@/lib/supabase';
+import { supabase } from '@/lib/supabase-client';
 import { useCompletedTasksInRange as useShared } from '@shared/hooks/useCompletedTasksInRange';
 import type { DateRangeOption } from '@shared/utils/dateRange';
 

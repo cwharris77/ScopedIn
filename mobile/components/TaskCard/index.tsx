@@ -4,7 +4,7 @@
 
 import { Colors } from '@/constants/colors';
 import { TASK_STATUS, TaskStatus } from '@/constants/tasks';
-import { Project, Tag, Task } from '@/lib/supabase';
+import { Project, Tag, Task } from '@shared/types';
 import { getElapsedSeconds } from '@shared/utils/time';
 import { useRouter } from 'expo-router';
 import React, { useCallback } from 'react';

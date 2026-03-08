@@ -5,7 +5,7 @@
  * When app is in background or closed: show regular system notification.
  */
 
-import { supabase } from '@/lib/supabase';
+import { supabase } from '@/lib/supabase-client';
 import * as Notifications from 'expo-notifications';
 import { AppState, Platform } from 'react-native';
 import { rescheduleOverrunForKeepGoing } from '@/hooks/useTaskNotifications';

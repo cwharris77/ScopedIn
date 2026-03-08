@@ -1,4 +1,4 @@
-import { useTasks as useTasksHook } from '@shared/hooks/useTasks';
+import { useTasks as useTasksHook } from '@/hooks/useTasks';
 import { useTaskNotifications } from '@/hooks/useTaskNotifications';
 import { useNudgeNotifications } from '@/hooks/useNudgeNotifications';
 import { useWidgetTaskSync } from '@/hooks/useWidgetTaskSync';

@@ -1,4 +1,4 @@
-import { Task } from '@/lib/supabase';
+import { Task } from '@shared/types';
 import { getElapsedSeconds, msToDisplay } from '@shared/utils/time';
 import { useEffect, useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';

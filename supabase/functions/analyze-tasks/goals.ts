@@ -30,7 +30,6 @@ async function fetchTasksInWindow(
       `
       id,
       name,
-      category,
       estimated_minutes,
       actual_seconds,
       completed_at,

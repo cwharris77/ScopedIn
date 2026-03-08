@@ -201,7 +201,7 @@ export default function ViewTaskContent() {
 
         <div className="space-y-5 border-b border-border px-6 py-5">
           {/* Meta row — project, category, running, tags */}
-          {(project || task.category || isRunning || tags.length > 0) && (
+          {(project || isRunning || tags.length > 0) && (
             <div className="flex flex-wrap items-center gap-1.5">
               {project && (
                 <span
@@ -215,11 +215,6 @@ export default function ViewTaskContent() {
                     style={{ backgroundColor: project.color || '#087f8c' }}
                   />
                   <span className="truncate">{project.name}</span>
-                </span>
-              )}
-              {task.category && (
-                <span className="rounded-full border border-transparent bg-text-muted/20 px-2 py-1 text-[11px] font-semibold text-text-muted capitalize">
-                  {task.category}
                 </span>
               )}
               {isRunning && (

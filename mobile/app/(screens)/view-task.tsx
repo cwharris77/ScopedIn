@@ -30,7 +30,7 @@ import {
 import { useNow } from '@shared/hooks/useNow';
 import { useSubtasks } from '@shared/hooks/useSubtasks';
 import { useTaskSessions } from '@shared/hooks/useTaskSessions';
-import { supabase } from '@/lib/supabase';
+import { supabase } from '@/lib/supabase-client';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
@@ -233,9 +233,7 @@ export default function ViewTaskScreen() {
   const project = task.project_id ? projects.find((p) => p.id === task.project_id) : null;
   const priorityName = TaskPriorityValueName[task.priority as TaskPriorityValue] || 'medium';
   const priorityColor = PRIORITY_COLORS[priorityName];
-  const category = task.category
-    ? task.category.charAt(0).toUpperCase() + task.category.slice(1)
-    : null;
+
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
@@ -273,9 +271,7 @@ export default function ViewTaskScreen() {
           ]}>
           {/* Title + priority inline */}
           <View style={styles.titleRow}>
-            <Text style={[styles.title, isCompleted && styles.titleCompleted]}>
-              {task.name}
-            </Text>
+            <Text style={[styles.title, isCompleted && styles.titleCompleted]}>{task.name}</Text>
             <View
               style={[
                 styles.priorityBadge,
@@ -323,7 +319,7 @@ export default function ViewTaskScreen() {
           <View style={styles.headerDivider} />
 
           {/* Project + Tags — compact single row */}
-          {(project || category || isRunning || tags.length > 0) && (
+          {(project || isRunning || tags.length > 0) && (
             <View style={styles.metaSection}>
               <View style={styles.metaRow}>
                 {project && (
@@ -342,13 +338,6 @@ export default function ViewTaskScreen() {
                       style={[styles.metaChipText, { color: project.color || Colors.primary }]}
                       numberOfLines={1}>
                       {project.name}
-                    </Text>
-                  </View>
-                )}
-                {category && (
-                  <View style={[styles.metaChip, { backgroundColor: `${Colors.textMuted}20` }]}>
-                    <Text style={[styles.metaChipText, { color: Colors.textMuted }]}>
-                      {category}
                     </Text>
                   </View>
                 )}
