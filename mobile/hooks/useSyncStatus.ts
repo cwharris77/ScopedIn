@@ -1,0 +1,65 @@
+import { useAuth } from '@/contexts/AuthContext';
+import { bootstrapLocalDb, syncTasks } from '@/services/syncService';
+import { useNetworkState } from '@/hooks/useNetworkState';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { AppState, AppStateStatus } from 'react-native';
+
+const SYNC_INTERVAL_MS = 30_000;
+
+export function useSyncStatus() {
+  const { session } = useAuth();
+  const { isConnected } = useNetworkState();
+  const [syncing, setSyncing] = useState(false);
+  const [lastSyncedAt, setLastSyncedAt] = useState<Date | null>(null);
+  const [syncError, setSyncError] = useState<string | null>(null);
+  const isSyncing = useRef(false);
+
+  const sync = useCallback(async () => {
+    if (!session?.user.id || isSyncing.current || !isConnected) return;
+    isSyncing.current = true;
+    setSyncing(true);
+    setSyncError(null);
+    try {
+      await syncTasks(session.user.id);
+      setLastSyncedAt(new Date());
+    } catch (e) {
+      setSyncError(e instanceof Error ? e.message : 'Sync failed');
+    } finally {
+      isSyncing.current = false;
+      setSyncing(false);
+    }
+  }, [session?.user.id, isConnected]);
+
+  // Bootstrap on first load when session + network are available
+  useEffect(() => {
+    if (!session?.user.id || !isConnected) return;
+    bootstrapLocalDb(session.user.id).then(() => sync());
+  }, [session?.user.id]); // intentionally only runs on session change
+
+  // Sync when network reconnects
+  const prevConnected = useRef<boolean | null>(null);
+  useEffect(() => {
+    if (isConnected === true && prevConnected.current === false) {
+      sync();
+    }
+    prevConnected.current = isConnected;
+  }, [isConnected, sync]);
+
+  // Sync when app comes to foreground
+  useEffect(() => {
+    const handler = (state: AppStateStatus) => {
+      if (state === 'active') sync();
+    };
+    const sub = AppState.addEventListener('change', handler);
+    return () => sub.remove();
+  }, [sync]);
+
+  // Sync on 30s interval while online
+  useEffect(() => {
+    if (!isConnected) return;
+    const id = setInterval(sync, SYNC_INTERVAL_MS);
+    return () => clearInterval(id);
+  }, [isConnected, sync]);
+
+  return { syncing, lastSyncedAt, syncError };
+}
