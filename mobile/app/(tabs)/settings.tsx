@@ -14,7 +14,7 @@ import { getSupabaseUrl, supabase } from '@/lib/supabase';
 import { useGoals } from '@shared/hooks/useGoals';
 import { Ionicons } from '@expo/vector-icons';
 import * as Linking from 'expo-linking';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -28,7 +28,6 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import Toast from 'react-native-toast-message';
 
 export default function SettingsTab() {
   const { session, signOut } = useAuth();
@@ -45,18 +44,25 @@ export default function SettingsTab() {
   } = useNotificationsEnabled();
   const [deleting, setDeleting] = useState(false);
 
-  const handleNotificationToggle = (setter: (v: boolean) => void) => (value: boolean) => {
-    if (value && permissionDenied) {
-      Toast.show({
-        type: 'info',
-        text1: 'Notifications blocked',
-        text2: 'Enable notifications for ScopedIn in your device settings.',
-      });
-      RNLinking.openSettings();
-      return;
-    }
-    setter(value);
-  };
+  const handleNotificationToggle = useCallback(
+    (setter: (v: boolean) => void) =>
+      (value: boolean) => {
+        if (value && permissionDenied) {
+          Alert.alert(
+            'Notifications blocked',
+            'Enable notifications for ScopedIn in your device settings.',
+            [
+              { text: 'Cancel', style: 'cancel' },
+              { text: 'Go to Settings', onPress: () => RNLinking.openSettings() },
+            ]
+          );
+          return;
+        }
+        setter(value);
+      },
+    [permissionDenied]
+  );
+
   const [newGoalType, setNewGoalType] = useState<'accuracy' | 'cadence'>('accuracy');
   const [newGoalValue, setNewGoalValue] = useState('85');
   const [addingGoal, setAddingGoal] = useState(false);

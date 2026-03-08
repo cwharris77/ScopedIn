@@ -6,7 +6,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Notifications from 'expo-notifications';
 import { useCallback, useEffect, useState } from 'react';
-import { Platform } from 'react-native';
+import { AppState, Platform } from 'react-native';
 
 const KEY_OVERRUN = '@scopedin/notifications_overrun';
 const KEY_DUE_DATE = '@scopedin/notifications_due_date';
@@ -112,7 +112,7 @@ export function useNotificationsEnabled() {
       getNotificationsDueDateEnabled(),
       getNotificationsIdleEnabled(),
     ]);
-    const denied = status !== 'granted';
+    const denied = status === 'denied';
     setPermissionDenied(denied);
     // If OS permission is denied, show all toggles as OFF regardless of stored prefs
     setPrefs(denied ? { overrun: false, dueDate: false, idle: false } : { overrun, dueDate, idle });
@@ -121,6 +121,14 @@ export function useNotificationsEnabled() {
 
   useEffect(() => {
     load();
+  }, [load]);
+
+  // Re-check permission when the user returns from device Settings
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') load();
+    });
+    return () => sub.remove();
   }, [load]);
 
   const setOverrun = useCallback(async (enabled: boolean) => {
