@@ -1,0 +1,278 @@
+import { useAuth } from '@/contexts/AuthContext';
+import { getDb } from '@/lib/db';
+import { supabase } from '@/lib/supabase-client';
+import { calcElapsedSeconds } from '@/utils/timerMath';
+import type { Task, TaskInsert } from '@shared/types';
+import { TASK_STATUS } from '@shared/constants/tasks';
+import type { RecurrenceInterval } from '@shared/validation/taskForm';
+import NetInfo from '@react-native-community/netinfo';
+import Toast from 'react-native-toast-message';
+import { useCallback, useEffect, useState } from 'react';
+
+const COMPLETED_CUTOFF_MS = 90 * 24 * 60 * 60 * 1000;
+
+function now(): string {
+  return new Date().toISOString();
+}
+
+export function useTasks() {
+  const { session } = useAuth();
+  const [tasks, setTasks] = useState<Task[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<{ message: string } | null>(null);
+
+  const loadFromDb = useCallback(async () => {
+    if (!session?.user.id) {
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
+    const db = await getDb();
+    const cutoff = new Date(Date.now() - COMPLETED_CUTOFF_MS).toISOString();
+    const rows = await db.getAllAsync<Task>(
+      `SELECT * FROM tasks
+       WHERE user_id = ?
+         AND (status != 'completed' OR completed_at >= ?)
+       ORDER BY created_at DESC`,
+      [session.user.id, cutoff]
+    );
+    setTasks(rows);
+    setLoading(false);
+  }, [session?.user.id]);
+
+  useEffect(() => {
+    loadFromDb();
+  }, [loadFromDb]);
+
+  const addTask = useCallback(
+    async (taskData: Omit<TaskInsert, 'user_id'>) => {
+      if (!session?.user.id) return { data: null, error: 'No user' };
+      const db = await getDb();
+      const task: Task = {
+        id: crypto.randomUUID(),
+        user_id: session.user.id,
+        actual_seconds: 0,
+        started_at: null,
+        completed_at: null,
+        completion_notes: null,
+        description: null,
+        project_id: null,
+        due_date: null,
+        category: null,
+        priority: null,
+        recurrence_interval: null,
+        subtask_count: 0,
+        subtask_completed_count: 0,
+        ...taskData,
+        created_at: now(),
+        updated_at: now(),
+      } as Task;
+
+      await db.runAsync(
+        `INSERT INTO tasks VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,0)`,
+        [
+          task.id, task.user_id, task.name, task.status,
+          task.priority, task.category, task.estimated_minutes,
+          task.actual_seconds, task.started_at, task.completed_at,
+          task.due_date, task.description, task.project_id,
+          task.completion_notes, task.recurrence_interval,
+          task.subtask_count, task.subtask_completed_count,
+          task.created_at, task.updated_at,
+        ]
+      );
+      setTasks((prev) => [task, ...prev]);
+      return { data: task, error: null };
+    },
+    [session?.user.id]
+  );
+
+  const updateTask = useCallback(async (id: string, updates: Partial<Task>) => {
+    const db = await getDb();
+    const ts = now();
+    const fields = { ...updates, updated_at: ts };
+    const keys = Object.keys(fields);
+    const setClauses = keys.map((k) => `${k} = ?`).join(', ');
+    const values = [...Object.values(fields), 0, id]; // synced = 0
+    await db.runAsync(
+      `UPDATE tasks SET ${setClauses}, synced = ? WHERE id = ?`,
+      values
+    );
+    setTasks((prev) =>
+      prev.map((t) => (t.id === id ? { ...t, ...fields } : t))
+    );
+    return { data: null, error: null };
+  }, []);
+
+  const deleteTask = useCallback(
+    async (id: string) => {
+      const net = await NetInfo.fetch();
+      if (!net.isConnected) {
+        Toast.show({
+          type: 'error',
+          text1: 'Failed to delete task',
+          text2: 'Network connection required',
+        });
+        return { error: 'offline' };
+      }
+      const { error } = await supabase.from('tasks').delete().eq('id', id);
+      if (error) return { error };
+      const db = await getDb();
+      await db.runAsync(`DELETE FROM tasks WHERE id = ?`, [id]);
+      setTasks((prev) => prev.filter((t) => t.id !== id));
+      return { error: null };
+    },
+    []
+  );
+
+  const startTask = useCallback(
+    async (id: string) => {
+      const db = await getDb();
+      const ts = now();
+      await db.runAsync(
+        `UPDATE tasks SET status = ?, started_at = ?, updated_at = ?, synced = 0 WHERE id = ?`,
+        [TASK_STATUS.RUNNING, ts, ts, id]
+      );
+      setTasks((prev) =>
+        prev.map((t) =>
+          t.id === id ? { ...t, status: TASK_STATUS.RUNNING, started_at: ts, updated_at: ts } : t
+        )
+      );
+      const data = tasks.find((t) => t.id === id) ?? null;
+      return { data, error: null };
+    },
+    [tasks]
+  );
+
+  const pauseTask = useCallback(
+    async (id: string) => {
+      const task = tasks.find((t) => t.id === id);
+      if (!task) return { data: null, error: 'Task not found' };
+      const db = await getDb();
+      const ts = now();
+      const totalSeconds = calcElapsedSeconds(task.started_at, task.actual_seconds ?? 0);
+      await db.runAsync(
+        `UPDATE tasks SET status = ?, started_at = NULL, actual_seconds = ?, updated_at = ?, synced = 0 WHERE id = ?`,
+        [TASK_STATUS.PAUSED, totalSeconds, ts, id]
+      );
+      const updated = { ...task, status: TASK_STATUS.PAUSED, started_at: null, actual_seconds: totalSeconds, updated_at: ts };
+      setTasks((prev) => prev.map((t) => (t.id === id ? updated : t)));
+      return { data: updated, error: null };
+    },
+    [tasks]
+  );
+
+  const completeTask = useCallback(
+    async (id: string, options?: { completion_notes?: string }) => {
+      const task = tasks.find((t) => t.id === id);
+      if (!task) return { data: null, error: 'Task not found' };
+      const db = await getDb();
+      const ts = now();
+      const totalSeconds = calcElapsedSeconds(task.started_at, task.actual_seconds ?? 0);
+      const notes = options?.completion_notes?.trim() || null;
+      await db.runAsync(
+        `UPDATE tasks SET status = ?, started_at = NULL, actual_seconds = ?, completed_at = ?, completion_notes = ?, updated_at = ?, synced = 0 WHERE id = ?`,
+        [TASK_STATUS.COMPLETED, totalSeconds, ts, notes, ts, id]
+      );
+      const updated = {
+        ...task,
+        status: TASK_STATUS.COMPLETED,
+        started_at: null,
+        actual_seconds: totalSeconds,
+        completed_at: ts,
+        completion_notes: notes,
+        updated_at: ts,
+      };
+      setTasks((prev) => prev.map((t) => (t.id === id ? updated : t)));
+
+      // Spawn recurrence
+      const recurrence = task.recurrence_interval as RecurrenceInterval | null;
+      if (recurrence) {
+        let nextDueDate: string | null = null;
+        if (task.due_date) {
+          const [y, m, day] = task.due_date.split('-').map(Number);
+          const d = new Date(Date.UTC(y, m - 1, day));
+          if (recurrence === 'daily') d.setUTCDate(d.getUTCDate() + 1);
+          else if (recurrence === 'weekly') d.setUTCDate(d.getUTCDate() + 7);
+          else if (recurrence === 'monthly') {
+            const origDay = d.getUTCDate();
+            d.setUTCMonth(d.getUTCMonth() + 1);
+            const lastDay = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate();
+            d.setUTCDate(Math.min(origDay, lastDay));
+          }
+          nextDueDate = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
+        }
+        await addTask({
+          name: task.name,
+          description: task.description,
+          priority: task.priority,
+          estimated_minutes: task.estimated_minutes,
+          project_id: task.project_id,
+          status: TASK_STATUS.PENDING,
+          recurrence_interval: recurrence,
+          due_date: nextDueDate,
+        });
+      }
+
+      return { data: updated, error: null };
+    },
+    [tasks, addTask]
+  );
+
+  const markTaskInProgress = useCallback(
+    async (id: string) => {
+      const task = tasks.find((t) => t.id === id);
+      if (!task || task.status !== TASK_STATUS.COMPLETED) return { error: 'Not completed' };
+      const db = await getDb();
+      const ts = now();
+      await db.runAsync(
+        `UPDATE tasks SET status = ?, completed_at = NULL, completion_notes = NULL, updated_at = ?, synced = 0 WHERE id = ?`,
+        [TASK_STATUS.PAUSED, ts, id]
+      );
+      const updated = { ...task, status: TASK_STATUS.PAUSED, completed_at: null, completion_notes: null, updated_at: ts };
+      setTasks((prev) => prev.map((t) => (t.id === id ? updated : t)));
+      return { data: updated, error: null };
+    },
+    [tasks]
+  );
+
+  const getTask = useCallback(
+    async (id: string) => {
+      const db = await getDb();
+      const row = await db.getFirstAsync<Task>(`SELECT * FROM tasks WHERE id = ?`, [id]);
+      return { data: row ?? undefined };
+    },
+    []
+  );
+
+  const ensureTaskLoaded = useCallback(
+    async (id: string, task?: Task | null) => {
+      if (!session?.user.id) return;
+      setTasks((prev) => {
+        if (prev.some((t) => t.id === id)) return prev;
+        if (task) return [task, ...prev];
+        return prev;
+      });
+      if (!task) {
+        const { data } = await getTask(id);
+        if (data) setTasks((prev) => (prev.some((t) => t.id === id) ? prev : [data, ...prev]));
+      }
+    },
+    [session?.user.id, getTask]
+  );
+
+  return {
+    tasks,
+    loading,
+    error,
+    addTask,
+    updateTask,
+    deleteTask,
+    getTask,
+    ensureTaskLoaded,
+    startTask,
+    pauseTask,
+    completeTask,
+    markTaskInProgress,
+    refetch: loadFromDb,
+  };
+}
