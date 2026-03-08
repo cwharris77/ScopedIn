@@ -4,6 +4,16 @@ Rolling summary of recent work. Most recent first. Keep last ~10 sessions.
 
 ---
 
+## 2026-03-08 — P1 quick fixes (PR #90)
+- `view-task.tsx:276`: removed `numberOfLines={2}` — title now wraps fully on view screen; list view (`TaskCardHeader`) still truncates to 1 line
+- `TasksListView.tsx`: extracted `renderItem` + `ItemSeparatorComponent` to `useCallback` — prevents FlatList re-rendering all items on parent state change
+- `add-task.tsx` + `edit-task.tsx`: `underlineColorAndroid="transparent"` on all 6 duration `TextInput`s — suppresses Android focus highlight
+- `mobile/lib/posthog.ts`: `disabled: !isPostHogConfigured || __DEV__` — no PostHog events in dev builds
+- `web/lib/posthog.tsx`: `IS_PRODUCTION` guard at init, effect entry, and provider render — no PostHog in `npm run web:dev`
+- `web/app/(app)/layout.tsx`: hamburger button wrapped in `sticky top-0 z-30 bg-background` div — always visible on Chrome mobile while scrolling
+- `web/components/TaskFormFields.tsx`: `w-25` → `w-full min-w-0` on duration inputs — fixes horizontal scroll on mobile web task form
+- `.envrc`: added `dotenv_if_exists "$REPO_ROOT/mobile/.env"` — `EXPO_PUBLIC_*` vars now load in all worktrees via direnv; no manual copying needed
+
 ## 2026-03-08 — P0 offline/UX critical fixes (3 PRs merged)
 - PR #87 `fix/no-network-state`: offline auth guard + offline empty state
   - `AuthContext.tsx`: replaced async `onAuthStateChange` (race condition) with sync `isConnectedRef` via `NetInfo.addEventListener`; added `event !== 'SIGNED_OUT'` guard so explicit sign-outs work offline

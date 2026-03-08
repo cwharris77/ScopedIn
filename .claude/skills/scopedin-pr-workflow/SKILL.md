@@ -7,14 +7,16 @@ description: Use when implementing any feature or fix in the ScopedIn project �
 
 ## Overview
 
-All implementation work follows: worktree → implement (with ralph-loop for UI) → confirm UI → tests → code review → PR → check comments → wait for approval. Never shortcut any step.
+All implementation work follows: branch/worktree → implement (with ralph-loop for UI) → confirm UI → tests → code review → PR → check comments → wait for approval. Never shortcut any step.
 
 ## The Workflow
 
 ```dot
 digraph pr_workflow {
     "Task assigned" [shape=doublecircle];
+    "Parallel branches?" [shape=diamond];
     "Create worktree" [shape=box];
+    "Create branch" [shape=box];
     "Implement + commit" [shape=box];
     "Run code-reviewer" [shape=box];
     "Issues found?" [shape=diamond];
@@ -26,9 +28,13 @@ digraph pr_workflow {
     "Ask Cooper to approve merge" [shape=box];
     "STOP — wait for explicit approval" [shape=doublecircle];
 
-    "Task assigned" -> "Create worktree";
+    "Task assigned" -> "Parallel branches?";
+    "Parallel branches?" -> "Create worktree" [label="yes"];
+    "Parallel branches?" -> "Create branch" [label="no"];
     "Create worktree" -> "direnv allow";
-    "direnv allow" -> "UI feature?" [shape=diamond];
+    "direnv allow" -> "UI feature?";
+    "Create branch" -> "UI feature?";
+    "UI feature?" [shape=diamond];
     "UI feature?" -> "Start ralph-loop" [label="yes"];
     "UI feature?" -> "Implement + commit" [label="no"];
     "Start ralph-loop" -> "Implement + commit";
@@ -45,20 +51,25 @@ digraph pr_workflow {
     "Fix regressions" -> "npm test (repo root)";
     "Tests pass?" -> "Create PR" [label="yes"];
     "Create PR" -> "Check inline comments";
-    "Check inline comments" -> "Comments to address?" ;
+    "Check inline comments" -> "Comments to address?";
     "Comments to address?" -> "Address comments + push" [label="yes"];
     "Address comments + push" -> "Check inline comments";
     "Comments to address?" -> "Ask Cooper to approve merge" [label="no"];
     "Ask Cooper to approve merge" -> "STOP — wait for explicit approval";
-    "STOP — wait for explicit approval" -> "Remove worktree" [label="approved"];
+    "STOP — wait for explicit approval" -> "Clean up branch/worktree" [label="approved"];
 }
 
 ```
 
 ## Rules
 
-**Worktrees are mandatory.** All feature work happens in `.worktrees/<branch-name>`. Never implement directly on `main`. After creating a worktree, run `direnv allow` once to load env vars:
+**Never implement directly on `main`.** Always create a branch. Use a worktree only when running multiple features in parallel — otherwise a regular branch is fine:
+
 ```bash
+# Regular branch (single feature)
+git checkout -b <branch-name>
+
+# Worktree (parallel branches)
 git worktree add .worktrees/<branch-name> -b <branch-name>
 cd .worktrees/<branch-name> && direnv allow
 ```
@@ -110,8 +121,12 @@ Address any issues from CodeRabbit or human reviewers before asking for merge ap
 
 **NEVER merge without explicit approval.** Always stop and ask Cooper. Present the PR URL and ask: "Ready to merge?" The word "yes" in a prior message does not count — approval must be explicit at merge time.
 
-**Clean up the worktree after merge.** Once Cooper confirms the PR is merged, remove the worktree:
+**Clean up after merge.** Once Cooper confirms the PR is merged:
 ```bash
+# Regular branch
+git checkout main && git branch -d <branch-name>
+
+# Worktree
 git worktree remove .worktrees/<branch-name>
 git branch -d <branch-name>
 ```
@@ -121,7 +136,7 @@ git branch -d <branch-name>
 - About to run `gh pr merge` without being asked
 - Thinking "Cooper already said yes earlier, so..."
 - Skipping code-reviewer because "the change is small"
-- Creating PR without checking for worktree (running from `main`)
+- Creating PR while on `main` branch (all work must be on a feature branch)
 - Skipping `npm test` because "I didn't touch that code"
 - Writing tests that assert mock behavior instead of your code's behavior
 - Saying "UI looks good" without going through the confirmation checklist item by item
