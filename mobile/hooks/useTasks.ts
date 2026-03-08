@@ -21,7 +21,7 @@ export function useTasks() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<{ message: string } | null>(null);
 
-  const loadFromDb = useCallback(async () => {
+  const loadFromDb = useCallback(async (_silent = false) => {
     if (!session?.user.id) {
       setLoading(false);
       return;
@@ -97,10 +97,15 @@ export function useTasks() {
       `UPDATE tasks SET ${setClauses}, synced = ? WHERE id = ?`,
       values
     );
+    let updated: Task | null = null;
     setTasks((prev) =>
-      prev.map((t) => (t.id === id ? { ...t, ...fields } : t))
+      prev.map((t) => {
+        if (t.id !== id) return t;
+        updated = { ...t, ...fields };
+        return updated as Task;
+      })
     );
-    return { data: null, error: null };
+    return { data: updated as Task | null, error: null };
   }, []);
 
   const deleteTask = useCallback(

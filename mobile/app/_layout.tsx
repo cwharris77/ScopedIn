@@ -10,6 +10,7 @@ import { OTASplashOverlay } from '@/components/OTASplashOverlay';
 import { toastConfig } from '@/components/ToastConfig';
 import { useForceUpdate } from '@/hooks/useForceUpdate';
 import { useOTAUpdate } from '@/hooks/useOTAUpdate';
+import { useSyncStatus } from '@/hooks/useSyncStatus';
 import {
   addForegroundNotificationListener,
   addNotificationResponseListener,
@@ -54,6 +55,7 @@ SplashScreen.setOptions({
 function RootLayoutNav() {
   const { session, loading } = useAuth();
   const { updateRequired, openStore } = useForceUpdate();
+  useSyncStatus();
   const segments = useSegments();
   const path = usePathname();
   const params = useGlobalSearchParams();
