@@ -99,18 +99,23 @@ export function useNotificationsEnabled() {
     idle: DEFAULT_ENABLED,
   });
   const [loading, setLoading] = useState(true);
+  const [permissionDenied, setPermissionDenied] = useState(false);
 
   const load = useCallback(async () => {
     if (Platform.OS === 'web') {
       setLoading(false);
       return;
     }
-    const [overrun, dueDate, idle] = await Promise.all([
+    const [{ status }, overrun, dueDate, idle] = await Promise.all([
+      Notifications.getPermissionsAsync(),
       getNotificationsOverrunEnabled(),
       getNotificationsDueDateEnabled(),
       getNotificationsIdleEnabled(),
     ]);
-    setPrefs({ overrun, dueDate, idle });
+    const denied = status !== 'granted';
+    setPermissionDenied(denied);
+    // If OS permission is denied, show all toggles as OFF regardless of stored prefs
+    setPrefs(denied ? { overrun: false, dueDate: false, idle: false } : { overrun, dueDate, idle });
     setLoading(false);
   }, []);
 
@@ -144,5 +149,6 @@ export function useNotificationsEnabled() {
     setDueDate,
     setIdle,
     loading,
+    permissionDenied,
   };
 }
