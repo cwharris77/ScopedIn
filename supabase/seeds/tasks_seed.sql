@@ -16,7 +16,7 @@ INSERT INTO public.tasks (id, name, description, priority, status, estimated_min
   ('aaaa1001-0000-4000-8000-000000000007', 'Client check-in call',      'Quarterly review and Q2 roadmap with Horizon Co',                 5,    'completed', 60,  3600,  '11111111-1111-4111-8111-111111111111', 'aaaa0001-0000-4000-8000-000000000002', NOW() - INTERVAL '8 days',  NOW() - INTERVAL '8 days',  NULL,                        NOW() - INTERVAL '9 days'),
 
   -- Personal project
-  ('aaaa1001-0000-4000-8000-000000000008', 'Weekly review',            'Reflect on wins, set focus for next week',                       5,  'personal', 'completed', 30,  1920,  '11111111-1111-4111-8111-111111111111', 'aaaa0001-0000-4000-8000-000000000003', NOW() - INTERVAL '1 day',  NOW() - INTERVAL '1 day',  NULL,                        NOW() - INTERVAL '2 days'),
+  ('aaaa1001-0000-4000-8000-000000000008', 'Weekly review',            'Reflect on wins, set focus for next week',                       5,   'completed', 30,  1920,  '11111111-1111-4111-8111-111111111111', 'aaaa0001-0000-4000-8000-000000000003', NOW() - INTERVAL '1 day',  NOW() - INTERVAL '1 day',  NULL,                        NOW() - INTERVAL '2 days'),
   ('aaaa1001-0000-4000-8000-000000000009', 'Share with beta testers',   'Invite 5 friends to try ScopedIn and collect feedback',           10,      'pending',   30,  0,     '11111111-1111-4111-8111-111111111111', 'aaaa0001-0000-4000-8000-000000000001', NULL,                       NULL,                        (CURRENT_DATE + 3)::timestamptz, NOW() - INTERVAL '1 day'),
 
   -- ========== Bob (Engineer) ==========
