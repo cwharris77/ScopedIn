@@ -6,12 +6,15 @@ import { useEffect, useState } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
 
 const POSTHOG_KEY = process.env.NEXT_PUBLIC_POSTHOG_KEY;
+const IS_PRODUCTION = process.env.NODE_ENV === 'production';
 
 function usePostHogInit() {
-  const [ready, setReady] = useState(() => !POSTHOG_KEY || typeof window === 'undefined');
+  const [ready, setReady] = useState(
+    () => !POSTHOG_KEY || !IS_PRODUCTION || typeof window === 'undefined',
+  );
 
   useEffect(() => {
-    if (!POSTHOG_KEY || typeof window === 'undefined') {
+    if (!POSTHOG_KEY || !IS_PRODUCTION || typeof window === 'undefined') {
       return;
     }
     const init = () => {
@@ -59,7 +62,7 @@ function PostHogPageView() {
 export function PostHogProvider({ children }: { children: React.ReactNode }) {
   const ready = usePostHogInit();
 
-  if (!POSTHOG_KEY) {
+  if (!POSTHOG_KEY || !IS_PRODUCTION) {
     return <>{children}</>;
   }
 

@@ -26,8 +26,8 @@ if (__DEV__) {
 export const posthog = new PostHog(apiKey || 'placeholder_key', {
   host,
 
-  // Disable PostHog entirely when API key is not configured
-  disabled: !isPostHogConfigured,
+  // Disable PostHog when API key is not configured or in dev
+  disabled: !isPostHogConfigured || __DEV__,
 
   // Capture app lifecycle events (Installed, Opened, Backgrounded, etc.)
   captureAppLifecycleEvents: true,
