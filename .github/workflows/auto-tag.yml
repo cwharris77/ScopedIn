@@ -1,4 +1,4 @@
-name: Auto Tag on Version Bump
+name: Label Version Bump
 
 on:
   pull_request:
@@ -6,41 +6,15 @@ on:
       - main
     paths:
       - 'mobile/app.json'
-  push:
-    branches:
-      - main
-    paths:
-      - 'mobile/app.json'
+    types: [opened, synchronize, reopened]
 
 permissions:
-  contents: write
+  contents: read
   pull-requests: write
 
 jobs:
-  label-pr:
-    name: Label PR with Supabase reminder
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Add labels
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GH_REPO: ${{ github.repository }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-        run: |
-          VERSION="v$(jq -r '.expo.version' mobile/app.json)"
-          gh label create "$VERSION" --color "0EA5E9" --force
-          gh label create "supabase version table update required" --color "F59E0B" --force
-          gh pr edit "$PR_NUMBER" \
-            --add-label "$VERSION" \
-            --add-label "supabase version table update required"
-
-  tag:
-    name: Create version tag
-    if: github.event_name == 'push'
+  label-version:
+    name: Add version label if bumped
     runs-on: ubuntu-latest
 
     steps:
@@ -48,17 +22,29 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Read version from app.json
+      - name: Compare versions
         id: version
-        run: echo "value=$(jq -r '.expo.version' mobile/app.json)" >> $GITHUB_OUTPUT
-
-      - name: Create tag if not exists
         run: |
-          VERSION="v${{ steps.version.outputs.value }}"
-          if git rev-parse "$VERSION" >/dev/null 2>&1; then
-            echo "Tag $VERSION already exists, skipping"
+          PR_VERSION=$(jq -r '.expo.version' mobile/app.json)
+          MAIN_VERSION=$(git show origin/main:mobile/app.json | jq -r '.expo.version')
+          echo "pr=$PR_VERSION" >> $GITHUB_OUTPUT
+          echo "main=$MAIN_VERSION" >> $GITHUB_OUTPUT
+          if [ "$PR_VERSION" != "$MAIN_VERSION" ]; then
+            echo "bumped=true" >> $GITHUB_OUTPUT
           else
-            git tag "$VERSION"
-            git push origin "$VERSION"
-            echo "Created and pushed tag $VERSION"
+            echo "bumped=false" >> $GITHUB_OUTPUT
           fi
+
+      - name: Add labels
+        if: steps.version.outputs.bumped == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          VERSION: v${{ steps.version.outputs.pr }}
+        run: |
+          gh label create "$VERSION" --color "0EA5E9" --force
+          gh label create "supabase version table update required" --color "F59E0B" --force
+          gh pr edit "$PR_NUMBER" \
+            --add-label "$VERSION" \
+            --add-label "supabase version table update required"

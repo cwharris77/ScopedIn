@@ -1,0 +1,57 @@
+name: Build Android (Production)
+
+on:
+  pull_request:
+    branches:
+      - main
+    types: [closed]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version label (e.g. v1.2.3) — for reference only'
+        required: false
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  build:
+    name: Trigger EAS Production Build
+    runs-on: ubuntu-latest
+    if: >
+      github.event_name == 'workflow_dispatch' ||
+      github.event.pull_request.merged == true
+
+    steps:
+      - name: Check for version label
+        id: label
+        if: github.event_name == 'pull_request'
+        env:
+          LABELS: ${{ toJson(github.event.pull_request.labels.*.name) }}
+        run: |
+          VERSION=$(echo "$LABELS" | jq -r '.[] | select(test("^v[0-9]"))' | head -1)
+          if [ -n "$VERSION" ]; then
+            echo "found=true" >> $GITHUB_OUTPUT
+          else
+            echo "found=false" >> $GITHUB_OUTPUT
+          fi
+
+      - uses: actions/checkout@v4
+        if: github.event_name == 'workflow_dispatch' || steps.label.outputs.found == 'true'
+
+      - uses: actions/setup-node@v4
+        if: github.event_name == 'workflow_dispatch' || steps.label.outputs.found == 'true'
+        with:
+          node-version: 20
+
+      - name: Install EAS CLI
+        if: github.event_name == 'workflow_dispatch' || steps.label.outputs.found == 'true'
+        run: npm install -g eas-cli
+
+      - name: Trigger EAS build
+        if: github.event_name == 'workflow_dispatch' || steps.label.outputs.found == 'true'
+        working-directory: mobile
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: eas build --platform android --profile production --non-interactive
