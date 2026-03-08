@@ -37,14 +37,14 @@ export function useSyncStatus() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- intentionally only runs on session change
   }, [session?.user.id]);
 
-  // Sync when network reconnects
+  // Bootstrap + sync when network reconnects (handles sign-in-while-offline case)
   const prevConnected = useRef<boolean | null>(null);
   useEffect(() => {
-    if (isConnected === true && prevConnected.current === false) {
-      sync();
+    if (isConnected === true && prevConnected.current === false && session?.user.id) {
+      bootstrapLocalDb(session.user.id).then(() => sync());
     }
     prevConnected.current = isConnected;
-  }, [isConnected, sync]);
+  }, [isConnected, sync, session?.user.id]);
 
   // Sync when app comes to foreground
   useEffect(() => {

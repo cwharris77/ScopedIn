@@ -51,6 +51,7 @@ export function useTasks() {
     async (taskData: Omit<TaskInsert, 'user_id'>) => {
       if (!session?.user.id) return { data: null, error: 'No user' };
       const db = await getDb();
+      const ts = now();
       const task: Task = {
         id: crypto.randomUUID(),
         user_id: session.user.id,
@@ -67,8 +68,8 @@ export function useTasks() {
         subtask_count: 0,
         subtask_completed_count: 0,
         ...taskData,
-        created_at: now(),
-        updated_at: now(),
+        created_at: ts,
+        updated_at: ts,
       } as Task;
 
       await db.runAsync(`INSERT INTO tasks VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,0)`, [
@@ -137,19 +138,17 @@ export function useTasks() {
 
   const startTask = useCallback(
     async (id: string) => {
+      const task = tasks.find((t) => t.id === id);
+      if (!task) return { data: null, error: 'Task not found' };
       const db = await getDb();
       const ts = now();
       await db.runAsync(
         `UPDATE tasks SET status = ?, started_at = ?, updated_at = ?, synced = 0 WHERE id = ?`,
         [TASK_STATUS.RUNNING, ts, ts, id]
       );
-      setTasks((prev) =>
-        prev.map((t) =>
-          t.id === id ? { ...t, status: TASK_STATUS.RUNNING, started_at: ts, updated_at: ts } : t
-        )
-      );
-      const data = tasks.find((t) => t.id === id) ?? null;
-      return { data, error: null };
+      const updated = { ...task, status: TASK_STATUS.RUNNING, started_at: ts, updated_at: ts };
+      setTasks((prev) => prev.map((t) => (t.id === id ? updated : t)));
+      return { data: updated, error: null };
     },
     [tasks]
   );

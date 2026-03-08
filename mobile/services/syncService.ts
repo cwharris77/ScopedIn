@@ -19,16 +19,18 @@ export async function syncTasks(userId: string): Promise<void> {
     const rows = unsynced.map(({ synced: _synced, ...task }) => task);
     const { error } = await supabase.from('tasks').upsert(rows, { onConflict: 'id' });
     if (!error) {
-      await db.runAsync(`UPDATE tasks SET synced = 1 WHERE user_id = ? AND synced = 0`, [userId]);
+      const ids = unsynced.map((t) => t.id);
+      const placeholders = ids.map(() => '?').join(', ');
+      await db.runAsync(`UPDATE tasks SET synced = 1 WHERE id IN (${placeholders})`, ids);
     }
   }
 
   // 2. PULL — fetch remote changes since last sync
   const lastSyncedAt = await AsyncStorage.getItem(LAST_SYNCED_KEY);
-  const query = supabase.from('tasks').select('*').eq('user_id', userId);
+  let query = supabase.from('tasks').select('*').eq('user_id', userId);
 
   if (lastSyncedAt) {
-    query.gt('updated_at', lastSyncedAt);
+    query = query.gt('updated_at', lastSyncedAt);
   }
 
   const { data: remoteRows, error: pullError } = await query;
