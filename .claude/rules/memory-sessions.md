@@ -8,7 +8,7 @@ Split by platform. Read the relevant file for context.
 ---
 
 ## Current branch
-`feat/offline-first-mobile` — PR #91 open, CodeRabbit comments addressed, waiting for merge approval.
+No active branch.
 
 # currentDate
-Today's date is 2026-03-08.
+Today's date is 2026-03-09.

@@ -9,17 +9,13 @@ export interface AIAnalysis {
 }
 
 export type AIAnalysisErrorCode =
-  | 'RATE_LIMITED'
   | 'SERVICE_UNAVAILABLE'
-  | 'TIMEOUT'
   | 'OUT_OF_CREDITS'
   | 'UNKNOWN';
 
 /** User-facing messages for each error code. Update here to change copy across all clients. */
 export const AI_ANALYSIS_ERROR_MESSAGES: Record<AIAnalysisErrorCode, string> = {
-  RATE_LIMITED: 'Too many requests — try again in a few minutes.',
-  SERVICE_UNAVAILABLE: 'AI service is unavailable — try again later.',
-  TIMEOUT: 'Analysis is taking too long — try again.',
+  SERVICE_UNAVAILABLE: 'Insights service is unavailable — try again later.',
   OUT_OF_CREDITS: 'Out of AI credits this week.',
   UNKNOWN: 'Failed to generate insights.',
 };
@@ -27,6 +23,8 @@ export const AI_ANALYSIS_ERROR_MESSAGES: Record<AIAnalysisErrorCode, string> = {
 export interface AIAnalysisResult {
   data: AIAnalysis | null;
   errorCode: AIAnalysisErrorCode | null;
+  /** Raw error message from the edge function body, for logging. */
+  errorDetail?: string;
 }
 
 /**
@@ -40,9 +38,8 @@ export interface MinimalSupabaseClient {
 }
 
 /**
- * Gemini AI service for task performance analysis
- * Calls the analyze-tasks Supabase Edge Function
- * Includes a timeout to prevent hanging.
+ * Calls the analyze-tasks Supabase Edge Function.
+ * Includes a client-side timeout to prevent hanging.
  * @param forceRegen - If true, forces a new analysis even when cache is fresh (uses 1 credit)
  */
 export const analyzeTaskPerformance = async (
@@ -50,8 +47,6 @@ export const analyzeTaskPerformance = async (
   timeoutMs: number = 60000,
   forceRegen: boolean = false
 ): Promise<AIAnalysisResult> => {
-  console.log('[geminiService] Starting task performance analysis...');
-
   let timeoutId: ReturnType<typeof setTimeout>;
   const timeoutPromise = new Promise<never>((_, reject) => {
     timeoutId = setTimeout(() => reject(new Error('TIMEOUT')), timeoutMs);
@@ -68,30 +63,28 @@ export const analyzeTaskPerformance = async (
 
     if (error) {
       let errorCode: AIAnalysisErrorCode = 'UNKNOWN';
+      let errorDetail: string | undefined;
       try {
-        // FunctionsHttpError exposes context: Response — parse the body for error_type
+        // FunctionsHttpError exposes context: Response — parse the body for error_type and detail
         if (typeof error?.context?.json === 'function') {
           const body = await error.context.json();
           if (typeof body?.error_type === 'string' && body.error_type in AI_ANALYSIS_ERROR_MESSAGES) {
             errorCode = body.error_type as AIAnalysisErrorCode;
           }
+          errorDetail = body?.detail ?? body?.error ?? error.message;
         }
       } catch {
-        // ignore parse failure
+        errorDetail = error.message;
       }
-      console.error('[geminiService] Edge function returned error:', error.message ?? error);
-      return { data: null, errorCode };
+      return { data: null, errorCode, errorDetail };
     }
 
-    console.log('[geminiService] Analysis completed successfully');
     return { data: data as AIAnalysis, errorCode: null };
   } catch (err: any) {
     if (err?.message === 'TIMEOUT') {
-      console.error(`[geminiService] Analysis timed out after ${timeoutMs}ms`);
-      return { data: null, errorCode: 'TIMEOUT' };
+      return { data: null, errorCode: 'SERVICE_UNAVAILABLE', errorDetail: 'Request timed out' };
     }
-    console.error('[geminiService] Gemini Analysis Error:', err);
-    return { data: null, errorCode: 'UNKNOWN' };
+    return { data: null, errorCode: 'UNKNOWN', errorDetail: err?.message };
   } finally {
     clearTimeout(timeoutId!);
   }

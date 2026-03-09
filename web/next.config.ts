@@ -1,12 +1,13 @@
 import { withSentryConfig } from '@sentry/nextjs';
 import type { NextConfig } from 'next';
+import path from 'path';
 
 const nextConfig: NextConfig = {
   // This is required to support PostHog trailing slash API requests
   skipTrailingSlashRedirect: true,
   turbopack: {
-    // Prevent Turbopack from scanning git worktrees inside the repo root
-    root: __dirname,
+    // Set root to monorepo root so Turbopack can resolve shared/ packages
+    root: path.join(__dirname, '..'),
   },
   experimental: {
     optimizePackageImports: ['lucide-react', '@radix-ui/react-tooltip'],
