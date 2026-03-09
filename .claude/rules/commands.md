@@ -55,6 +55,9 @@ direnv allow   # run once after cd'ing into a new worktree
 After that, all env vars load automatically on every shell entry.
 
 ## EAS / OTA
+
+See `.claude/docs/release-flow.md` for OTA vs native build workflow and safety rules.
+
 - `eas update --channel production --message "..."` — Push OTA update to production
 - `eas update --channel preview --message "..."` — Push OTA update to preview
 - `eas env:create` — Add EAS environment variable (replaces deprecated `eas secret:create`)
