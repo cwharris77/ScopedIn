@@ -41,13 +41,13 @@ describe("analyzeTaskPerformance", () => {
       data: null,
       error: {
         message: "Too many requests",
-        context: { json: async () => ({ error_type: "RATE_LIMITED" }) },
+        context: { json: async () => ({ error_type: "SERVICE_UNAVAILABLE" }) },
       },
     });
 
     const result = await analyzeTaskPerformance(client);
     expect(result.data).toBeNull();
-    expect(result.errorCode).toBe("RATE_LIMITED");
+    expect(result.errorCode).toBe("SERVICE_UNAVAILABLE");
   });
 
   it("returns UNKNOWN errorCode on network error", async () => {
@@ -77,7 +77,7 @@ describe("analyzeTaskPerformance", () => {
     });
   });
 
-  it("returns TIMEOUT errorCode on timeout", async () => {
+  it("returns SERVICE_UNAVAILABLE errorCode on timeout", async () => {
     vi.useFakeTimers();
 
     const client = mockSupabaseClient();
@@ -90,7 +90,7 @@ describe("analyzeTaskPerformance", () => {
 
     const result = await promise;
     expect(result.data).toBeNull();
-    expect(result.errorCode).toBe("TIMEOUT");
+    expect(result.errorCode).toBe("SERVICE_UNAVAILABLE");
 
     vi.useRealTimers();
   });
