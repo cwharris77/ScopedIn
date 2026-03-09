@@ -10,7 +10,7 @@ import { useTasks } from '@/contexts/TasksContext';
 import { posthog } from '@/lib/posthog';
 import { POSTHOG_EVENTS } from '@shared/constants/posthog';
 import { supabase } from '@/lib/supabase-client';
-import { getAllTimeStats } from '@shared/utils/allTimeStats';
+import { getAllTimeStats, formatCreditsResetDate } from '@shared/utils';
 import { Ionicons } from '@expo/vector-icons';
 import { AI_INSIGHTS_TASK_MIN } from '@shared/constants';
 import {
@@ -356,14 +356,8 @@ export default function AnalyticsScreen() {
                     />
                   </View>
                   <Text style={[styles.recText, styles.outOfCreditsText]}>
-                    {analysis.credits_reset_at
-                      ? `Out of credits this week. Resets ${new Date(
-                          analysis.credits_reset_at
-                        ).toLocaleDateString(undefined, {
-                          weekday: 'short',
-                          month: 'short',
-                          day: 'numeric',
-                        })}.`
+                    {formatCreditsResetDate(analysis.credits_reset_at)
+                      ? `Out of credits this week. Resets ${formatCreditsResetDate(analysis.credits_reset_at)}.`
                       : 'Out of credits this week. Resets next week.'}
                   </Text>
                 </>
