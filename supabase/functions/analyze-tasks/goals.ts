@@ -153,13 +153,43 @@ export async function fetchRecentMilestones(
   return (data ?? []) as { milestone_type: string; achieved_at: string; metadata: unknown }[];
 }
 
-export async function computeAndSaveCheckpoints(
+interface PendingCheckpoint {
+  user_id: string;
+  goal_id: string;
+  window_start: string;
+  window_end: string;
+  achieved: boolean;
+  actual_value: number;
+  task_count: number;
+}
+
+interface PendingMilestone {
+  user_id: string;
+  milestone_type: string;
+  achieved_at: string;
+  metadata: unknown;
+}
+
+export interface ComputedCheckpoints {
+  goalsSnapshot: unknown[];
+  milestonesHit: string[];
+  pendingCheckpoints: PendingCheckpoint[];
+  pendingMilestones: PendingMilestone[];
+}
+
+/**
+ * Computes goal checkpoints and milestones from task data — DB reads only, no writes.
+ * Call saveCheckpointResults() after a successful credit transaction to persist the results.
+ */
+export async function computeCheckpoints(
   supabase: SupabaseClient,
   userId: string,
   goals: UserGoal[]
-): Promise<{ goalsSnapshot: unknown[]; milestonesHit: string[] }> {
+): Promise<ComputedCheckpoints> {
   const goalsSnapshot: { goal: UserGoal; met: boolean; actual: number; taskCount: number }[] = [];
   const milestonesHit: string[] = [];
+  const pendingCheckpoints: PendingCheckpoint[] = [];
+  const pendingMilestones: PendingMilestone[] = [];
 
   const now = new Date();
   const { start: weekStart } = getWeekWindow(now);
@@ -170,12 +200,7 @@ export async function computeAndSaveCheckpoints(
   lastWeekStart.setHours(0, 0, 0, 0);
   lastWeekEnd.setHours(23, 59, 59, 999);
 
-  const tasksInLastWeek = await fetchTasksInWindow(
-    supabase,
-    userId,
-    lastWeekStart,
-    lastWeekEnd
-  );
+  const tasksInLastWeek = await fetchTasksInWindow(supabase, userId, lastWeekStart, lastWeekEnd);
 
   for (const goal of goals) {
     const scoped = filterByScope(tasksInLastWeek, goal);
@@ -210,7 +235,7 @@ export async function computeAndSaveCheckpoints(
       .maybeSingle();
 
     if (!existing.data) {
-      const { error: insertErr } = await supabase.from('goal_checkpoints').insert({
+      pendingCheckpoints.push({
         user_id: userId,
         goal_id: goal.id,
         window_start: lastWeekStart.toISOString(),
@@ -219,12 +244,8 @@ export async function computeAndSaveCheckpoints(
         actual_value: actualValue,
         task_count: taskCount,
       });
-      if (insertErr) {
-        console.warn('[goals] Failed to insert checkpoint:', insertErr.message);
-      }
     }
 
-    // Check for first-time milestone (e.g. first 90% accuracy)
     if (achieved && goal.type === 'accuracy' && goal.target_value != null) {
       const milestoneType = `first_${goal.target_value}_accuracy`;
       const { data: existingMilestone } = await supabase
@@ -235,15 +256,13 @@ export async function computeAndSaveCheckpoints(
         .maybeSingle();
 
       if (!existingMilestone) {
-        const { error: milestoneErr } = await supabase.from('user_milestones').insert({
+        milestonesHit.push(milestoneType);
+        pendingMilestones.push({
           user_id: userId,
           milestone_type: milestoneType,
           achieved_at: new Date().toISOString(),
           metadata: { accuracy: actualValue, task_count: taskCount },
         });
-        if (!milestoneErr) {
-          milestonesHit.push(milestoneType);
-        }
       }
     }
 
@@ -257,15 +276,13 @@ export async function computeAndSaveCheckpoints(
         .maybeSingle();
 
       if (!existingMilestone) {
-        const { error: milestoneErr } = await supabase.from('user_milestones').insert({
+        milestonesHit.push(milestoneType);
+        pendingMilestones.push({
           user_id: userId,
           milestone_type: milestoneType,
           achieved_at: new Date().toISOString(),
           metadata: { task_count: taskCount },
         });
-        if (!milestoneErr) {
-          milestonesHit.push(milestoneType);
-        }
       }
     }
   }
@@ -280,5 +297,22 @@ export async function computeAndSaveCheckpoints(
       taskCount: g.taskCount,
     })),
     milestonesHit,
+    pendingCheckpoints,
+    pendingMilestones,
   };
+}
+
+/** Writes computed checkpoint and milestone records after a successful credit transaction. */
+export async function saveCheckpointResults(
+  supabase: SupabaseClient,
+  pending: Pick<ComputedCheckpoints, 'pendingCheckpoints' | 'pendingMilestones'>
+): Promise<void> {
+  for (const cp of pending.pendingCheckpoints) {
+    const { error } = await supabase.from('goal_checkpoints').insert(cp);
+    if (error) console.warn('[goals] Failed to insert checkpoint:', error.message);
+  }
+  for (const ms of pending.pendingMilestones) {
+    const { error } = await supabase.from('user_milestones').insert(ms);
+    if (error) console.warn('[goals] Failed to insert milestone:', error.message);
+  }
 }

@@ -38,7 +38,7 @@ Tests live in `tests/unit/{web,shared,mobile}/` and `tests/e2e/`.
 ## Supabase
 - `npm run generate-types` — Regenerate Supabase types into `shared/types/supabase.ts`
 - `npm run functions:serve` — Serve edge functions locally
-- `npm run functions:deploy` — Deploy edge functions
+- `npm run functions:serve` — Serve edge functions locally (deploy happens automatically on merge via CI)
 
 ## Git Worktrees
 

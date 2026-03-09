@@ -4,6 +4,21 @@ Rolling summary of web (Next.js) work. Most recent first.
 
 ---
 
+## 2026-03-09 — Replace Gemini with deterministic buildInsights() (PR #95)
+- `supabase/functions/analyze-tasks/insights.ts`: new `buildInsights()` — pure function, takes `RicherTaskData` + goals + milestones, returns `{ summary, insights, recommendations }` with no network call
+- `index.ts`: removed ~200-line Gemini block (GoogleGenAI, AbortController, timeout, GEMINI_API_KEY check, `classifyGeminiError`, `salvageTruncatedJson`, prompt-building). Single `buildInsights()` call replaces it all. No-patterns short-circuit absorbed into `buildInsights()`.
+- `data.ts`: removed `buildNoPatternsSummary` (absorbed into `buildInsights()`)
+- `prompts.ts`: deleted
+- `shared/services/llm/service.ts`: removed `RATE_LIMITED` and `TIMEOUT` from `AIAnalysisErrorCode`/`AI_ANALYSIS_ERROR_MESSAGES`; client-side timeout now maps to `SERVICE_UNAVAILABLE`
+- Tests updated in `tests/unit/shared/services/llm/service.test.ts`
+- Credit system unchanged — regen still costs 1 credit via `consume_ai_credit_and_save` RPC
+
+## 2026-03-09 — Shared utils refactor PR 1 (PR #93, merged)
+- `shared/utils/goals.ts`: `formatGoalLabel` extracted from duplicate mobile+web GoalCards
+- `shared/utils/milestones.ts`: `formatMilestoneType` extracted from duplicate mobile+web MilestoneCallouts
+- `shared/utils/allTimeStats.ts`: `getAllTimeStats` extracted from CollapsibleAllTimeStats (both platforms) + mobile analytics screen; 7 unit tests added (TDD)
+- All consumers updated to import from shared; no behavior changes
+
 ## 2026-03-08 — Web: category chip removed from ViewTaskContent
 - `web/components/ViewTaskContent.tsx`: removed `task.category` chip from meta row (column dropped)
 
