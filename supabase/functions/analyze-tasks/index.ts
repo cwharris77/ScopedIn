@@ -4,7 +4,6 @@ import { fetchRicherTaskData } from "./data.ts";
 import {
   computeAndSaveCheckpoints,
   fetchActiveGoals,
-  fetchRecentMilestones,
 } from "./goals.ts";
 import { buildInsights } from "./insights.ts";
 
@@ -313,10 +312,7 @@ Deno.serve(async (req) => {
       );
     }
 
-    const [activeGoals, recentMilestones] = await Promise.all([
-      fetchActiveGoals(supabase, user.id),
-      fetchRecentMilestones(supabase, user.id),
-    ]);
+    const activeGoals = await fetchActiveGoals(supabase, user.id);
 
     const analysis = buildInsights({
       data: richerData,
