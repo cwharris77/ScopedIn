@@ -2,8 +2,9 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { fetchRicherTaskData } from "./data.ts";
 import {
-  computeAndSaveCheckpoints,
+  computeCheckpoints,
   fetchActiveGoals,
+  saveCheckpointResults,
 } from "./goals.ts";
 import { buildInsights } from "./insights.ts";
 
@@ -234,6 +235,17 @@ Deno.serve(async (req) => {
         latestError.message,
         latestError,
       );
+      return new Response(
+        JSON.stringify({
+          error_type: "SERVICE_UNAVAILABLE",
+          error: "Failed to load analysis",
+          detail: latestError.message,
+        }),
+        {
+          status: 500,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        },
+      );
     }
 
     const newTasksSince = latest
@@ -319,23 +331,20 @@ Deno.serve(async (req) => {
       activeGoals,
     });
 
-    // Compute checkpoints and milestones (runs after analysis to avoid blocking response)
+    // Compute checkpoints/milestones (reads only — no writes yet)
     let goalsSnapshot: unknown[] = [];
     let milestonesHit: string[] = [];
+    let pendingCheckpoints: Awaited<ReturnType<typeof computeCheckpoints>>['pendingCheckpoints'] = [];
+    let pendingMilestones: Awaited<ReturnType<typeof computeCheckpoints>>['pendingMilestones'] = [];
     if (activeGoals.length > 0) {
       try {
-        const result = await computeAndSaveCheckpoints(
-          supabase,
-          user.id,
-          activeGoals,
-        );
-        goalsSnapshot = result.goalsSnapshot;
-        milestonesHit = result.milestonesHit;
+        const computed = await computeCheckpoints(supabase, user.id, activeGoals);
+        goalsSnapshot = computed.goalsSnapshot;
+        milestonesHit = computed.milestonesHit;
+        pendingCheckpoints = computed.pendingCheckpoints;
+        pendingMilestones = computed.pendingMilestones;
       } catch (goalsErr) {
-        console.warn(
-          "[analyze-tasks] Checkpoint computation failed:",
-          goalsErr,
-        );
+        console.warn("[analyze-tasks] Checkpoint computation failed:", goalsErr);
       }
     }
 
@@ -431,6 +440,13 @@ Deno.serve(async (req) => {
           status: 503,
           headers: { ...corsHeaders, "Content-Type": "application/json" },
         },
+      );
+    }
+
+    // Success: persist checkpoints/milestones now that credit transaction succeeded
+    if (pendingCheckpoints.length > 0 || pendingMilestones.length > 0) {
+      saveCheckpointResults(supabase, { pendingCheckpoints, pendingMilestones }).catch(
+        (err) => console.warn("[analyze-tasks] saveCheckpointResults failed:", err),
       );
     }
 
