@@ -162,6 +162,8 @@ export default function AnalyticsScreen() {
     );
   }
 
+  const creditsResetDate = formatCreditsResetDate(analysis?.credits_reset_at);
+
   return (
     <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
       <ScrollView
@@ -356,8 +358,8 @@ export default function AnalyticsScreen() {
                     />
                   </View>
                   <Text style={[styles.recText, styles.outOfCreditsText]}>
-                    {formatCreditsResetDate(analysis.credits_reset_at)
-                      ? `Out of credits this week. Resets ${formatCreditsResetDate(analysis.credits_reset_at)}.`
+                    {creditsResetDate
+                      ? `Out of credits this week. Resets ${creditsResetDate}.`
                       : 'Out of credits this week. Resets next week.'}
                   </Text>
                 </>

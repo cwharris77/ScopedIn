@@ -9,7 +9,6 @@ import type { UserGoal } from './goals.ts';
 export interface InsightsInput {
   data: RicherTaskData;
   activeGoals: UserGoal[];
-  milestones: { milestone_type: string; achieved_at: string; metadata: unknown }[];
 }
 
 export interface InsightsOutput {
@@ -18,7 +17,7 @@ export interface InsightsOutput {
   recommendations: string[];
 }
 
-export function buildInsights({ data, activeGoals, milestones }: InsightsInput): InsightsOutput {
+export function buildInsights({ data, activeGoals }: InsightsInput): InsightsOutput {
   const { cleanTasks, ratioPatterns, overallAccuracy, accuracyByProject, accuracyByTag, trendSummary } = data;
 
   // ── Early user: not enough clean tasks for pattern detection ──────────────

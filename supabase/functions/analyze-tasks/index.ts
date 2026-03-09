@@ -321,7 +321,6 @@ Deno.serve(async (req) => {
     const analysis = buildInsights({
       data: richerData,
       activeGoals,
-      milestones: recentMilestones,
     });
 
     // Compute checkpoints and milestones (runs after analysis to avoid blocking response)
