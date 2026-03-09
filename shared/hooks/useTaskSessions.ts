@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { useCallback, useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 
 export type TaskSession = {
   id: string;
@@ -9,49 +9,55 @@ export type TaskSession = {
   ended_at: string | null;
 };
 
+const TASK_SESSIONS_QUERY_KEY = ['taskSessions'] as const;
+
+async function fetchSessions(
+  supabase: SupabaseClient,
+  taskId: string
+): Promise<TaskSession[]> {
+  const { data, error } = await supabase
+    .from('task_sessions')
+    .select('*')
+    .eq('task_id', taskId)
+    .order('started_at', { ascending: true });
+
+  if (error) throw error;
+  return (data ?? []) as TaskSession[];
+}
+
 /**
- * Provides React state for task session records and a callable refetch for a specified task ID.
+ * Provides task session records for a specified task ID with TanStack Query caching.
  *
- * When `taskId` is falsy the hook clears any loaded sessions and error state.
+ * When `taskId` is falsy the hook returns empty sessions and no loading state.
  *
- * @param taskId - The task's `id` to load sessions for; pass `null`/`undefined` to clear sessions.
+ * @param supabase - Supabase client instance
+ * @param taskId - The task's `id` to load sessions for; pass `null`/`undefined` to clear.
  * @returns An object with:
  *  - `sessions`: the loaded TaskSession records ordered by `started_at` ascending
  *  - `loading`: `true` while a fetch is in progress, `false` otherwise
  *  - `error`: the last fetch `Error` or `null` if none occurred
  *  - `refetch`: a function to re-run the sessions fetch
  */
-export function useTaskSessions(supabase: SupabaseClient, taskId: string | null | undefined) {
-  const [sessions, setSessions] = useState<TaskSession[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<Error | null>(null);
+export function useTaskSessions(
+  supabase: SupabaseClient,
+  taskId: string | null | undefined
+) {
+  const {
+    data: sessions = [],
+    isPending,
+    error,
+    refetch,
+  } = useQuery({
+    queryKey: [...TASK_SESSIONS_QUERY_KEY, taskId],
+    queryFn: () => fetchSessions(supabase, taskId!),
+    enabled: !!taskId,
+    staleTime: 1000 * 60, // 1 minute
+  });
 
-  const fetchSessions = useCallback(async () => {
-    if (!taskId) {
-      setSessions([]);
-      setError(null);
-      return;
-    }
-    setLoading(true);
-    setError(null);
-    const { data, error: queryError } = await supabase
-      .from('task_sessions')
-      .select('*')
-      .eq('task_id', taskId)
-      .order('started_at', { ascending: true });
-
-    if (queryError) {
-      setError(queryError);
-      setSessions([]);
-    } else if (data) {
-      setSessions(data as TaskSession[]);
-    }
-    setLoading(false);
-  }, [supabase, taskId]);
-
-  useEffect(() => {
-    void fetchSessions();
-  }, [fetchSessions]);
-
-  return { sessions, loading, error, refetch: fetchSessions };
+  return {
+    sessions,
+    loading: !!taskId && isPending,
+    error: error ?? null,
+    refetch,
+  };
 }

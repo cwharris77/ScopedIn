@@ -234,7 +234,6 @@ export default function ViewTaskScreen() {
   const priorityName = TaskPriorityValueName[task.priority as TaskPriorityValue] || 'medium';
   const priorityColor = PRIORITY_COLORS[priorityName];
 
-
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
       {/* Header */}

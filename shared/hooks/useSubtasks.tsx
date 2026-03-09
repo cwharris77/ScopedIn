@@ -1,89 +1,129 @@
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/lib/supabase';
 import { Tables } from '@shared/types/task';
-import { useCallback, useEffect, useState } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useCallback } from 'react';
 
 export type Subtask = Tables<'subtasks'>;
 
+const SUBTASKS_QUERY_KEY = ['subtasks'] as const;
+
+function subtasksQueryKey(taskId: string | null) {
+  return [...SUBTASKS_QUERY_KEY, taskId] as const;
+}
+
+async function fetchSubtasks(
+  taskId: string,
+  _userId: string
+): Promise<Subtask[]> {
+  const { data } = await supabase
+    .from('subtasks')
+    .select('*')
+    .eq('task_id', taskId)
+    .order('position', { ascending: true });
+  return data ?? [];
+}
+
 export function useSubtasks(taskId: string | null) {
   const { session } = useAuth();
-  const [subtasks, setSubtasks] = useState<Subtask[]>([]);
-  const [loading, setLoading] = useState(true);
+  const queryClient = useQueryClient();
+  const userId = session?.user.id;
+  const key = subtasksQueryKey(taskId);
 
-  const fetchSubtasks = useCallback(async () => {
-    if (!taskId) {
-      setSubtasks([]);
-      setLoading(false);
-      return;
-    }
-    if (!session?.user.id) {
-      setSubtasks([]);
-      setLoading(false);
-      return;
-    }
-    setLoading(true);
-    const { data } = await supabase
-      .from('subtasks')
-      .select('*')
-      .eq('task_id', taskId)
-      .order('position', { ascending: true });
-    setSubtasks(data ?? []);
-    setLoading(false);
-  }, [taskId, session?.user.id]);
+  const {
+    data: subtasks = [],
+    isPending,
+  } = useQuery({
+    queryKey: key,
+    queryFn: () => fetchSubtasks(taskId!, userId!),
+    enabled: !!taskId && !!userId,
+    staleTime: 1000 * 60,
+  });
 
-  useEffect(() => {
-    fetchSubtasks();
-  }, [fetchSubtasks]);
+  const invalidateSubtasks = useCallback(() => {
+    void queryClient.invalidateQueries({ queryKey: key });
+  }, [queryClient, key]);
+
+  const addSubtaskMutation = useMutation({
+    mutationFn: async ({ title, position }: { title: string; position: number }) => {
+      const { data, error } = await supabase
+        .from('subtasks')
+        .insert({
+          task_id: taskId!,
+          user_id: userId!,
+          title,
+          position,
+        })
+        .select()
+        .single();
+      if (error) throw error;
+      return data as Subtask;
+    },
+    onSuccess: () => invalidateSubtasks(),
+  });
 
   const addSubtask = useCallback(
     async (title: string) => {
-      if (!taskId || !session?.user.id) return;
+      if (!taskId || !userId) return { data: null, error: 'No task or user' };
       const position = subtasks.length;
-      const tempId = `temp-${Date.now()}`;
-      const tempItem: Subtask = {
-        id: tempId,
-        task_id: taskId,
-        user_id: session.user.id,
-        title,
-        completed: false,
-        position,
-        created_at: new Date().toISOString(),
-      };
-      setSubtasks((prev) => [...prev, tempItem]);
-      const { data, error } = await supabase
-        .from('subtasks')
-        .insert({ task_id: taskId, user_id: session.user.id, title, position })
-        .select()
-        .single();
-      if (!error && data) {
-        setSubtasks((prev) => prev.map((s) => (s.id === tempId ? data : s)));
-      } else {
-        setSubtasks((prev) => prev.filter((s) => s.id !== tempId));
+      try {
+        const data = await addSubtaskMutation.mutateAsync({ title, position });
+        return { data, error: null };
+      } catch (err) {
+        return { data: null, error: err };
       }
-      return { data, error };
     },
-    [taskId, session?.user.id, subtasks.length],
+    [taskId, userId, subtasks.length, addSubtaskMutation]
   );
+
+  const toggleSubtaskMutation = useMutation({
+    mutationFn: async ({ id, completed }: { id: string; completed: boolean }) => {
+      const { error } = await supabase
+        .from('subtasks')
+        .update({ completed })
+        .eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: () => invalidateSubtasks(),
+  });
 
   const toggleSubtask = useCallback(
     async (id: string, completed: boolean) => {
-      setSubtasks((prev) => prev.map((s) => (s.id === id ? { ...s, completed } : s)));
-      const { error } = await supabase.from('subtasks').update({ completed }).eq('id', id);
-      if (error) await fetchSubtasks();
-      return { error };
+      try {
+        await toggleSubtaskMutation.mutateAsync({ id, completed });
+        return { error: null };
+      } catch (err) {
+        return { error: err };
+      }
     },
-    [fetchSubtasks],
+    [toggleSubtaskMutation]
   );
+
+  const deleteSubtaskMutation = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from('subtasks').delete().eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: () => invalidateSubtasks(),
+  });
 
   const deleteSubtask = useCallback(
     async (id: string) => {
-      setSubtasks((prev) => prev.filter((s) => s.id !== id));
-      const { error } = await supabase.from('subtasks').delete().eq('id', id);
-      if (error) await fetchSubtasks();
-      return { error };
+      try {
+        await deleteSubtaskMutation.mutateAsync(id);
+        return { error: null };
+      } catch (err) {
+        return { error: err };
+      }
     },
-    [fetchSubtasks],
+    [deleteSubtaskMutation]
   );
 
-  return { subtasks, loading, addSubtask, toggleSubtask, deleteSubtask };
+  return {
+    subtasks,
+    loading: !!taskId && !!userId && isPending,
+    addSubtask,
+    toggleSubtask,
+    deleteSubtask,
+  };
 }

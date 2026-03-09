@@ -4,6 +4,7 @@
  */
 
 import { renderHook, waitFor, act } from '@testing-library/react';
+import { createQueryWrapper } from '../../helpers/queryWrapper';
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { useSubtasks } from '@shared/hooks/useSubtasks';
 
@@ -57,7 +58,9 @@ describe('useSubtasks', () => {
   });
 
   it('returns subtasks, loading, addSubtask, toggleSubtask, deleteSubtask', () => {
-    const { result } = renderHook(() => useSubtasks('task-1'));
+    const { result } = renderHook(() => useSubtasks('task-1'), {
+      wrapper: createQueryWrapper(),
+    });
 
     expect(result.current).toHaveProperty('subtasks');
     expect(result.current).toHaveProperty('loading');
@@ -84,7 +87,9 @@ describe('useSubtasks', () => {
       ];
       supabase._chain.order.mockResolvedValue({ data: mockSubtasks, error: null });
 
-      const { result } = renderHook(() => useSubtasks('task-1'));
+      const { result } = renderHook(() => useSubtasks('task-1'), {
+      wrapper: createQueryWrapper(),
+    });
 
       await waitFor(() => {
         expect(result.current.loading).toBe(false);
@@ -97,7 +102,9 @@ describe('useSubtasks', () => {
     });
 
     it('sets loading false and subtasks [] when taskId is null', async () => {
-      const { result } = renderHook(() => useSubtasks(null));
+      const { result } = renderHook(() => useSubtasks(null), {
+        wrapper: createQueryWrapper(),
+      });
 
       await waitFor(() => {
         expect(result.current.loading).toBe(false);
@@ -109,7 +116,9 @@ describe('useSubtasks', () => {
 
     it('sets loading false when session has no user', async () => {
       mockAuthContext.session = null as unknown as { user: { id: string } };
-      const { result } = renderHook(() => useSubtasks('task-1'));
+      const { result } = renderHook(() => useSubtasks('task-1'), {
+      wrapper: createQueryWrapper(),
+    });
 
       await waitFor(() => {
         expect(result.current.loading).toBe(false);
@@ -134,7 +143,9 @@ describe('useSubtasks', () => {
       };
       supabase._chain.single.mockResolvedValue({ data: newSubtask, error: null });
 
-      const { result } = renderHook(() => useSubtasks('task-1'));
+      const { result } = renderHook(() => useSubtasks('task-1'), {
+      wrapper: createQueryWrapper(),
+    });
 
       await waitFor(() => {
         expect(result.current.loading).toBe(false);
@@ -158,7 +169,9 @@ describe('useSubtasks', () => {
 
   describe('toggleSubtask', () => {
     it('updates completed boolean for given subtask id', async () => {
-      const { result } = renderHook(() => useSubtasks('task-1'));
+      const { result } = renderHook(() => useSubtasks('task-1'), {
+      wrapper: createQueryWrapper(),
+    });
 
       await waitFor(() => {
         expect(result.current.loading).toBe(false);
@@ -176,7 +189,9 @@ describe('useSubtasks', () => {
 
   describe('deleteSubtask', () => {
     it('removes subtask by id', async () => {
-      const { result } = renderHook(() => useSubtasks('task-1'));
+      const { result } = renderHook(() => useSubtasks('task-1'), {
+      wrapper: createQueryWrapper(),
+    });
 
       await waitFor(() => {
         expect(result.current.loading).toBe(false);

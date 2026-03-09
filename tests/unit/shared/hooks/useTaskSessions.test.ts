@@ -5,6 +5,7 @@
 
 import { renderHook, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi, beforeEach } from 'vitest';
+import { createQueryWrapper } from '../../../helpers/queryWrapper';
 import { useTaskSessions, type TaskSession } from '@shared/hooks/useTaskSessions';
 
 const mockSupabaseClient = () => {
@@ -27,7 +28,9 @@ describe('useTaskSessions', () => {
 
   it('initializes with empty sessions and loading false when taskId is null', () => {
     const supabase = mockSupabaseClient() as any;
-    const { result } = renderHook(() => useTaskSessions(supabase, null));
+    const { result } = renderHook(() => useTaskSessions(supabase, null), {
+      wrapper: createQueryWrapper(),
+    });
 
     expect(result.current.sessions).toEqual([]);
     expect(result.current.loading).toBe(false);
@@ -36,7 +39,9 @@ describe('useTaskSessions', () => {
 
   it('initializes with empty sessions when taskId is undefined', () => {
     const supabase = mockSupabaseClient() as any;
-    const { result } = renderHook(() => useTaskSessions(supabase, undefined));
+    const { result } = renderHook(() => useTaskSessions(supabase, undefined), {
+      wrapper: createQueryWrapper(),
+    });
 
     expect(result.current.sessions).toEqual([]);
     expect(result.current.loading).toBe(false);
@@ -64,7 +69,9 @@ describe('useTaskSessions', () => {
     const supabase = mockSupabaseClient() as any;
     supabase._chain.order.mockResolvedValue({ data: mockSessions, error: null });
 
-    const { result } = renderHook(() => useTaskSessions(supabase, 'task-123'));
+    const { result } = renderHook(() => useTaskSessions(supabase, 'task-123'), {
+      wrapper: createQueryWrapper(),
+    });
 
     // Initially loading
     expect(result.current.loading).toBe(true);
@@ -86,7 +93,9 @@ describe('useTaskSessions', () => {
     const supabase = mockSupabaseClient() as any;
     supabase._chain.order.mockResolvedValue({ data: null, error: mockError });
 
-    const { result } = renderHook(() => useTaskSessions(supabase, 'task-123'));
+    const { result } = renderHook(() => useTaskSessions(supabase, 'task-123'), {
+      wrapper: createQueryWrapper(),
+    });
 
     await waitFor(() => {
       expect(result.current.loading).toBe(false);
@@ -112,7 +121,10 @@ describe('useTaskSessions', () => {
 
     const { result, rerender } = renderHook(
       ({ taskId }) => useTaskSessions(supabase, taskId),
-      { initialProps: { taskId: 'task-123' } }
+      {
+        wrapper: createQueryWrapper(),
+        initialProps: { taskId: 'task-123' },
+      }
     );
 
     await waitFor(() => {
@@ -154,7 +166,9 @@ describe('useTaskSessions', () => {
       .mockResolvedValueOnce({ data: initialSessions, error: null })
       .mockResolvedValueOnce({ data: updatedSessions, error: null });
 
-    const { result } = renderHook(() => useTaskSessions(supabase, 'task-123'));
+    const { result } = renderHook(() => useTaskSessions(supabase, 'task-123'), {
+      wrapper: createQueryWrapper(),
+    });
 
     await waitFor(() => {
       expect(result.current.sessions).toEqual(initialSessions);
@@ -172,7 +186,9 @@ describe('useTaskSessions', () => {
     const supabase = mockSupabaseClient() as any;
     supabase._chain.order.mockResolvedValue({ data: [], error: null });
 
-    const { result } = renderHook(() => useTaskSessions(supabase, 'task-123'));
+    const { result } = renderHook(() => useTaskSessions(supabase, 'task-123'), {
+      wrapper: createQueryWrapper(),
+    });
 
     await waitFor(() => {
       expect(result.current.loading).toBe(false);
@@ -210,7 +226,10 @@ describe('useTaskSessions', () => {
 
     const { result, rerender } = renderHook(
       ({ taskId }) => useTaskSessions(supabase, taskId),
-      { initialProps: { taskId: 'task-123' } }
+      {
+        wrapper: createQueryWrapper(),
+        initialProps: { taskId: 'task-123' },
+      }
     );
 
     await waitFor(() => {
@@ -231,7 +250,9 @@ describe('useTaskSessions', () => {
     const supabase = mockSupabaseClient() as any;
     supabase._chain.order.mockResolvedValue({ data: null, error: null });
 
-    const { result } = renderHook(() => useTaskSessions(supabase, 'task-123'));
+    const { result } = renderHook(() => useTaskSessions(supabase, 'task-123'), {
+      wrapper: createQueryWrapper(),
+    });
 
     await waitFor(() => {
       expect(result.current.loading).toBe(false);
@@ -245,7 +266,9 @@ describe('useTaskSessions', () => {
     const supabase = mockSupabaseClient() as any;
     supabase._chain.order.mockResolvedValue({ data: [], error: null });
 
-    renderHook(() => useTaskSessions(supabase, 'task-123'));
+    renderHook(() => useTaskSessions(supabase, 'task-123'), {
+      wrapper: createQueryWrapper(),
+    });
 
     await waitFor(() => {
       expect(supabase._chain.order).toHaveBeenCalledWith('started_at', { ascending: true });
@@ -264,7 +287,9 @@ describe('useTaskSessions', () => {
     const supabase = mockSupabaseClient() as any;
     supabase._chain.order.mockResolvedValue({ data: [openSession], error: null });
 
-    const { result } = renderHook(() => useTaskSessions(supabase, 'task-123'));
+    const { result } = renderHook(() => useTaskSessions(supabase, 'task-123'), {
+      wrapper: createQueryWrapper(),
+    });
 
     await waitFor(() => {
       expect(result.current.sessions).toEqual([openSession]);

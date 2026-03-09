@@ -5,6 +5,7 @@
 
 import { renderHook, waitFor, act } from '@testing-library/react';
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
+import { createQueryWrapper } from '../../../helpers/queryWrapper';
 import { useViewTask } from '@/hooks/useViewTask';
 import { TASK_STATUS } from '@shared/constants/tasks';
 import { mockTask, mockTag, mockProject } from '../../../helpers/fixtures';
@@ -70,7 +71,9 @@ describe('useViewTask', () => {
 
   describe('initial state', () => {
     it('initializes with null task when id is undefined', async () => {
-      const { result } = renderHook(() => useViewTask(undefined));
+      const { result } = renderHook(() => useViewTask(undefined), {
+        wrapper: createQueryWrapper(),
+      });
 
       await waitFor(() => {
         expect(result.current.loading).toBe(false);
@@ -84,7 +87,9 @@ describe('useViewTask', () => {
     });
 
     it('starts loading when id is provided', () => {
-      const { result } = renderHook(() => useViewTask('task-123'));
+      const { result } = renderHook(() => useViewTask('task-123'), {
+        wrapper: createQueryWrapper(),
+      });
 
       expect(result.current.loading).toBe(true);
     });
@@ -109,7 +114,9 @@ describe('useViewTask', () => {
       mockQueryResults.task_tags = { data: [{ tag_id: 'tag-1' }], error: null };
       mockQueryResults.task_sessions = { data: sessions, error: null };
 
-      const { result } = renderHook(() => useViewTask('task-123'));
+      const { result } = renderHook(() => useViewTask('task-123'), {
+        wrapper: createQueryWrapper(),
+      });
 
       await waitFor(() => {
         expect(result.current.loading).toBe(false);
@@ -139,7 +146,9 @@ describe('useViewTask', () => {
       mockQueryResults.projects = { data: project, error: null };
       mockQueryResults.tasks_siblings = { data: siblingTasks, error: null };
 
-      const { result } = renderHook(() => useViewTask('task-123'));
+      const { result } = renderHook(() => useViewTask('task-123'), {
+        wrapper: createQueryWrapper(),
+      });
 
       await waitFor(() => {
         expect(result.current.loading).toBe(false);
@@ -154,7 +163,9 @@ describe('useViewTask', () => {
       const mockError = { message: 'Not found', code: '404' };
       mockQueryResults.tasks = { data: null, error: mockError };
 
-      const { result } = renderHook(() => useViewTask('nonexistent'));
+      const { result } = renderHook(() => useViewTask('nonexistent'), {
+        wrapper: createQueryWrapper(),
+      });
 
       await waitFor(() => {
         expect(result.current.loading).toBe(false);
@@ -174,7 +185,9 @@ describe('useViewTask', () => {
       mockQueryResults.tasks = { data: task, error: null };
       mockQueryResults.tags = { data: null, error: mockError };
 
-      const { result } = renderHook(() => useViewTask('task-123'));
+      const { result } = renderHook(() => useViewTask('task-123'), {
+        wrapper: createQueryWrapper(),
+      });
 
       await waitFor(() => {
         expect(result.current.loading).toBe(false);
@@ -198,7 +211,9 @@ describe('useViewTask', () => {
       mockQueryResults.task_sessions = { data: [], error: null };
       mockQueryResults.projects = { data: null, error: mockError };
 
-      const { result } = renderHook(() => useViewTask('task-123'));
+      const { result } = renderHook(() => useViewTask('task-123'), {
+        wrapper: createQueryWrapper(),
+      });
 
       await waitFor(() => {
         expect(result.current.loading).toBe(false);
@@ -219,7 +234,9 @@ describe('useViewTask', () => {
 
       mockQueryResults.tasks = { data: null, error: null };
 
-      const { result } = renderHook(() => useViewTask('task-123'));
+      const { result } = renderHook(() => useViewTask('task-123'), {
+        wrapper: createQueryWrapper(),
+      });
 
       await waitFor(() => {
         expect(result.current.loading).toBe(false);
@@ -235,7 +252,9 @@ describe('useViewTask', () => {
 
       mockQueryResults.tasks = { data: fetchedTask, error: null };
 
-      const { result } = renderHook(() => useViewTask('task-123'));
+      const { result } = renderHook(() => useViewTask('task-123'), {
+        wrapper: createQueryWrapper(),
+      });
 
       await waitFor(() => {
         expect(result.current.loading).toBe(false);
@@ -268,7 +287,9 @@ describe('useViewTask', () => {
       mockQueryResults.task_tags = { data: [], error: null };
       mockQueryResults.task_sessions = { data: [], error: null };
 
-      const { result } = renderHook(() => useViewTask('task-123'));
+      const { result } = renderHook(() => useViewTask('task-123'), {
+        wrapper: createQueryWrapper(),
+      });
 
       await waitFor(() => {
         expect(result.current.loading).toBe(false);
@@ -292,7 +313,9 @@ describe('useViewTask', () => {
       mockQueryResults.task_tags = { data: [], error: null };
       mockQueryResults.task_sessions = { data: [], error: null };
 
-      const { result } = renderHook(() => useViewTask('task-123'));
+      const { result } = renderHook(() => useViewTask('task-123'), {
+        wrapper: createQueryWrapper(),
+      });
 
       await waitFor(() => {
         expect(result.current.loading).toBe(false);
@@ -305,7 +328,9 @@ describe('useViewTask', () => {
 
   describe('action handlers', () => {
     it('handleStart calls startTask', async () => {
-      const { result } = renderHook(() => useViewTask('task-123'));
+      const { result } = renderHook(() => useViewTask('task-123'), {
+        wrapper: createQueryWrapper(),
+      });
 
       await waitFor(() => {
         expect(result.current.loading).toBe(false);
@@ -319,7 +344,9 @@ describe('useViewTask', () => {
     });
 
     it('handlePause calls pauseTask', async () => {
-      const { result } = renderHook(() => useViewTask('task-123'));
+      const { result } = renderHook(() => useViewTask('task-123'), {
+        wrapper: createQueryWrapper(),
+      });
 
       await waitFor(() => {
         expect(result.current.loading).toBe(false);
@@ -333,7 +360,9 @@ describe('useViewTask', () => {
     });
 
     it('handleComplete calls completeTask with notes', async () => {
-      const { result } = renderHook(() => useViewTask('task-123'));
+      const { result } = renderHook(() => useViewTask('task-123'), {
+        wrapper: createQueryWrapper(),
+      });
 
       await waitFor(() => {
         expect(result.current.loading).toBe(false);
@@ -349,7 +378,9 @@ describe('useViewTask', () => {
     });
 
     it('handleReopen calls markTaskInProgress', async () => {
-      const { result } = renderHook(() => useViewTask('task-123'));
+      const { result } = renderHook(() => useViewTask('task-123'), {
+        wrapper: createQueryWrapper(),
+      });
 
       await waitFor(() => {
         expect(result.current.loading).toBe(false);
@@ -363,7 +394,9 @@ describe('useViewTask', () => {
     });
 
     it('action handlers do nothing when id is undefined', async () => {
-      const { result } = renderHook(() => useViewTask(undefined));
+      const { result } = renderHook(() => useViewTask(undefined), {
+        wrapper: createQueryWrapper(),
+      });
 
       await waitFor(() => {
         expect(result.current.loading).toBe(false);
@@ -392,7 +425,9 @@ describe('useViewTask', () => {
       mockQueryResults.task_tags = { data: [], error: null };
       mockQueryResults.task_sessions = { data: [], error: null };
 
-      const { result } = renderHook(() => useViewTask('task-123'));
+      const { result } = renderHook(() => useViewTask('task-123'), {
+        wrapper: createQueryWrapper(),
+      });
 
       await waitFor(() => {
         expect(result.current.loading).toBe(false);
@@ -415,7 +450,9 @@ describe('useViewTask', () => {
       mockQueryResults.task_tags = { data: [], error: null };
       mockQueryResults.task_sessions = { data: [], error: null };
 
-      const { result } = renderHook(() => useViewTask('task-123'));
+      const { result } = renderHook(() => useViewTask('task-123'), {
+        wrapper: createQueryWrapper(),
+      });
 
       await waitFor(() => {
         expect(result.current.loading).toBe(false);
@@ -437,7 +474,9 @@ describe('useViewTask', () => {
 
   describe('edge cases', () => {
     it('handles empty string id as valid', async () => {
-      const { result } = renderHook(() => useViewTask(''));
+      const { result } = renderHook(() => useViewTask(''), {
+        wrapper: createQueryWrapper(),
+      });
 
       await waitFor(() => {
         expect(result.current.loading).toBe(false);
@@ -463,7 +502,9 @@ describe('useViewTask', () => {
       mockQueryResults.task_tags = { data: [], error: null };
       mockQueryResults.task_sessions = { data: sessions, error: null };
 
-      const { result } = renderHook(() => useViewTask('task-123'));
+      const { result } = renderHook(() => useViewTask('task-123'), {
+        wrapper: createQueryWrapper(),
+      });
 
       await waitFor(() => {
         expect(result.current.loading).toBe(false);
@@ -484,7 +525,9 @@ describe('useViewTask', () => {
       mockQueryResults.projects = { data: project, error: null };
       mockQueryResults.tasks_siblings = { data: [], error: null };
 
-      const { result } = renderHook(() => useViewTask('task-123'));
+      const { result } = renderHook(() => useViewTask('task-123'), {
+        wrapper: createQueryWrapper(),
+      });
 
       await waitFor(() => {
         expect(result.current.loading).toBe(false);

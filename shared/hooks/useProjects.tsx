@@ -1,7 +1,8 @@
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/lib/supabase';
 import type { Project, ProjectInsert, ProjectUpdate } from '@shared/types';
-import { useCallback, useEffect, useState } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useCallback } from 'react';
 
 /**
  * Minimal error interface to avoid direct dependency on @supabase/supabase-js
@@ -13,88 +14,146 @@ export interface MinimalPostgrestError {
   code: string;
 }
 
+const PROJECTS_QUERY_KEY = ['projects'] as const;
+
+function projectsQueryKey(userId: string | undefined) {
+  return [...PROJECTS_QUERY_KEY, userId] as const;
+}
+
+async function fetchProjects(userId: string) {
+  const { data, error } = await supabase
+    .from('projects')
+    .select('*')
+    .eq('user_id', userId)
+    .eq('archived', false)
+    .order('created_at', { ascending: false });
+
+  if (error) throw error;
+  return data ?? [];
+}
+
 export function useProjects() {
   const { session } = useAuth();
-  const [projects, setProjects] = useState<Project[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<MinimalPostgrestError | null>(null);
+  const queryClient = useQueryClient();
+  const userId = session?.user.id;
+  const key = projectsQueryKey(userId);
 
-  const fetchProjects = useCallback(async () => {
-    if (!session?.user.id) {
-      setLoading(false);
-      return;
-    }
+  const {
+    data: projects = [],
+    isPending: loading,
+    error: queryError,
+    refetch,
+  } = useQuery({
+    queryKey: key,
+    queryFn: () => fetchProjects(userId!),
+    enabled: !!userId,
+    staleTime: 1000 * 60 * 2,
+  });
 
-    setLoading(true);
-    const { data, error } = await supabase
-      .from('projects')
-      .select('*')
-      .eq('user_id', session.user.id)
-      .eq('archived', false)
-      .order('created_at', { ascending: false });
+  const error = queryError
+    ? ({
+        message: (queryError as unknown as MinimalPostgrestError).message ?? String(queryError),
+        details: (queryError as unknown as MinimalPostgrestError).details ?? '',
+        hint: (queryError as unknown as MinimalPostgrestError).hint ?? '',
+        code: (queryError as unknown as MinimalPostgrestError).code ?? '',
+      } as MinimalPostgrestError)
+    : null;
 
-    if (error) {
-      setError(error);
-    } else {
-      setProjects(data || []);
-    }
-    setLoading(false);
-  }, [session?.user.id]);
+  const invalidateProjects = useCallback(() => {
+    void queryClient.invalidateQueries({ queryKey: PROJECTS_QUERY_KEY });
+  }, [queryClient]);
 
-  useEffect(() => {
-    fetchProjects();
-  }, [fetchProjects]);
+  const addProjectMutation = useMutation({
+    mutationFn: async (projectData: Omit<ProjectInsert, 'user_id'>) => {
+      const { data, error } = await supabase
+        .from('projects')
+        .insert({ ...projectData, user_id: userId! })
+        .select()
+        .single();
+      if (error) throw error;
+      return data as Project;
+    },
+    onSuccess: () => invalidateProjects(),
+  });
 
   const addProject = useCallback(
     async (projectData: Omit<ProjectInsert, 'user_id'>) => {
-      if (!session?.user.id) return { data: null, error: 'No user' };
-
-      const { data, error } = await supabase
-        .from('projects')
-        .insert({
-          ...projectData,
-          user_id: session.user.id,
-        })
-        .select()
-        .single();
-
-      if (!error && data) {
-        setProjects((prev) => [data, ...prev]);
+      if (!userId) return { data: null, error: 'No user' };
+      try {
+        const data = await addProjectMutation.mutateAsync(projectData);
+        return { data, error: null };
+      } catch (err) {
+        return { data: null, error: err };
       }
-
-      return { data, error };
     },
-    [session?.user.id]
+    [userId, addProjectMutation]
   );
 
-  const updateProject = useCallback(async (id: string, updates: ProjectUpdate) => {
-    const { data, error } = await supabase
-      .from('projects')
-      .update(updates)
-      .eq('id', id)
-      .select()
-      .single();
-
-    if (!error && data) {
+  const updateProjectMutation = useMutation({
+    mutationFn: async ({
+      id,
+      updates,
+    }: {
+      id: string;
+      updates: ProjectUpdate;
+    }) => {
+      const { data, error } = await supabase
+        .from('projects')
+        .update(updates)
+        .eq('id', id)
+        .select()
+        .single();
+      if (error) throw error;
+      return { data: data as Project, id };
+    },
+    onSuccess: ({ data, id }) => {
       if (data.archived) {
-        setProjects((prev) => prev.filter((p) => p.id !== id));
+        queryClient.setQueryData<Project[]>(key, (old) =>
+          old ? old.filter((p) => p.id !== id) : old
+        );
       } else {
-        setProjects((prev) => prev.map((p) => (p.id === id ? data : p)));
+        queryClient.setQueryData<Project[]>(key, (old) =>
+          old ? old.map((p) => (p.id === id ? data : p)) : old
+        );
       }
-    }
+    },
+  });
 
-    return { data, error };
-  }, []);
+  const updateProject = useCallback(
+    async (id: string, updates: ProjectUpdate) => {
+      try {
+        const { data } = await updateProjectMutation.mutateAsync({ id, updates });
+        return { data, error: null };
+      } catch (err) {
+        return { data: null, error: err };
+      }
+    },
+    [updateProjectMutation]
+  );
 
-  const deleteProject = useCallback(async (id: string) => {
-    const { error } = await supabase.from('projects').delete().eq('id', id);
+  const deleteProjectMutation = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from('projects').delete().eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: (_, id) => {
+      queryClient.setQueryData<Project[]>(key, (old) =>
+        old ? old.filter((p) => p.id !== id) : old
+      );
+    },
+  });
 
-    if (!error) {
-      setProjects((prev) => prev.filter((p) => p.id !== id));
-    }
-
-    return { error };
-  }, []);
+  const deleteProject = useCallback(
+    async (id: string) => {
+      try {
+        await deleteProjectMutation.mutateAsync(id);
+        return { error: null };
+      } catch (err) {
+        return { error: err };
+      }
+    },
+    [deleteProjectMutation]
+  );
 
   return {
     projects,
@@ -103,6 +162,6 @@ export function useProjects() {
     addProject,
     updateProject,
     deleteProject,
-    refetch: fetchProjects,
+    refetch,
   };
 }

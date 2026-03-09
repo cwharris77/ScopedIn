@@ -6,6 +6,7 @@ import {
 } from '@shared/hooks/useGoals';
 import { mockPostgrestChain } from '../../../helpers/mocks';
 import { renderHook, act, waitFor } from '@testing-library/react';
+import { createQueryWrapper } from '../../../helpers/queryWrapper';
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 
 const mockGoals: UserGoal[] = [
@@ -74,7 +75,9 @@ describe('useGoals', () => {
   });
 
   it('returns loading then goals, checkpoints, milestones when session exists', async () => {
-    const { result } = renderHook(() => useGoals());
+    const { result } = renderHook(() => useGoals(), {
+      wrapper: createQueryWrapper(),
+    });
 
     expect(result.current.loading).toBe(true);
 
@@ -90,7 +93,9 @@ describe('useGoals', () => {
   it('does not fetch when session is null', async () => {
     mockUseAuth.mockReturnValue({ session: null });
 
-    const { result } = renderHook(() => useGoals());
+    const { result } = renderHook(() => useGoals(), {
+      wrapper: createQueryWrapper(),
+    });
 
     await waitFor(() => {
       expect(result.current.loading).toBe(false);
@@ -109,7 +114,9 @@ describe('useGoals', () => {
 
     const consoleSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
 
-    const { result } = renderHook(() => useGoals());
+    const { result } = renderHook(() => useGoals(), {
+      wrapper: createQueryWrapper(),
+    });
 
     await waitFor(() => {
       expect(result.current.loading).toBe(false);
@@ -122,7 +129,9 @@ describe('useGoals', () => {
   });
 
   it('getCheckpointsForGoal filters checkpoints by goal_id', async () => {
-    const { result } = renderHook(() => useGoals());
+    const { result } = renderHook(() => useGoals(), {
+      wrapper: createQueryWrapper(),
+    });
 
     await waitFor(() => {
       expect(result.current.loading).toBe(false);
@@ -137,7 +146,9 @@ describe('useGoals', () => {
   });
 
   it('getLatestCheckpoint returns first checkpoint for goal', async () => {
-    const { result } = renderHook(() => useGoals());
+    const { result } = renderHook(() => useGoals(), {
+      wrapper: createQueryWrapper(),
+    });
 
     await waitFor(() => {
       expect(result.current.loading).toBe(false);
@@ -178,7 +189,9 @@ describe('useGoals', () => {
       return mockPostgrestChain(results[table] ?? { data: [], error: null });
     });
 
-    const { result } = renderHook(() => useGoals());
+    const { result } = renderHook(() => useGoals(), {
+      wrapper: createQueryWrapper(),
+    });
 
     await waitFor(() => {
       expect(result.current.loading).toBe(false);
@@ -195,13 +208,17 @@ describe('useGoals', () => {
 
     expect(addResult.error).toBeUndefined();
     expect(addResult.data).toEqual(newGoal);
-    expect(result.current.goals[0]).toEqual(newGoal);
+    await waitFor(() => {
+      expect(result.current.goals[0]).toEqual(newGoal);
+    });
   });
 
   it('addGoal returns error when not authenticated', async () => {
     mockUseAuth.mockReturnValue({ session: null });
 
-    const { result } = renderHook(() => useGoals());
+    const { result } = renderHook(() => useGoals(), {
+      wrapper: createQueryWrapper(),
+    });
 
     await waitFor(() => {
       expect(result.current.loading).toBe(false);
@@ -219,7 +236,9 @@ describe('useGoals', () => {
   });
 
   it('deactivateGoal removes goal from state on success', async () => {
-    const { result } = renderHook(() => useGoals());
+    const { result } = renderHook(() => useGoals(), {
+      wrapper: createQueryWrapper(),
+    });
 
     await waitFor(() => {
       expect(result.current.loading).toBe(false);
@@ -231,7 +250,9 @@ describe('useGoals', () => {
       await result.current.deactivateGoal('goal-1');
     });
 
-    expect(result.current.goals).toHaveLength(0);
+    await waitFor(() => {
+      expect(result.current.goals).toHaveLength(0);
+    });
   });
 
   it('getStreakForGoal returns 0 when no achieved checkpoints', async () => {
@@ -244,7 +265,9 @@ describe('useGoals', () => {
       return mockPostgrestChain(results[table] ?? { data: [], error: null });
     });
 
-    const { result } = renderHook(() => useGoals());
+    const { result } = renderHook(() => useGoals(), {
+      wrapper: createQueryWrapper(),
+    });
 
     await waitFor(() => {
       expect(result.current.loading).toBe(false);
@@ -254,7 +277,9 @@ describe('useGoals', () => {
   });
 
   it('getStreakForGoal returns 1 when one recent checkpoint achieved', async () => {
-    const { result } = renderHook(() => useGoals());
+    const { result } = renderHook(() => useGoals(), {
+      wrapper: createQueryWrapper(),
+    });
 
     await waitFor(() => {
       expect(result.current.loading).toBe(false);
@@ -286,7 +311,9 @@ describe('useGoals', () => {
       return mockPostgrestChain(results[table] ?? { data: [], error: null });
     });
 
-    const { result } = renderHook(() => useGoals());
+    const { result } = renderHook(() => useGoals(), {
+      wrapper: createQueryWrapper(),
+    });
 
     await waitFor(() => {
       expect(result.current.loading).toBe(false);
@@ -312,7 +339,9 @@ describe('useGoals', () => {
       return mockPostgrestChain(results[table] ?? { data: [], error: null });
     });
 
-    const { result } = renderHook(() => useGoals());
+    const { result } = renderHook(() => useGoals(), {
+      wrapper: createQueryWrapper(),
+    });
 
     await waitFor(() => {
       expect(result.current.loading).toBe(false);
@@ -338,7 +367,9 @@ describe('useGoals', () => {
       return mockPostgrestChain(results[table] ?? { data: [], error: null });
     });
 
-    const { result } = renderHook(() => useGoals());
+    const { result } = renderHook(() => useGoals(), {
+      wrapper: createQueryWrapper(),
+    });
 
     await waitFor(() => {
       expect(result.current.loading).toBe(false);
@@ -348,7 +379,9 @@ describe('useGoals', () => {
   });
 
   it('refetch can be called to reload goals', async () => {
-    const { result } = renderHook(() => useGoals());
+    const { result } = renderHook(() => useGoals(), {
+      wrapper: createQueryWrapper(),
+    });
 
     await waitFor(() => {
       expect(result.current.loading).toBe(false);
@@ -369,6 +402,8 @@ describe('useGoals', () => {
       await result.current.refetch();
     });
 
-    expect(result.current.goals).toEqual([]);
+    await waitFor(() => {
+      expect(result.current.goals).toEqual([]);
+    });
   });
 });
