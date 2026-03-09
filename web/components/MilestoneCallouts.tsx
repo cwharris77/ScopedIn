@@ -1,15 +1,8 @@
 'use client';
 
-import { PartyPopper } from 'lucide-react';
 import { useGoals } from '@shared/hooks/useGoals';
-
-function formatMilestoneType(type: string): string {
-  const m = type.match(/first_(\d+)_accuracy/);
-  if (m) return `First time you hit ${m[1]}% accuracy!`;
-  const m2 = type.match(/first_(\d+)_tasks_week/);
-  if (m2) return `First time you completed ${m2[1]} tasks in a week!`;
-  return type.replace(/_/g, ' ');
-}
+import { formatMilestoneType } from '@shared/utils/milestones';
+import { PartyPopper } from 'lucide-react';
 
 export function MilestoneCallouts() {
   const { milestones, loading } = useGoals();
