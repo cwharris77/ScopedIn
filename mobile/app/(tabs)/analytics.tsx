@@ -10,7 +10,7 @@ import { useTasks } from '@/contexts/TasksContext';
 import { posthog } from '@/lib/posthog';
 import { POSTHOG_EVENTS } from '@shared/constants/posthog';
 import { supabase } from '@/lib/supabase-client';
-import { calculatePerTaskAccuracy } from '@/utils/accuracy';
+import { getAllTimeStats } from '@shared/utils/allTimeStats';
 import { Ionicons } from '@expo/vector-icons';
 import { AI_INSIGHTS_TASK_MIN } from '@shared/constants';
 import {
@@ -118,21 +118,8 @@ export default function AnalyticsScreen() {
   };
 
   const stats = useMemo(() => {
-    if (completedTasks.length === 0) {
-      return { avgAccuracy: 0, totalTime: 0, tasksCompleted: 0 };
-    }
-    const totalTime = Math.floor(
-      completedTasks.reduce((sum, t) => {
-        const actual = Number(t.actual_seconds) || 0;
-        const estimated = (Number(t.estimated_minutes) || 0) * 60;
-        return sum + (actual > 0 ? actual : estimated);
-      }, 0)
-    );
-    return {
-      avgAccuracy: calculatePerTaskAccuracy(completedTasks),
-      totalTime,
-      tasksCompleted: completedTasks.length,
-    };
+    const { completedCount, totalSeconds, accuracy } = getAllTimeStats(completedTasks);
+    return { tasksCompleted: completedCount, totalTime: totalSeconds, avgAccuracy: accuracy };
   }, [completedTasks]);
 
   // Get last 5 tasks for chart display - cap at reasonable max for display
