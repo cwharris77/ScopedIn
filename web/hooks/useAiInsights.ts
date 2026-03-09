@@ -31,12 +31,14 @@ export function useAiInsights({ enabled }: UseAiInsightsOptions) {
   } = useQuery({
     queryKey: AI_INSIGHTS_QUERY_KEY,
     queryFn: async () => {
-      const { data, errorCode } = await analyzeTaskPerformance(supabase);
+      const { data, errorCode, errorDetail } = await analyzeTaskPerformance(supabase);
       if (data) return data;
       // Silently fall back to last saved analysis on initial load error
       const fallback = await fetchLatestTaskAnalysis(supabase).catch(() => null);
       if (fallback) return fallback;
-      throw Object.assign(new Error('Analysis failed'), { errorCode: errorCode ?? 'UNKNOWN' });
+      throw Object.assign(new Error(errorDetail ?? `Analysis failed (${errorCode ?? 'UNKNOWN'})`), {
+        errorCode: errorCode ?? 'UNKNOWN',
+      });
     },
     enabled,
     staleTime: Infinity,
@@ -45,9 +47,11 @@ export function useAiInsights({ enabled }: UseAiInsightsOptions) {
 
   const { mutate: regen, isPending: regenLoading } = useMutation({
     mutationFn: async () => {
-      const { data, errorCode } = await analyzeTaskPerformance(supabase, undefined, true);
+      const { data, errorCode, errorDetail } = await analyzeTaskPerformance(supabase, undefined, true);
       if (!data)
-        throw Object.assign(new Error('Regen failed'), { errorCode: errorCode ?? 'UNKNOWN' });
+        throw Object.assign(new Error(errorDetail ?? `Regen failed (${errorCode ?? 'UNKNOWN'})`), {
+          errorCode: errorCode ?? 'UNKNOWN',
+        });
       return data;
     },
     onSuccess: (data) => {
