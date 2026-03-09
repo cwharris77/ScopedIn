@@ -1,17 +1,8 @@
 'use client';
 
-import { useGoals, type UserGoal } from '@shared/hooks/useGoals';
+import { useGoals } from '@shared/hooks/useGoals';
+import { formatGoalLabel } from '@shared/utils/goals';
 import { Target, Trophy } from 'lucide-react';
-
-function formatGoalLabel(goal: UserGoal): string {
-  if (goal.type === 'accuracy') {
-    return `${goal.target_value}% accuracy`;
-  }
-  if (goal.type === 'cadence') {
-    return `${goal.target_value} tasks/week`;
-  }
-  return `${goal.target_value} ${goal.target_unit ?? ''}`;
-}
 
 export function GoalCards() {
   const { goals, loading, getLatestCheckpoint, getStreakForGoal, deactivateGoal } = useGoals();
