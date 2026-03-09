@@ -4,6 +4,12 @@ Rolling summary of web (Next.js) work. Most recent first.
 
 ---
 
+## 2026-03-09 — Shared utils refactor PR 1 (PR #93, merged)
+- `shared/utils/goals.ts`: `formatGoalLabel` extracted from duplicate mobile+web GoalCards
+- `shared/utils/milestones.ts`: `formatMilestoneType` extracted from duplicate mobile+web MilestoneCallouts
+- `shared/utils/allTimeStats.ts`: `getAllTimeStats` extracted from CollapsibleAllTimeStats (both platforms) + mobile analytics screen; 7 unit tests added (TDD)
+- All consumers updated to import from shared; no behavior changes
+
 ## 2026-03-08 — Web: category chip removed from ViewTaskContent
 - `web/components/ViewTaskContent.tsx`: removed `task.category` chip from meta row (column dropped)
 
