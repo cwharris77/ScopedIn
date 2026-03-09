@@ -1,5 +1,6 @@
 export * from './accuracy';
 export * from './goals';
+export * from './milestones';
 export * from './authErrors';
 export * from "./dateRange";
 export * from "./fetchCompletedTasksInRange";
