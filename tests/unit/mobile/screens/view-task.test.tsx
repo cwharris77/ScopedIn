@@ -35,6 +35,10 @@ jest.mock('@shared/hooks/useTaskSessions', () => ({
   useTaskSessions: jest.fn(() => ({ sessions: [], loading: false, refetch: jest.fn(), error: null })),
 }));
 
+jest.mock('@shared/hooks/useSubtasks', () => ({
+  useSubtasks: jest.fn(() => ({ subtasks: [], loading: false, addSubtask: jest.fn(), toggleSubtask: jest.fn(), deleteSubtask: jest.fn() })),
+}));
+
 const mockUseTasks = require('@/contexts/TasksContext').useTasks as jest.Mock;
 const mockUseTaskSessions = require('@shared/hooks/useTaskSessions').useTaskSessions as jest.Mock;
 const mockUseRouter = useRouter as jest.Mock;
@@ -127,14 +131,15 @@ describe('ViewTaskScreen', () => {
       render(<ViewTaskScreen />);
 
       // Initially ~5 seconds elapsed (secondsToDisplay formats as "5s")
-      expect(screen.getByText('5s')).toBeOnTheScreen();
+      // Appears in both TimeEfficiencyBar and TaskTimerFloatingBar
+      expect(screen.getAllByText('5s').length).toBeGreaterThan(0);
 
       await act(async () => {
         jest.advanceTimersByTime(2000);
       });
 
       // After 2 more seconds, ~7 seconds elapsed
-      expect(screen.getByText('7s')).toBeOnTheScreen();
+      expect(screen.getAllByText('7s').length).toBeGreaterThan(0);
       jest.useRealTimers();
     });
   });
@@ -144,7 +149,7 @@ describe('ViewTaskScreen', () => {
       mockStartTask.mockResolvedValue({ data: mockTask({ id: taskId }) });
 
       render(<ViewTaskScreen />);
-      fireEvent.press(screen.getByText('Start'));
+      fireEvent.press(screen.getByLabelText('Start'));
 
       await act(async () => {
         await Promise.resolve();
@@ -178,7 +183,7 @@ describe('ViewTaskScreen', () => {
       mockPauseTask.mockResolvedValue({ data: mockTask({ id: taskId }) });
 
       render(<ViewTaskScreen />);
-      fireEvent.press(screen.getByText('Pause'));
+      fireEvent.press(screen.getByLabelText('Pause'));
 
       await act(async () => {
         await Promise.resolve();
@@ -189,52 +194,8 @@ describe('ViewTaskScreen', () => {
     });
   });
 
-  describe('handleCompletionSubmit', () => {
-    it('closes sheet and navigates back on successful completeTask', async () => {
-      mockCompleteTask.mockResolvedValue({
-        data: mockTask({ id: taskId, status: 'completed' }),
-        error: null,
-      });
-
-      render(<ViewTaskScreen />);
-      fireEvent.press(screen.getByText('Finish'));
-
-      // Sheet opens with Done and Skip buttons
-      fireEvent.press(screen.getByText('Skip'));
-
-      await act(async () => {
-        await Promise.resolve();
-      });
-
-      expect(mockCompleteTask).toHaveBeenCalledWith(taskId, {
-        completion_notes: undefined,
-      });
-      expect(mockPosthog.capture).toHaveBeenCalled();
-      expect(mockBack).toHaveBeenCalled();
-    });
-
-    it('shows Alert and keeps sheet open on completeTask error', async () => {
-      mockCompleteTask.mockResolvedValue({
-        data: null,
-        error: new Error('Network error'),
-      });
-
-      render(<ViewTaskScreen />);
-      fireEvent.press(screen.getByText('Finish'));
-
-      fireEvent.press(screen.getByText('Skip'));
-
-      await act(async () => {
-        await Promise.resolve();
-      });
-
-      expect(Alert.alert).toHaveBeenCalledWith(
-        'Error',
-        'Failed to complete task. Please try again.'
-      );
-      expect(mockBack).not.toHaveBeenCalled();
-    });
-  });
+  // handleCompletionSubmit is invoked from TaskCard (task list), not from the view screen.
+  // The Finish button was intentionally removed from the view screen floating bar.
 
   describe('ensureTaskLoaded', () => {
     it('calls ensureTaskLoaded when mounting with task id', () => {
@@ -360,7 +321,9 @@ describe('ViewTaskScreen', () => {
       render(<ViewTaskScreen />);
 
       expect(screen.getByText('No Description Task')).toBeOnTheScreen();
-      expect(screen.queryByText('DESCRIPTION')).not.toBeOnTheScreen();
+      // DESCRIPTION section is always shown; empty description renders placeholder
+      expect(screen.getByText('DESCRIPTION')).toBeOnTheScreen();
+      expect(screen.getByText('No description')).toBeOnTheScreen();
     });
 
     it('handles completed task with completion notes', () => {
@@ -421,7 +384,8 @@ describe('ViewTaskScreen', () => {
 
       render(<ViewTaskScreen />);
 
-      expect(screen.getByText('No estimate')).toBeOnTheScreen();
+      // "No estimate" appears in both TimeEfficiencyBar and TaskTimerFloatingBar
+      expect(screen.getAllByText('No estimate').length).toBeGreaterThan(0);
     });
 
     it('navigates to edit screen when edit button pressed', () => {
