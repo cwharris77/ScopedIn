@@ -1,18 +1,9 @@
 import { Colors } from '@/constants/colors';
 import { Ionicons } from '@expo/vector-icons';
-import { useGoals, type UserGoal } from '@shared/hooks/useGoals';
+import { useGoals } from '@shared/hooks/useGoals';
+import { formatGoalLabel } from '@shared/utils/goals';
 import React, { useMemo } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-
-function formatGoalLabel(goal: UserGoal): string {
-  if (goal.type === 'accuracy') {
-    return `${goal.target_value}% accuracy`;
-  }
-  if (goal.type === 'cadence') {
-    return `${goal.target_value} tasks/week`;
-  }
-  return `${goal.target_value} ${goal.target_unit ?? ''}`;
-}
 
 export function GoalCards() {
   const { goals, loading, getLatestCheckpoint, getStreakForGoal, deactivateGoal } = useGoals();

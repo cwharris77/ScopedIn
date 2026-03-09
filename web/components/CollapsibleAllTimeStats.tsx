@@ -2,8 +2,8 @@
 
 import { TASK_STATUS } from '@shared/constants';
 import { useTasks } from '@shared/hooks/useTasks';
+import { getAllTimeStats } from '@shared/utils/allTimeStats';
 import { secondsToDisplay } from '@shared/utils';
-import { calculatePerTaskAccuracy } from '@shared/utils/accuracy';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { useState } from 'react';
 import { StatsCards } from './StatsCards';
@@ -13,15 +13,7 @@ export function CollapsibleAllTimeStats() {
   const [expanded, setExpanded] = useState(true);
 
   const completedTasks = tasks.filter((t) => t.status === TASK_STATUS.COMPLETED);
-  const completedCount = completedTasks.length;
-  const totalSeconds = Math.floor(
-    completedTasks.reduce((sum, t) => {
-      const actual = Number(t.actual_seconds) || 0;
-      const estimated = (Number(t.estimated_minutes) || 0) * 60;
-      return sum + (actual > 0 ? actual : estimated);
-    }, 0)
-  );
-  const accuracy = calculatePerTaskAccuracy(completedTasks);
+  const { completedCount, totalSeconds, accuracy } = getAllTimeStats(completedTasks);
 
   if (completedCount === 0) return null;
 
