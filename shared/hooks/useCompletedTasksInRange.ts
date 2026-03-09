@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { useCallback, useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import type { DateRangeOption } from '../utils/dateRange';
 import { getDateRangeForPeriod } from '../utils/dateRange';
 import { fetchCompletedTasksInRange } from '../utils/fetchCompletedTasksInRange';
@@ -15,9 +15,11 @@ export interface UseCompletedTasksInRangeOptions {
   userId: string | undefined;
 }
 
+const COMPLETED_TASKS_RANGE_QUERY_KEY = ['completedTasksInRange'] as const;
+
 /**
  * Returns completed tasks within the selected date range.
- * For week/month: filters in-memory. For year: fetches from Supabase with pagination.
+ * For week/month: filters in-memory. For year: fetches from Supabase with TanStack Query caching.
  */
 export function useCompletedTasksInRange<T extends TaskWithCompletedAt>(
   completedTasks: T[],
@@ -25,35 +27,20 @@ export function useCompletedTasksInRange<T extends TaskWithCompletedAt>(
   options: UseCompletedTasksInRangeOptions
 ): { tasks: T[]; loading: boolean } {
   const { supabase, userId } = options;
-  const [fetchedTasks, setFetchedTasks] = useState<T[] | null>(null);
-  const [loading, setLoading] = useState(false);
 
-  const fetchForYear = useCallback(async () => {
-    if (!userId) return;
-
-    setLoading(true);
-    try {
-      // fetch returns tasks with required id; cast to T[] for caller's type
-      const tasks = (await fetchCompletedTasksInRange(supabase, userId, 'year')) as T[];
-      setFetchedTasks(tasks);
-    } catch (err) {
-      console.error('Failed to fetch tasks for year range:', err);
-      setFetchedTasks([]);
-    } finally {
-      setLoading(false);
-    }
-  }, [supabase, userId]);
-
-  useEffect(() => {
-    if (range === 'year') {
-      fetchForYear();
-    } else {
-      setFetchedTasks(null);
-    }
-  }, [range, fetchForYear]);
+  const { data: fetchedTasks, isPending: isFetching } = useQuery({
+    queryKey: [...COMPLETED_TASKS_RANGE_QUERY_KEY, userId, range],
+    queryFn: () =>
+      fetchCompletedTasksInRange(supabase, userId!, 'year') as Promise<T[]>,
+    enabled: range === 'year' && !!userId,
+    staleTime: 1000 * 60 * 2,
+  });
 
   if (range === 'year') {
-    return { tasks: (fetchedTasks ?? []) as T[], loading };
+    return {
+      tasks: (fetchedTasks ?? []) as T[],
+      loading: !!userId && isFetching,
+    };
   }
 
   const { start, end } = getDateRangeForPeriod(range);

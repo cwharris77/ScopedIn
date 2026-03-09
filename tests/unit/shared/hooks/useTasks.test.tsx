@@ -5,6 +5,7 @@
 
 import { renderHook, waitFor, act } from '@testing-library/react';
 import { describe, expect, it, vi, beforeEach } from 'vitest';
+import { createQueryWrapper } from '../../../helpers/queryWrapper';
 import { useTasks } from '@shared/hooks/useTasks';
 import { TASK_STATUS } from '@shared/constants/tasks';
 import { mockTask } from '../../../helpers/fixtures';
@@ -73,7 +74,9 @@ describe('useTasks', () => {
         return Promise.resolve({ data: mockTasks, error: null }).then(onFulfilled);
       };
 
-      const { result } = renderHook(() => useTasks());
+      const { result } = renderHook(() => useTasks(), {
+        wrapper: createQueryWrapper(),
+      });
 
       expect(result.current.loading).toBe(true);
 
@@ -86,7 +89,9 @@ describe('useTasks', () => {
     });
 
     it('filters out old completed tasks (90 days)', async () => {
-      const { result } = renderHook(() => useTasks());
+      const { result } = renderHook(() => useTasks(), {
+        wrapper: createQueryWrapper(),
+      });
 
       await waitFor(() => {
         expect(result.current.loading).toBe(false);
@@ -104,7 +109,9 @@ describe('useTasks', () => {
         return Promise.resolve({ data: null, error: mockError }).then(onFulfilled);
       };
 
-      const { result } = renderHook(() => useTasks());
+      const { result } = renderHook(() => useTasks(), {
+        wrapper: createQueryWrapper(),
+      });
 
       await waitFor(() => {
         expect(result.current.loading).toBe(false);
@@ -117,7 +124,9 @@ describe('useTasks', () => {
     it('does not fetch when no session', async () => {
       mockAuthContext.session = null as any;
 
-      const { result } = renderHook(() => useTasks());
+      const { result } = renderHook(() => useTasks(), {
+        wrapper: createQueryWrapper(),
+      });
 
       await waitFor(() => {
         expect(result.current.loading).toBe(false);
@@ -135,7 +144,9 @@ describe('useTasks', () => {
       const newTask = mockTask({ id: 'new-task', name: 'New Task' });
       supabase._chain.single.mockResolvedValue({ data: newTask, error: null });
 
-      const { result } = renderHook(() => useTasks());
+      const { result } = renderHook(() => useTasks(), {
+        wrapper: createQueryWrapper(),
+      });
 
       await waitFor(() => {
         expect(result.current.loading).toBe(false);
@@ -151,13 +162,17 @@ describe('useTasks', () => {
 
       expect(response.data).toEqual(newTask);
       expect(response.error).toBeNull();
-      expect(result.current.tasks).toContainEqual(newTask);
+      await waitFor(() => {
+        expect(result.current.tasks).toContainEqual(newTask);
+      });
     });
 
     it('returns error when no session', async () => {
       mockAuthContext.session = null as any;
 
-      const { result } = renderHook(() => useTasks());
+      const { result } = renderHook(() => useTasks(), {
+        wrapper: createQueryWrapper(),
+      });
 
       await waitFor(() => {
         expect(result.current.loading).toBe(false);
@@ -179,7 +194,9 @@ describe('useTasks', () => {
       const mockError = { message: 'Insert failed', code: '500', details: '', hint: '' };
       supabase._chain.single.mockResolvedValue({ data: null, error: mockError });
 
-      const { result } = renderHook(() => useTasks());
+      const { result } = renderHook(() => useTasks(), {
+        wrapper: createQueryWrapper(),
+      });
 
       await waitFor(() => {
         expect(result.current.loading).toBe(false);
@@ -205,7 +222,9 @@ describe('useTasks', () => {
       };
       supabase._chain.single.mockResolvedValue({ data: updatedTask, error: null });
 
-      const { result } = renderHook(() => useTasks());
+      const { result } = renderHook(() => useTasks(), {
+        wrapper: createQueryWrapper(),
+      });
 
       await waitFor(() => {
         expect(result.current.tasks).toContainEqual(existingTask);
@@ -215,14 +234,18 @@ describe('useTasks', () => {
         await result.current.updateTask('task-1', { name: 'New Name' });
       });
 
-      expect(result.current.tasks.find((t) => t.id === 'task-1')?.name).toBe('New Name');
+      await waitFor(() => {
+        expect(result.current.tasks.find((t) => t.id === 'task-1')?.name).toBe('New Name');
+      });
     });
 
     it('handles update error', async () => {
       const mockError = { message: 'Update failed', code: '500', details: '', hint: '' };
       supabase._chain.single.mockResolvedValue({ data: null, error: mockError });
 
-      const { result } = renderHook(() => useTasks());
+      const { result } = renderHook(() => useTasks(), {
+        wrapper: createQueryWrapper(),
+      });
 
       await waitFor(() => {
         expect(result.current.loading).toBe(false);
@@ -247,7 +270,9 @@ describe('useTasks', () => {
         return Promise.resolve(payload).then(onFulfilled);
       };
 
-      const { result } = renderHook(() => useTasks());
+      const { result } = renderHook(() => useTasks(), {
+        wrapper: createQueryWrapper(),
+      });
 
       await waitFor(() => {
         expect(result.current.tasks.length).toBe(2);
@@ -257,7 +282,9 @@ describe('useTasks', () => {
         await result.current.deleteTask('task-1');
       });
 
-      expect(result.current.tasks.find((t) => t.id === 'task-1')).toBeUndefined();
+      await waitFor(() => {
+        expect(result.current.tasks.find((t) => t.id === 'task-1')).toBeUndefined();
+      });
       expect(result.current.tasks.find((t) => t.id === 'task-2')).toBeDefined();
     });
 
@@ -267,7 +294,9 @@ describe('useTasks', () => {
         return Promise.resolve({ data: null, error: mockError }).then(onFulfilled);
       };
 
-      const { result } = renderHook(() => useTasks());
+      const { result } = renderHook(() => useTasks(), {
+        wrapper: createQueryWrapper(),
+      });
 
       await waitFor(() => {
         expect(result.current.loading).toBe(false);
@@ -310,7 +339,9 @@ describe('useTasks', () => {
         error: null,
       });
 
-      const { result } = renderHook(() => useTasks());
+      const { result } = renderHook(() => useTasks(), {
+        wrapper: createQueryWrapper(),
+      });
 
       await waitFor(() => {
         expect(result.current.tasks.length).toBe(2);
@@ -329,7 +360,9 @@ describe('useTasks', () => {
     it('returns error when no user session', async () => {
       mockAuthContext.session = null as any;
 
-      const { result } = renderHook(() => useTasks());
+      const { result } = renderHook(() => useTasks(), {
+        wrapper: createQueryWrapper(),
+      });
 
       const response = await result.current.startTask('task-1');
 
@@ -344,7 +377,9 @@ describe('useTasks', () => {
       const mockError = { message: 'RPC failed', code: '500', details: '', hint: '' };
       supabase._rpc.mockResolvedValue({ data: null, error: mockError });
 
-      const { result } = renderHook(() => useTasks());
+      const { result } = renderHook(() => useTasks(), {
+        wrapper: createQueryWrapper(),
+      });
 
       await waitFor(() => {
         expect(result.current.loading).toBe(false);
@@ -379,7 +414,9 @@ describe('useTasks', () => {
 
       supabase._rpc.mockResolvedValue({ data: pausedTask, error: null });
 
-      const { result } = renderHook(() => useTasks());
+      const { result } = renderHook(() => useTasks(), {
+        wrapper: createQueryWrapper(),
+      });
 
       await waitFor(() => {
         expect(result.current.tasks.length).toBe(1);
@@ -406,7 +443,9 @@ describe('useTasks', () => {
         return Promise.resolve({ data: [pausedTask], error: null }).then(onFulfilled);
       };
 
-      const { result } = renderHook(() => useTasks());
+      const { result } = renderHook(() => useTasks(), {
+        wrapper: createQueryWrapper(),
+      });
 
       await waitFor(() => {
         expect(result.current.tasks.length).toBe(1);
@@ -442,7 +481,9 @@ describe('useTasks', () => {
 
       supabase._rpc.mockResolvedValue({ data: completedTask, error: null });
 
-      const { result } = renderHook(() => useTasks());
+      const { result } = renderHook(() => useTasks(), {
+        wrapper: createQueryWrapper(),
+      });
 
       await waitFor(() => {
         expect(result.current.tasks.length).toBe(1);
@@ -481,7 +522,9 @@ describe('useTasks', () => {
 
       supabase._rpc.mockResolvedValue({ data: completedTask, error: null });
 
-      const { result } = renderHook(() => useTasks());
+      const { result } = renderHook(() => useTasks(), {
+        wrapper: createQueryWrapper(),
+      });
 
       await waitFor(() => {
         expect(result.current.tasks.length).toBe(1);
@@ -510,7 +553,9 @@ describe('useTasks', () => {
         error: null,
       });
 
-      const { result } = renderHook(() => useTasks());
+      const { result } = renderHook(() => useTasks(), {
+        wrapper: createQueryWrapper(),
+      });
 
       await waitFor(() => {
         expect(result.current.tasks.length).toBe(1);
@@ -550,7 +595,9 @@ describe('useTasks', () => {
 
       supabase._chain.single.mockResolvedValue({ data: reopenedTask, error: null });
 
-      const { result } = renderHook(() => useTasks());
+      const { result } = renderHook(() => useTasks(), {
+        wrapper: createQueryWrapper(),
+      });
 
       await waitFor(() => {
         expect(result.current.tasks.length).toBe(1);
@@ -560,7 +607,9 @@ describe('useTasks', () => {
         await result.current.markTaskInProgress('completed-task');
       });
 
-      expect(result.current.tasks[0].status).toBe(TASK_STATUS.PAUSED);
+      await waitFor(() => {
+        expect(result.current.tasks[0].status).toBe(TASK_STATUS.PAUSED);
+      });
       expect(result.current.tasks[0].completed_at).toBeNull();
       expect(result.current.tasks[0].completion_notes).toBeNull();
     });
@@ -570,7 +619,9 @@ describe('useTasks', () => {
         return Promise.resolve({ data: [], error: null }).then(onFulfilled);
       };
 
-      const { result } = renderHook(() => useTasks());
+      const { result } = renderHook(() => useTasks(), {
+        wrapper: createQueryWrapper(),
+      });
 
       await waitFor(() => {
         expect(result.current.loading).toBe(false);
@@ -588,7 +639,9 @@ describe('useTasks', () => {
         return Promise.resolve({ data: [pausedTask], error: null }).then(onFulfilled);
       };
 
-      const { result } = renderHook(() => useTasks());
+      const { result } = renderHook(() => useTasks(), {
+        wrapper: createQueryWrapper(),
+      });
 
       await waitFor(() => {
         expect(result.current.tasks.length).toBe(1);
@@ -605,7 +658,9 @@ describe('useTasks', () => {
       const task = mockTask({ id: 'task-1', name: 'Single Task' });
       supabase._chain.maybeSingle.mockResolvedValue({ data: task, error: null });
 
-      const { result } = renderHook(() => useTasks());
+      const { result } = renderHook(() => useTasks(), {
+        wrapper: createQueryWrapper(),
+      });
 
       await waitFor(() => {
         expect(result.current.loading).toBe(false);
@@ -621,7 +676,9 @@ describe('useTasks', () => {
       const mockError = { message: 'Fetch failed', code: '500', details: '', hint: '' };
       supabase._chain.maybeSingle.mockResolvedValue({ data: null, error: mockError });
 
-      const { result } = renderHook(() => useTasks());
+      const { result } = renderHook(() => useTasks(), {
+        wrapper: createQueryWrapper(),
+      });
 
       await waitFor(() => {
         expect(result.current.loading).toBe(false);
@@ -641,7 +698,9 @@ describe('useTasks', () => {
         return Promise.resolve({ data: [task], error: null }).then(onFulfilled);
       };
 
-      const { result } = renderHook(() => useTasks());
+      const { result } = renderHook(() => useTasks(), {
+        wrapper: createQueryWrapper(),
+      });
 
       await waitFor(() => {
         expect(result.current.tasks.length).toBe(1);
@@ -661,7 +720,9 @@ describe('useTasks', () => {
         return Promise.resolve({ data: [], error: null }).then(onFulfilled);
       };
 
-      const { result } = renderHook(() => useTasks());
+      const { result } = renderHook(() => useTasks(), {
+        wrapper: createQueryWrapper(),
+      });
 
       await waitFor(() => {
         expect(result.current.loading).toBe(false);
@@ -673,7 +734,9 @@ describe('useTasks', () => {
         await result.current.ensureTaskLoaded('new-task', newTask);
       });
 
-      expect(result.current.tasks).toContainEqual(newTask);
+      await waitFor(() => {
+        expect(result.current.tasks).toContainEqual(newTask);
+      });
     });
 
     it('fetches task if not in list and not provided', async () => {
@@ -684,7 +747,9 @@ describe('useTasks', () => {
       const fetchedTask = mockTask({ id: 'fetched-task' });
       supabase._chain.maybeSingle.mockResolvedValue({ data: fetchedTask, error: null });
 
-      const { result } = renderHook(() => useTasks());
+      const { result } = renderHook(() => useTasks(), {
+        wrapper: createQueryWrapper(),
+      });
 
       await waitFor(() => {
         expect(result.current.loading).toBe(false);
@@ -712,7 +777,9 @@ describe('useTasks', () => {
         return Promise.resolve({ data, error: null }).then(onFulfilled);
       };
 
-      const { result } = renderHook(() => useTasks());
+      const { result } = renderHook(() => useTasks(), {
+        wrapper: createQueryWrapper(),
+      });
 
       await waitFor(() => {
         expect(result.current.tasks.length).toBe(1);

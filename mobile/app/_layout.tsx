@@ -1,4 +1,5 @@
 import { Colors } from '@/constants/colors';
+import { QueryProvider } from '@/components/QueryProvider';
 import { AuthProvider, useAuth } from '@/contexts/AuthContext';
 import { ProjectsProvider } from '@/contexts/ProjectsContext';
 import { TagsProvider } from '@/contexts/TagsContext';
@@ -209,17 +210,19 @@ function RootLayout() {
           propsToCapture: ['testID'],
         }}>
         <SafeAreaProvider>
-          <AuthProvider>
-            <TasksProvider>
-              <ProjectsProvider>
-                <TagsProvider>
-                  <TaskTagsProvider>
-                    <RootLayoutNav />
-                  </TaskTagsProvider>
-                </TagsProvider>
-              </ProjectsProvider>
-            </TasksProvider>
-          </AuthProvider>
+          <QueryProvider>
+            <AuthProvider>
+              <TasksProvider>
+                <ProjectsProvider>
+                  <TagsProvider>
+                    <TaskTagsProvider>
+                      <RootLayoutNav />
+                    </TaskTagsProvider>
+                  </TagsProvider>
+                </ProjectsProvider>
+              </TasksProvider>
+            </AuthProvider>
+          </QueryProvider>
           <Toast config={toastConfig} />
         </SafeAreaProvider>
         {showOverlay && (

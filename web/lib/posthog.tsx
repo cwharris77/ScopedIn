@@ -10,7 +10,7 @@ const IS_PRODUCTION = process.env.NODE_ENV === 'production';
 
 function usePostHogInit() {
   const [ready, setReady] = useState(
-    () => !POSTHOG_KEY || !IS_PRODUCTION || typeof window === 'undefined',
+    () => !POSTHOG_KEY || !IS_PRODUCTION || typeof window === 'undefined'
   );
 
   useEffect(() => {
