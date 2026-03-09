@@ -1,4 +1,5 @@
 export * from './accuracy';
+export * from './allTimeStats';
 export * from './goals';
 export * from './milestones';
 export * from './authErrors';
