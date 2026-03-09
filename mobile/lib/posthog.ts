@@ -1,3 +1,4 @@
+import * as Application from 'expo-application';
 import PostHog from 'posthog-react-native';
 import Constants from 'expo-constants';
 
@@ -47,6 +48,14 @@ export const posthog = new PostHog(apiKey || 'placeholder_key', {
   requestTimeout: 10000,
   fetchRetryCount: 3,
   fetchRetryDelay: 3000,
+});
+
+// Register app version and build on every event — filter by version in PostHog dashboards
+const appVersion = Application.nativeApplicationVersion ?? '0.0.0';
+const buildNumber = Application.nativeBuildVersion;
+posthog.register({
+  app_version: appVersion,
+  ...(buildNumber && { build_number: buildNumber }),
 });
 
 export const isPostHogEnabled = isPostHogConfigured;

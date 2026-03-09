@@ -23,6 +23,7 @@ import Toast from 'react-native-toast-message';
 import { Platform, Animated, StyleSheet } from 'react-native';
 import { Logtail } from '@logtail/browser';
 import { ReactNativeGrabRoot } from 'react-native-grab';
+import * as Application from 'expo-application';
 import * as Sentry from '@sentry/react-native';
 import { logger } from '@shared/utils';
 import { Stack, useGlobalSearchParams, usePathname, useRouter, useSegments } from 'expo-router';
@@ -32,8 +33,13 @@ import { useEffect, useRef, useState } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import '../global.css';
 
+const appVersion = Application.nativeApplicationVersion ?? '0.0.0';
+const buildNumber = Application.nativeBuildVersion;
+
 Sentry.init({
   dsn: process.env.EXPO_PUBLIC_SENTRY_DSN,
+  release: `com.cwharris77.ScopedIn@${appVersion}`,
+  dist: buildNumber ?? undefined,
   tracesSampleRate: 1.0,
   debug: false,
 });
@@ -98,7 +104,11 @@ function RootLayoutNav() {
     if (!loading && posthog) {
       if (session?.user) {
         posthog.identify(session.user.id, {
-          $set: { email: session.user.email ?? null },
+          $set: {
+            email: session.user.email ?? null,
+            app_version: appVersion,
+            ...(buildNumber && { build_number: buildNumber }),
+          },
         });
       } else {
         posthog.reset();
