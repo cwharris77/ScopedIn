@@ -41,8 +41,7 @@ async function fetchTaskView(
     };
   }
 
-  const [tagsRes, taskTagsRes, sessionsRes] = await Promise.all([
-    supabase.from('tags').select('*').eq('user_id', taskData.user_id),
+  const [taskTagsRes, sessionsRes] = await Promise.all([
     supabase.from('task_tags').select('tag_id').eq('task_id', id),
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     (supabase as any)
@@ -52,8 +51,8 @@ async function fetchTaskView(
       .order('started_at', { ascending: true }),
   ]);
 
-  if (tagsRes.error || taskTagsRes.error) {
-    console.error('Error fetching tags:', tagsRes.error ?? taskTagsRes.error);
+  if (taskTagsRes.error) {
+    console.error('Error fetching tags:', taskTagsRes.error);
     return {
       task: null,
       tags: [],
@@ -63,8 +62,19 @@ async function fetchTaskView(
     };
   }
 
-  const tagIdSet = new Set(taskTagsRes.data?.map((tt) => tt.tag_id) || []);
-  const tags = (tagsRes.data?.filter((t) => tagIdSet.has(t.id)) || []) as Tag[];
+  const tagIds = taskTagsRes.data?.map((tt) => tt.tag_id) ?? [];
+  let tags: Tag[] = [];
+  if (tagIds.length > 0) {
+    const { data: tagsData, error: tagsError } = await supabase
+      .from('tags')
+      .select('*')
+      .in('id', tagIds);
+    if (tagsError) {
+      console.error('Error fetching tags:', tagsError);
+      return { task: null, tags: [], project: null, siblingTasks: [], sessions: [] };
+    }
+    tags = (tagsData ?? []) as Tag[];
+  }
   const sessions = (sessionsRes.data ?? []) as TaskSession[];
 
   let project: Project | null = null;
