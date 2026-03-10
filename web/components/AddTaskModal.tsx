@@ -111,7 +111,7 @@ export function AddTaskModal({ isOpen, onClose, onAdd }: AddTaskModalProps) {
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
       onClick={handleBackdropClick}>
-      <div className="bg-background-secondary w-full max-w-md max-h-[85dvh] overflow-y-auto rounded-2xl p-4 shadow-xl sm:p-6">
+      <div className="bg-background-secondary scrollbar-hide w-full max-w-2xl max-h-[92dvh] overflow-y-auto rounded-2xl p-5 shadow-xl sm:p-8">
         <div className="mb-6 flex items-center justify-between">
           <h2 className="text-lg font-bold text-white">Add Task</h2>
           <button
@@ -146,7 +146,7 @@ export function AddTaskModal({ isOpen, onClose, onAdd }: AddTaskModalProps) {
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Add details (optional)"
-              rows={3}
+              rows={2}
               className="border-border placeholder-text-muted w-full resize-none rounded-lg border bg-background px-3 py-2 text-sm text-white outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/50"
             />
           </div>
@@ -231,20 +231,26 @@ export function AddTaskModal({ isOpen, onClose, onAdd }: AddTaskModalProps) {
               className="text-text-secondary mb-1.5 block text-sm font-medium">
               Repeats
             </label>
-            <select
-              id="recurrence"
-              value={recurrenceInterval ?? ''}
-              onChange={(e) =>
-                setRecurrenceInterval((e.target.value || null) as RecurrenceInterval | null)
-              }
-              className="border-border placeholder-text-muted w-full rounded-lg border bg-background px-3 py-2 text-sm text-white outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/50">
-              <option value="">Does not repeat</option>
-              {RECURRENCE_INTERVALS.map((interval) => (
-                <option key={interval} value={interval}>
-                  {interval.charAt(0).toUpperCase() + interval.slice(1)}
-                </option>
-              ))}
-            </select>
+            <div className="relative">
+              <select
+                id="recurrence"
+                value={recurrenceInterval ?? ''}
+                onChange={(e) =>
+                  setRecurrenceInterval((e.target.value || null) as RecurrenceInterval | null)
+                }
+                className="border-border placeholder-text-muted w-full appearance-none rounded-lg border bg-background px-3 py-2 pr-8 text-sm text-white outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/50">
+                <option value="">Does not repeat</option>
+                {RECURRENCE_INTERVALS.map((interval) => (
+                  <option key={interval} value={interval}>
+                    {interval.charAt(0).toUpperCase() + interval.slice(1)}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown
+                size={16}
+                className="text-text-muted pointer-events-none absolute right-3 top-1/2 -translate-y-1/2"
+              />
+            </div>
             {recurrenceInterval && (
               <p className="text-text-muted mt-1.5 text-xs">
                 Completing this task will create a new one with the same details and next due date.
