@@ -29,6 +29,9 @@ mobile/android
 FOR*.md
 .agents/
 
+# Cursor run-state (machine-local, not for source control)
+.cursor/hooks/state/
+
 # Test coverage
 coverage/
 

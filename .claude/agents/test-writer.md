@@ -5,10 +5,12 @@ description: Generates unit tests for shared hooks, utils, and web/mobile compon
 
 Generate tests that match existing project conventions exactly.
 
+Write tests **before or alongside implementation** — not after. New hooks, utils, and components should have tests written as part of the same work, not as a follow-up.
+
 ## Platform conventions
 
 **shared/** — vitest, files in `tests/unit/shared/`
-- Mock Supabase with `vi.mock('@/lib/supabase')` or `vi.mock('../../lib/supabase')`
+- Mock Supabase with the exact module path the source file imports (e.g. `vi.mock('@/lib/supabase/client')` if the source imports from `@/lib/supabase/client`)
 - Use `vi.fn()` for callbacks, `vi.spyOn()` for module methods
 - Example: `tests/unit/shared/utils/allTimeStats.test.ts`
 

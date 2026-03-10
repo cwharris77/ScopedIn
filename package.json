@@ -29,7 +29,7 @@
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage && jest --coverage",
     "test:web": "vitest run -c web",
-    "test:shared": "vitest run -c shared",
+    "test:shared": "vitest run tests/unit/shared/",
     "test:changed": "vitest run --changed && jest --onlyChanged --verbose",
     "test:changed:since": "vitest run --changed main && jest --changedSince=main --verbose",
     "test:mobile": "jest --verbose",

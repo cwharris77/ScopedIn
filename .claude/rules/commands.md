@@ -20,7 +20,7 @@ Run from the repo root.
 ## Testing
 - `npm test` — Run all tests (vitest for web/shared + jest for mobile)
 - `npm run test:web` — Run web unit tests (vitest)
-- `npm run test:shared` — Run shared unit tests (vitest) ⚠️ BROKEN — use `npx vitest run tests/unit/shared/` directly
+- `npm run test:shared` — Run shared unit tests (vitest)
 - `npm run test:mobile` — Run mobile tests (jest)
 - `npm run test:watch` — Watch mode for vitest
 - `npm run test:mobile:watch` — Watch mode for jest

@@ -56,7 +56,7 @@ Rolling summary of mobile (Expo/React Native) and Supabase/edge function work. M
 - `detectOutliers`: `no_time_tracked`, `possible_timer_runaway` (>480min), `statistical_outlier` (>3x or <0.25x median ratio)
 - `computeRatioPatterns`: median actual/expected ratio per tag/project; >20% deviation only; confidence low/medium/high at 2/3-4/5+ samples
 - `shared/utils/aiPatterns.ts`: mirrors Deno edge function logic (Deno can't import from workspace)
-- `npm run test:shared` is broken; use `npx vitest run tests/unit/shared/` directly
+- `npm run test:shared` now works — fixed to use `vitest run tests/unit/shared/`
 
 ## 2026-03-06 — Milestone 1 (recurring + subtasks) verification
 - Tasks 1–10 already implemented; fixed FloatingBar maxWidth type (`DimensionValue` cast)
