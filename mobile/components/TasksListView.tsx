@@ -4,6 +4,7 @@
 
 import { FilterBar } from '@/components/FilterBar';
 import { TaskCard } from '@/components/TaskCard';
+import { TasksHeader } from '@/components/TasksHeader';
 import { Colors } from '@/constants/colors';
 import { PAGE_BOTTOM_PADDING } from '@/constants/layout';
 import { SortOption, type TaskPriorityName } from '@/constants/tasks';
@@ -177,36 +178,11 @@ export function TasksListView({
 
   return (
     <View style={styles.listWrapper}>
-      <View style={styles.header}>
-        <View style={styles.titleBlock}>
-          <Text style={styles.title} numberOfLines={1}>
-            Scoped<Text style={styles.titleAccent}>In</Text>
-          </Text>
-          <Text style={styles.subtitle} numberOfLines={1}>
-            MASTER YOUR ESTIMATION
-          </Text>
-        </View>
-        {allTasksCount > 0 && (
-          <View style={styles.viewToggle}>
-            <Pressable
-              onPress={() => onViewModeChange('calendar')}
-              accessibilityRole="button"
-              accessibilityState={{ selected: false }}
-              accessibilityLabel="Calendar view"
-              style={styles.toggleButton}>
-              <Ionicons name="calendar-outline" size={22} color={Colors.textMuted} />
-            </Pressable>
-            <Pressable
-              onPress={() => {}}
-              accessibilityRole="button"
-              accessibilityState={{ selected: true }}
-              accessibilityLabel="List view"
-              style={[styles.toggleButton, styles.toggleActive]}>
-              <Ionicons name="list-outline" size={22} color="#fff" />
-            </Pressable>
-          </View>
-        )}
-      </View>
+      <TasksHeader
+        activeView="list"
+        showViewToggle={allTasksCount > 0}
+        onSwitchToCalendar={() => onViewModeChange('calendar')}
+      />
 
       {allTasksCount > 0 && (
         <FilterBar
@@ -256,47 +232,6 @@ export function TasksListView({
 const styles = StyleSheet.create({
   listWrapper: {
     flex: 1,
-  },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: 20,
-    paddingVertical: 16,
-  },
-  titleBlock: {
-    flex: 1,
-    minWidth: 0,
-    marginRight: 12,
-  },
-  title: {
-    fontSize: 28,
-    fontWeight: '900',
-    color: Colors.text,
-    letterSpacing: -1,
-  },
-  titleAccent: {
-    color: Colors.primary,
-  },
-  subtitle: {
-    fontSize: 10,
-    fontWeight: '600',
-    color: Colors.textMuted,
-    letterSpacing: 2,
-    textTransform: 'uppercase',
-  },
-  viewToggle: {
-    flexDirection: 'row',
-    backgroundColor: Colors.backgroundSecondary,
-    borderRadius: 10,
-    padding: 4,
-  },
-  toggleButton: {
-    padding: 8,
-    borderRadius: 8,
-  },
-  toggleActive: {
-    backgroundColor: Colors.primary,
   },
   listContent: {
     paddingBottom: PAGE_BOTTOM_PADDING,
