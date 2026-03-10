@@ -22,6 +22,7 @@ import { registerIdleNudgeTask } from '@/hooks/useNudgeNotifications';
 import * as Notifications from 'expo-notifications';
 import Toast from 'react-native-toast-message';
 import { Platform, Animated, StyleSheet } from 'react-native';
+// @logtail/browser uses fetch transport; compatible with RN (unlike Node which uses http)
 import { Logtail } from '@logtail/browser';
 import { ReactNativeGrabRoot } from 'react-native-grab';
 import * as Application from 'expo-application';
