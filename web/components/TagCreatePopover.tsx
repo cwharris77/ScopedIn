@@ -78,7 +78,7 @@ export function TagCreatePopover({ onTagCreated }: TagCreatePopoverProps) {
       </button>
 
       {isOpen && (
-        <div className="border-border bg-background-secondary absolute top-full left-0 z-50 mt-2 w-64 rounded-xl border p-4 shadow-xl">
+        <div className="border-border bg-background-secondary absolute top-full right-0 z-50 mt-2 w-64 rounded-xl border p-4 shadow-xl">
           <input
             ref={inputRef}
             type="text"
