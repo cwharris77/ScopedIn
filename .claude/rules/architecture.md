@@ -53,7 +53,7 @@ supabase/        # Supabase config, migrations, edge functions
 
 ### Shared
 - Supabase (auth, database, edge functions)
-- Google Gemini via `analyze-tasks` edge function
+- `analyze-tasks` edge function — deterministic `buildInsights()`, no Gemini, no network call
 
 ## Theme Colors
 

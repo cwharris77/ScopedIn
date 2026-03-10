@@ -1,0 +1,257 @@
+{
+  "version": 1,
+  "transcripts": {
+    "/Users/cwharris/.cursor/projects/Users-cwharris-Documents-GitHubProjects-ScopedIn/agent-transcripts/a73d93f9-219e-4dea-a7db-3d916b8e2076/a73d93f9-219e-4dea-a7db-3d916b8e2076.jsonl": {
+      "mtimeMs": 1773087946200,
+      "lastProcessedAt": "2026-03-10T03:17:40.985Z"
+    },
+    "/Users/cwharris/.cursor/projects/Users-cwharris-Documents-GitHubProjects-ScopedIn/agent-transcripts/531efdf3-f7af-4d76-adee-43c95dde135b/531efdf3-f7af-4d76-adee-43c95dde135b.jsonl": {
+      "mtimeMs": 1772872913473,
+      "lastProcessedAt": "2026-03-10T03:17:40.985Z"
+    },
+    "/Users/cwharris/.cursor/projects/Users-cwharris-Documents-GitHubProjects-ScopedIn/agent-transcripts/95168db8-884b-4d1a-b581-5da0101a8ce6/95168db8-884b-4d1a-b581-5da0101a8ce6.jsonl": {
+      "mtimeMs": 1771661694018,
+      "lastProcessedAt": "2026-03-10T03:17:40.986Z"
+    },
+    "/Users/cwharris/.cursor/projects/Users-cwharris-Documents-GitHubProjects-ScopedIn/agent-transcripts/3da6f038-e9b8-48b5-b413-ea23606ac300/3da6f038-e9b8-48b5-b413-ea23606ac300.jsonl": {
+      "mtimeMs": 1771750994465,
+      "lastProcessedAt": "2026-03-10T03:17:40.986Z"
+    },
+    "/Users/cwharris/.cursor/projects/Users-cwharris-Documents-GitHubProjects-ScopedIn/agent-transcripts/bbf3e373-4a2f-4365-8efb-12b26cb5370d/bbf3e373-4a2f-4365-8efb-12b26cb5370d.jsonl": {
+      "mtimeMs": 1772780348699,
+      "lastProcessedAt": "2026-03-10T03:17:40.986Z"
+    },
+    "/Users/cwharris/.cursor/projects/Users-cwharris-Documents-GitHubProjects-ScopedIn/agent-transcripts/631a455a-57c1-454e-bf7f-75faccdffcd3/631a455a-57c1-454e-bf7f-75faccdffcd3.jsonl": {
+      "mtimeMs": 1771743366384,
+      "lastProcessedAt": "2026-03-10T03:17:40.986Z"
+    },
+    "/Users/cwharris/.cursor/projects/Users-cwharris-Documents-GitHubProjects-ScopedIn/agent-transcripts/85e6f90c-f6de-46b5-967b-7fdf47ee56c4/85e6f90c-f6de-46b5-967b-7fdf47ee56c4.jsonl": {
+      "mtimeMs": 1771561394241,
+      "lastProcessedAt": "2026-03-10T03:17:40.986Z"
+    },
+    "/Users/cwharris/.cursor/projects/Users-cwharris-Documents-GitHubProjects-ScopedIn/agent-transcripts/8dee0645-3a50-4a2f-8b8c-50fed1eee3ac/8dee0645-3a50-4a2f-8b8c-50fed1eee3ac.jsonl": {
+      "mtimeMs": 1772773376431,
+      "lastProcessedAt": "2026-03-10T03:17:40.986Z"
+    },
+    "/Users/cwharris/.cursor/projects/Users-cwharris-Documents-GitHubProjects-ScopedIn/agent-transcripts/5aa1891f-e4c7-4350-9b3a-47481ad5738a/5aa1891f-e4c7-4350-9b3a-47481ad5738a.jsonl": {
+      "mtimeMs": 1772879389761,
+      "lastProcessedAt": "2026-03-10T03:17:40.986Z"
+    },
+    "/Users/cwharris/.cursor/projects/Users-cwharris-Documents-GitHubProjects-ScopedIn/agent-transcripts/ddde9011-ae6d-49cf-8e00-072e0aec95fe/ddde9011-ae6d-49cf-8e00-072e0aec95fe.jsonl": {
+      "mtimeMs": 1772771172927,
+      "lastProcessedAt": "2026-03-10T03:17:40.986Z"
+    },
+    "/Users/cwharris/.cursor/projects/Users-cwharris-Documents-GitHubProjects-ScopedIn/agent-transcripts/12b8d791-3194-4066-8e6e-2d9cec7eb76d/12b8d791-3194-4066-8e6e-2d9cec7eb76d.jsonl": {
+      "mtimeMs": 1771569621643,
+      "lastProcessedAt": "2026-03-10T03:17:40.986Z"
+    },
+    "/Users/cwharris/.cursor/projects/Users-cwharris-Documents-GitHubProjects-ScopedIn/agent-transcripts/220f8b2f-5fb9-423c-8119-1e0bfa420ea0/220f8b2f-5fb9-423c-8119-1e0bfa420ea0.jsonl": {
+      "mtimeMs": 1771542164676,
+      "lastProcessedAt": "2026-03-10T03:17:40.986Z"
+    },
+    "/Users/cwharris/.cursor/projects/Users-cwharris-Documents-GitHubProjects-ScopedIn/agent-transcripts/bccbf4d8-8a4a-40a4-9e27-0ecbf9f54a43/bccbf4d8-8a4a-40a4-9e27-0ecbf9f54a43.jsonl": {
+      "mtimeMs": 1771711629714,
+      "lastProcessedAt": "2026-03-10T03:17:40.986Z"
+    },
+    "/Users/cwharris/.cursor/projects/Users-cwharris-Documents-GitHubProjects-ScopedIn/agent-transcripts/a78b6ab3-7966-438e-b6e3-d4801be70d38/a78b6ab3-7966-438e-b6e3-d4801be70d38.jsonl": {
+      "mtimeMs": 1771649846112,
+      "lastProcessedAt": "2026-03-10T03:17:40.986Z"
+    },
+    "/Users/cwharris/.cursor/projects/Users-cwharris-Documents-GitHubProjects-ScopedIn/agent-transcripts/ee6b0990-f9e2-408b-ba1c-bf97044da7ee/ee6b0990-f9e2-408b-ba1c-bf97044da7ee.jsonl": {
+      "mtimeMs": 1772773785645,
+      "lastProcessedAt": "2026-03-10T03:17:40.986Z"
+    },
+    "/Users/cwharris/.cursor/projects/Users-cwharris-Documents-GitHubProjects-ScopedIn/agent-transcripts/14e5326d-dd32-47ae-8622-44b66ae43e4b/14e5326d-dd32-47ae-8622-44b66ae43e4b.jsonl": {
+      "mtimeMs": 1771807514332,
+      "lastProcessedAt": "2026-03-10T03:17:40.986Z"
+    },
+    "/Users/cwharris/.cursor/projects/Users-cwharris-Documents-GitHubProjects-ScopedIn/agent-transcripts/1ad3356a-5e0c-466a-ba0a-1fc77ca81abc/1ad3356a-5e0c-466a-ba0a-1fc77ca81abc.jsonl": {
+      "mtimeMs": 1772697716227,
+      "lastProcessedAt": "2026-03-10T03:17:40.986Z"
+    },
+    "/Users/cwharris/.cursor/projects/Users-cwharris-Documents-GitHubProjects-ScopedIn/agent-transcripts/23efbe5d-4232-46f5-bca9-e664f6f104e4/23efbe5d-4232-46f5-bca9-e664f6f104e4.jsonl": {
+      "mtimeMs": 1772689335163,
+      "lastProcessedAt": "2026-03-10T03:17:40.986Z"
+    },
+    "/Users/cwharris/.cursor/projects/Users-cwharris-Documents-GitHubProjects-ScopedIn/agent-transcripts/ee4a1012-5122-4563-882e-3b0e22692744/ee4a1012-5122-4563-882e-3b0e22692744.jsonl": {
+      "mtimeMs": 1771700080396,
+      "lastProcessedAt": "2026-03-10T03:17:40.986Z"
+    },
+    "/Users/cwharris/.cursor/projects/Users-cwharris-Documents-GitHubProjects-ScopedIn/agent-transcripts/96f8d690-55e7-4a5e-baa2-c943da508f46/96f8d690-55e7-4a5e-baa2-c943da508f46.jsonl": {
+      "mtimeMs": 1772954567937,
+      "lastProcessedAt": "2026-03-10T03:17:40.986Z"
+    },
+    "/Users/cwharris/.cursor/projects/Users-cwharris-Documents-GitHubProjects-ScopedIn/agent-transcripts/10dd020f-6f3d-41b1-b2f8-1786b3648e21/10dd020f-6f3d-41b1-b2f8-1786b3648e21.jsonl": {
+      "mtimeMs": 1772692401456,
+      "lastProcessedAt": "2026-03-10T03:17:40.986Z"
+    },
+    "/Users/cwharris/.cursor/projects/Users-cwharris-Documents-GitHubProjects-ScopedIn/agent-transcripts/94489588-83e7-4b33-a916-f9e352f30ee1/94489588-83e7-4b33-a916-f9e352f30ee1.jsonl": {
+      "mtimeMs": 1773016135920,
+      "lastProcessedAt": "2026-03-10T03:17:40.986Z"
+    },
+    "/Users/cwharris/.cursor/projects/Users-cwharris-Documents-GitHubProjects-ScopedIn/agent-transcripts/0e9c57ca-b0ee-466b-aa3a-9976cafccdc3/0e9c57ca-b0ee-466b-aa3a-9976cafccdc3.jsonl": {
+      "mtimeMs": 1771782295063,
+      "lastProcessedAt": "2026-03-10T03:17:40.986Z"
+    },
+    "/Users/cwharris/.cursor/projects/Users-cwharris-Documents-GitHubProjects-ScopedIn/agent-transcripts/af3e0157-5773-440f-9b82-8e36a392d5d4/af3e0157-5773-440f-9b82-8e36a392d5d4.jsonl": {
+      "mtimeMs": 1772002571973,
+      "lastProcessedAt": "2026-03-10T03:17:40.986Z"
+    },
+    "/Users/cwharris/.cursor/projects/Users-cwharris-Documents-GitHubProjects-ScopedIn/agent-transcripts/bd4f1c16-0b62-4714-ac77-854cce5f4f5e/bd4f1c16-0b62-4714-ac77-854cce5f4f5e.jsonl": {
+      "mtimeMs": 1772774170689,
+      "lastProcessedAt": "2026-03-10T03:17:40.986Z"
+    },
+    "/Users/cwharris/.cursor/projects/Users-cwharris-Documents-GitHubProjects-ScopedIn/agent-transcripts/dcd79426-f5b5-4677-a779-c7ef14bfdcf6/dcd79426-f5b5-4677-a779-c7ef14bfdcf6.jsonl": {
+      "mtimeMs": 1771748829744,
+      "lastProcessedAt": "2026-03-10T03:17:40.986Z"
+    },
+    "/Users/cwharris/.cursor/projects/Users-cwharris-Documents-GitHubProjects-ScopedIn/agent-transcripts/4165cd70-c18b-4e70-a05b-928a0abd9289/4165cd70-c18b-4e70-a05b-928a0abd9289.jsonl": {
+      "mtimeMs": 1771703263196,
+      "lastProcessedAt": "2026-03-10T03:17:40.986Z"
+    },
+    "/Users/cwharris/.cursor/projects/Users-cwharris-Documents-GitHubProjects-ScopedIn/agent-transcripts/e2d183f2-62c1-4e24-9937-f90a02b00856/e2d183f2-62c1-4e24-9937-f90a02b00856.jsonl": {
+      "mtimeMs": 1772954535414,
+      "lastProcessedAt": "2026-03-10T03:17:40.986Z"
+    },
+    "/Users/cwharris/.cursor/projects/Users-cwharris-Documents-GitHubProjects-ScopedIn/agent-transcripts/fc1b6a45-dc81-440b-9a32-95600e97be05/fc1b6a45-dc81-440b-9a32-95600e97be05.jsonl": {
+      "mtimeMs": 1772942056888,
+      "lastProcessedAt": "2026-03-10T03:17:40.986Z"
+    },
+    "/Users/cwharris/.cursor/projects/Users-cwharris-Documents-GitHubProjects-ScopedIn/agent-transcripts/d7f9a4db-60d3-4c81-b621-3e25b9cde326/d7f9a4db-60d3-4c81-b621-3e25b9cde326.jsonl": {
+      "mtimeMs": 1772084525869,
+      "lastProcessedAt": "2026-03-10T03:17:40.986Z"
+    },
+    "/Users/cwharris/.cursor/projects/Users-cwharris-Documents-GitHubProjects-ScopedIn/agent-transcripts/1c5cc987-a94f-481b-8e43-2039be72ed94/1c5cc987-a94f-481b-8e43-2039be72ed94.jsonl": {
+      "mtimeMs": 1772691494373,
+      "lastProcessedAt": "2026-03-10T03:17:40.986Z"
+    },
+    "/Users/cwharris/.cursor/projects/Users-cwharris-Documents-GitHubProjects-ScopedIn/agent-transcripts/0100c56f-463b-4f10-a6b5-6a01601f74e0/0100c56f-463b-4f10-a6b5-6a01601f74e0.jsonl": {
+      "mtimeMs": 1772947312907,
+      "lastProcessedAt": "2026-03-10T03:17:40.986Z"
+    },
+    "/Users/cwharris/.cursor/projects/Users-cwharris-Documents-GitHubProjects-ScopedIn/agent-transcripts/061865c4-1ffa-49c1-be57-943dba6389bd/061865c4-1ffa-49c1-be57-943dba6389bd.jsonl": {
+      "mtimeMs": 1772772690074,
+      "lastProcessedAt": "2026-03-10T03:17:40.986Z"
+    },
+    "/Users/cwharris/.cursor/projects/Users-cwharris-Documents-GitHubProjects-ScopedIn/agent-transcripts/f42a942d-1a64-43a0-a1f1-d6243180c664/f42a942d-1a64-43a0-a1f1-d6243180c664.jsonl": {
+      "mtimeMs": 1772765706701,
+      "lastProcessedAt": "2026-03-10T03:17:40.986Z"
+    },
+    "/Users/cwharris/.cursor/projects/Users-cwharris-Documents-GitHubProjects-ScopedIn/agent-transcripts/3081c397-753a-4d20-a27c-2a8743fd1666/3081c397-753a-4d20-a27c-2a8743fd1666.jsonl": {
+      "mtimeMs": 1772772541329,
+      "lastProcessedAt": "2026-03-10T03:17:40.986Z"
+    },
+    "/Users/cwharris/.cursor/projects/Users-cwharris-Documents-GitHubProjects-ScopedIn/agent-transcripts/646437ab-eff4-4feb-ae9b-fe68f62e1937/646437ab-eff4-4feb-ae9b-fe68f62e1937.jsonl": {
+      "mtimeMs": 1773102091728,
+      "lastProcessedAt": "2026-03-10T03:17:40.986Z"
+    },
+    "/Users/cwharris/.cursor/projects/Users-cwharris-Documents-GitHubProjects-ScopedIn/agent-transcripts/e071e433-eee1-4024-b1d3-05a6afd2efb6/e071e433-eee1-4024-b1d3-05a6afd2efb6.jsonl": {
+      "mtimeMs": 1771642290226,
+      "lastProcessedAt": "2026-03-10T03:17:40.986Z"
+    },
+    "/Users/cwharris/.cursor/projects/Users-cwharris-Documents-GitHubProjects-ScopedIn/agent-transcripts/57bbc6b7-d084-4f5b-9f55-2abdd921021b/57bbc6b7-d084-4f5b-9f55-2abdd921021b.jsonl": {
+      "mtimeMs": 1771817260142,
+      "lastProcessedAt": "2026-03-10T03:17:40.986Z"
+    },
+    "/Users/cwharris/.cursor/projects/Users-cwharris-Documents-GitHubProjects-ScopedIn/agent-transcripts/52c32242-3a10-4151-b5ef-6b0d7f4b623f/52c32242-3a10-4151-b5ef-6b0d7f4b623f.jsonl": {
+      "mtimeMs": 1772351479346,
+      "lastProcessedAt": "2026-03-10T03:17:40.986Z"
+    },
+    "/Users/cwharris/.cursor/projects/Users-cwharris-Documents-GitHubProjects-ScopedIn/agent-transcripts/faef4ce4-5262-4b0c-bbb9-1df99a0a2721/faef4ce4-5262-4b0c-bbb9-1df99a0a2721.jsonl": {
+      "mtimeMs": 1771723564901,
+      "lastProcessedAt": "2026-03-10T03:17:40.986Z"
+    },
+    "/Users/cwharris/.cursor/projects/Users-cwharris-Documents-GitHubProjects-ScopedIn/agent-transcripts/d3c98ff6-1488-4fb0-9e75-b4804271978f/d3c98ff6-1488-4fb0-9e75-b4804271978f.jsonl": {
+      "mtimeMs": 1773024393034,
+      "lastProcessedAt": "2026-03-10T03:17:40.986Z"
+    },
+    "/Users/cwharris/.cursor/projects/Users-cwharris-Documents-GitHubProjects-ScopedIn/agent-transcripts/e060149e-de7d-4c57-b4bf-fdd65bcfebbc/e060149e-de7d-4c57-b4bf-fdd65bcfebbc.jsonl": {
+      "mtimeMs": 1772774917516,
+      "lastProcessedAt": "2026-03-10T03:17:40.986Z"
+    },
+    "/Users/cwharris/.cursor/projects/Users-cwharris-Documents-GitHubProjects-ScopedIn/agent-transcripts/4a16097c-9c5c-4ae7-b3b1-6467ddaa1c1c/4a16097c-9c5c-4ae7-b3b1-6467ddaa1c1c.jsonl": {
+      "mtimeMs": 1772760750143,
+      "lastProcessedAt": "2026-03-10T03:17:40.986Z"
+    },
+    "/Users/cwharris/.cursor/projects/Users-cwharris-Documents-GitHubProjects-ScopedIn/agent-transcripts/32ddf7fa-01ca-434e-a90b-bfbe82c56813/32ddf7fa-01ca-434e-a90b-bfbe82c56813.jsonl": {
+      "mtimeMs": 1772874177706,
+      "lastProcessedAt": "2026-03-10T03:17:40.986Z"
+    },
+    "/Users/cwharris/.cursor/projects/Users-cwharris-Documents-GitHubProjects-ScopedIn/agent-transcripts/5ddc630c-fe1f-44a3-9210-5d7106587fa8/5ddc630c-fe1f-44a3-9210-5d7106587fa8.jsonl": {
+      "mtimeMs": 1771750077122,
+      "lastProcessedAt": "2026-03-10T03:17:40.986Z"
+    },
+    "/Users/cwharris/.cursor/projects/Users-cwharris-Documents-GitHubProjects-ScopedIn/agent-transcripts/a93d527e-7678-4e5a-8486-96a098faae7e/a93d527e-7678-4e5a-8486-96a098faae7e.jsonl": {
+      "mtimeMs": 1772956575138,
+      "lastProcessedAt": "2026-03-10T03:17:40.986Z"
+    },
+    "/Users/cwharris/.cursor/projects/Users-cwharris-Documents-GitHubProjects-ScopedIn/agent-transcripts/917766ce-92f6-4709-b790-ac2b03153172/917766ce-92f6-4709-b790-ac2b03153172.jsonl": {
+      "mtimeMs": 1772697558032,
+      "lastProcessedAt": "2026-03-10T03:17:40.986Z"
+    },
+    "/Users/cwharris/.cursor/projects/Users-cwharris-Documents-GitHubProjects-ScopedIn/agent-transcripts/9c8257d8-042d-40ca-ba69-375f8e83446e/9c8257d8-042d-40ca-ba69-375f8e83446e.jsonl": {
+      "mtimeMs": 1772691617011,
+      "lastProcessedAt": "2026-03-10T03:17:40.986Z"
+    },
+    "/Users/cwharris/.cursor/projects/Users-cwharris-Documents-GitHubProjects-ScopedIn/agent-transcripts/8bb6e4e3-db20-4497-90c9-9c7ea1a2c61b/8bb6e4e3-db20-4497-90c9-9c7ea1a2c61b.jsonl": {
+      "mtimeMs": 1772881114678,
+      "lastProcessedAt": "2026-03-10T03:17:40.986Z"
+    },
+    "/Users/cwharris/.cursor/projects/Users-cwharris-Documents-GitHubProjects-ScopedIn/agent-transcripts/df2bcaef-aa53-4b2d-bc52-d5f8be610a8f/df2bcaef-aa53-4b2d-bc52-d5f8be610a8f.jsonl": {
+      "mtimeMs": 1771744559413,
+      "lastProcessedAt": "2026-03-10T03:17:40.986Z"
+    },
+    "/Users/cwharris/.cursor/projects/Users-cwharris-Documents-GitHubProjects-ScopedIn/agent-transcripts/f66ecced-8be9-410c-a75e-5880b7c9d600/f66ecced-8be9-410c-a75e-5880b7c9d600.jsonl": {
+      "mtimeMs": 1773112594033,
+      "lastProcessedAt": "2026-03-10T03:17:40.986Z"
+    },
+    "/Users/cwharris/.cursor/projects/Users-cwharris-Documents-GitHubProjects-ScopedIn/agent-transcripts/54445b56-1a9e-420f-bee4-b75a47cd136e/54445b56-1a9e-420f-bee4-b75a47cd136e.jsonl": {
+      "mtimeMs": 1772777480234,
+      "lastProcessedAt": "2026-03-10T03:17:40.986Z"
+    },
+    "/Users/cwharris/.cursor/projects/Users-cwharris-Documents-GitHubProjects-ScopedIn/agent-transcripts/04938af5-215d-4a5a-9313-716dc66b2a1b/04938af5-215d-4a5a-9313-716dc66b2a1b.jsonl": {
+      "mtimeMs": 1772692013634,
+      "lastProcessedAt": "2026-03-10T03:17:40.986Z"
+    },
+    "/Users/cwharris/.cursor/projects/Users-cwharris-Documents-GitHubProjects-ScopedIn/agent-transcripts/de7aa3d0-e5d6-410c-8f06-2fcb7aacee26/de7aa3d0-e5d6-410c-8f06-2fcb7aacee26.jsonl": {
+      "mtimeMs": 1771747986384,
+      "lastProcessedAt": "2026-03-10T03:17:40.986Z"
+    },
+    "/Users/cwharris/.cursor/projects/Users-cwharris-Documents-GitHubProjects-ScopedIn/agent-transcripts/a9d8f69f-a1ec-4d16-9143-6ecc52999e23/a9d8f69f-a1ec-4d16-9143-6ecc52999e23.jsonl": {
+      "mtimeMs": 1771645504147,
+      "lastProcessedAt": "2026-03-10T03:17:40.986Z"
+    },
+    "/Users/cwharris/.cursor/projects/Users-cwharris-Documents-GitHubProjects-ScopedIn/agent-transcripts/f08015c3-f822-475b-98f0-077e212a36b9/f08015c3-f822-475b-98f0-077e212a36b9.jsonl": {
+      "mtimeMs": 1772943843746,
+      "lastProcessedAt": "2026-03-10T03:17:40.986Z"
+    },
+    "/Users/cwharris/.cursor/projects/Users-cwharris-Documents-GitHubProjects-ScopedIn/agent-transcripts/c0dd57aa-b6f2-47da-b78a-66bf5fd7da6f/c0dd57aa-b6f2-47da-b78a-66bf5fd7da6f.jsonl": {
+      "mtimeMs": 1772696273193,
+      "lastProcessedAt": "2026-03-10T03:17:40.986Z"
+    },
+    "/Users/cwharris/.cursor/projects/Users-cwharris-Documents-GitHubProjects-ScopedIn/agent-transcripts/c63aca78-e707-467c-9649-849a0fbc5784/c63aca78-e707-467c-9649-849a0fbc5784.jsonl": {
+      "mtimeMs": 1773089007529,
+      "lastProcessedAt": "2026-03-10T03:17:40.986Z"
+    },
+    "/Users/cwharris/.cursor/projects/Users-cwharris-Documents-GitHubProjects-ScopedIn/agent-transcripts/a067966c-997f-4648-8ae6-703303a7247b/a067966c-997f-4648-8ae6-703303a7247b.jsonl": {
+      "mtimeMs": 1771816450181,
+      "lastProcessedAt": "2026-03-10T03:17:40.986Z"
+    },
+    "/Users/cwharris/.cursor/projects/Users-cwharris-Documents-GitHubProjects-ScopedIn/agent-transcripts/5afb76e2-4886-4afa-8cf6-82238aeceb4c/5afb76e2-4886-4afa-8cf6-82238aeceb4c.jsonl": {
+      "mtimeMs": 1771746148366,
+      "lastProcessedAt": "2026-03-10T03:17:40.986Z"
+    },
+    "/Users/cwharris/.cursor/projects/Users-cwharris-Documents-GitHubProjects-ScopedIn/agent-transcripts/677426d4-154e-45ff-a4a1-37995dad2d69/677426d4-154e-45ff-a4a1-37995dad2d69.jsonl": {
+      "mtimeMs": 1772425926871,
+      "lastProcessedAt": "2026-03-10T03:17:40.986Z"
+    },
+    "/Users/cwharris/.cursor/projects/Users-cwharris-Documents-GitHubProjects-ScopedIn/agent-transcripts/8c750c8d-4a0b-4654-9b33-297eff8867de/8c750c8d-4a0b-4654-9b33-297eff8867de.jsonl": {
+      "mtimeMs": 1772756781480,
+      "lastProcessedAt": "2026-03-10T03:17:40.987Z"
+    },
+    "/Users/cwharris/.cursor/projects/Users-cwharris-Documents-GitHubProjects-ScopedIn/agent-transcripts/2d8accd5-e726-4f58-b3d8-70fd7f229c6e/2d8accd5-e726-4f58-b3d8-70fd7f229c6e.jsonl": {
+      "mtimeMs": 1772695722910,
+      "lastProcessedAt": "2026-03-10T03:17:40.987Z"
+    }
+  }
+}
