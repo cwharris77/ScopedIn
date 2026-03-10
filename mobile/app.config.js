@@ -49,8 +49,7 @@ const expoConfig = {
       'expo-secure-store',
       {
         configureAndroidBackup: true,
-        faceIDPermission:
-          'Allow $(PRODUCT_NAME) to access your Face ID biometric data.',
+        faceIDPermission: 'Allow $(PRODUCT_NAME) to access your Face ID biometric data.',
       },
     ],
     'expo-web-browser',
@@ -127,8 +126,7 @@ const expoConfig = {
       projectId: '7b92695d-875e-4605-96f7-ebf53b72abc0',
     },
     posthogApiKey: process.env.EXPO_PUBLIC_POSTHOG_KEY,
-    posthogHost:
-      process.env.EXPO_PUBLIC_POSTHOG_HOST || 'https://us.i.posthog.com',
+    posthogHost: process.env.EXPO_PUBLIC_POSTHOG_HOST || 'https://us.i.posthog.com',
   },
   owner: 'cwharris77',
 };
