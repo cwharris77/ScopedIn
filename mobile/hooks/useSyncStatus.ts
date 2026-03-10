@@ -6,7 +6,7 @@ import { AppState, AppStateStatus } from 'react-native';
 
 const SYNC_INTERVAL_MS = 30_000;
 
-export function useSyncStatus() {
+export function useSyncStatus({ onSyncComplete }: { onSyncComplete?: () => void } = {}) {
   const { session } = useAuth();
   const { isConnected } = useNetworkState();
   const [syncing, setSyncing] = useState(false);
@@ -22,13 +22,14 @@ export function useSyncStatus() {
     try {
       await syncTasks(session.user.id);
       setLastSyncedAt(new Date());
+      onSyncComplete?.();
     } catch (e) {
       setSyncError(e instanceof Error ? e.message : 'Sync failed');
     } finally {
       isSyncing.current = false;
       setSyncing(false);
     }
-  }, [session?.user.id, isConnected]);
+  }, [session?.user.id, isConnected, onSyncComplete]);
 
   const bootstrapAndSync = useCallback(
     (userId: string) => {

@@ -20,10 +20,12 @@ export async function triggerOverrunTest(): Promise<void> {
 export async function triggerDueDateTest(): Promise<void> {
   if (Platform.OS === 'web') return;
   try {
-    await Notifications.setNotificationChannelAsync('due-date-reminders', {
-      name: 'Task reminders',
-      importance: Notifications.AndroidImportance.HIGH,
-    });
+    if (Platform.OS === 'android') {
+      await Notifications.setNotificationChannelAsync('due-date-reminders', {
+        name: 'Task reminders',
+        importance: Notifications.AndroidImportance.HIGH,
+      });
+    }
     await Notifications.scheduleNotificationAsync({
       content: {
         title: 'Task due today',
@@ -45,10 +47,12 @@ export async function triggerDueDateTest(): Promise<void> {
 export async function triggerIdleTest(): Promise<void> {
   if (Platform.OS === 'web') return;
   try {
-    await Notifications.setNotificationChannelAsync('idle-nudges', {
-      name: 'Productivity reminders',
-      importance: Notifications.AndroidImportance.DEFAULT,
-    });
+    if (Platform.OS === 'android') {
+      await Notifications.setNotificationChannelAsync('idle-nudges', {
+        name: 'Productivity reminders',
+        importance: Notifications.AndroidImportance.DEFAULT,
+      });
+    }
     await Notifications.scheduleNotificationAsync({
       content: {
         title: "You haven't tracked any time today",
