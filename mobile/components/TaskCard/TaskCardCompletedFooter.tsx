@@ -14,7 +14,7 @@ interface TaskCardCompletedFooterProps {
   onReopen: () => void;
 }
 
-export function TaskCardCompletedFooter({
+function TaskCardCompletedFooterInner({
   varianceSeconds,
   isOver,
   onReopen,
@@ -37,6 +37,8 @@ export function TaskCardCompletedFooter({
     </View>
   );
 }
+
+export const TaskCardCompletedFooter = React.memo(TaskCardCompletedFooterInner);
 
 const styles = StyleSheet.create({
   completedFooter: {
