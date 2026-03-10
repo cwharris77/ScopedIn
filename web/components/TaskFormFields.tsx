@@ -67,7 +67,7 @@ export function TaskFormFields({
       <div>
         <label className="text-text-secondary mb-2 block text-sm">Tags</label>
         <div className="flex items-start gap-2">
-          <div className="flex min-w-0 flex-1 flex-wrap gap-2">
+          <div className="flex min-w-0 flex-1 flex-wrap gap-3">
             {tags.map((tag) => {
               const isSelected = selectedTagIds.has(tag.id);
               return (
@@ -89,7 +89,15 @@ export function TaskFormFields({
                       ? 'text-white'
                       : 'bg-background-tertiary text-text-secondary hover:text-white'
                   }`}
-                  style={isSelected ? { backgroundColor: tag.color || '#087f8c' } : undefined}>
+                  style={
+                    isSelected
+                      ? {
+                          backgroundColor: tag.color || '#087f8c',
+                          outline: `1px solid ${tag.color || '#087f8c'}`,
+                          outlineOffset: '2px',
+                        }
+                      : { outline: `1px solid ${tag.color || '#087f8c'}`, outlineOffset: '2px' }
+                  }>
                   {tag.name}
                 </button>
               );
