@@ -16,14 +16,14 @@ import {
 } from '@shared/utils/time';
 import { ArrowLeft, ChevronDown } from 'lucide-react';
 import { useParams, useRouter } from 'next/navigation';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { TaskFormFields } from './TaskFormFields';
 
 export default function EditTaskContent() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
   const viewPath = `/tasks/${id}`;
-  const supabase = createClient();
+  const supabase = useMemo(() => createClient(), []);
 
   const [task, setTask] = useState<Task | null>(null);
   const [loading, setLoading] = useState(true);

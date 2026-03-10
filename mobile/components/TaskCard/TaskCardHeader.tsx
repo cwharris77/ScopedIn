@@ -13,7 +13,7 @@ import Popover, { PopoverPlacement } from 'react-native-popover-view';
 interface TaskCardHeaderProps {
   task: Task;
   isCompleted: boolean;
-  onReopen: (id: string) => void;
+  onReopen: () => void;
   onDelete: (id: string) => void;
 }
 
@@ -99,7 +99,7 @@ export function TaskCardHeader({ task, isCompleted, onReopen, onDelete }: TaskCa
               onPress={() => {
                 pendingDeleteRef.current = null;
                 setOverflowOpen(false);
-                onReopen(task.id);
+                onReopen();
               }}
               style={[styles.overflowItem, styles.overflowItemBordered]}
               accessibilityLabel="Reopen task">

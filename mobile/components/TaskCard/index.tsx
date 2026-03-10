@@ -52,6 +52,7 @@ function TaskCardInner({
   const handleStart = useCallback(() => onStart(task.id), [onStart, task.id]);
   const handlePause = useCallback(() => onPause(task.id), [onPause, task.id]);
   const handleComplete = useCallback(() => onComplete(task.id), [onComplete, task.id]);
+  const handleReopen = useCallback(() => onReopen(task.id), [onReopen, task.id]);
 
   return (
     <Pressable
@@ -70,7 +71,7 @@ function TaskCardInner({
           <TaskCardHeader
             task={task}
             isCompleted={isCompleted}
-            onReopen={onReopen}
+            onReopen={handleReopen}
             onDelete={onDelete}
           />
 
@@ -91,7 +92,7 @@ function TaskCardInner({
             <TaskCardCompletedFooter
               varianceSeconds={variance}
               isOver={isOver}
-              onReopen={() => onReopen(task.id)}
+              onReopen={handleReopen}
             />
           )}
         </View>
