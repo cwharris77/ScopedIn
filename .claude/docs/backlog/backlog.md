@@ -78,13 +78,13 @@ _(none remaining)_
 
 #### P1 — High (address in next sprint)
 
-- [ ] **[mobile] `renderItem` defined inline in FlatList** — `components/TasksListView.tsx:191`
-      A new function reference is created on every render of `TasksListView`, causing FlatList to treat all visible items as changed and re-render them — defeating `React.memo` on `TaskCard`. Extract to `useCallback`.
+- [x] **[mobile] `renderItem` defined inline in FlatList** — `components/TasksListView.tsx:191`
+      Fixed: `renderItem` extracted to `useCallback` (PR #90).
 
 #### P2 — Medium (schedule when feasible)
 
-- [ ] **[mobile] `ItemSeparatorComponent` defined inline in FlatList** — `components/TasksListView.tsx:211`
-      New function reference every render; extract to a stable component or `useCallback`.
+- [x] **[mobile] `ItemSeparatorComponent` defined inline in FlatList** — `components/TasksListView.tsx:211`
+      Fixed: `ItemSeparator` extracted to `useCallback` (PR #90).
 
 - [ ] **[mobile] `onReopen` callback not memoized in TaskCard** — `components/TaskCard/index.tsx:94`
       `() => onReopen(task.id)` is an inline arrow in render. `handleStart`/`handlePause`/`handleComplete` are already `useCallback` — `onReopen` should match.
@@ -109,19 +109,19 @@ _(none remaining)_
 
 #### P0 — Critical (fix soon)
 
-- [ ] **[web] `filterTasks` and derived task lists not memoized** — `web/components/TasksPageContent.tsx:83`
-      `filterTasks()`, `activeTasks`, and `completedTasks` are re-computed inline on every render. Any state change (search input, modal open, interval tick) re-filters the full task list. Wrap all three in `useMemo`. (`rerender-memo`)
+- [x] **[web] `filterTasks` and derived task lists not memoized** — `web/components/TasksPageContent.tsx:83`
+      Fixed: `activeTasks` and `completedTasks` wrapped in `useMemo` with correct dep arrays (PR #96).
 
-- [ ] **[web] `viewMode` is redundant state synced via `useEffect`** — `web/components/TasksPageContent.tsx:51`
-      `viewMode` is always equal to `searchParams.get('view') || 'list'`. The `useState + useEffect` pattern causes an extra render cycle on every URL change. Remove both; read `searchParams` directly. (`rerender-derived-state-no-effect`)
+- [x] **[web] `viewMode` is redundant state synced via `useEffect`** — `web/components/TasksPageContent.tsx:51`
+      Fixed: removed `useState + useEffect`; `viewMode` now read directly from `searchParams` (PR #96).
 
 #### P1 — High (address in next sprint)
 
-- [ ] **[web] `TaskCard` creates a per-card `setInterval` that triggers full re-render every second** — `web/components/TaskCard.tsx:41`
-      Each running task card owns a 1-second interval that calls `setNow(Date.now())`, re-rendering the entire card subtree on every tick. A shared `useNow` hook already exists at `shared/hooks/useNow.ts` — use it. For the elapsed display, consider a ref + direct DOM mutation to avoid re-rendering non-elapsed parts. (`rerender-use-ref-transient-values`)
+- [x] **[web] `TaskCard` creates a per-card `setInterval` that triggers full re-render every second** — `web/components/TaskCard.tsx:41`
+      Fixed: replaced `setInterval` with `useElapsedSeconds(task)` hook (PR #94).
 
-- [ ] **[web] `localStorage` adapter functions recreated on every render** — `web/components/TasksPageContent.tsx:38`
-      The `getItem` and `setItem` adapters passed to `useCalendarColorMode` are defined inline, creating new function references each render and forcing the hook to re-initialize. Extract as stable module-level constants. (`js-cache-storage`, `rerender-memo`)
+- [x] **[web] `localStorage` adapter functions recreated on every render** — `web/components/TasksPageContent.tsx:38`
+      Fixed: extracted to module-level `localStorageAdapter` constant (PR #96).
 
 #### P2 — Medium (schedule when feasible)
 
@@ -133,8 +133,8 @@ _(none remaining)_
 
 #### P3 — Low / Quick wins (can be cleaned up anytime)
 
-- [ ] **[web] Verify `useTasks()` subscriptions are deduplicated across analytics components** — `web/components/WeeklyDigestCard.tsx:10`, `web/components/AnalyticsContent.tsx:33`
-      Multiple components on the analytics page call `useTasks()` independently. Confirm they all share Context state and none trigger duplicate Supabase queries; if any do, consolidate via prop-drilling or a shared selector hook. (`client-swr-dedup`)
+- [x] **[web] Verify `useTasks()` subscriptions are deduplicated across analytics components** — `web/components/WeeklyDigestCard.tsx:10`, `web/components/AnalyticsContent.tsx:33`
+      Verified: both call `useTasks()` which reads from shared React Context — no duplicate Supabase queries.
 
 ### Tech Debt
 
