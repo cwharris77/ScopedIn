@@ -128,4 +128,4 @@
 ## References
 
 - Current implementation: `shared/hooks/useTasks.tsx` (completeTask)
-- Plan: `.claude/docs/plans/tasks/2026-03-05-milestone-1-recurring-subtasks.md`
+- Plan: `.claude/docs/plans/2026-03-05-milestone-1-recurring-subtasks.md`
