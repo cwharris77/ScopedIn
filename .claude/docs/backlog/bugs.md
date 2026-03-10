@@ -13,7 +13,7 @@ _(none remaining)_
 - [x] **[mobile/web] Projects have no onboarding description** — `mobile/app/(modals)/add-task.tsx`, `web/`
       Users don't understand what projects are for. Add tooltip or muted hint text. Est: 10m.
 
-- [ ] **[mobile/web] Goals can be added multiple times (duplicate prevention)** — `mobile/`, `web/`
+- [x] **[mobile/web] Goals can be added multiple times (duplicate prevention)** — `mobile/`, `web/`
       Already fixed on mobile settings screen — verify web parity.
 
 - [ ] **[web mobile] Tags popover overflows viewport on mobile web** — `web/components/TagChipPicker.tsx` or similar

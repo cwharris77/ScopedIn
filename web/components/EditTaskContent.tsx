@@ -203,9 +203,7 @@ export default function EditTaskContent() {
 
         {/* Description */}
         <div>
-          <label
-            htmlFor="edit-task-description"
-            className="text-text-secondary mb-1 block text-sm">
+          <label htmlFor="edit-task-description" className="text-text-secondary mb-1 block text-sm">
             Description
           </label>
           <textarea

@@ -30,6 +30,7 @@ jest.mock('@/lib/posthog', () => ({
 }));
 
 jest.mock('@/lib/supabase', () => ({ supabase: {} }));
+jest.mock('@/lib/supabase-client', () => ({ supabase: {} }));
 
 jest.mock('@shared/hooks/useTaskSessions', () => ({
   useTaskSessions: jest.fn(() => ({ sessions: [], loading: false, refetch: jest.fn(), error: null })),
