@@ -183,6 +183,8 @@ describe('useViewTask', () => {
       const mockError = { message: 'Tags error', code: '500' };
 
       mockQueryResults.tasks = { data: task, error: null };
+      // task_tags must return a non-empty list so the secondary tags fetch is triggered
+      mockQueryResults.task_tags = { data: [{ tag_id: 'tag-1' }], error: null };
       mockQueryResults.tags = { data: null, error: mockError };
 
       const { result } = renderHook(() => useViewTask('task-123'), {
@@ -519,8 +521,10 @@ describe('useViewTask', () => {
       const project = mockProject({ id: 'project-1' });
 
       mockQueryResults.tasks = { data: task, error: null };
+      // Include a tag so the secondary tags fetch runs, making call order deterministic:
+      // tasks(0), task_tags(1), task_sessions(2), tags(3), projects(4), tasks-siblings(5)
+      mockQueryResults.task_tags = { data: [{ tag_id: 'tag-1' }], error: null };
       mockQueryResults.tags = { data: [], error: null };
-      mockQueryResults.task_tags = { data: [], error: null };
       mockQueryResults.task_sessions = { data: [], error: null };
       mockQueryResults.projects = { data: project, error: null };
       mockQueryResults.tasks_siblings = { data: [], error: null };
@@ -533,7 +537,7 @@ describe('useViewTask', () => {
         expect(result.current.loading).toBe(false);
       });
 
-      // Siblings query is 6th from() call (tasks, tags, task_tags, task_sessions, projects, tasks)
+      // Siblings query is 6th from() call (tasks, task_tags, task_sessions, tags, projects, tasks)
       const siblingsChain = mockSupabase.from.mock.results[5]?.value;
       expect(siblingsChain?.limit).toHaveBeenCalledWith(8);
     });
