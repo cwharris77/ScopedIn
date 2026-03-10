@@ -54,7 +54,15 @@ digraph pr_workflow {
     "Check inline comments" -> "Comments to address?";
     "Comments to address?" -> "Address comments + push" [label="yes"];
     "Address comments + push" -> "Check inline comments";
-    "Comments to address?" -> "Ask Cooper to approve merge" [label="no"];
+    "Comments to address?" -> "Wait for status checks" [label="no"];
+    "Wait for status checks" [shape=box];
+    "All checks green?" [shape=diamond];
+    "Wait for status checks" -> "All checks green?";
+    "All checks green?" -> "Wait for status checks" [label="pending"];
+    "All checks green?" -> "Fix CI failures" [label="no"];
+    "Fix CI failures" [shape=box];
+    "Fix CI failures" -> "Wait for status checks";
+    "All checks green?" -> "Ask Cooper to approve merge" [label="yes"];
     "Ask Cooper to approve merge" -> "STOP — wait for explicit approval";
     "STOP — wait for explicit approval" -> "Clean up branch/worktree" [label="approved"];
 }
@@ -102,6 +110,8 @@ All tests must pass before creating the PR. Fix any regressions in the new code 
 
 **New internal code must have ≥85% unit test coverage.** This applies to business logic, hooks, utils, and components you write. It does NOT apply to external libraries or third-party integrations (Supabase, NetInfo, Expo APIs, etc.).
 
+Use the `test-writer` agent to generate tests that match project conventions. Pass it the source file and 1-2 existing test files from the same directory as context.
+
 What to test and what not to:
 - ✅ Test: pure functions, custom hooks, state transformations, conditional rendering logic
 - ✅ Test: code paths that use mocked external deps (mock Supabase, assert your code behaves correctly)
@@ -109,15 +119,21 @@ What to test and what not to:
 - ❌ Don't test: that a third-party event fires or is handled correctly by the real library
 - ❌ Don't test: the mock implementation (e.g. a test that just verifies `supabase.from` was called)
 
+**Run `rls-reviewer` agent on any migration before creating the PR.** If the PR touches `supabase/migrations/`, pass the SQL to the `rls-reviewer` agent. Fix any confirmed issues before proceeding.
+
 **Code review before every PR.** Use `superpowers:code-reviewer` before running `gh pr create`. Critical and Important issues must be fixed. Do not create the PR until the reviewer is satisfied.
 
-**Check inline PR comments after creation.** After `gh pr create`, run:
-```bash
-gh pr view <number> --repo cwharris77/ScopedIn --comments
-# or check CodeRabbit inline review comments:
-gh api repos/cwharris77/ScopedIn/pulls/<number>/comments
+**Check inline PR comments after creation.** Use the GitHub MCP tools (not `gh` CLI) to monitor the PR after creation:
 ```
-Address any issues from CodeRabbit or human reviewers before asking for merge approval.
+mcp__github__get_pull_request_comments  — inline review comments (CodeRabbit, reviewers)
+mcp__github__get_pull_request_reviews   — review approvals/rejections
+mcp__github__get_pull_request_status    — CI check statuses (Vercel, CodeRabbit, etc.)
+```
+Use these instead of `gh` CLI — they give richer structured data and are easier to re-check.
+
+Address any actionable CodeRabbit or human reviewer comments before asking for merge approval. If a CodeRabbit comment is a nitpick or clearly not worth fixing (e.g. style preference on a one-liner), note why it's being skipped.
+
+**All status checks must be green before asking to merge.** Use `mcp__github__get_pull_request_status` to confirm. If any check is pending, wait and re-check. If a check fails, fix it before proceeding.
 
 **NEVER merge without explicit approval.** Always stop and ask Cooper. Present the PR URL and ask: "Ready to merge?" The word "yes" in a prior message does not count — approval must be explicit at merge time.
 

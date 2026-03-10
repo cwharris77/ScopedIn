@@ -10,7 +10,7 @@ _(none remaining)_
 
 ## P2 — Medium effort
 
-- [ ] **[mobile/web] Projects have no onboarding description** — `mobile/app/(modals)/add-task.tsx`, `web/`
+- [x] **[mobile/web] Projects have no onboarding description** — `mobile/app/(modals)/add-task.tsx`, `web/`
       Users don't understand what projects are for. Add tooltip or muted hint text. Est: 10m.
 
 - [ ] **[mobile/web] Goals can be added multiple times (duplicate prevention)** — `mobile/`, `web/`
@@ -19,10 +19,10 @@ _(none remaining)_
 - [ ] **[web mobile] Tags popover overflows viewport on mobile web** — `web/components/TagChipPicker.tsx` or similar
       Tags dropdown pushed off-screen when multiple tags selected. Also add outline to unselected tags. Est: 30m.
 
-- [ ] **[mobile] Calendar sidebar collapsible on mobile** — `mobile/app/(tabs)/_calendar/`
+- [x] **[mobile] Calendar sidebar collapsible on mobile** — `mobile/app/(tabs)/_calendar/`
       Remove collapsible sidebar on mobile; keep web always expanded. Est: 10m.
 
-- [ ] **[mobile/web] Fix PostHog + Sentry settings/config** — `mobile/lib/posthog.ts`, `web/lib/`
+- [x] **[mobile/web] Fix PostHog + Sentry settings/config** — `mobile/lib/posthog.ts`, `web/lib/`
       General settings cleanup. Est: 15m.
 
 ## P3 — Bigger work
