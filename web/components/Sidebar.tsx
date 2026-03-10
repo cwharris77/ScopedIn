@@ -1,11 +1,11 @@
 'use client';
 
 import { createClient } from '@/lib/supabase/client';
+import { useAuth } from '@/contexts/AuthContext';
 import { useIsAdmin } from '@/hooks/useIsAdmin';
 import { BarChart3, FolderOpen, LayoutDashboard, LogOut, Settings, Shield, X } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
 
 const navItems = [
   { href: '/', label: 'Tasks', icon: LayoutDashboard },
@@ -25,14 +25,9 @@ export function Sidebar({ isOpen = true, onClose }: SidebarProps) {
   const pathname = usePathname();
   const router = useRouter();
   const supabase = createClient();
+  const { session } = useAuth();
   const { isAdmin } = useIsAdmin();
-  const [email, setEmail] = useState<string>('');
-
-  useEffect(() => {
-    supabase.auth.getUser().then(({ data }) => {
-      setEmail(data.user?.email ?? '');
-    });
-  }, [supabase.auth]);
+  const email = session?.user?.email ?? '';
 
   const handleSignOut = async () => {
     await supabase.auth.signOut();

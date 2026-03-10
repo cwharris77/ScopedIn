@@ -1,38 +1,32 @@
 'use client';
 
 import { createClient } from '@/lib/supabase/client';
+import { useAuth } from '@/contexts/AuthContext';
 import { useRouter } from 'next/navigation';
 import { POSTHOG_EVENTS } from '@shared/constants/posthog';
 import posthog from 'posthog-js';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useGoals } from '@shared/hooks/useGoals';
 
 export default function SettingsContent() {
   const supabase = createClient();
+  const { session } = useAuth();
   const { goals, addGoal, deactivateGoal, loading: goalsLoading } = useGoals();
   const router = useRouter();
-  const [email, setEmail] = useState('');
+  const email = session?.user?.email ?? '';
   const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
   const [showConfirm, setShowConfirm] = useState(false);
   const [newGoalType, setNewGoalType] = useState<'accuracy' | 'cadence'>('accuracy');
   const [newGoalValue, setNewGoalValue] = useState('85');
   const [addingGoal, setAddingGoal] = useState(false);
 
-  useEffect(() => {
-    supabase.auth.getUser().then(({ data }) => {
-      setEmail(data.user?.email ?? '');
-    });
-  }, [supabase.auth]);
-
   const handleDeleteAccount = async () => {
+    setDeleteError(null);
     setDeleting(true);
     try {
-      const {
-        data: { session },
-      } = await supabase.auth.getSession();
-
       if (!session) {
-        alert('You must be signed in to delete your account.');
+        setDeleteError('You must be signed in to delete your account.');
         return;
       }
 
@@ -57,8 +51,7 @@ export default function SettingsContent() {
       router.push('/login');
       router.refresh();
     } catch (error) {
-      const msg = error instanceof Error ? error.message : 'Something went wrong';
-      alert(msg);
+      setDeleteError(error instanceof Error ? error.message : 'Something went wrong');
     } finally {
       setDeleting(false);
       setShowConfirm(false);
@@ -201,6 +194,7 @@ export default function SettingsContent() {
         <p className="text-sm text-text-muted mb-4">
           Permanently delete your account and all associated data. This action cannot be undone.
         </p>
+        {deleteError && <p className="text-danger mb-3 text-sm">{deleteError}</p>}
         {!showConfirm ? (
           <button
             onClick={() => setShowConfirm(true)}

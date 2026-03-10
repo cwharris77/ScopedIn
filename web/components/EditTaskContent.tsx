@@ -190,8 +190,11 @@ export default function EditTaskContent() {
 
         {/* Title */}
         <div>
-          <label className="text-text-secondary mb-1 block text-sm">Title</label>
+          <label htmlFor="edit-task-title" className="text-text-secondary mb-1 block text-sm">
+            Title
+          </label>
           <input
+            id="edit-task-title"
             value={name}
             onChange={(e) => setName(e.target.value)}
             className="border-border w-full rounded-lg border bg-background p-3 text-white outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/50"
@@ -200,8 +203,13 @@ export default function EditTaskContent() {
 
         {/* Description */}
         <div>
-          <label className="text-text-secondary mb-1 block text-sm">Description</label>
+          <label
+            htmlFor="edit-task-description"
+            className="text-text-secondary mb-1 block text-sm">
+            Description
+          </label>
           <textarea
+            id="edit-task-description"
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             rows={3}
