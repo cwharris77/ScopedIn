@@ -3,6 +3,7 @@
 import { TASK_STATUS } from '@shared/constants';
 import { useTasks } from '@shared/hooks/useTasks';
 import dynamic from 'next/dynamic';
+import { useMemo } from 'react';
 import { AiInsights } from './AiInsights';
 import { CollapsibleAllTimeStats } from './CollapsibleAllTimeStats';
 import { GoalCards } from './GoalCards';
@@ -32,7 +33,11 @@ const PerformanceChart = dynamic(
 export default function AnalyticsContent() {
   const { tasks, loading } = useTasks();
 
-  const completedTasks = tasks.filter((t) => t.status === TASK_STATUS.COMPLETED);
+  const completedTasks = useMemo(
+    () => tasks.filter((t) => t.status === TASK_STATUS.COMPLETED),
+    [tasks]
+  );
+  const recentCompletedTasks = useMemo(() => completedTasks.slice(0, 5), [completedTasks]);
 
   if (loading && tasks.length === 0) {
     return (
@@ -60,7 +65,7 @@ export default function AnalyticsContent() {
       </div>
       <MilestoneCallouts />
       <AccuracyTrend tasks={completedTasks} />
-      <PerformanceChart tasks={completedTasks.slice(0, 5)} />
+      <PerformanceChart tasks={recentCompletedTasks} />
       <AiInsights />
       <CollapsibleAllTimeStats />
     </div>
