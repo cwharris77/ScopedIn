@@ -10,7 +10,7 @@ const expoConfig = {
   version: '1.0.0',
   scheme: 'scopedin',
   runtimeVersion: {
-    policy: 'appVersion',
+    policy: 'nativeVersion',
   },
   updates: {
     url: 'https://u.expo.dev/7b92695d-875e-4605-96f7-ebf53b72abc0',
