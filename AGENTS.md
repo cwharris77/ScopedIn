@@ -12,10 +12,10 @@ Incremental memory from transcript mining. Plain bullets only.
 - Keep web and mobile in sync for users who use both
 - Components: presentation only; data fetching and complex state in utils; components atomic and modular
 - Never merge without explicit approval — ask "Ready to merge?" at merge time
-- Invoke relevant skills from .agents/skills before implementation
 - Run `npm run fix-all` and `npm test` before creating PRs
 - Short and direct responses; reference code by `file:line_number`
-- No over-engineering; no unsolicited refactors beyond what's asked
+- No over-engineering; no unsolicited refactors beyond what's asked; verify findings against current code before applying fixes
+- Prefer .gitignore over git history rewrite for excluding files
 
 ## Learned Workspace Facts
 
@@ -29,5 +29,5 @@ Incremental memory from transcript mining. Plain bullets only.
 - supabase functions deploy → remote; supabase functions serve → local
 - Update memory files (.claude/rules/memory-*.md) as you learn, not at the end
 - Colocate tab/screen-specific code next to that tab/screen
-- .env.local is gitignored; copy manually when using worktrees
-- associatedDomains in app.json requires code signing for simulator builds
+- Mobile uses @logtail/browser (not @logtail/js) to avoid Node deps in React Native bundle
+- associatedDomains in app config requires code signing for simulator builds

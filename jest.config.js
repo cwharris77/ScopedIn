@@ -9,7 +9,7 @@ module.exports = {
   transformIgnorePatterns: [
     "node_modules/(?!((jest-)?react-native|@react-native(-community)?)|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|@sentry/react-native|native-base|react-native-svg|@supabase/.*)",
   ],
-  moduleDirectories: ["node_modules", "<rootDir>/node_modules"],
+  moduleDirectories: ["node_modules", "<rootDir>/node_modules", "<rootDir>/mobile/node_modules"],
   setupFilesAfterEnv: ["<rootDir>/tests/mobile-setup.ts"],
   collectCoverageFrom: [
     "mobile/components/Dropdown.tsx",

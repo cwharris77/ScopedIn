@@ -9,7 +9,7 @@ const { execSync } = require('child_process');
 
 const dir = path.join(process.cwd(), 'reports', 'lighthouse');
 if (!fs.existsSync(dir)) {
-  console.error('No reports directory. Run npm run lighthouse first.');
+  console.error('No reports directory. Run npm run lighthouse:ci first.');
   process.exit(1);
 }
 
@@ -20,7 +20,7 @@ const files = fs
   .sort((a, b) => b.mtime - a.mtime);
 
 if (files.length === 0) {
-  console.error('No reports found. Run npm run lighthouse first.');
+  console.error('No reports found. Run npm run lighthouse:ci first.');
   process.exit(1);
 }
 
