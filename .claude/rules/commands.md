@@ -20,7 +20,7 @@ Run from the repo root.
 ## Testing
 - `npm test` — Run all tests (vitest for web/shared + jest for mobile)
 - `npm run test:web` — Run web unit tests (vitest)
-- `npm run test:shared` — Run shared unit tests (vitest)
+- `npm run test:shared` — Run shared unit tests (vitest) ⚠️ BROKEN — use `npx vitest run tests/unit/shared/` directly
 - `npm run test:mobile` — Run mobile tests (jest)
 - `npm run test:watch` — Watch mode for vitest
 - `npm run test:mobile:watch` — Watch mode for jest
@@ -37,7 +37,6 @@ Tests live in `tests/unit/{web,shared,mobile}/` and `tests/e2e/`.
 
 ## Supabase
 - `npm run generate-types` — Regenerate Supabase types into `shared/types/supabase.ts`
-- `npm run functions:serve` — Serve edge functions locally
 - `npm run functions:serve` — Serve edge functions locally (deploy happens automatically on merge via CI)
 
 ## Git Worktrees
