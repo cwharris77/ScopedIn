@@ -12,7 +12,7 @@ _(none remaining)_
 
 ## P2 — Medium (schedule when feasible)
 
-- [ ] **[web] Entire app is `'use client'` + `ssr: false` — no server rendering** — `web/app/**/page.tsx`
+- [x] **[web] Entire app is `'use client'` + `ssr: false` — no server rendering** — `web/app/**/page.tsx`
       Every page shell is client-only; nothing renders until the JS bundle hydrates, hurting FCP. Pages like analytics and tasks could ship a server-rendered skeleton/layout while data loads client-side via Suspense boundaries. (`async-suspense-boundaries`, `server-parallel-fetching`)
 
 ## P3 — Low / Quick wins (can be cleaned up anytime)

@@ -102,4 +102,28 @@ describe("updateSession", () => {
     expect(mockRedirect).not.toHaveBeenCalled();
     expect(result.type).toBe("next");
   });
+
+  it("redirects non-admin user from /admin to /", async () => {
+    process.env.ADMIN_EMAILS = "admin@example.com";
+    mockGetUser.mockResolvedValue({
+      data: { user: { id: "user-1", email: "regular@example.com" } },
+    });
+
+    await updateSession(mockRequest("/admin"));
+    expect(mockRedirect).toHaveBeenCalled();
+    const redirectUrl = mockRedirect.mock.calls[0][0];
+    expect(redirectUrl.pathname).toBe("/");
+  });
+
+  it("passes through admin user on /admin", async () => {
+    process.env.ADMIN_EMAILS = "admin@example.com";
+    mockGetUser.mockResolvedValue({
+      data: { user: { id: "user-1", email: "admin@example.com" } },
+    });
+
+    mockRedirect.mockClear();
+    const result: any = await updateSession(mockRequest("/admin/users"));
+    expect(mockRedirect).not.toHaveBeenCalled();
+    expect(result.type).toBe("next");
+  });
 });

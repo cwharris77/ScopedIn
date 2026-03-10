@@ -48,6 +48,13 @@
 - [x] **[mobile] Add screen goes full white and unresponsive when tapping a task from calendar view** — fixed: deferred `router.push` with `InteractionManager.runAfterInteractions` to avoid Modal animation race (`CalendarView.tsx`)
 - [x] **[mobile/web] Can't set task estimated minutes to 0 when hours are present** — fixed: removed `=== '0' ? ''` display mapping in `edit-task.tsx` so the field shows '0' correctly
 - [x] **[mobile/web] Better onboarding/description for Projects and Tags** — added muted hint text below the section header on both mobile and web for both Projects and Tags
+- [x] **[web mobile] Tags popover overflows viewport on mobile web** — `web/components/TagChipPicker.tsx` — fixed: tags dropdown no longer pushed off-screen; outline added to unselected tags
+- [x] **[web] Admin layout protected client-side only** — fixed: added server-side admin check in `web/lib/supabase/middleware.ts`; non-admins are redirected to `/` before any admin HTML is rendered
+
+## Performance & Best Practices (Web)
+
+- [x] **[web] Entire app client-only — no server rendering** — fixed: home and analytics pages now use server components that render client wrappers; skeletons (TasksPageSkeleton, AnalyticsSkeleton) are server-rendered in initial HTML, improving FCP
+- [x] **[web] Additional server-rendered skeletons** — Settings, View task, Edit task, Login, Signup, Delete account now use server pages + client wrappers with skeletons. Manage page refactored to async server component reading searchParams.
 
 ## Feature Backlog
 

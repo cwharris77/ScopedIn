@@ -1,24 +1,21 @@
-'use client';
-
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
-import { Suspense } from 'react';
 import { ProjectsSection } from './projects-section';
 import { TagsSection } from './tags-section';
 
 type Segment = 'projects' | 'tags';
 
-function ManagePage() {
-  const searchParams = useSearchParams();
-  const segmentParam = searchParams.get('segment');
-  const segment: Segment = segmentParam === 'tags' ? 'tags' : 'projects';
+type Props = {
+  searchParams: Promise<{ segment?: string }>;
+};
+
+export default async function ManagePage({ searchParams }: Props) {
+  const params = await searchParams;
+  const segment: Segment = params?.segment === 'tags' ? 'tags' : 'projects';
 
   return (
     <div className="mx-auto max-w-4xl">
-      {/* Header */}
       <h1 className="pageheader mb-6">Manage</h1>
 
-      {/* Segmented Control - styled like mobile Manage */}
       <div className="bg-background-secondary mb-8 flex rounded-xl p-1">
         <Link
           href="/manage?segment=projects"
@@ -38,13 +35,5 @@ function ManagePage() {
 
       {segment === 'projects' ? <ProjectsSection /> : <TagsSection />}
     </div>
-  );
-}
-
-export default function ManagePageWrapper() {
-  return (
-    <Suspense fallback={<div>Loading...</div>}>
-      <ManagePage />
-    </Suspense>
   );
 }

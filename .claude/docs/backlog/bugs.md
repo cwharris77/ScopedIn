@@ -16,7 +16,7 @@ _(none remaining)_
 - [x] **[mobile/web] Goals can be added multiple times (duplicate prevention)** — `mobile/`, `web/`
       Already fixed on mobile settings screen — verify web parity.
 
-- [ ] **[web mobile] Tags popover overflows viewport on mobile web** — `web/components/TagChipPicker.tsx` or similar
+- [x] **[web mobile] Tags popover overflows viewport on mobile web** — `web/components/TagChipPicker.tsx` or similar
       Tags dropdown pushed off-screen when multiple tags selected. Also add outline to unselected tags. Est: 30m.
 
 - [x] **[mobile] Calendar sidebar collapsible on mobile** — `mobile/app/(tabs)/_calendar/`
@@ -46,5 +46,5 @@ _(none remaining)_
 
 ## Web-specific
 
-- [ ] **[web] Admin layout protected client-side only** — `web/app/(app)/admin/layout.tsx`
+- [x] **[web] Admin layout protected client-side only** — `web/app/(app)/admin/layout.tsx`
       Admin access check (`useIsAdmin`) runs client-side after hydration. There is a window where admin HTML is briefly rendered for non-admins before the redirect fires. Add a middleware or server-side check to guard the `/admin` route tree.

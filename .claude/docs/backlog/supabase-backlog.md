@@ -56,8 +56,8 @@
 
 ## P2 — Medium (schema hygiene / tech debt)
 
-- [ ] **`tasks.category` column is dead code**
-  `20260214200002_create_tags_tables.sql` notes "User-defined tags replace the hardcoded category column over time." The `category text DEFAULT 'work'` column still exists on `tasks`. It has no index, no FK, and no relationship to the tags system. Either formally drop it in a migration or document that it's retained for legacy data. Its continued existence means new code can accidentally use it.
+- [x] **`tasks.category` column is dead code**
+  `20260214200002_create_tags_tables.sql` notes "User-defined tags replace the hardcoded category column over time." Dropped in `20260308000001_drop_category_column.sql`.
 
 - [x] **`tasks` has no `updated_at` column**
   No timestamp of the last modification. Makes cache-busting, sync logic, and auditing harder. Add `updated_at timestamptz DEFAULT now()` with a `BEFORE UPDATE` trigger (same pattern as `user_profiles.handle_user_profile_updated_at`).
