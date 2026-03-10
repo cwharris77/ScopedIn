@@ -1,9 +1,5 @@
-'use client';
-
-import dynamic from 'next/dynamic';
-
-const AnalyticsContent = dynamic(() => import('@/components/AnalyticsContent'), { ssr: false });
+import { AnalyticsPageClient } from '@/components/AnalyticsPageClient';
 
 export default function AnalyticsPage() {
-  return <AnalyticsContent />;
+  return <AnalyticsPageClient />;
 }

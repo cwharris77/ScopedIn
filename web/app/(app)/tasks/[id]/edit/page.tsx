@@ -1,9 +1,5 @@
-'use client';
-
-import dynamic from 'next/dynamic';
-
-const EditTaskContent = dynamic(() => import('@/components/EditTaskContent'), { ssr: false });
+import { EditTaskPageClient } from '@/components/EditTaskPageClient';
 
 export default function EditTaskPage() {
-  return <EditTaskContent />;
+  return <EditTaskPageClient />;
 }

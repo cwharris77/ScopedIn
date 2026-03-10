@@ -20,12 +20,9 @@ import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 const SUPABASE_URL = process.env.SUPABASE_URL || 'http://localhost:54321';
 const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0';
 
-/**
- * Set to true to temporarily skip RLS tests that fail due to session isolation
- * in multi-client test setup (auth.uid() null). Re-enable when CI/setup is fixed.
- * Tracker: re-enable when Supabase local auth session propagation is verified.
- */
-const TEMP_DISABLE_RLS_TESTS = true;
+// Disable session persistence so each client keeps its own session in memory.
+// Without this, multiple clients share localStorage and overwrite each other's sessions.
+const AUTH_OPTIONS = { auth: { persistSession: false, autoRefreshToken: false } };
 
 // RLS tests require Supabase local with auth session correctly propagated.
 // Some tests fail with "new row violates row-level security policy" when auth.uid()
@@ -40,14 +37,14 @@ describe('RLS Policies Migration (fix_rls_bare_auth_uid)', () => {
 
   beforeAll(async () => {
     // Create admin client for setup/teardown
-    adminClient = createClient<Database>(SUPABASE_URL, SUPABASE_ANON_KEY);
+    adminClient = createClient<Database>(SUPABASE_URL, SUPABASE_ANON_KEY, AUTH_OPTIONS);
 
     const user1Email = `test-user-1-${Date.now()}@example.com`;
     const user2Email = `test-user-2-${Date.now()}@example.com`;
     const password = 'test-password-123';
 
     // Each client signs up and signs in its own user so the session is correctly attached
-    user1Client = createClient<Database>(SUPABASE_URL, SUPABASE_ANON_KEY);
+    user1Client = createClient<Database>(SUPABASE_URL, SUPABASE_ANON_KEY, AUTH_OPTIONS);
     const { data: user1Data, error: user1Error } = await user1Client.auth.signUp({
       email: user1Email,
       password,
@@ -60,7 +57,7 @@ describe('RLS Policies Migration (fix_rls_bare_auth_uid)', () => {
     });
     if (signIn1Error) throw signIn1Error;
 
-    user2Client = createClient<Database>(SUPABASE_URL, SUPABASE_ANON_KEY);
+    user2Client = createClient<Database>(SUPABASE_URL, SUPABASE_ANON_KEY, AUTH_OPTIONS);
     const { data: user2Data, error: user2Error } = await user2Client.auth.signUp({
       email: user2Email,
       password,
@@ -82,7 +79,7 @@ describe('RLS Policies Migration (fix_rls_bare_auth_uid)', () => {
   });
 
   describe('tasks table - INSERT policy with TO authenticated', () => {
-    (TEMP_DISABLE_RLS_TESTS ? it.skip : it)(
+    it(
       'allows authenticated user to insert their own task',
       async () => {
       const { data, error } = await user1Client
@@ -102,7 +99,7 @@ describe('RLS Policies Migration (fix_rls_bare_auth_uid)', () => {
       },
     );
 
-    (TEMP_DISABLE_RLS_TESTS ? it.skip : it)(
+    it(
       'prevents user from inserting task for another user',
       async () => {
       const { data, error } = await user1Client
@@ -122,7 +119,7 @@ describe('RLS Policies Migration (fix_rls_bare_auth_uid)', () => {
     );
 
     it('prevents anonymous users from inserting tasks', async () => {
-      const anonClient = createClient<Database>(SUPABASE_URL, SUPABASE_ANON_KEY);
+      const anonClient = createClient<Database>(SUPABASE_URL, SUPABASE_ANON_KEY, AUTH_OPTIONS);
 
       const { data, error } = await anonClient
         .from('tasks')
@@ -151,7 +148,7 @@ describe('RLS Policies Migration (fix_rls_bare_auth_uid)', () => {
       // Profile might not exist yet, but query should succeed
     });
 
-    (TEMP_DISABLE_RLS_TESTS ? it.skip : it)(
+    it(
       "prevents user from viewing another user's profile",
       async () => {
         const { data, error } = await user1Client
@@ -166,7 +163,7 @@ describe('RLS Policies Migration (fix_rls_bare_auth_uid)', () => {
     );
   });
 
-  (TEMP_DISABLE_RLS_TESTS ? describe.skip : describe)(
+  describe(
     'user_goals table - FOR ALL policy',
     () => {
     let testProjectId: string;
@@ -190,6 +187,7 @@ describe('RLS Policies Migration (fix_rls_bare_auth_uid)', () => {
         .from('user_goals')
         .insert({
           user_id: user1Id,
+          type: 'cadence',
           project_id: testProjectId,
           target_value: 100,
           window_days: 30,
@@ -207,6 +205,7 @@ describe('RLS Policies Migration (fix_rls_bare_auth_uid)', () => {
         .from('user_goals')
         .insert({
           user_id: user2Id,
+          type: 'cadence',
           project_id: testProjectId,
           target_value: 100,
           window_days: 30,
@@ -239,7 +238,7 @@ describe('RLS Policies Migration (fix_rls_bare_auth_uid)', () => {
   },
   );
 
-  (TEMP_DISABLE_RLS_TESTS ? describe.skip : describe)(
+  describe(
     'goal_checkpoints table - SELECT and INSERT policies',
     () => {
     let testGoalId: string;
@@ -259,6 +258,7 @@ describe('RLS Policies Migration (fix_rls_bare_auth_uid)', () => {
         .from('user_goals')
         .insert({
           user_id: user1Id,
+          type: 'cadence',
           project_id: project!.id,
           target_value: 100,
           window_days: 30,
@@ -277,8 +277,8 @@ describe('RLS Policies Migration (fix_rls_bare_auth_uid)', () => {
           goal_id: testGoalId,
           window_start: new Date().toISOString(),
           window_end: new Date(Date.now() + 86400000).toISOString(),
+          achieved: false,
           actual_value: 50,
-          target_value: 100,
         })
         .select()
         .single();
@@ -296,8 +296,8 @@ describe('RLS Policies Migration (fix_rls_bare_auth_uid)', () => {
           goal_id: testGoalId,
           window_start: new Date().toISOString(),
           window_end: new Date(Date.now() + 86400000).toISOString(),
+          achieved: false,
           actual_value: 50,
-          target_value: 100,
         })
         .select();
 
@@ -328,7 +328,7 @@ describe('RLS Policies Migration (fix_rls_bare_auth_uid)', () => {
   );
 
   describe('user_milestones table - SELECT and INSERT policies', () => {
-    (TEMP_DISABLE_RLS_TESTS ? it.skip : it)(
+    it(
       'allows user to insert their own milestone',
       async () => {
       const { data, error } = await user1Client
@@ -336,7 +336,7 @@ describe('RLS Policies Migration (fix_rls_bare_auth_uid)', () => {
         .insert({
           user_id: user1Id,
           milestone_type: 'tasks_completed',
-          threshold: 100,
+          metadata: { threshold: 100 },
         })
         .select()
         .single();
@@ -353,7 +353,7 @@ describe('RLS Policies Migration (fix_rls_bare_auth_uid)', () => {
         .insert({
           user_id: user2Id,
           milestone_type: 'tasks_completed',
-          threshold: 100,
+          metadata: { threshold: 100 },
         })
         .select();
 
@@ -383,7 +383,7 @@ describe('RLS Policies Migration (fix_rls_bare_auth_uid)', () => {
   });
 
   describe('Performance: auth.uid() is evaluated once per query', () => {
-    (TEMP_DISABLE_RLS_TESTS ? it.skip : it)(
+    it(
       'confirms policies use subquery pattern for auth.uid()',
       async () => {
       // This is a behavioral test - the migration ensures (SELECT auth.uid())
@@ -428,7 +428,7 @@ describe('RLS Policies Migration (fix_rls_bare_auth_uid)', () => {
       expect(data).toBeNull();
     });
 
-    (TEMP_DISABLE_RLS_TESTS ? it.skip : it)(
+    it(
       'prevents RLS bypass via UPDATE with conflicting user_ids',
       async () => {
       // Create a task as user1
@@ -468,7 +468,7 @@ describe('RLS Policies Migration (fix_rls_bare_auth_uid)', () => {
       },
     );
 
-    (TEMP_DISABLE_RLS_TESTS ? it.skip : it)(
+    it(
       'prevents privilege escalation via batch operations',
       async () => {
       // Create a task as user1
@@ -500,7 +500,7 @@ describe('RLS Policies Migration (fix_rls_bare_auth_uid)', () => {
     );
 
     it('ensures INSERT policy requires authentication even with valid user_id', async () => {
-      const anonClient = createClient<Database>(SUPABASE_URL, SUPABASE_ANON_KEY);
+      const anonClient = createClient<Database>(SUPABASE_URL, SUPABASE_ANON_KEY, AUTH_OPTIONS);
 
       // Anonymous user tries to insert with a real user_id
       const { data, error } = await anonClient
@@ -577,7 +577,7 @@ describe('RLS Policies Migration (fix_rls_bare_auth_uid)', () => {
       expect(data).toBeNull();
     });
 
-    (TEMP_DISABLE_RLS_TESTS ? it.skip : it)(
+    it(
       'handles concurrent operations from same user correctly',
       async () => {
       // Simulate concurrent inserts
@@ -604,7 +604,7 @@ describe('RLS Policies Migration (fix_rls_bare_auth_uid)', () => {
       },
     );
 
-    (TEMP_DISABLE_RLS_TESTS ? it.skip : it)(
+    it(
       'verifies RLS consistency after user signs out and back in',
       async () => {
       // Create task before sign out

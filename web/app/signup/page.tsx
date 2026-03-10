@@ -1,9 +1,5 @@
-'use client';
-
-import dynamic from 'next/dynamic';
-
-const SignupForm = dynamic(() => import('./signup-form'), { ssr: false });
+import { SignupPageClient } from '@/components/SignupPageClient';
 
 export default function SignupPage() {
-  return <SignupForm />;
+  return <SignupPageClient />;
 }

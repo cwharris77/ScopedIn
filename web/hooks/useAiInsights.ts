@@ -47,7 +47,11 @@ export function useAiInsights({ enabled }: UseAiInsightsOptions) {
 
   const { mutate: regen, isPending: regenLoading } = useMutation({
     mutationFn: async () => {
-      const { data, errorCode, errorDetail } = await analyzeTaskPerformance(supabase, undefined, true);
+      const { data, errorCode, errorDetail } = await analyzeTaskPerformance(
+        supabase,
+        undefined,
+        true
+      );
       if (!data)
         throw Object.assign(new Error(errorDetail ?? `Regen failed (${errorCode ?? 'UNKNOWN'})`), {
           errorCode: errorCode ?? 'UNKNOWN',

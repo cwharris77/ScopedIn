@@ -1,12 +1,5 @@
-'use client';
-
-import dynamic from 'next/dynamic';
-
-const DeleteAccountContent = dynamic(
-  () => import('@/components/DeleteAccountContent').then((mod) => mod.default),
-  { ssr: false }
-);
+import { DeleteAccountPageClient } from '@/components/DeleteAccountPageClient';
 
 export default function DeleteAccountPage() {
-  return <DeleteAccountContent />;
+  return <DeleteAccountPageClient />;
 }

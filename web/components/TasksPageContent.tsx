@@ -80,7 +80,7 @@ export function TasksPageContent() {
   const activeTasks = useMemo(() => {
     let filtered = filterTasksBySearchQuery(
       tasks.filter((t) => t.status !== TASK_STATUS.COMPLETED),
-      searchQuery,
+      searchQuery
     );
     if (selectedProjectIds.size > 0) {
       filtered = filtered.filter((t) => t.project_id && selectedProjectIds.has(t.project_id));
@@ -93,12 +93,20 @@ export function TasksPageContent() {
     }
     filtered = filterTasksByPriority(filtered, selectedPriorities);
     return sortTasksByOption(filtered, sortOption);
-  }, [tasks, searchQuery, selectedProjectIds, selectedTagIds, selectedPriorities, sortOption, tagsByTaskId]);
+  }, [
+    tasks,
+    searchQuery,
+    selectedProjectIds,
+    selectedTagIds,
+    selectedPriorities,
+    sortOption,
+    tagsByTaskId,
+  ]);
 
   const completedTasks = useMemo(() => {
     let filtered = filterTasksBySearchQuery(
       tasks.filter((t) => t.status === TASK_STATUS.COMPLETED),
-      searchQuery,
+      searchQuery
     );
     if (selectedProjectIds.size > 0) {
       filtered = filtered.filter((t) => t.project_id && selectedProjectIds.has(t.project_id));
@@ -111,7 +119,15 @@ export function TasksPageContent() {
     }
     filtered = filterTasksByPriority(filtered, selectedPriorities);
     return sortTasksByOption(filtered, sortOption);
-  }, [tasks, searchQuery, selectedProjectIds, selectedTagIds, selectedPriorities, sortOption, tagsByTaskId]);
+  }, [
+    tasks,
+    searchQuery,
+    selectedProjectIds,
+    selectedTagIds,
+    selectedPriorities,
+    sortOption,
+    tagsByTaskId,
+  ]);
 
   const addTask = async (taskData: Omit<TaskInsert, 'user_id'>, tagIds: string[] = []) => {
     const { data } = await sharedAddTask(taskData);

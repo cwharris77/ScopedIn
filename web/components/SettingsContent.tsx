@@ -107,6 +107,7 @@ export default function SettingsContent() {
                 onClick={async () => {
                   const val = parseInt(newGoalValue, 10);
                   if (isNaN(val) || val < 1) return;
+                  if (goals.some((g) => g.type === newGoalType)) return;
                   setAddingGoal(true);
                   await addGoal({
                     type: newGoalType,
@@ -119,7 +120,7 @@ export default function SettingsContent() {
                   });
                   setAddingGoal(false);
                 }}
-                disabled={addingGoal}
+                disabled={addingGoal || goals.some((g) => g.type === newGoalType)}
                 className="rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white hover:bg-primary/90 disabled:opacity-50">
                 {addingGoal ? 'Adding…' : 'Add goal'}
               </button>

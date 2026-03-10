@@ -13,6 +13,12 @@ type LoginFormProps = {
   redirectTo?: string;
 };
 
+function sanitizeRedirect(redirectTo?: string): string {
+  if (!redirectTo) return '/';
+  if (redirectTo.startsWith('/') && !redirectTo.startsWith('//')) return redirectTo;
+  return '/';
+}
+
 export default function LoginForm({ redirectTo }: LoginFormProps) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -20,7 +26,7 @@ export default function LoginForm({ redirectTo }: LoginFormProps) {
   const [loading, setLoading] = useState(false);
   const supabase = createClient();
   const router = useRouter();
-  const destination = redirectTo || '/';
+  const destination = sanitizeRedirect(redirectTo);
 
   const handleEmailLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -48,7 +54,8 @@ export default function LoginForm({ redirectTo }: LoginFormProps) {
   const handleOAuth = async (provider: 'google' | 'github') => {
     posthog.capture(POSTHOG_EVENTS.USER_SIGNED_IN, { method: provider });
     const callbackUrl = new URL('/auth/callback', window.location.origin);
-    if (redirectTo) callbackUrl.searchParams.set('redirect', redirectTo);
+    const safeRedirect = sanitizeRedirect(redirectTo);
+    if (safeRedirect !== '/') callbackUrl.searchParams.set('redirect', safeRedirect);
     await supabase.auth.signInWithOAuth({
       provider,
       options: { redirectTo: callbackUrl.toString() },
