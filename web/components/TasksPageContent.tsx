@@ -18,7 +18,16 @@ import { Calendar, List, Plus } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { POSTHOG_EVENTS } from '@shared/constants/posthog';
 import posthog from 'posthog-js';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
+
+const localStorageAdapter = {
+  getItem: (key: string) =>
+    Promise.resolve(typeof window !== 'undefined' ? localStorage.getItem(key) : null),
+  setItem: (key: string, value: string) => {
+    if (typeof window !== 'undefined') localStorage.setItem(key, value);
+    return Promise.resolve();
+  },
+};
 
 export function TasksPageContent() {
   const {
@@ -34,25 +43,14 @@ export function TasksPageContent() {
 
   const { projects } = useProjects();
   const { tags, loading: tagsLoading } = useTags();
-  const [calendarColorMode, setCalendarColorMode] = useCalendarColorMode({
-    getItem: (key) =>
-      Promise.resolve(typeof window !== 'undefined' ? localStorage.getItem(key) : null),
-    setItem: (key, value) => {
-      if (typeof window !== 'undefined') localStorage.setItem(key, value);
-      return Promise.resolve();
-    },
-  });
+  const [calendarColorMode, setCalendarColorMode] = useCalendarColorMode(localStorageAdapter);
   const { tagsByTaskId, setTaskTags, loading: taskTagsLoading } = useTaskTags();
 
   const projectMap = useMemo(() => new Map(projects.map((p) => [p.id, p])), [projects]);
 
   const searchParams = useSearchParams();
-  const viewFromUrl = (searchParams.get('view') as 'calendar' | 'list') || 'list';
-  const [viewMode, setViewMode] = useState<'calendar' | 'list'>(viewFromUrl);
+  const viewMode = (searchParams.get('view') as 'calendar' | 'list') || 'list';
 
-  useEffect(() => {
-    setViewMode(viewFromUrl);
-  }, [viewFromUrl]);
   const [selectedTagIds, setSelectedTagIds] = useState<Set<string>>(new Set());
   const [selectedProjectIds, setSelectedProjectIds] = useState<Set<string>>(new Set());
   const [selectedPriorities, setSelectedPriorities] = useState<Set<TaskPriorityName>>(new Set());
@@ -71,7 +69,6 @@ export function TasksPageContent() {
 
   const handleViewModeChange = (mode: 'calendar' | 'list') => {
     posthog.capture(POSTHOG_EVENTS.VIEW_MODE_CHANGED, { view_mode: mode });
-    setViewMode(mode);
     const params = new URLSearchParams(searchParams.toString());
     if (mode === 'list') params.delete('view');
     else params.set('view', mode);
@@ -80,8 +77,11 @@ export function TasksPageContent() {
   };
 
   // Filter and sort logic
-  const filterTasks = (taskList: Task[]) => {
-    let filtered = filterTasksBySearchQuery(taskList, searchQuery);
+  const activeTasks = useMemo(() => {
+    let filtered = filterTasksBySearchQuery(
+      tasks.filter((t) => t.status !== TASK_STATUS.COMPLETED),
+      searchQuery,
+    );
     if (selectedProjectIds.size > 0) {
       filtered = filtered.filter((t) => t.project_id && selectedProjectIds.has(t.project_id));
     }
@@ -93,10 +93,25 @@ export function TasksPageContent() {
     }
     filtered = filterTasksByPriority(filtered, selectedPriorities);
     return sortTasksByOption(filtered, sortOption);
-  };
+  }, [tasks, searchQuery, selectedProjectIds, selectedTagIds, selectedPriorities, sortOption, tagsByTaskId]);
 
-  const activeTasks = filterTasks(tasks.filter((t) => t.status !== TASK_STATUS.COMPLETED));
-  const completedTasks = filterTasks(tasks.filter((t) => t.status === TASK_STATUS.COMPLETED));
+  const completedTasks = useMemo(() => {
+    let filtered = filterTasksBySearchQuery(
+      tasks.filter((t) => t.status === TASK_STATUS.COMPLETED),
+      searchQuery,
+    );
+    if (selectedProjectIds.size > 0) {
+      filtered = filtered.filter((t) => t.project_id && selectedProjectIds.has(t.project_id));
+    }
+    if (selectedTagIds.size > 0) {
+      filtered = filtered.filter((t) => {
+        const taskTags = tagsByTaskId.get(t.id) || [];
+        return taskTags.some((tag) => selectedTagIds.has(tag.id));
+      });
+    }
+    filtered = filterTasksByPriority(filtered, selectedPriorities);
+    return sortTasksByOption(filtered, sortOption);
+  }, [tasks, searchQuery, selectedProjectIds, selectedTagIds, selectedPriorities, sortOption, tagsByTaskId]);
 
   const addTask = async (taskData: Omit<TaskInsert, 'user_id'>, tagIds: string[] = []) => {
     const { data } = await sharedAddTask(taskData);
