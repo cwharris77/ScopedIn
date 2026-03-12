@@ -10,7 +10,7 @@ import { useTasks } from '@/contexts/TasksContext';
 import { posthog } from '@/lib/posthog';
 import { POSTHOG_EVENTS } from '@shared/constants/posthog';
 import { supabase } from '@/lib/supabase-client';
-import { getAllTimeStats } from '@shared/utils';
+import { getAllTimeStats, formatCreditsResetDate } from '@shared/utils';
 import { Ionicons } from '@expo/vector-icons';
 import { AI_INSIGHTS_TASK_MIN } from '@shared/constants';
 import {
@@ -162,6 +162,7 @@ export default function AnalyticsScreen() {
     );
   }
 
+  const creditsResetDate = formatCreditsResetDate(analysis?.credits_reset_at);
   const hasPatterns = analysis?.has_patterns !== false;
 
   return (
@@ -303,6 +304,13 @@ export default function AnalyticsScreen() {
                 </View>
               </View>
             </View>
+            {typeof analysis.credits_remaining === 'number' && (
+              <Text style={styles.creditsLeftText}>
+                {analysis.credits_remaining} credit
+                {analysis.credits_remaining !== 1 ? 's' : ''} left
+              </Text>
+            )}
+
             <Text style={styles.summaryText}>
               {typeof analysis.summary === 'string' && analysis.summary.trim()
                 ? `"${analysis.summary}"`
@@ -337,6 +345,42 @@ export default function AnalyticsScreen() {
               </View>
             )}
 
+            <View style={styles.centerAligned}>
+              {typeof analysis.credits_remaining === 'number' && analysis.credits_remaining < 1 ? (
+                <>
+                  <View style={[styles.regenerateButton, styles.regenerateButtonDisabled]}>
+                    <Text style={[styles.regenerateButtonText, { color: Colors.textMuted }]}>
+                      Regenerate insights
+                    </Text>
+                    <Ionicons
+                      name="refresh-outline"
+                      size={16}
+                      color={Colors.textMuted}
+                      style={styles.iconSpacing}
+                    />
+                  </View>
+                  <Text style={[styles.recText, styles.outOfCreditsText]}>
+                    {creditsResetDate
+                      ? `Out of credits this week. Resets ${creditsResetDate}.`
+                      : 'Out of credits this week. Resets next week.'}
+                  </Text>
+                </>
+              ) : (
+                <Pressable
+                  style={styles.regenerateButton}
+                  onPress={() => fetchAnalysis(true)}
+                  accessibilityRole="button"
+                  accessibilityLabel="Regenerate insights">
+                  <Text style={styles.regenerateButtonText}>Regenerate insights</Text>
+                  <Ionicons
+                    name="refresh-outline"
+                    size={16}
+                    color={Colors.primary}
+                    style={styles.iconSpacing}
+                  />
+                </Pressable>
+              )}
+            </View>
           </View>
         ) : null}
 
@@ -538,6 +582,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
   },
+  creditsLeftText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: Colors.warning,
+    marginBottom: 12,
+  },
   insightTitle: {
     fontSize: 20,
     fontWeight: '800',
@@ -601,10 +651,44 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: Colors.border,
   },
+  regenerateButton: {
+    flexDirection: 'row',
+    alignSelf: 'center',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 20,
+    paddingVertical: 12,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: Colors.primary,
+    backgroundColor: Colors.backgroundSecondary,
+  },
+  regenerateButtonDisabled: {
+    borderColor: Colors.border,
+    opacity: 0.6,
+  },
+  regenerateButtonText: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: Colors.primary,
+  },
   recText: {
     flex: 1,
     fontSize: 12,
     color: Colors.text,
+  },
+  centerAligned: {
+    alignItems: 'center' as const,
+  },
+  outOfCreditsText: {
+    textAlign: 'center' as const,
+    color: Colors.textMuted,
+    fontSize: 12,
+    marginTop: 8,
+    fontStyle: 'normal' as const,
+  },
+  iconSpacing: {
+    marginLeft: 6,
   },
   emptyState: {
     flex: 1,
