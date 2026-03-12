@@ -15,9 +15,7 @@ export function AiInsights() {
     enabled: !tasksLoading && completedTasks.length >= AI_INSIGHTS_TASK_MIN,
   });
 
-  const hasPatterns = analysis?.has_patterns !== false;
-
-  if (tasksNeeded > 0 || (analysis && !hasPatterns)) {
+  if (tasksNeeded > 0) {
     return (
       <div className="rounded-xl bg-background-secondary p-6">
         <div className="flex flex-col gap-2">

@@ -253,7 +253,7 @@ export default function AnalyticsScreen() {
         </View>
 
         {/* AI Insights */}
-        {tasksNeeded > 0 || (analysis && !hasPatterns) ? (
+        {tasksNeeded > 0 ? (
           <View style={styles.insightCard}>
             <View style={styles.insightHeader}>
               <View style={styles.insightTitleRow}>
@@ -283,7 +283,7 @@ export default function AnalyticsScreen() {
               </Text>
             </Pressable>
           </View>
-        ) : analysis && hasPatterns ? (
+        ) : analysis ? (
           <View style={styles.insightCard}>
             <View style={styles.insightHeader}>
               <View style={styles.insightTitleRow}>
@@ -304,7 +304,7 @@ export default function AnalyticsScreen() {
                 </View>
               </View>
             </View>
-            {typeof analysis.credits_remaining === 'number' && (
+            {hasPatterns && typeof analysis.credits_remaining === 'number' && (
               <Text style={styles.creditsLeftText}>
                 {analysis.credits_remaining} credit
                 {analysis.credits_remaining !== 1 ? 's' : ''} left
@@ -345,42 +345,44 @@ export default function AnalyticsScreen() {
               </View>
             )}
 
-            <View style={styles.centerAligned}>
-              {typeof analysis.credits_remaining === 'number' && analysis.credits_remaining < 1 ? (
-                <>
-                  <View style={[styles.regenerateButton, styles.regenerateButtonDisabled]}>
-                    <Text style={[styles.regenerateButtonText, { color: Colors.textMuted }]}>
-                      Regenerate insights
+            {hasPatterns && (
+              <View style={styles.centerAligned}>
+                {typeof analysis.credits_remaining === 'number' && analysis.credits_remaining < 1 ? (
+                  <>
+                    <View style={[styles.regenerateButton, styles.regenerateButtonDisabled]}>
+                      <Text style={[styles.regenerateButtonText, { color: Colors.textMuted }]}>
+                        Regenerate insights
+                      </Text>
+                      <Ionicons
+                        name="refresh-outline"
+                        size={16}
+                        color={Colors.textMuted}
+                        style={styles.iconSpacing}
+                      />
+                    </View>
+                    <Text style={[styles.recText, styles.outOfCreditsText]}>
+                      {creditsResetDate
+                        ? `Out of credits this week. Resets ${creditsResetDate}.`
+                        : 'Out of credits this week. Resets next week.'}
                     </Text>
+                  </>
+                ) : (
+                  <Pressable
+                    style={styles.regenerateButton}
+                    onPress={() => fetchAnalysis(true)}
+                    accessibilityRole="button"
+                    accessibilityLabel="Regenerate insights">
+                    <Text style={styles.regenerateButtonText}>Regenerate insights</Text>
                     <Ionicons
                       name="refresh-outline"
                       size={16}
-                      color={Colors.textMuted}
+                      color={Colors.primary}
                       style={styles.iconSpacing}
                     />
-                  </View>
-                  <Text style={[styles.recText, styles.outOfCreditsText]}>
-                    {creditsResetDate
-                      ? `Out of credits this week. Resets ${creditsResetDate}.`
-                      : 'Out of credits this week. Resets next week.'}
-                  </Text>
-                </>
-              ) : (
-                <Pressable
-                  style={styles.regenerateButton}
-                  onPress={() => fetchAnalysis(true)}
-                  accessibilityRole="button"
-                  accessibilityLabel="Regenerate insights">
-                  <Text style={styles.regenerateButtonText}>Regenerate insights</Text>
-                  <Ionicons
-                    name="refresh-outline"
-                    size={16}
-                    color={Colors.primary}
-                    style={styles.iconSpacing}
-                  />
-                </Pressable>
-              )}
-            </View>
+                  </Pressable>
+                )}
+              </View>
+            )}
           </View>
         ) : null}
 
