@@ -6,6 +6,8 @@ export interface AIAnalysis {
   credits_remaining?: number;
   /** ISO timestamp when credits reset */
   credits_reset_at?: string;
+  /** False when there isn't enough clean task data for pattern detection (< 5 clean tasks). */
+  has_patterns?: boolean;
 }
 
 export type AIAnalysisErrorCode =
@@ -113,5 +115,6 @@ export async function fetchLatestTaskAnalysis(
     summary: a.summary,
     insights: Array.isArray(a.insights) ? (a.insights as string[]) : [],
     recommendations: Array.isArray(a.recommendations) ? (a.recommendations as string[]) : [],
+    has_patterns: typeof a.has_patterns === 'boolean' ? a.has_patterns : undefined,
   };
 }

@@ -163,6 +163,7 @@ export default function AnalyticsScreen() {
   }
 
   const creditsResetDate = formatCreditsResetDate(analysis?.credits_reset_at);
+  const hasPatterns = analysis?.has_patterns !== false;
 
   return (
     <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
@@ -252,7 +253,7 @@ export default function AnalyticsScreen() {
         </View>
 
         {/* AI Insights */}
-        {tasksNeeded > 0 ? (
+        {tasksNeeded > 0 || (analysis && !hasPatterns) ? (
           <View style={styles.insightCard}>
             <View style={styles.insightHeader}>
               <View style={styles.insightTitleRow}>
@@ -261,13 +262,15 @@ export default function AnalyticsScreen() {
               </View>
             </View>
             <Text style={[styles.summaryText, { fontStyle: 'normal' }]}>
-              Complete {tasksNeeded} more task{tasksNeeded > 1 ? 's' : ''} to unlock AI insights.
+              {tasksNeeded > 0
+                ? `Complete ${tasksNeeded} more task${tasksNeeded > 1 ? 's' : ''} to unlock AI insights.`
+                : 'Complete more tasks with time estimates to unlock pattern detection.'}
             </Text>
           </View>
         ) : loading ? (
           <View style={styles.loadingCard}>
             <Ionicons name="sparkles" size={24} color={Colors.primary} />
-            <Text style={styles.loadingText}>Gemini is analyzing your scope…</Text>
+            <Text style={styles.loadingText}>Analyzing your scope…</Text>
           </View>
         ) : hasError && !analysis ? (
           <View style={styles.insightCard}>
@@ -281,7 +284,7 @@ export default function AnalyticsScreen() {
               </Text>
             </Pressable>
           </View>
-        ) : analysis ? (
+        ) : analysis && hasPatterns ? (
           <View style={styles.insightCard}>
             <View style={styles.insightHeader}>
               <View style={styles.insightTitleRow}>
@@ -300,14 +303,14 @@ export default function AnalyticsScreen() {
                   <Ionicons name="locate" size={14} color={Colors.text} />
                   <Text style={styles.accuracyText}>{stats.avgAccuracy}% Accuracy</Text>
                 </View>
-                {typeof analysis.credits_remaining === 'number' && (
-                  <Text style={[styles.accuracyText, { marginLeft: 8, color: Colors.warning }]}>
-                    {analysis.credits_remaining} credit
-                    {analysis.credits_remaining !== 1 ? 's' : ''} left
-                  </Text>
-                )}
               </View>
             </View>
+            {typeof analysis.credits_remaining === 'number' && (
+              <Text style={styles.creditsLeftText}>
+                {analysis.credits_remaining} credit
+                {analysis.credits_remaining !== 1 ? 's' : ''} left
+              </Text>
+            )}
 
             <Text style={styles.summaryText}>
               {typeof analysis.summary === 'string' && analysis.summary.trim()
@@ -579,6 +582,12 @@ const styles = StyleSheet.create({
   insightHeaderBadges: {
     flexDirection: 'row',
     alignItems: 'center',
+  },
+  creditsLeftText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: Colors.warning,
+    marginBottom: 12,
   },
   insightTitle: {
     fontSize: 20,
