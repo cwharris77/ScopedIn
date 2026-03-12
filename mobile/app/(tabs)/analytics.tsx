@@ -262,9 +262,8 @@ export default function AnalyticsScreen() {
               </View>
             </View>
             <Text style={[styles.summaryText, { fontStyle: 'normal' }]}>
-              {tasksNeeded > 0
-                ? `Complete ${tasksNeeded} more task${tasksNeeded > 1 ? 's' : ''} to unlock AI insights.`
-                : 'Complete more tasks with time estimates to unlock pattern detection.'}
+              Pattern detection requires at least 5 completed tasks with time estimates and 2 tasks
+              in the same project or tag.
             </Text>
           </View>
         ) : loading ? (
