@@ -30,4 +30,4 @@ Incremental memory from transcript mining. Plain bullets only.
 - Update memory files (.claude/rules/memory-*.md) as you learn, not at the end
 - Colocate tab/screen-specific code next to that tab/screen
 - Mobile uses @logtail/browser (not @logtail/js) to avoid Node deps in React Native bundle
-- associatedDomains in app config requires code signing for simulator builds
+- EAS Update: use appVersion policy with appVersionSource remote + autoIncrement; nativeVersion not supported
