@@ -10,7 +10,12 @@ import { useTasks } from '@/contexts/TasksContext';
 import { posthog } from '@/lib/posthog';
 import { POSTHOG_EVENTS } from '@shared/constants/posthog';
 import { supabase } from '@/lib/supabase-client';
-import { getAllTimeStats, formatCreditsResetDate } from '@shared/utils';
+import {
+  AI_INSIGHTS_UNLOCK_MESSAGE,
+  getAllTimeStats,
+  formatCreditsResetDate,
+  shouldShowAIInsightsUnlock,
+} from '@shared/utils';
 import { Ionicons } from '@expo/vector-icons';
 import { AI_INSIGHTS_TASK_MIN } from '@shared/constants';
 import {
@@ -163,6 +168,7 @@ export default function AnalyticsScreen() {
   }
 
   const creditsResetDate = formatCreditsResetDate(analysis?.credits_reset_at);
+  const hasPatterns = analysis?.has_patterns !== false;
 
   return (
     <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
@@ -252,7 +258,7 @@ export default function AnalyticsScreen() {
         </View>
 
         {/* AI Insights */}
-        {tasksNeeded > 0 ? (
+        {shouldShowAIInsightsUnlock(tasksNeeded) ? (
           <View style={styles.insightCard}>
             <View style={styles.insightHeader}>
               <View style={styles.insightTitleRow}>
@@ -261,13 +267,13 @@ export default function AnalyticsScreen() {
               </View>
             </View>
             <Text style={[styles.summaryText, { fontStyle: 'normal' }]}>
-              Complete {tasksNeeded} more task{tasksNeeded > 1 ? 's' : ''} to unlock AI insights.
+              {AI_INSIGHTS_UNLOCK_MESSAGE}
             </Text>
           </View>
-        ) : loading ? (
+        ) : loading && !analysis ? (
           <View style={styles.loadingCard}>
             <Ionicons name="sparkles" size={24} color={Colors.primary} />
-            <Text style={styles.loadingText}>Gemini is analyzing your scope…</Text>
+            <Text style={styles.loadingText}>Analyzing your scope…</Text>
           </View>
         ) : hasError && !analysis ? (
           <View style={styles.insightCard}>
@@ -300,14 +306,14 @@ export default function AnalyticsScreen() {
                   <Ionicons name="locate" size={14} color={Colors.text} />
                   <Text style={styles.accuracyText}>{stats.avgAccuracy}% Accuracy</Text>
                 </View>
-                {typeof analysis.credits_remaining === 'number' && (
-                  <Text style={[styles.accuracyText, { marginLeft: 8, color: Colors.warning }]}>
-                    {analysis.credits_remaining} credit
-                    {analysis.credits_remaining !== 1 ? 's' : ''} left
-                  </Text>
-                )}
               </View>
             </View>
+            {hasPatterns && typeof analysis.credits_remaining === 'number' && (
+              <Text style={styles.creditsLeftText}>
+                {analysis.credits_remaining} credit
+                {analysis.credits_remaining !== 1 ? 's' : ''} left
+              </Text>
+            )}
 
             <Text style={styles.summaryText}>
               {typeof analysis.summary === 'string' && analysis.summary.trim()
@@ -343,42 +349,45 @@ export default function AnalyticsScreen() {
               </View>
             )}
 
-            <View style={styles.centerAligned}>
-              {typeof analysis.credits_remaining === 'number' && analysis.credits_remaining < 1 ? (
-                <>
-                  <View style={[styles.regenerateButton, styles.regenerateButtonDisabled]}>
-                    <Text style={[styles.regenerateButtonText, { color: Colors.textMuted }]}>
-                      Regenerate insights
+            {hasPatterns && (
+              <View style={styles.centerAligned}>
+                {typeof analysis.credits_remaining === 'number' &&
+                analysis.credits_remaining < 1 ? (
+                  <>
+                    <View style={[styles.regenerateButton, styles.regenerateButtonDisabled]}>
+                      <Text style={[styles.regenerateButtonText, { color: Colors.textMuted }]}>
+                        Regenerate insights
+                      </Text>
+                      <Ionicons
+                        name="refresh-outline"
+                        size={16}
+                        color={Colors.textMuted}
+                        style={styles.iconSpacing}
+                      />
+                    </View>
+                    <Text style={[styles.recText, styles.outOfCreditsText]}>
+                      {creditsResetDate
+                        ? `Out of credits this week. Resets ${creditsResetDate}.`
+                        : 'Out of credits this week. Resets next week.'}
                     </Text>
+                  </>
+                ) : (
+                  <Pressable
+                    style={styles.regenerateButton}
+                    onPress={() => fetchAnalysis(true)}
+                    accessibilityRole="button"
+                    accessibilityLabel="Regenerate insights">
+                    <Text style={styles.regenerateButtonText}>Regenerate insights</Text>
                     <Ionicons
                       name="refresh-outline"
                       size={16}
-                      color={Colors.textMuted}
+                      color={Colors.primary}
                       style={styles.iconSpacing}
                     />
-                  </View>
-                  <Text style={[styles.recText, styles.outOfCreditsText]}>
-                    {creditsResetDate
-                      ? `Out of credits this week. Resets ${creditsResetDate}.`
-                      : 'Out of credits this week. Resets next week.'}
-                  </Text>
-                </>
-              ) : (
-                <Pressable
-                  style={styles.regenerateButton}
-                  onPress={() => fetchAnalysis(true)}
-                  accessibilityRole="button"
-                  accessibilityLabel="Regenerate insights">
-                  <Text style={styles.regenerateButtonText}>Regenerate insights</Text>
-                  <Ionicons
-                    name="refresh-outline"
-                    size={16}
-                    color={Colors.primary}
-                    style={styles.iconSpacing}
-                  />
-                </Pressable>
-              )}
-            </View>
+                  </Pressable>
+                )}
+              </View>
+            )}
           </View>
         ) : null}
 
@@ -579,6 +588,12 @@ const styles = StyleSheet.create({
   insightHeaderBadges: {
     flexDirection: 'row',
     alignItems: 'center',
+  },
+  creditsLeftText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: Colors.warning,
+    marginBottom: 12,
   },
   insightTitle: {
     fontSize: 20,

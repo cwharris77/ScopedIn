@@ -14,3 +14,4 @@ export * from './todayView';
 export * from "./trends";
 export * from "./weeklyDigest";
 export * from './formatCreditsResetDate';
+export * from './aiInsights';

@@ -6,6 +6,8 @@ export interface AIAnalysis {
   credits_remaining?: number;
   /** ISO timestamp when credits reset */
   credits_reset_at?: string;
+  /** False when there isn't enough clean task data for pattern detection (< 5 clean tasks). */
+  has_patterns?: boolean;
 }
 
 export type AIAnalysisErrorCode =
@@ -34,6 +36,14 @@ export interface AIAnalysisResult {
 export interface MinimalSupabaseClient {
   functions: {
     invoke: (functionName: string, options?: any) => Promise<{ data: any; error: any }>;
+  };
+}
+
+/** Normalizes analysis so missing has_patterns is treated as false. */
+function normalizeAnalysis(data: AIAnalysis): AIAnalysis {
+  return {
+    ...data,
+    has_patterns: typeof data.has_patterns === 'boolean' ? data.has_patterns : false,
   };
 }
 
@@ -79,7 +89,7 @@ export const analyzeTaskPerformance = async (
       return { data: null, errorCode, errorDetail };
     }
 
-    return { data: data as AIAnalysis, errorCode: null };
+    return { data: normalizeAnalysis(data as AIAnalysis), errorCode: null };
   } catch (err: any) {
     if (err?.message === 'TIMEOUT') {
       return { data: null, errorCode: 'SERVICE_UNAVAILABLE', errorDetail: 'Request timed out' };
@@ -113,5 +123,6 @@ export async function fetchLatestTaskAnalysis(
     summary: a.summary,
     insights: Array.isArray(a.insights) ? (a.insights as string[]) : [],
     recommendations: Array.isArray(a.recommendations) ? (a.recommendations as string[]) : [],
+    has_patterns: typeof a.has_patterns === 'boolean' ? a.has_patterns : false,
   };
 }

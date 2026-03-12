@@ -15,6 +15,8 @@ export interface InsightsOutput {
   summary: string;
   insights: string[];
   recommendations: string[];
+  /** False when there isn't enough clean task data for pattern detection (< 5 clean tasks). */
+  has_patterns: boolean;
 }
 
 export function buildInsights({ data, activeGoals }: InsightsInput): InsightsOutput {
@@ -75,7 +77,7 @@ export function buildInsights({ data, activeGoals }: InsightsInput): InsightsOut
   // ── Recommendations ───────────────────────────────────────────────────────
   const recommendations = buildRecommendations(ratioPatterns, overallAccuracy, globalBias);
 
-  return { summary, insights, recommendations };
+  return { summary, insights, recommendations, has_patterns: true };
 }
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
@@ -99,6 +101,7 @@ function buildEarlyUserInsights(data: RicherTaskData): InsightsOutput {
     summary,
     insights,
     recommendations: ['Complete more tasks with time estimates to build enough data for pattern detection.'],
+    has_patterns: false,
   };
 }
 
