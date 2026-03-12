@@ -8,14 +8,15 @@ import { mockSupabaseClient } from "../../../../helpers/mocks";
 
 describe("analyzeTaskPerformance", () => {
   it("returns data with null errorCode on success", async () => {
-    const expected: AIAnalysis = {
+    const raw = {
       summary: "Good performance",
       insights: ["Insight 1"],
       recommendations: ["Rec 1"],
     };
+    const expected: AIAnalysis = { ...raw, has_patterns: false };
 
     const client = mockSupabaseClient();
-    client.functions.invoke.mockResolvedValue({ data: expected, error: null });
+    client.functions.invoke.mockResolvedValue({ data: raw, error: null });
 
     const result = await analyzeTaskPerformance(client);
     expect(result.data).toEqual(expected);
@@ -60,14 +61,15 @@ describe("analyzeTaskPerformance", () => {
   });
 
   it("passes force_regen in body when forceRegen is true", async () => {
-    const expected: AIAnalysis = {
+    const raw = {
       summary: "Fresh analysis",
       insights: ["New insight"],
       recommendations: ["New rec"],
     };
+    const expected: AIAnalysis = { ...raw, has_patterns: false };
 
     const client = mockSupabaseClient();
-    client.functions.invoke.mockResolvedValue({ data: expected, error: null });
+    client.functions.invoke.mockResolvedValue({ data: raw, error: null });
 
     const result = await analyzeTaskPerformance(client, 60000, true);
     expect(result.data).toEqual(expected);
@@ -112,7 +114,7 @@ describe("fetchLatestTaskAnalysis", () => {
     const client = { from: vi.fn().mockReturnValue(chain) };
 
     const result = await fetchLatestTaskAnalysis(client);
-    expect(result).toEqual(stored);
+    expect(result).toEqual({ ...stored, has_patterns: false });
     expect(client.from).toHaveBeenCalledWith("task_analyses");
     expect(chain.select).toHaveBeenCalledWith("analysis");
     expect(chain.order).toHaveBeenCalledWith("created_at", { ascending: false });

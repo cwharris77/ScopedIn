@@ -3,6 +3,7 @@
 import { useAiInsights } from '@/hooks/useAiInsights';
 import { AI_INSIGHTS_TASK_MIN, TASK_STATUS } from '@shared/constants';
 import { useTasks } from '@shared/hooks/useTasks';
+import { AI_INSIGHTS_UNLOCK_MESSAGE, shouldShowAIInsightsUnlock } from '@shared/utils';
 import { Sparkles } from 'lucide-react';
 import { AiInsightsCard } from './AiInsightsCard';
 
@@ -15,7 +16,7 @@ export function AiInsights() {
     enabled: !tasksLoading && completedTasks.length >= AI_INSIGHTS_TASK_MIN,
   });
 
-  if (tasksNeeded > 0) {
+  if (shouldShowAIInsightsUnlock(tasksNeeded)) {
     return (
       <div className="rounded-xl bg-background-secondary p-6">
         <div className="flex flex-col gap-2">
@@ -23,10 +24,7 @@ export function AiInsights() {
             <Sparkles size={20} className="text-primary" />
             <h2 className="text-lg font-semibold text-white">AI Insights</h2>
           </div>
-          <p className="text-text-secondary text-sm">
-            Pattern detection requires at least 5 completed tasks with time estimates and 2 tasks in
-            the same project or tag.
-          </p>
+          <p className="text-text-secondary text-sm">{AI_INSIGHTS_UNLOCK_MESSAGE}</p>
         </div>
       </div>
     );

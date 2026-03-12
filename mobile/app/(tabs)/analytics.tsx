@@ -10,7 +10,12 @@ import { useTasks } from '@/contexts/TasksContext';
 import { posthog } from '@/lib/posthog';
 import { POSTHOG_EVENTS } from '@shared/constants/posthog';
 import { supabase } from '@/lib/supabase-client';
-import { getAllTimeStats, formatCreditsResetDate } from '@shared/utils';
+import {
+  AI_INSIGHTS_UNLOCK_MESSAGE,
+  getAllTimeStats,
+  formatCreditsResetDate,
+  shouldShowAIInsightsUnlock,
+} from '@shared/utils';
 import { Ionicons } from '@expo/vector-icons';
 import { AI_INSIGHTS_TASK_MIN } from '@shared/constants';
 import {
@@ -253,7 +258,7 @@ export default function AnalyticsScreen() {
         </View>
 
         {/* AI Insights */}
-        {tasksNeeded > 0 ? (
+        {shouldShowAIInsightsUnlock(tasksNeeded) ? (
           <View style={styles.insightCard}>
             <View style={styles.insightHeader}>
               <View style={styles.insightTitleRow}>
@@ -262,11 +267,10 @@ export default function AnalyticsScreen() {
               </View>
             </View>
             <Text style={[styles.summaryText, { fontStyle: 'normal' }]}>
-              Pattern detection requires at least 5 completed tasks with time estimates and 2 tasks
-              in the same project or tag.
+              {AI_INSIGHTS_UNLOCK_MESSAGE}
             </Text>
           </View>
-        ) : loading ? (
+        ) : loading && !analysis ? (
           <View style={styles.loadingCard}>
             <Ionicons name="sparkles" size={24} color={Colors.primary} />
             <Text style={styles.loadingText}>Analyzing your scope…</Text>
@@ -347,7 +351,8 @@ export default function AnalyticsScreen() {
 
             {hasPatterns && (
               <View style={styles.centerAligned}>
-                {typeof analysis.credits_remaining === 'number' && analysis.credits_remaining < 1 ? (
+                {typeof analysis.credits_remaining === 'number' &&
+                analysis.credits_remaining < 1 ? (
                   <>
                     <View style={[styles.regenerateButton, styles.regenerateButtonDisabled]}>
                       <Text style={[styles.regenerateButtonText, { color: Colors.textMuted }]}>

@@ -4,7 +4,7 @@ import { AuthProvider, useAuth } from '@/contexts/AuthContext';
 import { ProjectsProvider } from '@/contexts/ProjectsContext';
 import { TagsProvider } from '@/contexts/TagsContext';
 import { TaskTagsProvider } from '@/contexts/TaskTagsContext';
-import { TasksProvider , useTasks } from '@/contexts/TasksContext';
+import { TasksProvider, useTasks } from '@/contexts/TasksContext';
 import { posthog } from '@/lib/posthog';
 import { ForceUpdateModal } from '@/components/ForceUpdateModal';
 import { OTASplashOverlay } from '@/components/OTASplashOverlay';
