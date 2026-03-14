@@ -19,6 +19,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { POSTHOG_EVENTS } from '@shared/constants/posthog';
 import posthog from 'posthog-js';
 import { useMemo, useState } from 'react';
+import { createClient } from '@/lib/supabase/client';
 
 const localStorageAdapter = {
   getItem: (key: string) =>
@@ -45,6 +46,8 @@ export function TasksPageContent() {
   const { tags, loading: tagsLoading } = useTags();
   const [calendarColorMode, setCalendarColorMode] = useCalendarColorMode(localStorageAdapter);
   const { tagsByTaskId, setTaskTags, loading: taskTagsLoading } = useTaskTags();
+
+  const supabase = useMemo(() => createClient(), []);
 
   const projectMap = useMemo(() => new Map(projects.map((p) => [p.id, p])), [projects]);
 
@@ -305,6 +308,7 @@ export function TasksPageContent() {
 
       {showAddModal && (
         <AddTaskModal
+          supabase={supabase}
           key={addModalKey}
           isOpen
           onClose={() => setShowAddModal(false)}
