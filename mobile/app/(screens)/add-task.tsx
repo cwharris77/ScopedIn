@@ -4,6 +4,7 @@
  */
 
 import { DatePicker } from '@/components/DatePicker';
+import { OnboardingTarget } from '@/components/onboarding/OnboardingTarget';
 import { PriorityPicker } from '@/components/PriorityPicker';
 import { ProjectPicker } from '@/components/ProjectPicker';
 import { RecurrencePicker } from '@/components/RecurrencePicker';
@@ -185,14 +186,16 @@ export default function AddTaskScreen() {
           {/* Title Input */}
           <View style={styles.inputGroup}>
             <Text style={styles.label}>TITLE</Text>
-            <TextInput
-              value={title}
-              onChangeText={setTitle}
-              placeholder="e.g. Design System Sync"
-              placeholderTextColor={Colors.textMuted}
-              style={styles.textInput}
-              accessibilityLabel="Task title"
-            />
+            <OnboardingTarget step="task-title-input">
+              <TextInput
+                value={title}
+                onChangeText={setTitle}
+                placeholder="e.g. Design System Sync"
+                placeholderTextColor={Colors.textMuted}
+                style={styles.textInput}
+                accessibilityLabel="Task title"
+              />
+            </OnboardingTarget>
             <View style={{ marginTop: 12, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <Pressable
                 onPress={() => !isDisabled && suggest(title.trim())}
