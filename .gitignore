@@ -42,4 +42,4 @@ test-results/
 
 # lighthouse reports
 reports/
-.lighthouseci
+.lighthouseci.superpowers/
