@@ -1,5 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { getCorsHeaders } from "../_shared/cors.ts";
+import { runRecipe } from "../_shared/llm.ts";
 import { fetchRicherTaskData } from "./data.ts";
 import {
   computeCheckpoints,
@@ -7,6 +8,7 @@ import {
   saveCheckpointResults,
 } from "./goals.ts";
 import { buildInsights } from "./insights.ts";
+import { narrateInsightsRecipe } from "./recipes.ts";
 
 const TASK_MIN_FIRST = 5;
 const REGEN_TASK_THRESHOLD = 3;
@@ -326,10 +328,26 @@ Deno.serve(async (req) => {
 
     const activeGoals = await fetchActiveGoals(supabase, user.id);
 
-    const analysis = buildInsights({
+    const deterministicInsights = buildInsights({
       data: richerData,
       activeGoals,
     });
+
+    const groqApiKey = Deno.env.get('GROQ_API_KEY') ?? '';
+    let analysisToSave = deterministicInsights;
+    if (groqApiKey) {
+      try {
+        const narrated = await runRecipe(
+          narrateInsightsRecipe,
+          { insights: deterministicInsights, data: richerData, activeGoals },
+          groqApiKey,
+        );
+        narrated.has_patterns = deterministicInsights.has_patterns;
+        analysisToSave = narrated;
+      } catch (err) {
+        console.warn('[analyze-tasks] Groq narration failed, using deterministic fallback:', err);
+      }
+    }
 
     // Compute checkpoints/milestones (reads only — no writes yet)
     let goalsSnapshot: unknown[] = [];
@@ -355,7 +373,7 @@ Deno.serve(async (req) => {
         p_user_id: user.id,
         p_tier: tier,
         p_completed_count: completedCount,
-        p_analysis: analysis,
+        p_analysis: analysisToSave,
         p_goals_snapshot: goalsSnapshot.length > 0 ? goalsSnapshot : null,
         p_milestones_hit: milestonesHit.length > 0 ? milestonesHit : null,
       },
@@ -464,7 +482,7 @@ Deno.serve(async (req) => {
 
     return new Response(
       JSON.stringify({
-        ...analysis,
+        ...analysisToSave,
         ...creditsPayload(newCredits, newResetAt),
       }),
       {
