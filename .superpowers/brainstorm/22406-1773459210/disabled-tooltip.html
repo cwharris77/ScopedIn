@@ -1,0 +1,110 @@
+<h2>Disabled state — what should the ⓘ say?</h2>
+<p class="subtitle">Hover the ⓘ icon in each option</p>
+
+<style>
+  .demo-area {
+    background: #181922;
+    border-radius: 10px;
+    padding: 18px 22px 16px;
+    margin-bottom: 8px;
+  }
+  .mock-input {
+    background: #111318;
+    border: 1px solid #2d3748;
+    border-radius: 8px;
+    padding: 8px 12px;
+    color: #4b5563;
+    font-size: 13px;
+    width: 100%;
+    box-sizing: border-box;
+    margin-bottom: 10px;
+  }
+  .pill-row { display: flex; align-items: center; gap: 8px; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 13px; font-family: inherit; border-radius: 20px;
+    padding: 5px 13px; border: 1px solid; line-height: 1;
+    color: #4b5563; background: rgba(75,85,99,0.08);
+    border-color: rgba(75,85,99,0.2); cursor: not-allowed;
+  }
+  .info-wrap { position: relative; display: inline-flex; align-items: center; }
+  .info-icon {
+    width: 16px; height: 16px; border-radius: 50%;
+    border: 1.5px solid #374151; display: inline-flex;
+    align-items: center; justify-content: center;
+    font-size: 9px; color: #6b7280;
+    font-style: italic; font-family: Georgia, serif;
+    flex-shrink: 0; line-height: 1;
+    transition: border-color 0.15s, color 0.15s;
+  }
+  .info-wrap:hover .info-icon { border-color: #6b7280; color: #9ca3af; }
+  .info-popover {
+    position: absolute; bottom: calc(100% + 10px);
+    left: 50%; transform: translateX(-50%);
+    background: #1f2937; border: 1px solid #374151;
+    border-radius: 10px; padding: 10px 13px;
+    font-size: 12px; color: #d1d5db; width: 215px;
+    white-space: normal; pointer-events: none;
+    opacity: 0; transition: opacity 0.15s;
+    z-index: 20; box-shadow: 0 4px 16px rgba(0,0,0,0.5);
+    line-height: 1.55;
+  }
+  .info-popover::after {
+    content: ''; position: absolute; top: 100%; left: 50%;
+    transform: translateX(-50%); border: 6px solid transparent;
+    border-top-color: #374151;
+  }
+  .info-wrap:hover .info-popover { opacity: 1; }
+  .popover-divider {
+    border: none; border-top: 1px solid #374151; margin: 8px 0;
+  }
+  .popover-hint { color: #6b7280; font-size: 11px; }
+  .options { gap: 20px; }
+  .option { padding: 16px 20px 8px; }
+</style>
+
+<div class="options">
+
+  <div class="option" data-choice="always-plus-hint" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>Same description + hint below a divider</h3>
+      <p>Full explanation is always there. A muted line explains the disabled state when title is too short.</p>
+      <div class="demo-area" onclick="event.stopPropagation()">
+        <input class="mock-input" value="" placeholder="What needs to be done?" readonly />
+        <div class="pill-row">
+          <button class="pill">✦ AI Suggest</button>
+          <div class="info-wrap">
+            <span class="info-icon">i</span>
+            <div class="info-popover">
+              Uses your task history to suggest an estimate, tags, and project. Fields are editable after.
+              <hr class="popover-divider" />
+              <span class="popover-hint">Enter at least 3 characters to enable.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="hint-only" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>Just the hint when disabled</h3>
+      <p>Simpler — when the button can't be used, skip the description and only explain what's needed.</p>
+      <div class="demo-area" onclick="event.stopPropagation()">
+        <input class="mock-input" value="" placeholder="What needs to be done?" readonly />
+        <div class="pill-row">
+          <button class="pill">✦ AI Suggest</button>
+          <div class="info-wrap">
+            <span class="info-icon">i</span>
+            <div class="info-popover">
+              Enter at least 3 characters to use AI Suggest.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>

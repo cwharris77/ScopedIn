@@ -6,6 +6,32 @@ import type { Task } from '@shared/types';
 
 const LAST_SYNCED_KEY = 'tasks_last_synced_at';
 
+const JWT_EXPIRED_CODES = ['PGRST301', 'PGRST303'];
+
+function isJwtExpired(error: { code?: string } | null): boolean {
+  return error != null && JWT_EXPIRED_CODES.includes(error.code ?? '');
+}
+
+async function withJwtRetry<T>(
+  op: () => Promise<{ data?: T; error: { code?: string; message: string } | null }>,
+  context: string
+): Promise<T | null | undefined> {
+  const result = await op();
+  if (!result.error) return result.data;
+  if (!isJwtExpired(result.error)) {
+    throw new Error(`${context}: ${result.error.message}`);
+  }
+  const { error: refreshErr } = await supabase.auth.refreshSession();
+  if (refreshErr) {
+    throw new Error(`${context}: ${result.error.message}`);
+  }
+  const retry = await op();
+  if (retry.error) {
+    throw new Error(`${context}: ${retry.error.message}`);
+  }
+  return retry.data;
+}
+
 export async function syncTasks(userId: string): Promise<void> {
   const db = await getDb();
 
@@ -18,10 +44,14 @@ export async function syncTasks(userId: string): Promise<void> {
   if (unsynced.length > 0) {
     console.log('[sync] pushing', unsynced.length, 'unsynced tasks');
     const rows = unsynced.map(({ synced: _synced, ...task }) => task);
-    const { error } = await supabase.from('tasks').upsert(rows, { onConflict: 'id' });
-    if (error) {
-      console.error('[sync] push failed:', JSON.stringify(error));
-      throw new Error(`Push failed: ${error.message}`);
+    try {
+      await withJwtRetry(
+        () => supabase.from('tasks').upsert(rows, { onConflict: 'id' }),
+        'Push failed'
+      );
+    } catch (e) {
+      console.error('[sync] push failed:', e instanceof Error ? e.message : String(e));
+      throw e;
     }
     const ids = unsynced.map((t) => t.id);
     const placeholders = ids.map(() => '?').join(', ');
@@ -31,16 +61,18 @@ export async function syncTasks(userId: string): Promise<void> {
 
   // 2. PULL — fetch remote changes since last sync
   const lastSyncedAt = await AsyncStorage.getItem(LAST_SYNCED_KEY);
-  let query = supabase.from('tasks').select('*').eq('user_id', userId);
+  const pullQuery = () => {
+    let query = supabase.from('tasks').select('*').eq('user_id', userId);
+    if (lastSyncedAt) query = query.gt('updated_at', lastSyncedAt);
+    return query;
+  };
 
-  if (lastSyncedAt) {
-    query = query.gt('updated_at', lastSyncedAt);
-  }
-
-  const { data: remoteRows, error: pullError } = await query;
-  if (pullError) {
-    console.error('[sync] pull failed:', JSON.stringify(pullError));
-    throw new Error(`Pull failed: ${pullError.message}`);
+  let remoteRows: Task[] | null | undefined;
+  try {
+    remoteRows = await withJwtRetry(pullQuery, 'Pull failed');
+  } catch (e) {
+    console.error('[sync] pull failed:', e instanceof Error ? e.message : String(e));
+    throw e;
   }
   if (!remoteRows) return;
 
@@ -74,9 +106,11 @@ export async function bootstrapLocalDb(userId: string): Promise<void> {
   const lastSyncedAt = await AsyncStorage.getItem(LAST_SYNCED_KEY);
   if (lastSyncedAt) return; // already bootstrapped
 
-  const { data, error } = await supabase.from('tasks').select('*').eq('user_id', userId);
+  const data = await withJwtRetry(
+    () => supabase.from('tasks').select('*').eq('user_id', userId),
+    'Bootstrap fetch failed'
+  );
 
-  if (error) throw new Error(`Bootstrap fetch failed: ${error.message}`);
   if (!data) return;
 
   const db = await getDb();

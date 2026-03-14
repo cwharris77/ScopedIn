@@ -1,0 +1,9 @@
+{"type":"server-started","port":50803,"host":"127.0.0.1","url_host":"localhost","url":"http://localhost:50803","screen_dir":"/Users/cwharris/Documents/GitHubProjects/ScopedIn/.superpowers/brainstorm/22406-1773459210"}
+{"type":"screen-added","file":"/Users/cwharris/Documents/GitHubProjects/ScopedIn/.superpowers/brainstorm/22406-1773459210/suggest-tooltip-options.html"}
+{"type":"screen-added","file":"/Users/cwharris/Documents/GitHubProjects/ScopedIn/.superpowers/brainstorm/22406-1773459210/suggest-b-detail.html"}
+{"type":"screen-added","file":"/Users/cwharris/Documents/GitHubProjects/ScopedIn/.superpowers/brainstorm/22406-1773459210/waiting-1.html"}
+{"type":"screen-added","file":"/Users/cwharris/Documents/GitHubProjects/ScopedIn/.superpowers/brainstorm/22406-1773459210/suggest-placement.html"}
+{"type":"screen-added","file":"/Users/cwharris/Documents/GitHubProjects/ScopedIn/.superpowers/brainstorm/22406-1773459210/suggest-final.html"}
+{"type":"screen-added","file":"/Users/cwharris/Documents/GitHubProjects/ScopedIn/.superpowers/brainstorm/22406-1773459210/disabled-tooltip.html"}
+{"type":"screen-added","file":"/Users/cwharris/Documents/GitHubProjects/ScopedIn/.superpowers/brainstorm/22406-1773459210/suggest-all-states.html"}
+{"type":"server-stopped","reason":"idle timeout"}

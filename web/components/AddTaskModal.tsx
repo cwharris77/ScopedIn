@@ -24,7 +24,14 @@ interface AddTaskModalProps {
   projects: Project[];
 }
 
-export function AddTaskModal({ supabase, isOpen, onClose, onAdd, tags: initialTags, projects }: AddTaskModalProps) {
+export function AddTaskModal({
+  supabase,
+  isOpen,
+  onClose,
+  onAdd,
+  tags: initialTags,
+  projects,
+}: AddTaskModalProps) {
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [priority, setPriority] = useState<number>(TaskPriority.low);
@@ -54,15 +61,19 @@ export function AddTaskModal({ supabase, isOpen, onClose, onAdd, tags: initialTa
 
       if (s.suggestedTags.length) {
         const matchIds = new Set(
-          tags.filter((t) => s.suggestedTags.includes(t.name)).map((t) => t.id),
+          tags.filter((t) => s.suggestedTags.includes(t.name)).map((t) => t.id)
         );
         setSelectedTagIds(matchIds);
       }
     },
-    [tags, projects],
+    [tags, projects]
   );
 
-  const { suggest, isLoading: isSuggesting, isRateLimited } = useSuggestTask(supabase, handleSuggestion);
+  const {
+    suggest,
+    isLoading: isSuggesting,
+    isRateLimited,
+  } = useSuggestTask(supabase, handleSuggestion);
 
   useEffect(() => {
     const timer = setTimeout(() => nameRef.current?.focus(), 100);
@@ -152,8 +163,8 @@ export function AddTaskModal({ supabase, isOpen, onClose, onAdd, tags: initialTa
                   isSuggesting
                     ? 'cursor-default border-primary/30 bg-primary/10 text-primary'
                     : name.trim().length < 3 || isRateLimited
-                    ? 'cursor-not-allowed border-border bg-background text-text-muted opacity-50'
-                    : 'border-primary/30 bg-primary/10 text-primary hover:opacity-80'
+                      ? 'cursor-not-allowed border-border bg-background text-text-muted opacity-50'
+                      : 'border-primary/30 bg-primary/10 text-primary hover:opacity-80'
                 }`}>
                 {isSuggesting ? (
                   <span className="inline-block h-3 w-3 animate-spin rounded-full border border-primary/30 border-t-primary" />
@@ -169,7 +180,8 @@ export function AddTaskModal({ supabase, isOpen, onClose, onAdd, tags: initialTa
                     i
                   </span>
                   <div className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2.5 w-52 -translate-x-1/2 rounded-xl border border-border bg-background-secondary px-3 py-2.5 text-xs leading-relaxed text-text opacity-0 shadow-lg transition group-hover:opacity-100">
-                    Uses your task history to suggest an estimate, tags, and project. Fields are editable after.
+                    Uses your task history to suggest an estimate, tags, and project. Fields are
+                    editable after.
                     {(name.trim().length < 3 || isRateLimited) && (
                       <>
                         <hr className="my-1.5 border-border" />

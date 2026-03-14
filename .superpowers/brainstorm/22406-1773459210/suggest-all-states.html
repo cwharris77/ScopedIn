@@ -1,0 +1,163 @@
+<h2>AI Suggest — all states finalized</h2>
+<p class="subtitle">Hover ⓘ on each state to see the popover</p>
+
+<style>
+  .states-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-top: 8px;
+  }
+  .state-box {
+    background: #181922;
+    border-radius: 10px;
+    padding: 16px 18px;
+  }
+  .state-name {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #6b7280;
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+  .mock-input {
+    background: #111318;
+    border: 1px solid #2d3748;
+    border-radius: 8px;
+    padding: 7px 10px;
+    font-size: 12px;
+    width: 100%;
+    box-sizing: border-box;
+    margin-bottom: 10px;
+  }
+  .mock-input.filled { color: #e5e7eb; }
+  .mock-input.empty { color: #4b5563; }
+
+  .pill-row { display: flex; align-items: center; gap: 8px; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 13px; font-family: inherit; border-radius: 20px;
+    padding: 5px 13px; border: 1px solid; line-height: 1; cursor: pointer;
+  }
+  .pill.enabled {
+    color: #087f8c; background: rgba(8,127,140,0.1);
+    border-color: rgba(8,127,140,0.3);
+  }
+  .pill.disabled {
+    color: #4b5563; background: rgba(75,85,99,0.08);
+    border-color: rgba(75,85,99,0.2); cursor: not-allowed;
+  }
+  .pill.loading {
+    color: #087f8c; background: rgba(8,127,140,0.1);
+    border-color: rgba(8,127,140,0.3); cursor: default;
+  }
+  .spinner {
+    width: 11px; height: 11px;
+    border: 1.5px solid rgba(8,127,140,0.3);
+    border-top-color: #087f8c; border-radius: 50%;
+    animation: spin 0.7s linear infinite; flex-shrink: 0;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .info-wrap { position: relative; display: inline-flex; align-items: center; }
+  .info-icon {
+    width: 16px; height: 16px; border-radius: 50%;
+    border: 1.5px solid #374151; display: inline-flex;
+    align-items: center; justify-content: center;
+    font-size: 9px; color: #6b7280;
+    font-style: italic; font-family: Georgia, serif;
+    flex-shrink: 0; line-height: 1;
+    transition: border-color 0.15s, color 0.15s;
+  }
+  .info-wrap:hover .info-icon { border-color: #6b7280; color: #9ca3af; }
+  .info-popover {
+    position: absolute; bottom: calc(100% + 10px);
+    left: 50%; transform: translateX(-50%);
+    background: #1f2937; border: 1px solid #374151;
+    border-radius: 10px; padding: 10px 13px;
+    font-size: 12px; color: #d1d5db; width: 215px;
+    white-space: normal; pointer-events: none;
+    opacity: 0; transition: opacity 0.15s;
+    z-index: 20; box-shadow: 0 4px 16px rgba(0,0,0,0.5);
+    line-height: 1.55;
+  }
+  .info-popover::after {
+    content: ''; position: absolute; top: 100%; left: 50%;
+    transform: translateX(-50%); border: 6px solid transparent;
+    border-top-color: #374151;
+  }
+  .info-wrap:hover .info-popover { opacity: 1; }
+  .popover-divider { border: none; border-top: 1px solid #374151; margin: 7px 0; }
+  .popover-hint { color: #9ca3af; font-size: 11px; }
+</style>
+
+<div class="states-grid">
+
+  <div class="state-box">
+    <div class="state-name">✅ Enabled</div>
+    <input class="mock-input filled" value="Refactor auth middleware" readonly />
+    <div class="pill-row">
+      <button class="pill enabled">✦ AI Suggest</button>
+      <div class="info-wrap">
+        <span class="info-icon">i</span>
+        <div class="info-popover">Uses your task history to suggest an estimate, tags, and project. Fields are editable after.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="state-box">
+    <div class="state-name">⏳ Loading</div>
+    <input class="mock-input filled" value="Refactor auth middleware" readonly />
+    <div class="pill-row">
+      <button class="pill loading"><div class="spinner"></div> Suggesting…</button>
+    </div>
+  </div>
+
+  <div class="state-box">
+    <div class="state-name">🔒 Disabled — title too short</div>
+    <input class="mock-input empty" value="" placeholder="What needs to be done?" readonly />
+    <div class="pill-row">
+      <button class="pill disabled">✦ AI Suggest</button>
+      <div class="info-wrap">
+        <span class="info-icon">i</span>
+        <div class="info-popover">
+          Uses your task history to suggest an estimate, tags, and project. Fields are editable after.
+          <hr class="popover-divider" />
+          <span class="popover-hint">Enter at least 3 characters to enable.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="state-box">
+    <div class="state-name">🚫 Disabled — rate limited</div>
+    <input class="mock-input filled" value="Refactor auth middleware" readonly />
+    <div class="pill-row">
+      <button class="pill disabled">✦ AI Suggest</button>
+      <div class="info-wrap">
+        <span class="info-icon">i</span>
+        <div class="info-popover">
+          Uses your task history to suggest an estimate, tags, and project. Fields are editable after.
+          <hr class="popover-divider" />
+          <span class="popover-hint">You've hit the hourly limit. Try again later.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="state-box" style="grid-column: span 2;">
+    <div class="state-name">📱 Mobile — ⓘ tapped (info callout open)</div>
+    <input class="mock-input filled" value="Refactor auth middleware" readonly />
+    <div class="pill-row">
+      <button class="pill enabled">✦ AI Suggest</button>
+      <div class="info-wrap">
+        <span class="info-icon" style="border-color:#6b7280;color:#9ca3af">i</span>
+      </div>
+    </div>
+    <div style="font-size:12px;color:#9ca3af;margin-top:8px;line-height:1.55;padding: 8px 10px;background:#1f2937;border-radius:8px;border:1px solid #374151;">
+      Uses your task history to suggest an estimate, tags, and project. Fields are editable after.
+    </div>
+  </div>
+
+</div>

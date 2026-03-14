@@ -1,0 +1,161 @@
+<h2>Option B — Info icon popover</h2>
+<p class="subtitle">Web: hover ⓘ to see the popover. Two label variants below.</p>
+
+<style>
+  .demo-area {
+    background: #181922;
+    border-radius: 10px;
+    padding: 20px 24px 16px;
+    margin-bottom: 8px;
+  }
+  .demo-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #6b7280;
+    margin-bottom: 10px;
+    font-weight: 600;
+  }
+  .field-label {
+    font-size: 13px;
+    color: #9ca3af;
+    margin-bottom: 6px;
+    display: block;
+  }
+  .mock-input {
+    background: #111318;
+    border: 1px solid #2d3748;
+    border-radius: 8px;
+    padding: 8px 12px;
+    color: #e5e7eb;
+    font-size: 13px;
+    width: 100%;
+    box-sizing: border-box;
+    margin-bottom: 8px;
+  }
+  .suggest-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 4px;
+    position: relative;
+  }
+  .suggest-btn {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 13px;
+    color: #087f8c;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 2px 0;
+    font-family: inherit;
+  }
+  .suggest-icon { font-size: 12px; }
+
+  /* Info icon */
+  .info-wrap { position: relative; display: inline-flex; align-items: center; }
+  .info-icon {
+    width: 15px; height: 15px;
+    border-radius: 50%;
+    border: 1.5px solid #4b5563;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+    color: #6b7280;
+    cursor: default;
+    font-style: italic;
+    font-family: Georgia, serif;
+    flex-shrink: 0;
+    transition: border-color 0.15s, color 0.15s;
+    line-height: 1;
+  }
+  .info-wrap:hover .info-icon {
+    border-color: #6b7280;
+    color: #9ca3af;
+  }
+  .info-popover {
+    position: absolute;
+    bottom: calc(100% + 10px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: #1f2937;
+    border: 1px solid #374151;
+    border-radius: 10px;
+    padding: 10px 13px;
+    font-size: 12px;
+    color: #d1d5db;
+    width: 220px;
+    white-space: normal;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.15s;
+    z-index: 20;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.5);
+    line-height: 1.55;
+  }
+  .info-popover::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 6px solid transparent;
+    border-top-color: #374151;
+  }
+  .info-wrap:hover .info-popover { opacity: 1; }
+
+  .options { gap: 20px; }
+  .option { padding: 16px 20px 4px; }
+</style>
+
+<div class="options">
+
+  <div class="option" data-choice="label-suggest" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>"Suggest" label</h3>
+      <p>Minimal — relies on the ⓘ to explain. Clean, doesn't presuppose anything.</p>
+      <div class="demo-area" onclick="event.stopPropagation()">
+        <div class="demo-label">Hover the ⓘ to see popover</div>
+        <span class="field-label">Title</span>
+        <input class="mock-input" value="Refactor auth middleware" readonly />
+        <div class="suggest-row">
+          <button class="suggest-btn"><span class="suggest-icon">✦</span> Suggest</button>
+          <div class="info-wrap">
+            <span class="info-icon">i</span>
+            <div class="info-popover">Uses your task history to suggest an estimate, tags, and project. You can edit the fields after.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="label-ai-suggest" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>"AI Suggest" label</h3>
+      <p>Makes the AI origin explicit upfront — users immediately know what they're dealing with.</p>
+      <div class="demo-area" onclick="event.stopPropagation()">
+        <div class="demo-label">Hover the ⓘ to see popover</div>
+        <span class="field-label">Title</span>
+        <input class="mock-input" value="Refactor auth middleware" readonly />
+        <div class="suggest-row">
+          <button class="suggest-btn"><span class="suggest-icon">✦</span> AI Suggest</button>
+          <div class="info-wrap">
+            <span class="info-icon">i</span>
+            <div class="info-popover">Uses your task history to suggest an estimate, tags, and project. You can edit the fields after.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div style="margin-top: 24px; background: #1f2937; border-radius: 10px; padding: 16px 20px; font-size: 13px; color: #9ca3af; line-height: 1.6;">
+  <strong style="color:#e5e7eb; display:block; margin-bottom:6px">📱 Mobile plan</strong>
+  Same ⓘ icon sits next to the Suggest button in a horizontal row. Tapping it toggles a small inline text callout that slides open below the row — no modal, no toast, just a line of muted text that appears/disappears. The button and icon are contained in a proper <code style="background:#111318;padding:1px 5px;border-radius:4px">flexDirection: row</code> wrapper that aligns with the TextInput's left edge.
+</div>

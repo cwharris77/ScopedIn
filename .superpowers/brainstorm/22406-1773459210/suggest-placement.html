@@ -1,0 +1,247 @@
+<h2>Where should the AI Suggest button live?</h2>
+<p class="subtitle">Three placements — pick what feels most natural</p>
+
+<style>
+  .demo-area {
+    background: #181922;
+    border-radius: 10px;
+    padding: 20px 24px 18px;
+    margin-bottom: 8px;
+  }
+  .field-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #6b7280;
+    font-weight: 600;
+    margin-bottom: 6px;
+    display: block;
+  }
+  .mock-input {
+    background: #111318;
+    border: 1px solid #2d3748;
+    border-radius: 8px;
+    padding: 8px 12px;
+    color: #e5e7eb;
+    font-size: 13px;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .mock-input-wrap {
+    position: relative;
+    width: 100%;
+  }
+  .mock-input-with-btn {
+    background: #111318;
+    border: 1px solid #2d3748;
+    border-radius: 8px;
+    padding: 8px 100px 8px 12px;
+    color: #e5e7eb;
+    font-size: 13px;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .input-trailing-btn {
+    position: absolute;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    padding: 0 10px;
+    border-left: 1px solid #2d3748;
+    gap: 5px;
+    font-size: 12px;
+    color: #087f8c;
+    cursor: pointer;
+    border-radius: 0 8px 8px 0;
+  }
+
+  /* suggest row below input */
+  .suggest-below {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .suggest-btn {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 13px;
+    color: #087f8c;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 2px 0;
+    font-family: inherit;
+  }
+
+  /* info icon */
+  .info-wrap { position: relative; display: inline-flex; align-items: center; }
+  .info-icon {
+    width: 15px; height: 15px;
+    border-radius: 50%;
+    border: 1.5px solid #4b5563;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+    color: #6b7280;
+    font-style: italic;
+    font-family: Georgia, serif;
+    flex-shrink: 0;
+    line-height: 1;
+  }
+  .info-popover {
+    position: absolute;
+    bottom: calc(100% + 10px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: #1f2937;
+    border: 1px solid #374151;
+    border-radius: 10px;
+    padding: 10px 13px;
+    font-size: 12px;
+    color: #d1d5db;
+    width: 210px;
+    white-space: normal;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.15s;
+    z-index: 20;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.5);
+    line-height: 1.55;
+  }
+  .info-popover::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 6px solid transparent;
+    border-top-color: #374151;
+  }
+  .info-wrap:hover .info-popover { opacity: 1; }
+
+  /* pill button */
+  .suggest-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: #087f8c;
+    background: rgba(8,127,140,0.08);
+    border: 1px solid rgba(8,127,140,0.25);
+    border-radius: 20px;
+    padding: 5px 12px;
+    cursor: pointer;
+    font-family: inherit;
+    margin-top: 10px;
+  }
+
+  .mock-field { margin-bottom: 14px; }
+  .mock-field:last-child { margin-bottom: 0; }
+  .mock-field-mini {
+    background: #111318;
+    border: 1px solid #2d3748;
+    border-radius: 8px;
+    padding: 6px 10px;
+    color: #4b5563;
+    font-size: 12px;
+  }
+
+  .options { gap: 16px; }
+  .option { padding: 16px 20px 8px; }
+</style>
+
+<div class="options">
+
+  <div class="option" data-choice="below-subtle" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>Below the title input — subtle link</h3>
+      <p>Sits directly under the title. Clear: "type a title, then get suggestions." Hover ⓘ for popover.</p>
+      <div class="demo-area" onclick="event.stopPropagation()">
+        <div class="mock-field">
+          <span class="field-label">Title</span>
+          <input class="mock-input" value="Refactor auth middleware" readonly />
+          <div class="suggest-below">
+            <button class="suggest-btn">✦ AI Suggest</button>
+            <div class="info-wrap">
+              <span class="info-icon">i</span>
+              <div class="info-popover">Uses your task history to suggest an estimate, tags, and project. Fields are editable after.</div>
+            </div>
+          </div>
+        </div>
+        <div class="mock-field">
+          <span class="field-label">Tags</span>
+          <div class="mock-field-mini">+ Add tag</div>
+        </div>
+        <div class="mock-field">
+          <span class="field-label">Estimated duration</span>
+          <div class="mock-field-mini">0h 30m</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="input-trailing" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>Inside the title input — trailing button</h3>
+      <p>Button is embedded in the input's right side. Compact — one UI element instead of two.</p>
+      <div class="demo-area" onclick="event.stopPropagation()">
+        <div class="mock-field">
+          <span class="field-label">Title</span>
+          <div class="mock-input-wrap">
+            <input class="mock-input-with-btn" value="Refactor auth middleware" readonly />
+            <div class="input-trailing-btn">
+              <span>✦</span>
+              <span>AI Suggest</span>
+            </div>
+          </div>
+        </div>
+        <div class="mock-field">
+          <span class="field-label">Tags</span>
+          <div class="mock-field-mini">+ Add tag</div>
+        </div>
+        <div class="mock-field">
+          <span class="field-label">Estimated duration</span>
+          <div class="mock-field-mini">0h 30m</div>
+        </div>
+      </div>
+      <p style="font-size:12px;color:#6b7280;margin-top:4px">ⓘ would sit just outside the input, or inside trailing area. Slightly cramped on mobile.</p>
+    </div>
+  </div>
+
+  <div class="option" data-choice="pill-row" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>Pill button below the title — more visible</h3>
+      <p>Styled as a teal pill — clearly an action, not a label. More surface area to tap on mobile.</p>
+      <div class="demo-area" onclick="event.stopPropagation()">
+        <div class="mock-field">
+          <span class="field-label">Title</span>
+          <input class="mock-input" value="Refactor auth middleware" readonly />
+          <div style="display:flex;align-items:center;gap:8px;">
+            <button class="suggest-pill">✦ AI Suggest</button>
+            <div class="info-wrap">
+              <span class="info-icon">i</span>
+              <div class="info-popover">Uses your task history to suggest an estimate, tags, and project. Fields are editable after.</div>
+            </div>
+          </div>
+        </div>
+        <div class="mock-field">
+          <span class="field-label">Tags</span>
+          <div class="mock-field-mini">+ Add tag</div>
+        </div>
+        <div class="mock-field">
+          <span class="field-label">Estimated duration</span>
+          <div class="mock-field-mini">0h 30m</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
