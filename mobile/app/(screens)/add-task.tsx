@@ -195,11 +195,11 @@ export default function AddTaskScreen() {
                   alignItems: 'center',
                   gap: 6,
                   borderRadius: 999,
-                  paddingVertical: 5,
-                  paddingHorizontal: 13,
+                  paddingVertical: 7,
+                  paddingHorizontal: 18,
                   borderWidth: 1,
-                  borderColor: isDisabled ? 'rgba(75,85,99,0.2)' : 'rgba(8,127,140,0.3)',
-                  backgroundColor: isDisabled ? 'rgba(75,85,99,0.08)' : 'rgba(8,127,140,0.1)',
+                  borderColor: isDisabled ? 'rgba(75,85,99,0.3)' : 'rgba(8,127,140,0.3)',
+                  backgroundColor: isDisabled ? 'rgba(75,85,99,0.18)' : 'rgba(8,127,140,0.1)',
                   opacity: pressed ? 0.7 : 1,
                 })}>
                 {isSuggesting ? (
