@@ -18,7 +18,7 @@ interface TaskCardInfoGridProps {
   isCompleted: boolean;
 }
 
-export function TaskCardInfoGrid({ task, isRunning, isCompleted }: TaskCardInfoGridProps) {
+function TaskCardInfoGridInner({ task, isRunning, isCompleted }: TaskCardInfoGridProps) {
   const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
@@ -90,6 +90,8 @@ export function TaskCardInfoGrid({ task, isRunning, isCompleted }: TaskCardInfoG
     </View>
   );
 }
+
+export const TaskCardInfoGrid = React.memo(TaskCardInfoGridInner);
 
 const styles = StyleSheet.create({
   infoGrid: {

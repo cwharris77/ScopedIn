@@ -17,7 +17,7 @@ interface TaskCardHeaderProps {
   onDelete: (id: string) => void;
 }
 
-export function TaskCardHeader({ task, isCompleted, onReopen, onDelete }: TaskCardHeaderProps) {
+function TaskCardHeaderInner({ task, isCompleted, onReopen, onDelete }: TaskCardHeaderProps) {
   const router = useRouter();
   const [overflowOpen, setOverflowOpen] = useState(false);
   const pendingDeleteRef = useRef<string | null>(null);
@@ -122,6 +122,8 @@ export function TaskCardHeader({ task, isCompleted, onReopen, onDelete }: TaskCa
     </View>
   );
 }
+
+export const TaskCardHeader = React.memo(TaskCardHeaderInner);
 
 const styles = StyleSheet.create({
   headerRow: {

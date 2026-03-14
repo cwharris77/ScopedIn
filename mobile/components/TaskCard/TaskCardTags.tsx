@@ -11,7 +11,7 @@ interface TaskCardTagsProps {
   tags: Tag[];
 }
 
-export function TaskCardTags({ tags }: TaskCardTagsProps) {
+function TaskCardTagsInner({ tags }: TaskCardTagsProps) {
   if (!tags || tags.length === 0) return null;
 
   return (
@@ -31,6 +31,8 @@ export function TaskCardTags({ tags }: TaskCardTagsProps) {
     </View>
   );
 }
+
+export const TaskCardTags = React.memo(TaskCardTagsInner);
 
 const styles = StyleSheet.create({
   tagRow: {

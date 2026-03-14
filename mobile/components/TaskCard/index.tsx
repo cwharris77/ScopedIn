@@ -53,6 +53,7 @@ function TaskCardInner({
   const handlePause = useCallback(() => onPause(task.id), [onPause, task.id]);
   const handleComplete = useCallback(() => onComplete(task.id), [onComplete, task.id]);
   const handleReopen = useCallback(() => onReopen(task.id), [onReopen, task.id]);
+  const handleDelete = useCallback((id: string) => onDelete(id), [onDelete]);
 
   return (
     <Pressable
@@ -72,7 +73,7 @@ function TaskCardInner({
             task={task}
             isCompleted={isCompleted}
             onReopen={handleReopen}
-            onDelete={onDelete}
+            onDelete={handleDelete}
           />
 
           {tags && tags.length > 0 && <TaskCardTags tags={tags} />}
