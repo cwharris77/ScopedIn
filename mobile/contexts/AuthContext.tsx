@@ -51,6 +51,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (error?.code === 'refresh_token_not_found') {
         // Stale refresh token — clear storage and treat as signed out; don't surface error to user
         supabase.auth.signOut({ scope: 'local' }).catch(() => {});
+        posthog.reset();
         setSession(null);
       } else {
         setSession(session);

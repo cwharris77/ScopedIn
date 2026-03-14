@@ -179,7 +179,7 @@
 ## Performance & Best Practices (React Native) — moved 2026-03-14
 
 - [x] **[mobile] `@logtail/browser` used instead of `@logtail/js`** — `mobile/package.json:21`
-      Fixed — mobile now uses `@logtail/js` with `Browser` export for universal compatibility.
+      Fixed — mobile uses `@logtail/browser` to avoid Node dependencies in the React Native bundle.
 
 ## Performance & Best Practices (Web) — moved 2026-03-14
 

@@ -2,7 +2,7 @@
 
 ## Mobile
 
-- [ ] **[mobile]Home screen widget (iOS)** — WidgetKit (SwiftUI) + App Groups for shared state. Interactive buttons require iOS 17+. **Blocked: needs Apple Developer account.** Design: same doc.
+- [ ] **[mobile] Home screen widget (iOS)** — WidgetKit (SwiftUI) + App Groups for shared state. Interactive buttons require iOS 17+. **Blocked: needs Apple Developer account.** Design: same doc.
 
 - [ ] **[mobile] Add swipe gestures for edit or delete on mobile** - research first
 
