@@ -115,13 +115,14 @@ export function OnboardingOverlay() {
   );
 
   // isAutoAdvance steps (e.g. task-title-input): render without Modal so touches pass through
-  // to the underlying UI (the text input). Spotlight rects are pointerEvents="none".
+  // to the underlying UI (the text input). The absoluteFill container uses pointerEvents="box-none"
+  // so it doesn't absorb touches itself — only the tooltip card intercepts taps within its bounds.
   if (step.isAutoAdvance) {
     return (
-      <>
+      <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
         {spotlightRects}
         {tooltip}
-      </>
+      </View>
     );
   }
 

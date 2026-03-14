@@ -4,6 +4,7 @@ import { ONBOARDING_STEP_COUNT } from '@/constants/onboardingSteps';
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 
 const STORAGE_KEY = 'onboarding_v1';
+const SKIP_ONBOARDING = __DEV__ && process.env.EXPO_PUBLIC_SKIP_ONBOARDING === 'true';
 
 type OnboardingContextValue = {
   stepIndex: number;
@@ -17,13 +18,14 @@ const OnboardingContext = createContext<OnboardingContextValue | null>(null);
 
 export function OnboardingProvider({ children }: { children: React.ReactNode }) {
   const [stepIndex, setStepIndex] = useState(0);
-  const [isComplete, setIsComplete] = useState(false);
+  const [isComplete, setIsComplete] = useState(SKIP_ONBOARDING);
   const { tasks } = useTasks();
   const prevTasksLengthRef = useRef<number | null>(null);
 
   // Load persisted state on mount
   useEffect(() => {
-    AsyncStorage.getItem(STORAGE_KEY).then(raw => {
+    if (SKIP_ONBOARDING) return;
+    AsyncStorage.getItem(STORAGE_KEY).then((raw) => {
       if (!raw) return;
       const { stepIndex: saved, completed } = JSON.parse(raw);
       if (completed) {
@@ -58,7 +60,7 @@ export function OnboardingProvider({ children }: { children: React.ReactNode }) 
   }, []);
 
   const advance = useCallback(() => {
-    setStepIndex(prev => {
+    setStepIndex((prev) => {
       const next = Math.min(prev + 1, ONBOARDING_STEP_COUNT - 1);
       const completed = next >= ONBOARDING_STEP_COUNT - 1;
       persist({ stepIndex: next, completed });
