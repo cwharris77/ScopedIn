@@ -180,7 +180,9 @@ export function TaskFormFields({
               onBlur={() => {
                 const parsed = parseInt(minutesStr, 10);
                 const val = Number.isNaN(parsed)
-                  ? (defaultMinutesPlaceholder ? parseInt(defaultMinutesPlaceholder, 10) : 0)
+                  ? defaultMinutesPlaceholder
+                    ? parseInt(defaultMinutesPlaceholder, 10)
+                    : 0
                   : Math.min(59, Math.max(0, parsed));
                 onMinutesChange(String(val));
               }}

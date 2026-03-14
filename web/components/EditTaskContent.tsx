@@ -8,15 +8,18 @@ import {
   type RecurrenceInterval,
 } from '@shared/validation/taskForm';
 import { createClient } from '@/lib/supabase/client';
-import { Project, Tag, Task } from '@shared/types';
+import { Tag, Task } from '@shared/types';
 import {
   getElapsedSeconds,
   hoursMinsSecondsToSeconds,
   secondsToHoursMinsSecs,
 } from '@shared/utils/time';
-import { ArrowLeft, ChevronDown } from 'lucide-react';
+import { useProjects } from '@shared/hooks/useProjects';
+import { useTags } from '@shared/hooks/useTags';
+import { ArrowLeft } from 'lucide-react';
 import { useParams, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { ProjectPicker } from './ProjectPicker';
 import { TaskFormFields } from './TaskFormFields';
 
 export default function EditTaskContent() {
@@ -24,6 +27,9 @@ export default function EditTaskContent() {
   const router = useRouter();
   const viewPath = `/tasks/${id}`;
   const supabase = useMemo(() => createClient(), []);
+
+  const { projects } = useProjects();
+  const { tags: hookTags } = useTags();
 
   const [task, setTask] = useState<Task | null>(null);
   const [loading, setLoading] = useState(true);
@@ -42,11 +48,16 @@ export default function EditTaskContent() {
   const [projectId, setProjectId] = useState<string | null>(null);
   const [dueDate, setDueDate] = useState<string>('');
   const [recurrenceInterval, setRecurrenceInterval] = useState<RecurrenceInterval | null>(null);
-  const [projects, setProjects] = useState<Project[]>([]);
-  const [projectDropdownOpen, setProjectDropdownOpen] = useState(false);
-  const [allTags, setAllTags] = useState<Tag[]>([]);
+  // Local tags: starts from hook data and grows when new tags are created inline
+  const [localTags, setLocalTags] = useState<Tag[]>([]);
   const [selectedTagIds, setSelectedTagIds] = useState<Set<string>>(new Set());
   const [fieldErrors, setFieldErrors] = useState<{ title?: string; duration?: string }>({});
+
+  // Merge hook tags with any locally-created ones not yet in the cache
+  const allTags = useMemo(() => {
+    const hookIds = new Set(hookTags.map((t) => t.id));
+    return [...hookTags, ...localTags.filter((t) => !hookIds.has(t.id))];
+  }, [hookTags, localTags]);
 
   const fetchTask = useCallback(async () => {
     const { data } = await supabase.from('tasks').select('*').eq('id', id).single();
@@ -66,19 +77,6 @@ export default function EditTaskContent() {
       setProjectId(data.project_id || null);
       setDueDate(data.due_date ? String(data.due_date).slice(0, 10) : '');
       setRecurrenceInterval(parseRecurrenceInterval(data.recurrence_interval));
-
-      // Fetch tags and projects
-      const [tagsRes, projectsRes] = await Promise.all([
-        supabase.from('tags').select('*').eq('user_id', data.user_id).order('name'),
-        supabase
-          .from('projects')
-          .select('*')
-          .eq('user_id', data.user_id)
-          .eq('archived', false)
-          .order('name'),
-      ]);
-      setAllTags(tagsRes.data || []);
-      setProjects(projectsRes.data || []);
 
       // Fetch current task's tags
       const { data: taskTagsData } = await supabase
@@ -203,9 +201,7 @@ export default function EditTaskContent() {
             onChange={(e) => setName(e.target.value)}
             className="border-border w-full rounded-lg border bg-background p-3 text-white outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/50"
           />
-          {fieldErrors.title && (
-            <p className="text-danger mt-1 text-sm">{fieldErrors.title}</p>
-          )}
+          {fieldErrors.title && <p className="text-danger mt-1 text-sm">{fieldErrors.title}</p>}
         </div>
 
         {/* Description */}
@@ -223,67 +219,7 @@ export default function EditTaskContent() {
         </div>
 
         {/* Project */}
-        <div className="relative">
-          <label className="text-text-secondary mb-1.5 block text-sm">Project</label>
-          <button
-            type="button"
-            onClick={() => setProjectDropdownOpen((o) => !o)}
-            className="border-border placeholder-text-muted flex w-full items-center justify-between rounded-lg border bg-background px-3 py-2 text-left text-sm text-white outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/50">
-            {(() => {
-              const selected = projectId ? projects.find((p) => p.id === projectId) : null;
-              return selected ? (
-                <span className="flex items-center gap-2">
-                  <span
-                    className="h-3 w-3 shrink-0 rounded-full"
-                    style={{ backgroundColor: selected.color || '#6b7280' }}
-                  />
-                  {selected.name}
-                </span>
-              ) : (
-                <span className="text-text-muted">No project</span>
-              );
-            })()}
-            <ChevronDown size={16} className="text-text-muted shrink-0" />
-          </button>
-          {projectDropdownOpen && (
-            <>
-              <div className="fixed inset-0 z-40" onClick={() => setProjectDropdownOpen(false)} />
-              <div className="border-border bg-background-secondary absolute top-full left-0 right-0 z-50 mt-1 max-h-48 overflow-auto rounded-lg border py-1 shadow-lg">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setProjectId(null);
-                    setProjectDropdownOpen(false);
-                  }}
-                  className={`hover:bg-background-tertiary w-full px-3 py-2 text-left text-sm ${
-                    !projectId ? 'bg-background-tertiary text-primary' : 'text-white'
-                  }`}>
-                  No project
-                </button>
-                {projects.map((project) => (
-                  <button
-                    key={project.id}
-                    type="button"
-                    onClick={() => {
-                      setProjectId(project.id);
-                      setProjectDropdownOpen(false);
-                    }}
-                    className={`hover:bg-background-tertiary flex w-full items-center gap-2 px-3 py-2 text-left text-sm ${
-                      projectId === project.id
-                        ? 'bg-background-tertiary text-primary'
-                        : 'text-white'
-                    }`}>
-                    <span
-                      className="h-3 w-3 shrink-0 rounded-full"
-                      style={{ backgroundColor: project.color || '#6b7280' }}
-                    />
-                    {project.name}
-                  </button>
-                ))}
-              </div>
-            </>
-          )}
-        </div>
+        <ProjectPicker projects={projects} projectId={projectId} onProjectChange={setProjectId} />
 
         {/* Due Date */}
         <div>
@@ -331,7 +267,9 @@ export default function EditTaskContent() {
         <TaskFormFields
           tags={allTags}
           selectedTagIds={selectedTagIds}
-          onTagsChange={setAllTags}
+          onTagsChange={(updated) =>
+            setLocalTags(updated.filter((t) => !hookTags.some((h) => h.id === t.id)))
+          }
           onSelectedTagIdsChange={setSelectedTagIds}
           priority={priority}
           onPriorityChange={setPriority}

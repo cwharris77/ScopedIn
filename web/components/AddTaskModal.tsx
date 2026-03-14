@@ -7,30 +7,30 @@ import {
   type RecurrenceInterval,
 } from '@shared/validation/taskForm';
 import { useEffect, useRef, useState } from 'react';
-import { createClient } from '@/lib/supabase/client';
 import { TaskPriority } from '@shared/constants';
 import { Project, Tag, TaskInsert } from '@shared/types';
 import { ChevronDown, X } from 'lucide-react';
+import { ProjectPicker } from './ProjectPicker';
 import { TaskFormFields } from './TaskFormFields';
 
 interface AddTaskModalProps {
   isOpen: boolean;
   onClose: () => void;
   onAdd: (task: Omit<TaskInsert, 'user_id'>, tagIds: string[]) => void;
+  tags: Tag[];
+  projects: Project[];
 }
 
-export function AddTaskModal({ isOpen, onClose, onAdd }: AddTaskModalProps) {
+export function AddTaskModal({ isOpen, onClose, onAdd, tags: initialTags, projects }: AddTaskModalProps) {
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [priority, setPriority] = useState<number>(TaskPriority.low);
   const [hoursStr, setHoursStr] = useState('0');
   const [minutesStr, setMinutesStr] = useState('30');
   const [secondsStr, setSecondsStr] = useState('0');
-  const [tags, setTags] = useState<Tag[]>([]);
-  const [projects, setProjects] = useState<Project[]>([]);
+  const [tags, setTags] = useState<Tag[]>(initialTags);
   const [selectedTagIds, setSelectedTagIds] = useState<Set<string>>(new Set());
   const [projectId, setProjectId] = useState<string | null>(null);
-  const [projectDropdownOpen, setProjectDropdownOpen] = useState(false);
   const [dueDate, setDueDate] = useState<string>('');
   const [recurrenceInterval, setRecurrenceInterval] = useState<RecurrenceInterval | null>(null);
   const [fieldErrors, setFieldErrors] = useState<{ title?: string; duration?: string }>({});
@@ -38,25 +38,6 @@ export function AddTaskModal({ isOpen, onClose, onAdd }: AddTaskModalProps) {
 
   useEffect(() => {
     const timer = setTimeout(() => nameRef.current?.focus(), 100);
-    const fetchData = async () => {
-      const supabase = createClient();
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-      if (!user) return;
-      const [tagsRes, projectsRes] = await Promise.all([
-        supabase.from('tags').select('*').eq('user_id', user.id).order('name'),
-        supabase
-          .from('projects')
-          .select('*')
-          .eq('user_id', user.id)
-          .eq('archived', false)
-          .order('name'),
-      ]);
-      setTags(tagsRes.data || []);
-      setProjects(projectsRes.data || []);
-    };
-    void fetchData();
     return () => clearTimeout(timer);
   }, []);
 
@@ -101,8 +82,6 @@ export function AddTaskModal({ isOpen, onClose, onAdd }: AddTaskModalProps) {
   const totalHours = formStringsToEstimatedMinutes(hoursStr, minutesStr, secondsStr, 30) / 60;
   const isDurationInvalid = totalHours > 10;
 
-  const selectedProject = projectId ? projects.find((p) => p.id === projectId) : null;
-
   const handleBackdropClick = (e: React.MouseEvent) => {
     if (e.target === e.currentTarget) onClose();
   };
@@ -135,9 +114,7 @@ export function AddTaskModal({ isOpen, onClose, onAdd }: AddTaskModalProps) {
               placeholder="What needs to be done?"
               className="border-border placeholder-text-muted w-full rounded-lg border bg-background px-3 py-2 text-sm text-white outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/50"
             />
-            {fieldErrors.title && (
-              <p className="text-danger mt-1 text-sm">{fieldErrors.title}</p>
-            )}
+            {fieldErrors.title && <p className="text-danger mt-1 text-sm">{fieldErrors.title}</p>}
           </div>
 
           {/* Description */}
@@ -155,64 +132,7 @@ export function AddTaskModal({ isOpen, onClose, onAdd }: AddTaskModalProps) {
           </div>
 
           {/* Project */}
-          <div className="relative">
-            <label className="text-text-secondary mb-1.5 block text-sm font-medium">Project</label>
-            <button
-              type="button"
-              onClick={() => setProjectDropdownOpen((o) => !o)}
-              className="border-border placeholder-text-muted flex w-full items-center justify-between rounded-lg border bg-background px-3 py-2 text-left text-sm text-white outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/50">
-              {selectedProject ? (
-                <span className="flex items-center gap-2">
-                  <span
-                    className="h-3 w-3 shrink-0 rounded-full"
-                    style={{ backgroundColor: selectedProject.color || '#6b7280' }}
-                  />
-                  {selectedProject.name}
-                </span>
-              ) : (
-                <span className="text-text-muted">No project</span>
-              )}
-              <ChevronDown size={16} className="text-text-muted shrink-0" />
-            </button>
-            {projectDropdownOpen && (
-              <>
-                <div className="fixed inset-0 z-40" onClick={() => setProjectDropdownOpen(false)} />
-                <div className="border-border bg-background-secondary absolute top-full left-0 right-0 z-50 mt-1 max-h-48 overflow-auto rounded-lg border py-1 shadow-lg">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setProjectId(null);
-                      setProjectDropdownOpen(false);
-                    }}
-                    className={`hover:bg-background-tertiary w-full px-3 py-2 text-left text-sm ${
-                      !projectId ? 'bg-background-tertiary text-primary' : 'text-white'
-                    }`}>
-                    No project
-                  </button>
-                  {projects.map((project) => (
-                    <button
-                      key={project.id}
-                      type="button"
-                      onClick={() => {
-                        setProjectId(project.id);
-                        setProjectDropdownOpen(false);
-                      }}
-                      className={`hover:bg-background-tertiary flex w-full items-center gap-2 px-3 py-2 text-left text-sm ${
-                        projectId === project.id
-                          ? 'bg-background-tertiary text-primary'
-                          : 'text-white'
-                      }`}>
-                      <span
-                        className="h-3 w-3 shrink-0 rounded-full"
-                        style={{ backgroundColor: project.color || '#6b7280' }}
-                      />
-                      {project.name}
-                    </button>
-                  ))}
-                </div>
-              </>
-            )}
-          </div>
+          <ProjectPicker projects={projects} projectId={projectId} onProjectChange={setProjectId} />
 
           {/* Due Date */}
           <div>
