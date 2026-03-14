@@ -59,8 +59,9 @@ Tasks, due dates, completion notes, recurrence, subtasks, milestones, digest.
 
 ### ux/
 
-Best practices, brand guidelines, styling, consolidation, stats placement.
+Best practices, brand guidelines, styling, consolidation, stats placement, onboarding.
 
 - 2026-02-21-expansion-feature-plan.md
 - 2026-02-21-manage-consolidation-implementation-plan.md
+- 2026-03-14-onboarding-design.md
 
