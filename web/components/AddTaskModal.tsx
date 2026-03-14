@@ -95,10 +95,7 @@ export function AddTaskModal({ isOpen, onClose, onAdd }: AddTaskModalProps) {
     );
   };
 
-  const totalHours =
-    (parseInt(hoursStr) || 0) +
-    (parseInt(minutesStr) || 30) / 60 +
-    (parseInt(secondsStr) || 0) / 3600;
+  const totalHours = formStringsToEstimatedMinutes(hoursStr, minutesStr, secondsStr, 30) / 60;
   const isDurationInvalid = totalHours > 10;
 
   const selectedProject = projectId ? projects.find((p) => p.id === projectId) : null;
