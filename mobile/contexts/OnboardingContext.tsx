@@ -5,6 +5,7 @@ import React, { createContext, useCallback, useContext, useEffect, useRef, useSt
 
 const STORAGE_KEY = 'onboarding_v1';
 const SKIP_ONBOARDING = __DEV__ && process.env.EXPO_PUBLIC_SKIP_ONBOARDING === 'true';
+const RESET_ONBOARDING = __DEV__ && process.env.EXPO_PUBLIC_RESET_ONBOARDING === 'true';
 
 type OnboardingContextValue = {
   stepIndex: number;
@@ -25,6 +26,7 @@ export function OnboardingProvider({ children }: { children: React.ReactNode }) 
   // Load persisted state on mount
   useEffect(() => {
     if (SKIP_ONBOARDING) return;
+    if (RESET_ONBOARDING) { AsyncStorage.removeItem(STORAGE_KEY); return; }
     AsyncStorage.getItem(STORAGE_KEY).then((raw) => {
       if (!raw) return;
       const { stepIndex: saved, completed } = JSON.parse(raw);
