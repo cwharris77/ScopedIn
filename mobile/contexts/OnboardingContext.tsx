@@ -32,11 +32,19 @@ export function OnboardingProvider({ children }: { children: React.ReactNode }) 
     }
     AsyncStorage.getItem(STORAGE_KEY).then((raw) => {
       if (!raw) return;
-      const { stepIndex: saved, completed } = JSON.parse(raw);
-      if (completed) {
-        setIsComplete(true);
-      } else {
-        setStepIndex(saved ?? 0);
+      try {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed.completed === 'boolean' && parsed.completed) {
+          setIsComplete(true);
+          return;
+        }
+        const saved = parsed?.stepIndex;
+        if (typeof saved === 'number' && Number.isFinite(saved)) {
+          const clamped = Math.max(0, Math.min(saved, ONBOARDING_STEP_COUNT - 1));
+          setStepIndex(clamped);
+        }
+      } catch {
+        // Malformed JSON — ignore and use defaults
       }
     });
   }, []);

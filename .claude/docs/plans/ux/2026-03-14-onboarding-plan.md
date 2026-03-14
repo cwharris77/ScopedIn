@@ -4,7 +4,7 @@
 
 **Goal:** Build an in-app coached walkthrough that gates new users through creating their first task, teaching the core loop (create → time → complete) without any screen-level component needing to know about onboarding state.
 
-**Architecture:** A target registration system (`onboardingTargetRegistry`) decouples the overlay from the UI. Structural components wrap spotlight targets with `OnboardingTarget` (a dumb ref wrapper). `OnboardingOverlay` — mounted once at the root — measures registered targets via `measureInWindow` and renders an SVG spotlight `Modal`. `OnboardingContext` owns step state, persists to AsyncStorage, and auto-advances step 3 by watching `TasksContext` for a task count increase.
+**Architecture:** A target registration system (`onboardingTargetRegistry`) decouples the overlay from the UI. Structural components wrap spotlight targets with `OnboardingTarget` (a dumb ref wrapper). `OnboardingOverlay` — mounted once at the root — measures registered targets via `measureInWindow` and renders a four-rect spotlight overlay (non-SVG) inside a `Modal`. `OnboardingContext` owns step state, persists to AsyncStorage, and auto-advances step 3 by watching `TasksContext` for a task count increase.
 
 **Tech Stack:** React Native, `react-native-svg` (already in dep tree), AsyncStorage (`@react-native-async-storage/async-storage`), React Context, Jest + `@testing-library/react-native`
 
@@ -15,6 +15,7 @@
 ## File Map
 
 ### New files
+
 | File | Responsibility |
 |------|---------------|
 | `mobile/lib/onboardingTargetRegistry.ts` | Ref map + `whenReady` subscriber pattern |
@@ -22,7 +23,7 @@
 | `mobile/contexts/OnboardingContext.tsx` | Step state, AsyncStorage persistence, TasksContext subscription for auto-advance |
 | `mobile/components/onboarding/OnboardingTarget.tsx` | Pass-through View wrapper; registers ref on mount |
 | `mobile/components/onboarding/OnboardingTooltip.tsx` | Tooltip bubble: copy, CTA button, optional Skip link |
-| `mobile/components/onboarding/OnboardingOverlay.tsx` | Root Modal: SVG spotlight + tooltip + touch passthrough Pressable |
+| `mobile/components/onboarding/OnboardingOverlay.tsx` | Root Modal: four-rect spotlight + tooltip + touch passthrough Pressable |
 | `mobile/components/onboarding/WelcomeOverlay.tsx` | Step 1 full-screen welcome modal |
 | `mobile/components/onboarding/CompletionOverlay.tsx` | Step 7 celebration modal |
 | `web/components/OnboardingBanner.tsx` | Web first-visit banner (localStorage-persisted) |
@@ -30,6 +31,7 @@
 | `tests/unit/mobile/hooks/useOnboarding.test.ts` | OnboardingContext unit tests |
 
 ### Modified files
+
 | File | Change |
 |------|--------|
 | `mobile/app/_layout.tsx` | Add `OnboardingProvider` + `OnboardingOverlay` inside `TaskTagsProvider` |
@@ -834,14 +836,14 @@ git commit -m "feat(onboarding): add OnboardingTooltip bubble"
 
 ---
 
-### Task 8: `OnboardingOverlay` — SVG spotlight modal
+### Task 8: `OnboardingOverlay` — four-rect spotlight overlay
 
 **Files:**
 - Create: `mobile/components/onboarding/OnboardingOverlay.tsx`
 
 This is the main overlay. It handles:
 - WelcomeOverlay (step 0) and CompletionOverlay (step 6) delegation
-- SVG spotlight for steps 1–5
+- Four-rect spotlight for steps 1–5
 - Touch passthrough Pressable over the cutout for hard-gated steps
 - Tooltip positioning above/below the target
 

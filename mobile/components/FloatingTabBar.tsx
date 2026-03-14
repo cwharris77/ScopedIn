@@ -10,7 +10,7 @@ import { onboardingTargetRegistry } from '@/lib/onboardingTargetRegistry';
 import { Ionicons } from '@expo/vector-icons';
 import { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { useRouter } from 'expo-router';
-import { ComponentProps, useEffect } from 'react';
+import { ComponentProps, useEffect, useLayoutEffect, useRef } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 type IoniconName = ComponentProps<typeof Ionicons>['name'];
@@ -71,9 +71,7 @@ export function FloatingTabBar({ state, navigation, insets }: BottomTabBarProps)
         focused={state.index === 1}
         onPress={() => navigation.navigate(TABS[1].route)}
       />
-      <OnboardingTarget step="add-button" style={{ alignSelf: 'center' }}>
-        <AddTabButton onPress={() => router.push('/(screens)/add-task')} />
-      </OnboardingTarget>
+      <AddTabButton onPress={() => router.push('/(screens)/add-task')} />
       <OnboardingTarget step="analytics-tab" style={{ flex: 1 }}>
         <TabButton
           icon={TABS[2].icon}
@@ -112,12 +110,19 @@ function TabButton({
 const ADD_BUTTON_SIZE = 50;
 
 function AddTabButton({ onPress }: { onPress: () => void }) {
+  const circleRef = useRef<View>(null);
+
+  useLayoutEffect(() => {
+    if (circleRef.current) onboardingTargetRegistry.register('add-button', circleRef.current);
+    return () => onboardingTargetRegistry.unregister('add-button');
+  }, []);
+
   return (
     <Pressable
       onPress={onPress}
       style={({ pressed }) => [styles.addButtonWrap, pressed && styles.addButtonPressed]}
       accessibilityLabel="Add task">
-      <View style={styles.addIconWrap}>
+      <View ref={circleRef} collapsable={false} style={styles.addIconWrap}>
         <Ionicons name="add" size={28} color={Colors.white} />
       </View>
     </Pressable>

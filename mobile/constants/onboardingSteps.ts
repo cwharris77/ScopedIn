@@ -4,11 +4,11 @@ export type OnboardingStep = {
   cta: string;
   tooltipPosition: 'above' | 'below';
   isHardGated: boolean;
-  isAutoAdvance?: boolean; // step advances automatically (e.g. on task save); no CTA, no cutout Pressable, no Modal
+  isAutoAdvance?: boolean; // step advances automatically (e.g. on task save); spotlight dismisses so user can interact
   hideCta?: boolean; // hide the CTA button — user must interact with the spotlight target directly
   whenReadyTimeoutMs?: number; // override default 3000ms for whenReady
   hideTooltipAfterDismiss?: boolean; // hide tooltip entirely after spotlight dismiss (auto-advance steps)
-  noModal?: boolean; // render spotlight + tooltip without Modal (allows underlying ScrollView to scroll)
+  delayMs?: number; // wait this many ms after target is ready before measuring (e.g. for nav animation)
 };
 
 export const ONBOARDING_STEPS: OnboardingStep[] = [
@@ -30,10 +30,9 @@ export const ONBOARDING_STEPS: OnboardingStep[] = [
   {
     id: 'task-title-input', // step 2
     copy: 'Give your task a name.',
-    cta: 'Next',
+    cta: 'Got it',
     tooltipPosition: 'above',
-    isHardGated: true,
-    isAutoAdvance: true,
+    isHardGated: false,
   },
   {
     id: 'task-categories', // step 3
@@ -41,7 +40,6 @@ export const ONBOARDING_STEPS: OnboardingStep[] = [
     cta: 'Got it',
     tooltipPosition: 'above',
     isHardGated: false,
-    noModal: true,
   },
   {
     id: 'task-estimation', // step 4
@@ -49,16 +47,15 @@ export const ONBOARDING_STEPS: OnboardingStep[] = [
     cta: 'Got it',
     tooltipPosition: 'above',
     isHardGated: false,
-    noModal: true,
   },
   {
     id: 'task-submit', // step 5
-    copy: 'Save your task to get started.',
+    copy: 'Tap the button to save your task.',
     cta: 'Got it',
     tooltipPosition: 'above',
-    isHardGated: false,
+    isHardGated: true,
     isAutoAdvance: true,
-    noModal: true,
+    hideTooltipAfterDismiss: true, // after dismiss, form is accessible — no floating tooltip needed
   },
   {
     id: 'task-list', // step 6
@@ -66,6 +63,8 @@ export const ONBOARDING_STEPS: OnboardingStep[] = [
     cta: 'Got it',
     tooltipPosition: 'above',
     isHardGated: false,
+    whenReadyTimeoutMs: 6000,
+    delayMs: 800,
   },
   {
     id: 'timer-bar', // step 7
@@ -91,5 +90,5 @@ export const ONBOARDING_STEPS: OnboardingStep[] = [
   },
 ];
 
-// Total steps that use the overlay (excludes welcome/complete which have their own modals)
+// Total steps (equals ONBOARDING_STEPS.length; includes welcome and complete which have their own modals)
 export const ONBOARDING_STEP_COUNT = ONBOARDING_STEPS.length;

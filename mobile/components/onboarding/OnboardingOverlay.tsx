@@ -6,10 +6,9 @@ import { OnboardingTooltip } from './OnboardingTooltip';
 import { WelcomeOverlay } from './WelcomeOverlay';
 import { CompletionOverlay } from './CompletionOverlay';
 import { useEffect, useState } from 'react';
-import { Dimensions, Modal, Pressable, StyleSheet, View } from 'react-native';
+import { Modal, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-const SCREEN = Dimensions.get('screen');
 const OVERLAY_COLOR = 'rgba(0,0,0,0.75)';
 const SPOTLIGHT_PADDING = 8;
 const TOOLTIP_WIDTH = 260;
@@ -21,6 +20,7 @@ type TargetLayout = { x: number; y: number; width: number; height: number } | nu
 export function OnboardingOverlay() {
   const { stepIndex, isComplete, advance, skip } = useOnboarding();
   const insets = useSafeAreaInsets();
+  const { width: screenWidth, height: screenHeight } = useWindowDimensions();
   const [targetLayout, setTargetLayout] = useState<TargetLayout>(null);
   // For isAutoAdvance steps: spotlight shows first to orient the user, then dismisses so they
   // can interact with the target. The step itself advances when the underlying action completes.
@@ -44,11 +44,19 @@ export function OnboardingOverlay() {
     }
 
     let cancelled = false;
-    onboardingTargetRegistry.whenReady(step.id, step.whenReadyTimeoutMs).then((ready) => {
+    onboardingTargetRegistry.whenReady(step.id, step.whenReadyTimeoutMs).then(async (ready) => {
       if (cancelled) return;
       if (!ready) {
         advance(); // target never mounted — skip this step
         return;
+      }
+      // Scroll the target into view (or run any other pre-measure action)
+      await onboardingTargetRegistry.runBeforeMeasure(step.id);
+      if (cancelled) return;
+      // Wait for navigation animations or other deferred rendering
+      if (step.delayMs) {
+        await new Promise<void>((r) => setTimeout(r, step.delayMs));
+        if (cancelled) return;
       }
       onboardingTargetRegistry.measure(step.id).then((layout) => {
         if (!cancelled) setTargetLayout(layout);
@@ -58,7 +66,15 @@ export function OnboardingOverlay() {
     return () => {
       cancelled = true;
     };
-  }, [stepIndex, isComplete, hasTarget, step?.id, step?.whenReadyTimeoutMs, advance]);
+  }, [
+    stepIndex,
+    isComplete,
+    hasTarget,
+    step?.id,
+    step?.whenReadyTimeoutMs,
+    step?.delayMs,
+    advance,
+  ]);
 
   if (isWelcome && !isComplete) return <WelcomeOverlay />;
   if (isCompletionStep && !isComplete) return <CompletionOverlay />;
@@ -74,28 +90,29 @@ export function OnboardingOverlay() {
 
   // Four rects surrounding the cutout
   const rects = {
-    top: { top: 0, left: 0, width: SCREEN.width, height: spotY },
+    top: { top: 0, left: 0, width: screenWidth, height: spotY },
     bottom: {
       top: spotY + spotH,
       left: 0,
-      width: SCREEN.width,
-      height: Math.max(0, SCREEN.height - spotY - spotH),
+      width: screenWidth,
+      height: Math.max(0, screenHeight - spotY - spotH),
     },
     left: { top: spotY, left: 0, width: spotX, height: spotH },
     right: {
       top: spotY,
       left: spotX + spotW,
-      width: Math.max(0, SCREEN.width - spotX - spotW),
+      width: Math.max(0, screenWidth - spotX - spotW),
       height: spotH,
     },
   };
 
-  // Position tooltip above or below, clamped to screen
-  const tooltipLeft = Math.max(16, Math.min(x, SCREEN.width - TOOLTIP_WIDTH - 16));
+  // Position tooltip above or below, clamped to safe area on both ends
+  const tooltipLeft = Math.max(16, Math.min(x, screenWidth - TOOLTIP_WIDTH - 16));
+  const tooltipMaxBottom = screenHeight - insets.bottom - TOOLTIP_MARGIN;
   const tooltipTop =
     step.tooltipPosition === 'above'
       ? Math.max(insets.top + 8, spotY - TOOLTIP_MARGIN - TOOLTIP_ESTIMATED_HEIGHT)
-      : spotY + spotH + TOOLTIP_MARGIN;
+      : Math.min(tooltipMaxBottom - TOOLTIP_ESTIMATED_HEIGHT, spotY + spotH + TOOLTIP_MARGIN);
 
   const handleCutoutPress = () => {
     advance();
@@ -124,18 +141,7 @@ export function OnboardingOverlay() {
     />
   );
 
-  // noModal steps (add-task form steps): render spotlight + tooltip as absolute Views so the
-  // underlying ScrollView can still receive scroll events. The Modal approach blocks all input.
-  if (step.noModal) {
-    return (
-      <View style={[StyleSheet.absoluteFill, styles.noModalOverlay]} pointerEvents="box-none">
-        {spotlightRects}
-        {tooltip}
-      </View>
-    );
-  }
-
-  // isAutoAdvance steps (e.g. task-title-input): show the spotlight first to orient the user,
+  // isAutoAdvance steps (e.g. task-submit): show the spotlight first to orient the user,
   // then dismiss it when they tap the cutout so the underlying input becomes accessible.
   // The step itself still auto-advances when the underlying action completes (e.g. task saved).
   if (step.isAutoAdvance) {
@@ -193,8 +199,5 @@ const styles = StyleSheet.create({
   },
   cutoutPressable: {
     position: 'absolute',
-  },
-  noModalOverlay: {
-    zIndex: 999,
   },
 });

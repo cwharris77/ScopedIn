@@ -7,11 +7,15 @@ const registry = new Map<string, TargetRef>();
 const subscribers = new Map<string, Set<ReadyCallback>>();
 // Per-step side effect callbacks (e.g. trigger navigation after cutout tap)
 const actions = new Map<string, () => void>();
+// Per-step async callbacks run before measuring (e.g. scroll element into view)
+const beforeMeasureActions = new Map<string, () => Promise<void>>();
 
 export const onboardingTargetRegistry = {
   register(step: string, ref: TargetRef): void {
     registry.set(step, ref);
-    subscribers.get(step)?.forEach((cb) => cb());
+    subscribers.get(step)?.forEach((cb) => {
+      cb();
+    });
     subscribers.delete(step);
   },
 
@@ -31,6 +35,19 @@ export const onboardingTargetRegistry = {
   /** Called by OnboardingOverlay after advance() — runs any registered side effect */
   triggerAction(step: string): void {
     actions.get(step)?.();
+  },
+
+  /** Register an async callback to run before measuring a step (e.g. scroll into view) */
+  registerBeforeMeasure(step: string, fn: () => Promise<void>): void {
+    beforeMeasureActions.set(step, fn);
+  },
+
+  unregisterBeforeMeasure(step: string): void {
+    beforeMeasureActions.delete(step);
+  },
+
+  runBeforeMeasure(step: string): Promise<void> {
+    return beforeMeasureActions.get(step)?.() ?? Promise.resolve();
   },
 
   measure(step: string): Promise<MeasureResult | null> {

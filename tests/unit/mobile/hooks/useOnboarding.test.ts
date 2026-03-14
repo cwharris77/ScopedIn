@@ -70,24 +70,45 @@ test('restores complete state on mount', async () => {
   expect(result.current.isComplete).toBe(true);
 });
 
-test('step 2 auto-advances when task count increases', async () => {
+test('task-submit step auto-advances when task count increases', async () => {
   mockUseTasks.mockReturnValue({ tasks: [] });
   const { result, rerender } = renderHook(() => useOnboarding(), { wrapper: OnboardingProvider });
-  // Advance to step 2 (task-title-input)
-  await act(async () => { result.current.advance(); result.current.advance(); });
-  expect(result.current.stepIndex).toBe(2);
+  // Advance to step 5 (task-submit) — the step that auto-advances on task creation
+  await act(async () => {
+    for (let i = 0; i < 5; i++) result.current.advance();
+  });
+  expect(result.current.stepIndex).toBe(5);
 
   // Simulate task being created
   mockUseTasks.mockReturnValue({ tasks: [makeTask('t1')] });
   await act(async () => { rerender({}); });
-  expect(result.current.stepIndex).toBe(3);
+  expect(result.current.stepIndex).toBe(6);
 });
 
-test('step 2 does NOT auto-advance on resume when tasks already exist', async () => {
-  await AsyncStorage.setItem('onboarding_v1', JSON.stringify({ stepIndex: 2, completed: false }));
+test('task-submit does NOT auto-advance on resume when tasks already exist', async () => {
+  await AsyncStorage.setItem('onboarding_v1', JSON.stringify({ stepIndex: 5, completed: false }));
   mockUseTasks.mockReturnValue({ tasks: [makeTask('t1')] });
   const { result } = renderHook(() => useOnboarding(), { wrapper: OnboardingProvider });
   await act(async () => {});
-  // Should still be at step 2 — tasks existed before we mounted, not a new creation
-  expect(result.current.stepIndex).toBe(2);
+  // Should still be at step 5 — tasks existed before we mounted, not a new creation
+  expect(result.current.stepIndex).toBe(5);
+});
+
+test('advancing to completion step does NOT set isComplete (CompletionOverlay can render)', async () => {
+  // Pre-seed at second-to-last step (analytics-tab, index 8)
+  await AsyncStorage.setItem('onboarding_v1', JSON.stringify({ stepIndex: 8, completed: false }));
+  const { result } = renderHook(() => useOnboarding(), { wrapper: OnboardingProvider });
+  await act(async () => {});
+  expect(result.current.stepIndex).toBe(8);
+  expect(result.current.isComplete).toBe(false);
+
+  // Advance to completion step (index 9)
+  await act(async () => {
+    result.current.advance();
+  });
+  expect(result.current.stepIndex).toBe(9);
+  expect(result.current.isComplete).toBe(false);
+
+  const stored = JSON.parse((await AsyncStorage.getItem('onboarding_v1'))!);
+  expect(stored.completed).toBe(false);
 });

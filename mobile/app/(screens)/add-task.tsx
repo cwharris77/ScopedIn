@@ -5,6 +5,7 @@
 
 import { DatePicker } from '@/components/DatePicker';
 import { OnboardingTarget } from '@/components/onboarding/OnboardingTarget';
+import { onboardingTargetRegistry } from '@/lib/onboardingTargetRegistry';
 import { PriorityPicker } from '@/components/PriorityPicker';
 import { ProjectPicker } from '@/components/ProjectPicker';
 import { RecurrencePicker } from '@/components/RecurrencePicker';
@@ -27,7 +28,7 @@ import type { SuggestTaskResponse } from '@shared/services/llm/service';
 import { POSTHOG_EVENTS } from '@shared/constants/posthog';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Popover, { PopoverPlacement } from 'react-native-popover-view';
 import {
   ActivityIndicator,
@@ -59,6 +60,30 @@ export default function AddTaskScreen() {
   const [recurrenceInterval, setRecurrenceInterval] = useState<RecurrenceInterval | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [infoVisible, setInfoVisible] = useState(false);
+
+  const scrollViewRef = useRef<ScrollView>(null);
+  const categoriesY = useRef(0);
+  const estimationY = useRef(0);
+  const submitY = useRef(0);
+
+  // Register scroll-into-view callbacks so the onboarding overlay can position
+  // the spotlight correctly for form fields that may be off-screen.
+  useEffect(() => {
+    const scrollTo = (yRef: React.MutableRefObject<number>) => () =>
+      new Promise<void>((resolve) => {
+        scrollViewRef.current?.scrollTo({ y: Math.max(0, yRef.current - 80), animated: true });
+        setTimeout(resolve, 400);
+      });
+
+    onboardingTargetRegistry.registerBeforeMeasure('task-categories', scrollTo(categoriesY));
+    onboardingTargetRegistry.registerBeforeMeasure('task-estimation', scrollTo(estimationY));
+    onboardingTargetRegistry.registerBeforeMeasure('task-submit', scrollTo(submitY));
+    return () => {
+      onboardingTargetRegistry.unregisterBeforeMeasure('task-categories');
+      onboardingTargetRegistry.unregisterBeforeMeasure('task-estimation');
+      onboardingTargetRegistry.unregisterBeforeMeasure('task-submit');
+    };
+  }, []);
 
   const { projects } = useProjects();
   const { tags } = useTags();
@@ -177,6 +202,7 @@ export default function AddTaskScreen() {
       {/* Content - ScrollView only; native keyboard handling works on full screens */}
       <View style={styles.container}>
         <ScrollView
+          ref={scrollViewRef}
           showsVerticalScrollIndicator={false}
           style={styles.scrollView}
           contentContainerStyle={styles.scrollContent}
@@ -310,7 +336,11 @@ export default function AddTaskScreen() {
           </View>
 
           {/* Tags + Project Selection */}
-          <OnboardingTarget step="task-categories">
+          <OnboardingTarget
+            step="task-categories"
+            onLayout={(e) => {
+              categoriesY.current = e.nativeEvent.layout.y;
+            }}>
             <View>
               <View style={styles.inputGroup}>
                 <TagChipPicker value={selectedTagIds} onChange={setSelectedTagIds} label="TAGS" />
@@ -346,7 +376,11 @@ export default function AddTaskScreen() {
           </View>
 
           {/* Duration Input */}
-          <OnboardingTarget step="task-estimation">
+          <OnboardingTarget
+            step="task-estimation"
+            onLayout={(e) => {
+              estimationY.current = e.nativeEvent.layout.y;
+            }}>
             <View style={styles.inputGroup}>
               <Text style={styles.label}>ESTIMATION</Text>
               <View style={styles.durationContainer}>
@@ -423,7 +457,11 @@ export default function AddTaskScreen() {
           })()}
 
           {/* Submit Button */}
-          <OnboardingTarget step="task-submit">
+          <OnboardingTarget
+            step="task-submit"
+            onLayout={(e) => {
+              submitY.current = e.nativeEvent.layout.y;
+            }}>
             {(() => {
               const h = parseInt(expectedHours) || 0;
               const m = parseInt(expectedMins) || 0;

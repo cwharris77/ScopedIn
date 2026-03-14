@@ -20,7 +20,7 @@ In-app coach marks on the real UI using a custom overlay system. Users land dire
 
 A separate onboarding UI (pre-app screens) was considered and rejected: it would require teaching a simplified version of the app, then users re-learn the real UI. The real app is the right canvas.
 
-Libraries (`react-native-copilot`, `react-native-spotlight-tour`, etc.) were evaluated and rejected: all have unresolved React Native New Architecture (Fabric) compatibility issues as of March 2026. Custom implementation using `react-native-svg` is the safe path; revisit libraries when New Arch support ships.
+Libraries (`react-native-copilot`, `react-native-spotlight-tour`, etc.) were evaluated and rejected: all have unresolved React Native New Architecture (Fabric) compatibility issues as of March 2026. Custom implementation using a four-rect overlay (non-SVG) is the shipped approach — `OnboardingOverlay` renders four semi-transparent `View` rectangles surrounding the cutout (top, bottom, left, right) to avoid `react-native-svg` mask compatibility concerns on Android New Architecture; revisit libraries when New Arch support ships.
 
 ---
 
@@ -176,19 +176,18 @@ Implementation: render a transparent `Pressable` positioned exactly over the cut
 1. Calls `onboardingTargetRegistry.whenReady(currentStepId)` — waits for target to mount
 2. Calls `measure(currentStepId)` to get screen coordinates
 3. Renders a full-screen `Modal` (`transparent`, `statusBarTranslucent`) — sits above all navigators and the `FloatingTabBar`
-4. Uses `react-native-svg`:
-   - Full-screen `<Rect>` fill at `rgba(0,0,0,0.75)` with a `<Mask>` containing a rounded rect cutout at the target's coordinates
+4. Uses a four-rect overlay (non-SVG): four semi-transparent `View` rectangles surrounding the cutout at the target's coordinates, with `rgba(0,0,0,0.75)` fill
 5. Renders `OnboardingTooltip` positioned above or below the target
 6. For hard-gated steps: backdrop `onPress` is a no-op; a transparent `Pressable` over the cutout forwards the user's intended action
 7. For skippable steps: "Skip tour" link calls `skip()`
 
 ### File Structure
 
-```
+```text
 mobile/
   components/
     onboarding/
-      OnboardingOverlay.tsx      # root Modal + SVG spotlight + tooltip positioning
+      OnboardingOverlay.tsx      # root Modal + 4-rect spotlight + tooltip positioning
       OnboardingTarget.tsx       # pass-through wrapper, registers ref via useLayoutEffect
       OnboardingTooltip.tsx      # tooltip bubble (copy, CTA button, optional skip link)
       WelcomeOverlay.tsx         # step 1 full-screen welcome modal

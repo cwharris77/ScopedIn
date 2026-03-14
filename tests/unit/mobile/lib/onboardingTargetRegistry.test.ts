@@ -56,3 +56,23 @@ test('whenReady resolves false on timeout', async () => {
   jest.advanceTimersByTime(200);
   expect(await promise).toBe(false);
 });
+
+test('registerAction and triggerAction invoke callback', () => {
+  const cb = jest.fn();
+  onboardingTargetRegistry.registerAction('step-a', cb);
+  onboardingTargetRegistry.triggerAction('step-a');
+  expect(cb).toHaveBeenCalledTimes(1);
+  onboardingTargetRegistry.unregisterAction('step-a');
+});
+
+test('unregisterAction removes callback so triggerAction does not call it', () => {
+  const cb = jest.fn();
+  onboardingTargetRegistry.registerAction('step-a', cb);
+  onboardingTargetRegistry.unregisterAction('step-a');
+  onboardingTargetRegistry.triggerAction('step-a');
+  expect(cb).not.toHaveBeenCalled();
+});
+
+test('triggerAction on unknown step is a no-op', () => {
+  expect(() => onboardingTargetRegistry.triggerAction('unknown-step')).not.toThrow();
+});

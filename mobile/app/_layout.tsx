@@ -32,7 +32,7 @@ import { logger } from '@shared/utils';
 import { Stack, useGlobalSearchParams, usePathname, useRouter, useSegments } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { PostHogProvider } from 'posthog-react-native';
-import { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import '../global.css';
 
@@ -60,6 +60,17 @@ SplashScreen.setOptions({
   fade: true,
   duration: 500,
 });
+
+function AuthAwareOnboarding({ children }: { children: React.ReactNode }) {
+  const { session } = useAuth();
+  if (!session) return <>{children}</>;
+  return (
+    <OnboardingProvider>
+      {children}
+      <OnboardingOverlay />
+    </OnboardingProvider>
+  );
+}
 
 function RootLayoutNav() {
   const { session, loading } = useAuth();
@@ -215,10 +226,9 @@ function RootLayout() {
                 <ProjectsProvider>
                   <TagsProvider>
                     <TaskTagsProvider>
-                      <OnboardingProvider>
+                      <AuthAwareOnboarding>
                         <RootLayoutNav />
-                        <OnboardingOverlay />
-                      </OnboardingProvider>
+                      </AuthAwareOnboarding>
                     </TaskTagsProvider>
                   </TagsProvider>
                 </ProjectsProvider>
