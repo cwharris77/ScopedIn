@@ -27,6 +27,7 @@ import { POSTHOG_EVENTS } from '@shared/constants/posthog';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
+import Popover, { PopoverPlacement } from 'react-native-popover-view';
 import {
   ActivityIndicator,
   Alert,
@@ -147,6 +148,7 @@ export default function AddTaskScreen() {
   };
 
   const isDisabled = isSuggesting || title.trim().length < 3 || isRateLimited;
+  const [infoVisible, setInfoVisible] = useState(false);
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
@@ -211,35 +213,52 @@ export default function AddTaskScreen() {
               </Pressable>
 
               {!isSuggesting && (
-                <Pressable
-                  onPress={() => {
-                    const hint = isRateLimited
-                      ? "You've hit the hourly limit. Try again later."
-                      : title.trim().length < 3
-                      ? 'Enter at least 3 characters to enable.'
-                      : null;
-                    Alert.alert(
-                      'AI Suggest',
-                      hint
-                        ? `Uses your task history to suggest an estimate, tags, and project. Fields are editable after.\n\n${hint}`
-                        : 'Uses your task history to suggest an estimate, tags, and project. Fields are editable after.',
-                    );
-                  }}
-                  accessibilityRole="button"
-                  accessibilityLabel="About AI Suggest"
-                  style={{
-                    width: 16,
-                    height: 16,
-                    borderRadius: 8,
-                    borderWidth: 1.5,
+                <Popover
+                  isVisible={infoVisible}
+                  onRequestClose={() => setInfoVisible(false)}
+                  placement={PopoverPlacement.BOTTOM}
+                  popoverStyle={{
+                    backgroundColor: Colors.backgroundTertiary,
+                    borderRadius: 10,
+                    borderWidth: 1,
                     borderColor: Colors.border,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}>
-                  <Text style={{ color: Colors.textMuted, fontSize: 10, fontStyle: 'italic', lineHeight: 12 }}>
-                    i
+                    padding: 12,
+                    width: 220,
+                  }}
+                  backgroundStyle={{ backgroundColor: 'transparent' }}
+                  from={
+                    <Pressable
+                      onPress={() => setInfoVisible(true)}
+                      accessibilityRole="button"
+                      accessibilityLabel="About AI Suggest"
+                      style={{
+                        width: 16,
+                        height: 16,
+                        borderRadius: 8,
+                        borderWidth: 1.5,
+                        borderColor: Colors.border,
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                      }}>
+                      <Text style={{ color: Colors.textMuted, fontSize: 10, fontStyle: 'italic', lineHeight: 12 }}>
+                        i
+                      </Text>
+                    </Pressable>
+                  }>
+                  <Text style={{ color: Colors.textSecondary, fontSize: 12, lineHeight: 18 }}>
+                    Uses your task history to suggest an estimate, tags, and project. Fields are editable after.
                   </Text>
-                </Pressable>
+                  {(isRateLimited || title.trim().length < 3) && (
+                    <>
+                      <View style={{ height: 1, backgroundColor: Colors.border, marginVertical: 8 }} />
+                      <Text style={{ color: Colors.textMuted, fontSize: 11, lineHeight: 16 }}>
+                        {isRateLimited
+                          ? "You've hit the hourly limit. Try again later."
+                          : 'Enter at least 3 characters to enable.'}
+                      </Text>
+                    </>
+                  )}
+                </Popover>
               )}
             </View>
           </View>
