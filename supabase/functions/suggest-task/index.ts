@@ -136,10 +136,10 @@ Deno.serve(async (req) => {
         groqApiKey,
       );
     } catch (err) {
-      console.error('[suggest-task] Groq call failed:', err);
+      console.warn('[suggest-task] Groq call failed, returning null:', err);
       return new Response(
-        JSON.stringify({ error_type: 'SERVICE_UNAVAILABLE', error: 'Suggestion service unavailable' }),
-        { status: 503, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+        JSON.stringify(null),
+        { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
       );
     }
 
