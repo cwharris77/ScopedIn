@@ -23,7 +23,7 @@ async function withJwtRetry<T>(
   }
   const { error: refreshErr } = await supabase.auth.refreshSession();
   if (refreshErr) {
-    throw new Error(`${context}: ${result.error.message}`);
+    throw new Error(`${context}: JWT expired, refresh failed: ${refreshErr.message}`);
   }
   const retry = await op();
   if (retry.error) {
