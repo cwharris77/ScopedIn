@@ -232,15 +232,15 @@ export default function AddTaskScreen() {
                       accessibilityRole="button"
                       accessibilityLabel="About AI Suggest"
                       style={{
-                        width: 16,
-                        height: 16,
-                        borderRadius: 8,
+                        width: 24,
+                        height: 24,
+                        borderRadius: 12,
                         borderWidth: 1.5,
                         borderColor: Colors.border,
                         alignItems: 'center',
                         justifyContent: 'center',
                       }}>
-                      <Text style={{ color: Colors.textMuted, fontSize: 10, fontStyle: 'italic', lineHeight: 12 }}>
+                      <Text style={{ color: Colors.textMuted, fontSize: 13, fontStyle: 'italic', lineHeight: 16 }}>
                         i
                       </Text>
                     </Pressable>
