@@ -11,13 +11,10 @@ import { posthog } from '@/lib/posthog';
 import { POSTHOG_EVENTS } from '@shared/constants/posthog';
 import { supabase } from '@/lib/supabase-client';
 import {
-  AI_INSIGHTS_UNLOCK_MESSAGE,
   getAllTimeStats,
   formatCreditsResetDate,
-  shouldShowAIInsightsUnlock,
 } from '@shared/utils';
 import { Ionicons } from '@expo/vector-icons';
-import { AI_INSIGHTS_TASK_MIN } from '@shared/constants';
 import {
   AI_ANALYSIS_ERROR_MESSAGES,
   AIAnalysis,
@@ -45,11 +42,8 @@ export default function AnalyticsScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [hasError, setHasError] = useState(false);
 
-  const tasksNeeded = Math.max(0, AI_INSIGHTS_TASK_MIN - completedTasks.length);
-
   const fetchAnalysis = useCallback(
     async (forceRegen = false) => {
-      if (completedTasks.length < AI_INSIGHTS_TASK_MIN && !forceRegen) return;
       setLoading(true);
       setHasError(false);
       try {
@@ -258,19 +252,7 @@ export default function AnalyticsScreen() {
         </View>
 
         {/* AI Insights */}
-        {shouldShowAIInsightsUnlock(tasksNeeded) ? (
-          <View style={styles.insightCard}>
-            <View style={styles.insightHeader}>
-              <View style={styles.insightTitleRow}>
-                <Ionicons name="sparkles" size={24} color={Colors.primary} />
-                <Text style={styles.insightTitle}>AI Insights</Text>
-              </View>
-            </View>
-            <Text style={[styles.summaryText, { fontStyle: 'normal' }]}>
-              {AI_INSIGHTS_UNLOCK_MESSAGE}
-            </Text>
-          </View>
-        ) : loading && !analysis ? (
+        {loading && !analysis ? (
           <View style={styles.loadingCard}>
             <Ionicons name="sparkles" size={24} color={Colors.primary} />
             <Text style={styles.loadingText}>Analyzing your scope…</Text>
