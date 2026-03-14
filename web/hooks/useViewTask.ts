@@ -41,7 +41,9 @@ async function fetchTaskView(
     };
   }
 
-  const [taskTagsRes, sessionsRes] = await Promise.all([
+  // Fetch task_tags, sessions, and project data all in parallel.
+  // project_id is already known from taskData so we don't need to wait for task_tags.
+  const [taskTagsRes, sessionsRes, projRes, siblingsRes] = await Promise.all([
     supabase.from('task_tags').select('tag_id').eq('task_id', id),
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     (supabase as any)
@@ -49,6 +51,17 @@ async function fetchTaskView(
       .select('*')
       .eq('task_id', id)
       .order('started_at', { ascending: true }),
+    taskData.project_id
+      ? supabase.from('projects').select('*').eq('id', taskData.project_id).single()
+      : Promise.resolve({ data: null, error: null }),
+    taskData.project_id
+      ? supabase
+          .from('tasks')
+          .select('id, name, status')
+          .eq('project_id', taskData.project_id)
+          .neq('id', id)
+          .limit(8)
+      : Promise.resolve({ data: [], error: null }),
   ]);
 
   if (taskTagsRes.error) {
@@ -81,15 +94,6 @@ async function fetchTaskView(
   let siblingTasks: Pick<Task, 'id' | 'name' | 'status'>[] = [];
 
   if (taskData.project_id) {
-    const [projRes, siblingsRes] = await Promise.all([
-      supabase.from('projects').select('*').eq('id', taskData.project_id).single(),
-      supabase
-        .from('tasks')
-        .select('id, name, status')
-        .eq('project_id', taskData.project_id)
-        .neq('id', id)
-        .limit(8),
-    ]);
     if (projRes.error) {
       console.error('Error fetching project:', projRes.error);
     } else {
@@ -174,7 +178,10 @@ export function useViewTask(id: string | undefined) {
     project,
     siblingTasks,
     sessions,
-    loading: !!id && isPending,
+    // Only block on loading if we have no task at all — supplementary data (tags, sessions,
+    // project) loads in the background and renders when ready. When navigating from the task
+    // list, taskFromContext is available immediately so loading is never true.
+    loading: !!id && !task && isPending,
     now,
     elapsed,
     fetchTask: refetch,

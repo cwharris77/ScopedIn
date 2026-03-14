@@ -522,7 +522,7 @@ describe('useViewTask', () => {
 
       mockQueryResults.tasks = { data: task, error: null };
       // Include a tag so the secondary tags fetch runs, making call order deterministic:
-      // tasks(0), task_tags(1), task_sessions(2), tags(3), projects(4), tasks-siblings(5)
+      // tasks(0), task_tags(1), task_sessions(2), projects(3), tasks-siblings(4), tags(5)
       mockQueryResults.task_tags = { data: [{ tag_id: 'tag-1' }], error: null };
       mockQueryResults.tags = { data: [], error: null };
       mockQueryResults.task_sessions = { data: [], error: null };
@@ -537,8 +537,9 @@ describe('useViewTask', () => {
         expect(result.current.loading).toBe(false);
       });
 
-      // Siblings query is 6th from() call (tasks, task_tags, task_sessions, tags, projects, tasks)
-      const siblingsChain = mockSupabase.from.mock.results[5]?.value;
+      // Siblings query is 5th from() call (tasks, task_tags, task_sessions, projects, tasks-siblings, tags)
+      // project/siblings now fetched in parallel with task_tags/sessions; tags is last (sequential)
+      const siblingsChain = mockSupabase.from.mock.results[4]?.value;
       expect(siblingsChain?.limit).toHaveBeenCalledWith(8);
     });
   });
