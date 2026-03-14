@@ -4,6 +4,7 @@ export type OnboardingStep = {
   cta: string;
   tooltipPosition: 'above' | 'below';
   isHardGated: boolean;
+  isAutoAdvance?: boolean; // step advances automatically (e.g. on task save); no CTA, no cutout Pressable
 };
 
 export const ONBOARDING_STEPS: OnboardingStep[] = [
@@ -27,6 +28,7 @@ export const ONBOARDING_STEPS: OnboardingStep[] = [
     cta: 'Got it',
     tooltipPosition: 'below',
     isHardGated: true, // auto-advances when task saved; CTA hidden for this step
+    isAutoAdvance: true,
   },
   {
     id: 'task-list', // step 3

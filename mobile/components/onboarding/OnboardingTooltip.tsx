@@ -5,6 +5,7 @@ interface OnboardingTooltipProps {
   copy: string;
   cta: string;
   isHardGated: boolean;
+  hideCta?: boolean;
   // Absolute position of the tooltip bubble
   top: number;
   left: number;
@@ -17,6 +18,7 @@ export function OnboardingTooltip({
   copy,
   cta,
   isHardGated,
+  hideCta,
   top,
   left,
   width,
@@ -27,9 +29,11 @@ export function OnboardingTooltip({
     <View style={[styles.container, { top, left, width }]}>
       <Text style={styles.copy}>{copy}</Text>
       <View style={styles.actions}>
-        <Pressable onPress={onCta} style={styles.ctaButton}>
-          <Text style={styles.ctaText}>{cta}</Text>
-        </Pressable>
+        {!hideCta && (
+          <Pressable onPress={onCta} style={styles.ctaButton}>
+            <Text style={styles.ctaText}>{cta}</Text>
+          </Pressable>
+        )}
         {!isHardGated && (
           <Pressable onPress={onSkip} hitSlop={8}>
             <Text style={styles.skipText}>Skip tour</Text>

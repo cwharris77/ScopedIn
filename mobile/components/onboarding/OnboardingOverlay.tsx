@@ -69,13 +69,13 @@ export function OnboardingOverlay() {
       top: spotY + spotH,
       left: 0,
       width: SCREEN.width,
-      height: SCREEN.height - spotY - spotH,
+      height: Math.max(0, SCREEN.height - spotY - spotH),
     },
     left: { top: spotY, left: 0, width: spotX, height: spotH },
     right: {
       top: spotY,
       left: spotX + spotW,
-      width: SCREEN.width - spotX - spotW,
+      width: Math.max(0, SCREEN.width - spotX - spotW),
       height: spotH,
     },
   };
@@ -110,12 +110,12 @@ export function OnboardingOverlay() {
       ))}
 
       {/* 2. Backdrop touch absorber for hard-gated steps — renders below cutout Pressable */}
-      {step.isHardGated && (
+      {step.isHardGated && !step.isAutoAdvance && (
         <View style={StyleSheet.absoluteFill} pointerEvents="box-only" />
       )}
 
       {/* 3. Cutout Pressable — on top of absorber, only for hard-gated steps */}
-      {step.isHardGated && (
+      {step.isHardGated && !step.isAutoAdvance && (
         <Pressable
           onPress={handleCutoutPress}
           style={[styles.cutoutPressable, { left: spotX, top: spotY, width: spotW, height: spotH }]}
@@ -127,6 +127,7 @@ export function OnboardingOverlay() {
         copy={step.copy}
         cta={step.cta}
         isHardGated={step.isHardGated}
+        hideCta={step.isAutoAdvance}
         top={tooltipTop}
         left={tooltipLeft}
         width={TOOLTIP_WIDTH}
