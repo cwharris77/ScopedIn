@@ -7,6 +7,7 @@ import { WelcomeOverlay } from './WelcomeOverlay';
 import { CompletionOverlay } from './CompletionOverlay';
 import { useEffect, useState } from 'react';
 import { Dimensions, Modal, Pressable, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const SCREEN = Dimensions.get('screen');
 const OVERLAY_COLOR = 'rgba(0,0,0,0.75)';
@@ -19,6 +20,7 @@ type TargetLayout = { x: number; y: number; width: number; height: number } | nu
 
 export function OnboardingOverlay() {
   const { stepIndex, isComplete, advance, skip } = useOnboarding();
+  const insets = useSafeAreaInsets();
   const [targetLayout, setTargetLayout] = useState<TargetLayout>(null);
   // For isAutoAdvance steps: spotlight shows first to orient the user, then dismisses so they
   // can interact with the target. The step itself advances when the underlying action completes.
@@ -92,7 +94,7 @@ export function OnboardingOverlay() {
   const tooltipLeft = Math.max(16, Math.min(x, SCREEN.width - TOOLTIP_WIDTH - 16));
   const tooltipTop =
     step.tooltipPosition === 'above'
-      ? Math.max(8, spotY - TOOLTIP_MARGIN - TOOLTIP_ESTIMATED_HEIGHT)
+      ? Math.max(insets.top + 8, spotY - TOOLTIP_MARGIN - TOOLTIP_ESTIMATED_HEIGHT)
       : spotY + spotH + TOOLTIP_MARGIN;
 
   const handleCutoutPress = () => {
@@ -121,6 +123,17 @@ export function OnboardingOverlay() {
       onSkip={skip}
     />
   );
+
+  // noModal steps (add-task form steps): render spotlight + tooltip as absolute Views so the
+  // underlying ScrollView can still receive scroll events. The Modal approach blocks all input.
+  if (step.noModal) {
+    return (
+      <View style={[StyleSheet.absoluteFill, styles.noModalOverlay]} pointerEvents="box-none">
+        {spotlightRects}
+        {tooltip}
+      </View>
+    );
+  }
 
   // isAutoAdvance steps (e.g. task-title-input): show the spotlight first to orient the user,
   // then dismiss it when they tap the cutout so the underlying input becomes accessible.
@@ -180,5 +193,8 @@ const styles = StyleSheet.create({
   },
   cutoutPressable: {
     position: 'absolute',
+  },
+  noModalOverlay: {
+    zIndex: 999,
   },
 });

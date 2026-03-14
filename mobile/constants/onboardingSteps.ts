@@ -8,6 +8,7 @@ export type OnboardingStep = {
   hideCta?: boolean; // hide the CTA button — user must interact with the spotlight target directly
   whenReadyTimeoutMs?: number; // override default 3000ms for whenReady
   hideTooltipAfterDismiss?: boolean; // hide tooltip entirely after spotlight dismiss (auto-advance steps)
+  noModal?: boolean; // render spotlight + tooltip without Modal (allows underlying ScrollView to scroll)
 };
 
 export const ONBOARDING_STEPS: OnboardingStep[] = [
@@ -39,23 +40,25 @@ export const ONBOARDING_STEPS: OnboardingStep[] = [
     copy: 'Use tags and projects to organize your tasks.',
     cta: 'Got it',
     tooltipPosition: 'above',
-    isHardGated: true,
+    isHardGated: false,
+    noModal: true,
   },
   {
     id: 'task-estimation', // step 4
     copy: "Estimate how long this will take. You'll see how accurate you are over time.",
     cta: 'Got it',
     tooltipPosition: 'above',
-    isHardGated: true,
+    isHardGated: false,
+    noModal: true,
   },
   {
     id: 'task-submit', // step 5
     copy: 'Save your task to get started.',
     cta: 'Got it',
     tooltipPosition: 'above',
-    isHardGated: true,
+    isHardGated: false,
     isAutoAdvance: true,
-    hideTooltipAfterDismiss: true,
+    noModal: true,
   },
   {
     id: 'task-list', // step 6

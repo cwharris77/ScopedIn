@@ -64,5 +64,6 @@ Best practices, brand guidelines, styling, consolidation, stats placement.
 - 2026-02-21-expansion-feature-plan.md
 - 2026-02-21-manage-consolidation-implementation-plan.md
 - 2026-03-14-onboarding-design.md
+- 2026-03-14-onboarding-fixes.md
 - 2026-03-14-onboarding-plan.md
 

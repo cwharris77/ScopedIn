@@ -74,7 +74,7 @@ export function FloatingTabBar({ state, navigation, insets }: BottomTabBarProps)
       <OnboardingTarget step="add-button" style={{ alignSelf: 'center' }}>
         <AddTabButton onPress={() => router.push('/(screens)/add-task')} />
       </OnboardingTarget>
-      <OnboardingTarget step="analytics-tab">
+      <OnboardingTarget step="analytics-tab" style={{ flex: 1 }}>
         <TabButton
           icon={TABS[2].icon}
           focused={state.index === 2}
