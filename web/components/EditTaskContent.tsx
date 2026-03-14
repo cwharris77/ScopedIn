@@ -1,5 +1,14 @@
 'use client';
 
+import { createClient } from '@/lib/supabase/client';
+import { useProjects } from '@shared/hooks/useProjects';
+import { useTags } from '@shared/hooks/useTags';
+import { Tag, Task } from '@shared/types';
+import {
+  getElapsedSeconds,
+  hoursMinsSecondsToSeconds,
+  secondsToHoursMinsSecs,
+} from '@shared/utils/time';
 import {
   editTaskFormSchema,
   formStringsToEstimatedMinutes,
@@ -7,15 +16,6 @@ import {
   RECURRENCE_INTERVALS,
   type RecurrenceInterval,
 } from '@shared/validation/taskForm';
-import { createClient } from '@/lib/supabase/client';
-import { Tag, Task } from '@shared/types';
-import {
-  getElapsedSeconds,
-  hoursMinsSecondsToSeconds,
-  secondsToHoursMinsSecs,
-} from '@shared/utils/time';
-import { useProjects } from '@shared/hooks/useProjects';
-import { useTags } from '@shared/hooks/useTags';
 import { ArrowLeft } from 'lucide-react';
 import { useParams, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -25,7 +25,7 @@ import { TaskFormFields } from './TaskFormFields';
 export default function EditTaskContent() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
-const supabase = useMemo(() => createClient(), []);
+  const supabase = useMemo(() => createClient(), []);
 
   const { projects } = useProjects();
   const { tags: hookTags } = useTags();
@@ -153,7 +153,7 @@ const supabase = useMemo(() => createClient(), []);
     if (typeof window !== 'undefined' && (window.history.state?.idx ?? 0) > 0) {
       router.back();
     } else {
-      router.push('/tasks');
+      router.push('/');
     }
     router.refresh();
   };
@@ -182,7 +182,7 @@ const supabase = useMemo(() => createClient(), []);
           if (typeof window !== 'undefined' && (window.history.state?.idx ?? 0) > 0) {
             router.back();
           } else {
-            router.push('/tasks');
+            router.push('/');
           }
         }}
         className="text-text-secondary mb-6 flex items-center gap-2 transition hover:text-white">
@@ -306,7 +306,7 @@ const supabase = useMemo(() => createClient(), []);
               if (typeof window !== 'undefined' && (window.history.state?.idx ?? 0) > 0) {
                 router.back();
               } else {
-                router.push('/tasks');
+                router.push('/');
               }
             }}
             className="border-border text-text-secondary rounded-lg border px-6 py-2.5 transition hover:text-white w-1/3 flex items-center justify-center">
