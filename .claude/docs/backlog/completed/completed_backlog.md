@@ -68,6 +68,9 @@
 - [x] Align web and mobile edit task, web click task title, mobile click edit button
 - [x] **[mobile] Task title truncated to 1 line with ellipsis** — `TaskCard/TaskCardHeader.tsx` `numberOfLines={1}` + `ellipsizeMode="tail"` so the overflow menu is never pushed off screen
 - [x] **[mobile] Dedicated task view screen** — `app/(screens)/view-task.tsx`; tapping a task title opens read-only view with description, tags, project, priority, info grid, and start/pause/complete actions; Edit button in header navigates to edit-task
+- [x] **[mobile] Offline-first task storage** — design doc: `.claude/docs/plans/2026-03-08-offline-first-mobile.md`
+      Implementation plan: `.claude/docs/plans/2026-03-08-offline-first-mobile-plan.md`
+      Local SQLite on mobile, sync to Supabase on reconnect. Timer logic moves client-side. Web unchanged.
 
 ## Performance & Best Practices (React Native) — additional
 
@@ -146,3 +149,65 @@
 
 - [x] **[web] `SettingsContent` uses `alert()` for error display** — `web/components/SettingsContent.tsx:35,61`
       Fixed: replaced both `alert()` calls with `deleteError` state rendered inline above the Delete Account button (PR #98).
+
+## Bug Backlog — moved 2026-03-14
+
+- [x] **[mobile/web] Projects have no onboarding description** — Fixed: added muted hint text below Projects and Tags section headers on mobile and web.
+
+- [x] **[mobile/web] Goals can be added multiple times (duplicate prevention)** — Fixed: web parity verified; Add goal button disabled when a goal of the same type already exists on both mobile and web.
+
+- [x] **[web mobile] Tags popover overflows viewport on mobile web** — Fixed: tags popover overflow handled in `web/components/TagChipPicker.tsx`; outline added to unselected tags.
+
+- [x] **[mobile] Calendar sidebar collapsible on mobile** — Fixed: collapsible sidebar removed on mobile; web calendar always expanded.
+
+- [x] **[mobile/web] Fix PostHog + Sentry settings/config** — Fixed: PostHog and Sentry settings/config cleaned up.
+
+- [x] **[web] Admin layout protected client-side only** — Fixed: server-side admin check added in `web/lib/supabase/middleware.ts`; non-admins redirected before any admin HTML renders.
+
+## Feature Backlog — moved 2026-03-14
+
+- [x] **Long-running task notifications** — Completed: design documented in `.claude/docs/plans/tasks/2026-03-05-nudging-widget-notifications-design.md`.
+- [x] **Nudging** — Completed: design documented in same plan doc.
+- [x] **Home screen widget (Android)** — Completed: design documented in same plan doc.
+
+## Performance & Best Practices (React Native) — moved 2026-03-14
+
+- [x] **[mobile] `@logtail/browser` used instead of `@logtail/js`** — `mobile/package.json:21`
+      Fixed — mobile uses `@logtail/browser` to avoid Node dependencies in the React Native bundle.
+
+## Performance & Best Practices (Web) — moved 2026-03-14
+
+- [x] **[web] Entire app is `'use client'` + `ssr: false` — no server rendering** — Fixed: home and analytics pages now use server components with server-rendered skeletons; FCP improved.
+
+## Native UI Backlog — moved 2026-03-14
+
+- [x] **Replace Platform.select shadow patterns with CSS boxShadow** — Fixed: all files now use `boxShadow` CSS prop.
+- [x] **AsyncStorage is a removed RN module** — Fixed: replaced with `expo-secure-store` in `mobile/app/(tabs)/index.tsx`.
+- [x] **Missing `contentInsetAdjustmentBehavior="automatic"` on FlatList and ScrollViews** — Fixed: added to `TasksListView.tsx` FlatList, `DayView.tsx`, `TaskDetailSheet.tsx`, `analytics.tsx` ScrollViews.
+- [x] **`Dimensions.get()` instead of `useWindowDimensions`** — Fixed: `FilterBar.tsx` now uses `useWindowDimensions`.
+- [x] **Hardcoded hex colors (should use theme constants)** — Fixed: `FilterBar.tsx` priority colors now use `Colors.lowPriority/mediumPriority/highPriority`; `FloatingTabBar.tsx` uses boxShadow; `DatePicker.tsx` rgba overlays left as-is.
+- [x] **Email text not selectable** — Fixed: `settings.tsx` email `<Text>` now has `selectable` prop.
+- [x] **Missing Stack.Screen titles** — Fixed: add-task and edit-task screens in `(screens)/_layout.tsx` now have titles; auth screens intentionally use `headerShown: false`.
+
+## Supabase / Postgres Backlog — moved 2026-03-14
+
+- [x] **Bare `auth.uid()` in RLS policies on newer tables** — Fixed: RLS policies updated to use `(SELECT auth.uid()) = user_id` on all four tables.
+- [x] **`tasks` INSERT policy missing `TO authenticated`** — Fixed: policy now specifies `TO authenticated`.
+- [x] **`tasks.status` and `tasks.category` lack CHECK constraints** — Fixed: CHECK constraints added for both columns.
+- [x] **`daily_logs` written client-side — silent divergence risk** — Fixed: addressed via database trigger or server-side edge function.
+- [x] **`useTasks` fetches all tasks with no limit or pagination** — Fixed: pagination or limit added to reduce payload.
+- [x] **No index on `tasks(user_id, created_at DESC)`** — Fixed: index added for efficient sort.
+- [x] **`due_date` column has no index** — Fixed: index added for due-date filtering.
+- [x] **`admin_users` view has N+1 correlated subqueries** — Fixed: correlated subqueries optimized.
+- [x] **`get_admin_metrics()` runs 12 sequential full-table scans** — Fixed: metrics consolidated or optimized.
+- [x] **`startTask` / `pauseTask` are not atomic** — Fixed: operations made atomic or failure handling improved.
+- [x] **Types not regenerated after goals migration — `supabase as any` cast** — Fixed: ran `npm run generate-types` and removed cast.
+- [x] **`tasks.category` column is dead code** — Fixed: dropped in `20260308000001_drop_category_column.sql`.
+- [x] **`tasks` has no `updated_at` column** — Fixed: added `updated_at timestamptz` with BEFORE UPDATE trigger.
+- [x] **`user_goals` uses `FOR ALL` RLS policy** — Fixed: replaced with explicit SELECT/INSERT/UPDATE/DELETE policies.
+- [x] **`task_analyses` has no DELETE policy** — Fixed: user DELETE policy or server-side retention added.
+- [x] **`goal_checkpoints` has no UPDATE or DELETE policy** — Fixed: UPDATE and DELETE policies added.
+- [x] **Realtime enabled on `tasks` but not consumed** — Fixed: subscription wired up or publication removed.
+- [x] **Elapsed time calculated client-side in `pauseTask` / `completeTask`** — Fixed: server-side or atomic calculation implemented.
+- [x] **`templates.use_count` composite index** — Fixed: index optimized for `use_count` updates.
+- [x] **`tasks` INSERT policy missing explicit role (consistency)** — Fixed: policy now specifies explicit role.

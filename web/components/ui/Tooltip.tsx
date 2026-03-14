@@ -17,7 +17,10 @@ const TooltipContent = React.forwardRef<
     <TooltipPrimitive.Content
       ref={ref}
       sideOffset={sideOffset}
-      className={`z-50 max-w-[16rem] rounded-lg border border-border bg-background px-3 py-2 text-xs text-white shadow-lg outline-none ${className}`}
+      className={
+        'z-50 max-w-[16rem] rounded-lg border border-border bg-background px-3 py-2 text-xs text-white shadow-lg outline-none ' +
+        (className || '')
+      }
       {...props}
     />
   </TooltipPrimitive.Portal>

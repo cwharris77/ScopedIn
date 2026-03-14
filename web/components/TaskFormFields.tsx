@@ -179,11 +179,12 @@ export function TaskFormFields({
               }}
               onBlur={() => {
                 const parsed = parseInt(minutesStr, 10);
-                const val = Number.isNaN(parsed)
-                  ? defaultMinutesPlaceholder
-                    ? parseInt(defaultMinutesPlaceholder, 10)
-                    : 0
-                  : Math.min(59, Math.max(0, parsed));
+                let val: number;
+                if (Number.isNaN(parsed)) {
+                  val = defaultMinutesPlaceholder ? parseInt(defaultMinutesPlaceholder, 10) : 0;
+                } else {
+                  val = Math.min(59, Math.max(0, parsed));
+                }
                 onMinutesChange(String(val));
               }}
               className="w-full min-w-0 bg-transparent text-center text-3xl font-bold text-white outline-none focus-visible:ring-2 focus-visible:ring-primary/50 placeholder:text-text-muted"

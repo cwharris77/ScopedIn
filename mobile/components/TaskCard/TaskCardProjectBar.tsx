@@ -11,9 +11,11 @@ interface TaskCardProjectBarProps {
   project: Project;
 }
 
-export function TaskCardProjectBar({ project }: TaskCardProjectBarProps) {
+function TaskCardProjectBarInner({ project }: TaskCardProjectBarProps) {
   return <View style={[styles.bar, { backgroundColor: project.color || Colors.primary }]} />;
 }
+
+export const TaskCardProjectBar = React.memo(TaskCardProjectBarInner);
 
 const styles = StyleSheet.create({
   bar: {

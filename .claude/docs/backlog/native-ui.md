@@ -6,41 +6,13 @@ Issues found by auditing against Expo building-native-ui guidelines. Prioritized
 
 ## P1 — High (fix soon)
 
-### 1. Replace Platform.select shadow patterns with CSS boxShadow
-
-[x] Already fixed — all files use `boxShadow` CSS prop.
-
----
-
-### 2. AsyncStorage is a removed RN module
-
-[x] Already fixed — `mobile/app/(tabs)/index.tsx` uses `expo-secure-store`.
+_(none remaining)_
 
 ---
 
 ## P2 — Medium (address next sprint)
 
-### 3. Missing `contentInsetAdjustmentBehavior="automatic"` on FlatList and ScrollViews
-
-[x] Fixed — added to `TasksListView.tsx` FlatList, `DayView.tsx`, `TaskDetailSheet.tsx`, `analytics.tsx` ScrollViews.
-
----
-
-### 4. `Dimensions.get()` instead of `useWindowDimensions`
-
-[x] Fixed — `FilterBar.tsx` now uses `useWindowDimensions`.
-
----
-
-### 5. Hardcoded hex colors (should use theme constants)
-
-[x] Partially fixed — `FilterBar.tsx` priority colors now use `Colors.lowPriority/mediumPriority/highPriority`. `FloatingTabBar.tsx` `#000` already removed (uses boxShadow). `DatePicker.tsx` rgba overlays left as-is (no theme color for semi-transparent overlays).
-
----
-
-### 6. Email text not selectable
-
-[x] Fixed — `settings.tsx` email `<Text>` now has `selectable` prop.
+_(none remaining)_
 
 ---
 
@@ -49,12 +21,6 @@ Issues found by auditing against Expo building-native-ui guidelines. Prioritized
 ### 7. `fontVariant` array syntax (should be a string)
 
 Not actionable — RN TypeScript types require `FontVariant[]`, string form causes TS error. Array form kept.
-
----
-
-### 8. Missing Stack.Screen titles
-
-[x] Fixed — `(screens)/_layout.tsx` add-task and edit-task now have titles. Auth screens intentionally use `headerShown: false` so titles are irrelevant.
 
 ---
 

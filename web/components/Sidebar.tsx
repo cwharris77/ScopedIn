@@ -51,9 +51,11 @@ export function Sidebar({ isOpen = true, onClose }: SidebarProps) {
       />
 
       <aside
-        className={`border-border bg-background-secondary fixed left-0 top-0 z-50 flex h-screen w-64 flex-col overflow-y-auto border-r transition-transform duration-200 ease-out md:translate-x-0 ${
-          isOpen ? 'translate-x-0' : '-translate-x-full'
-        }`}>
+        className={
+          'border-border bg-background-secondary fixed left-0 top-0 z-50 flex h-screen w-64 flex-col overflow-y-auto border-r transition-transform duration-200 ease-out ' +
+          'md:translate-x-0 ' +
+          (isOpen ? 'translate-x-0' : '-translate-x-full')
+        }>
         <div className="flex items-center justify-between p-6">
           <h1 className="text-xl font-bold text-white">
             Scoped<span className="text-primary">In</span>
