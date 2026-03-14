@@ -191,9 +191,6 @@ export default function AddTaskScreen() {
                 disabled={isDisabled}
                 accessibilityState={{ disabled: isDisabled }}
                 style={({ pressed }) => ({
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  gap: 6,
                   borderRadius: 999,
                   paddingVertical: 7,
                   paddingHorizontal: 18,
@@ -202,14 +199,16 @@ export default function AddTaskScreen() {
                   backgroundColor: isDisabled ? 'rgba(75,85,99,0.18)' : 'rgba(8,127,140,0.1)',
                   opacity: pressed ? 0.7 : 1,
                 })}>
-                {isSuggesting ? (
-                  <ActivityIndicator size="small" color={Colors.primary} style={{ width: 14, height: 14 }} />
-                ) : (
-                  <Text style={{ color: isDisabled ? Colors.textMuted : Colors.primary, fontSize: 13 }}>✦</Text>
-                )}
-                <Text style={{ color: isDisabled ? Colors.textMuted : Colors.primary, fontSize: 13 }}>
-                  {isSuggesting ? 'Suggesting…' : 'AI Suggest'}
-                </Text>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                  {isSuggesting ? (
+                    <ActivityIndicator size="small" color={Colors.primary} style={{ width: 14, height: 14 }} />
+                  ) : (
+                    <Text style={{ color: isDisabled ? Colors.textMuted : Colors.primary, fontSize: 13 }}>✦</Text>
+                  )}
+                  <Text style={{ color: isDisabled ? Colors.textMuted : Colors.primary, fontSize: 13 }}>
+                    {isSuggesting ? 'Suggesting…' : 'AI Suggest'}
+                  </Text>
+                </View>
               </Pressable>
 
               {!isSuggesting && (
