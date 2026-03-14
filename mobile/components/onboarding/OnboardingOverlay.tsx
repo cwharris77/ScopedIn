@@ -58,9 +58,9 @@ export function OnboardingOverlay() {
     };
   }, [stepIndex, isComplete, hasTarget, step?.id, advance]);
 
+  if (isWelcome && !isComplete) return <WelcomeOverlay />;
+  if (isCompletionStep && !isComplete) return <CompletionOverlay />;
   if (isComplete) return null;
-  if (isWelcome) return <WelcomeOverlay />;
-  if (isCompletionStep) return <CompletionOverlay />;
   if (!targetLayout) return null;
 
   const { x, y, width, height } = targetLayout;

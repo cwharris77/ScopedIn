@@ -64,9 +64,7 @@ export function OnboardingProvider({ children }: { children: React.ReactNode }) 
   const advance = useCallback(() => {
     setStepIndex((prev) => {
       const next = Math.min(prev + 1, ONBOARDING_STEP_COUNT - 1);
-      const completed = next >= ONBOARDING_STEP_COUNT - 1;
-      persist({ stepIndex: next, completed });
-      if (completed) setIsComplete(true);
+      persist({ stepIndex: next, completed: false });
       return next;
     });
   }, [persist]);
