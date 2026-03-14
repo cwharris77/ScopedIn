@@ -3,12 +3,14 @@
  */
 
 import { FloatingBar } from '@/components/FloatingBar';
+import { OnboardingTarget } from '@/components/onboarding/OnboardingTarget';
 import { Colors } from '@/constants/colors';
 import { FLOATING_TAB_BAR_BOTTOM, FLOATING_TAB_BAR_HEIGHT } from '@/constants/layout';
+import { onboardingTargetRegistry } from '@/lib/onboardingTargetRegistry';
 import { Ionicons } from '@expo/vector-icons';
 import { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { useRouter } from 'expo-router';
-import { ComponentProps } from 'react';
+import { ComponentProps, useEffect } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 type IoniconName = ComponentProps<typeof Ionicons>['name'];
@@ -44,6 +46,13 @@ export function FloatingTabBar({ state, navigation, insets }: BottomTabBarProps)
   const router = useRouter();
   const bottomPadding = Math.max(insets?.bottom ?? 0, FLOATING_TAB_BAR_BOTTOM);
 
+  useEffect(() => {
+    onboardingTargetRegistry.registerAction('add-button', () => {
+      router.push('/(screens)/add-task');
+    });
+    return () => onboardingTargetRegistry.unregisterAction('add-button');
+  }, [router]);
+
   return (
     <FloatingBar
       height={FLOATING_TAB_BAR_HEIGHT}
@@ -62,12 +71,16 @@ export function FloatingTabBar({ state, navigation, insets }: BottomTabBarProps)
         focused={state.index === 1}
         onPress={() => navigation.navigate(TABS[1].route)}
       />
-      <AddTabButton onPress={() => router.push('/(screens)/add-task')} />
-      <TabButton
-        icon={TABS[2].icon}
-        focused={state.index === 2}
-        onPress={() => navigation.navigate(TABS[2].route)}
-      />
+      <OnboardingTarget step="add-button">
+        <AddTabButton onPress={() => router.push('/(screens)/add-task')} />
+      </OnboardingTarget>
+      <OnboardingTarget step="analytics-tab">
+        <TabButton
+          icon={TABS[2].icon}
+          focused={state.index === 2}
+          onPress={() => navigation.navigate(TABS[2].route)}
+        />
+      </OnboardingTarget>
       <TabButton
         icon={TABS[3].icon}
         focused={state.index === 3}
