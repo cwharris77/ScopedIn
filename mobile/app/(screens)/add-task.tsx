@@ -81,10 +81,14 @@ export default function AddTaskScreen() {
         setSelectedTagIds(matchIds);
       }
     },
-    [tags, projects],
+    [tags, projects]
   );
 
-  const { suggest, isLoading: isSuggesting, isRateLimited } = useSuggestTask(supabase, handleSuggestion);
+  const {
+    suggest,
+    isLoading: isSuggesting,
+    isRateLimited,
+  } = useSuggestTask(supabase, handleSuggestion);
 
   const handleClose = () => {
     router.back();
@@ -195,17 +199,28 @@ export default function AddTaskScreen() {
                   paddingVertical: 7,
                   paddingHorizontal: 18,
                   borderWidth: 1,
-                  borderColor: isDisabled ? 'rgba(75,85,99,0.3)' : 'rgba(8,127,140,0.3)',
-                  backgroundColor: isDisabled ? 'rgba(75,85,99,0.18)' : 'rgba(8,127,140,0.1)',
-                  opacity: pressed ? 0.7 : 1,
+                  borderColor: isDisabled ? Colors.border : 'rgba(8,127,140,0.3)',
+                  backgroundColor: isDisabled ? Colors.background : 'rgba(8,127,140,0.1)',
+                  opacity: isDisabled ? 0.5 : pressed ? 0.7 : 1,
                 })}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                   {isSuggesting ? (
-                    <ActivityIndicator size="small" color={Colors.primary} style={{ width: 14, height: 14 }} />
+                    <ActivityIndicator
+                      size="small"
+                      color={Colors.primary}
+                      style={{ width: 14, height: 14 }}
+                    />
                   ) : (
-                    <Text style={{ color: isDisabled ? Colors.textMuted : Colors.primary, fontSize: 13 }}>✦</Text>
+                    <Text
+                      style={{
+                        color: isDisabled ? Colors.textMuted : Colors.primary,
+                        fontSize: 13,
+                      }}>
+                      ✦
+                    </Text>
                   )}
-                  <Text style={{ color: isDisabled ? Colors.textMuted : Colors.primary, fontSize: 13 }}>
+                  <Text
+                    style={{ color: isDisabled ? Colors.textMuted : Colors.primary, fontSize: 13 }}>
                     {isSuggesting ? 'Suggesting…' : 'AI Suggest'}
                   </Text>
                 </View>
@@ -239,17 +254,26 @@ export default function AddTaskScreen() {
                         alignItems: 'center',
                         justifyContent: 'center',
                       }}>
-                      <Text style={{ color: Colors.textMuted, fontSize: 13, fontStyle: 'italic', lineHeight: 16 }}>
+                      <Text
+                        style={{
+                          color: Colors.textMuted,
+                          fontSize: 13,
+                          fontStyle: 'italic',
+                          lineHeight: 16,
+                        }}>
                         i
                       </Text>
                     </Pressable>
                   }>
                   <Text style={{ color: Colors.textSecondary, fontSize: 12, lineHeight: 18 }}>
-                    Uses your task history to suggest an estimate, tags, and project. Fields are editable after.
+                    Uses your task history to suggest an estimate, tags, and project. Fields are
+                    editable after.
                   </Text>
                   {(isRateLimited || title.trim().length < 3) && (
                     <>
-                      <View style={{ height: 1, backgroundColor: Colors.border, marginVertical: 8 }} />
+                      <View
+                        style={{ height: 1, backgroundColor: Colors.border, marginVertical: 8 }}
+                      />
                       <Text style={{ color: Colors.textMuted, fontSize: 11, lineHeight: 16 }}>
                         {isRateLimited
                           ? "You've hit the hourly limit. Try again later."
