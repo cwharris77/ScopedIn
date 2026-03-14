@@ -309,6 +309,8 @@ export function TasksPageContent() {
           isOpen
           onClose={() => setShowAddModal(false)}
           onAdd={addTask}
+          tags={tags}
+          projects={projects}
         />
       )}
       {completingTask && (
