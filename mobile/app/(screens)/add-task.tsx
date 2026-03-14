@@ -15,14 +15,28 @@ import {
   formStringsToEstimatedMinutes,
   RecurrenceInterval,
 } from '@shared/validation/taskForm';
+import { useProjects } from '@/contexts/ProjectsContext';
+import { useTags } from '@/contexts/TagsContext';
 import { useTaskTags } from '@/contexts/TaskTagsContext';
 import { useTasks } from '@/contexts/TasksContext';
+import { supabase } from '@/lib/supabase';
 import { posthog } from '@/lib/posthog';
+import { useSuggestTask } from '@shared/hooks/useSuggestTask';
+import type { SuggestTaskResponse } from '@shared/services/llm/service';
 import { POSTHOG_EVENTS } from '@shared/constants/posthog';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useCallback, useState } from 'react';
+import {
+  ActivityIndicator,
+  Alert,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function AddTaskScreen() {
@@ -42,6 +56,34 @@ export default function AddTaskScreen() {
   const [dueDate, setDueDate] = useState<string>(due_date ?? '');
   const [recurrenceInterval, setRecurrenceInterval] = useState<RecurrenceInterval | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const { projects } = useProjects();
+  const { tags } = useTags();
+
+  const handleSuggestion = useCallback(
+    (s: SuggestTaskResponse) => {
+      const hours = Math.floor(s.estimatedMinutes / 60);
+      const mins = s.estimatedMinutes % 60;
+      setExpectedHours(String(hours));
+      setExpectedMins(String(mins));
+      setExpectedSecs('0');
+
+      if (s.suggestedProject) {
+        const match = (projects ?? []).find((p) => p.name === s.suggestedProject);
+        if (match) setProjectId(match.id);
+      }
+
+      if (s.suggestedTags.length) {
+        const matchIds = (tags ?? [])
+          .filter((t) => s.suggestedTags.includes(t.name))
+          .map((t) => t.id);
+        setSelectedTagIds(matchIds);
+      }
+    },
+    [tags, projects],
+  );
+
+  const { suggest, isLoading: isSuggesting, isRateLimited } = useSuggestTask(supabase, handleSuggestion);
 
   const handleClose = () => {
     router.back();
@@ -139,6 +181,34 @@ export default function AddTaskScreen() {
               style={styles.textInput}
               accessibilityLabel="Task title"
             />
+            {title.trim().length >= 3 && (
+              <Pressable
+                onPress={() => suggest(title.trim())}
+                disabled={isSuggesting}
+                style={({ pressed }) => ({
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: 6,
+                  alignSelf: 'flex-start',
+                  marginTop: 8,
+                  marginLeft: 4,
+                  opacity: pressed || isSuggesting ? 0.6 : 1,
+                })}>
+                {isSuggesting ? (
+                  <ActivityIndicator size="small" color={Colors.primary} />
+                ) : (
+                  <Ionicons name="sparkles-outline" size={14} color={Colors.primary} />
+                )}
+                <Text style={{ color: Colors.primary, fontSize: 13 }}>
+                  {isSuggesting ? 'Suggesting...' : 'Suggest'}
+                </Text>
+              </Pressable>
+            )}
+            {isRateLimited && (
+              <Text style={{ color: Colors.textMuted, fontSize: 12, marginTop: 2 }}>
+                Too many suggestions. Try again later.
+              </Text>
+            )}
           </View>
 
           {/* Description Input */}
