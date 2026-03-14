@@ -113,7 +113,7 @@ export function OnboardingOverlay() {
       copy={step.copy}
       cta={step.cta}
       isHardGated={step.isHardGated}
-      hideCta={step.hideCta || step.isAutoAdvance}
+      hideCta={step.hideCta || (step.isAutoAdvance && !spotlightDismissed)}
       top={tooltipTop}
       left={tooltipLeft}
       width={TOOLTIP_WIDTH}

@@ -28,7 +28,7 @@ export const ONBOARDING_STEPS: OnboardingStep[] = [
     id: 'task-title-input', // step 2
     copy: 'Give your task a name, then save it.',
     cta: 'Got it',
-    tooltipPosition: 'below',
+    tooltipPosition: 'above',
     isHardGated: true, // auto-advances when task saved; CTA hidden for this step
     isAutoAdvance: true,
   },
