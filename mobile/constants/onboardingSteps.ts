@@ -1,0 +1,62 @@
+export type OnboardingStep = {
+  id: string;
+  copy: string;
+  cta: string;
+  tooltipPosition: 'above' | 'below';
+  isHardGated: boolean;
+};
+
+export const ONBOARDING_STEPS: OnboardingStep[] = [
+  {
+    id: 'welcome', // step 0 — handled by WelcomeOverlay, no target needed
+    copy: '',
+    cta: '',
+    tooltipPosition: 'below',
+    isHardGated: true,
+  },
+  {
+    id: 'add-button', // step 1
+    copy: 'Tap here to create your first task.',
+    cta: 'Got it',
+    tooltipPosition: 'above',
+    isHardGated: true,
+  },
+  {
+    id: 'task-title-input', // step 2
+    copy: 'Give your task a name, then save it.',
+    cta: 'Got it',
+    tooltipPosition: 'below',
+    isHardGated: true, // auto-advances when task saved; CTA hidden for this step
+  },
+  {
+    id: 'task-list', // step 3
+    copy: 'Your task is here. Tap it to open.',
+    cta: 'Got it',
+    tooltipPosition: 'above',
+    isHardGated: false,
+  },
+  {
+    id: 'timer-bar', // step 4
+    copy: 'Use Start to begin timing your work. Pause when you stop. Complete when you\'re done.',
+    cta: 'Got it',
+    tooltipPosition: 'above',
+    isHardGated: false,
+  },
+  {
+    id: 'analytics-tab', // step 5
+    copy: 'Insights appear here as you log more tasks.',
+    cta: 'Got it',
+    tooltipPosition: 'above',
+    isHardGated: false,
+  },
+  {
+    id: 'complete', // step 6 — handled by CompletionOverlay, no target needed
+    copy: '',
+    cta: '',
+    tooltipPosition: 'below',
+    isHardGated: false,
+  },
+];
+
+// Total steps that use the overlay (excludes welcome/complete which have their own modals)
+export const ONBOARDING_STEP_COUNT = ONBOARDING_STEPS.length;
