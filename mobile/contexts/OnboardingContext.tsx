@@ -26,7 +26,10 @@ export function OnboardingProvider({ children }: { children: React.ReactNode }) 
   // Load persisted state on mount
   useEffect(() => {
     if (SKIP_ONBOARDING) return;
-    if (RESET_ONBOARDING) { AsyncStorage.removeItem(STORAGE_KEY); return; }
+    if (RESET_ONBOARDING) {
+      AsyncStorage.removeItem(STORAGE_KEY);
+      return;
+    }
     AsyncStorage.getItem(STORAGE_KEY).then((raw) => {
       if (!raw) return;
       const { stepIndex: saved, completed } = JSON.parse(raw);
@@ -53,9 +56,9 @@ export function OnboardingProvider({ children }: { children: React.ReactNode }) 
       advance();
     }
     prevTasksLengthRef.current = tasks.length;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     // `advance` is intentionally omitted: it uses setStepIndex(prev => ...) and stable `persist`,
     // so a stale closure is safe — no render-time state is captured.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tasks.length, stepIndex]);
 
   const persist = useCallback((next: { stepIndex: number; completed: boolean }) => {

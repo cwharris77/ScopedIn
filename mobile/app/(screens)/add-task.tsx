@@ -347,68 +347,68 @@ export default function AddTaskScreen() {
 
           {/* Duration Input */}
           <OnboardingTarget step="task-estimation">
-          <View style={styles.inputGroup}>
-            <Text style={styles.label}>ESTIMATION</Text>
-            <View style={styles.durationContainer}>
-              <View style={styles.durationColumn}>
-                <TextInput
-                  value={expectedHours === '0' ? '' : expectedHours}
-                  placeholder="0"
-                  placeholderTextColor={Colors.textMuted}
-                  onChangeText={(v) => setExpectedHours(v.replace(/\D/g, ''))}
-                  onBlur={() =>
-                    setExpectedHours(
-                      String(Math.min(10, Math.max(0, parseInt(expectedHours) || 0)))
-                    )
-                  }
-                  keyboardType="number-pad"
-                  style={styles.durationInput}
-                  maxLength={2}
-                  accessibilityLabel="Estimated hours"
-                  underlineColorAndroid="transparent"
-                />
-                <Text style={styles.durationLabel}>HRS</Text>
-              </View>
-              <Text style={styles.durationSeparator}>:</Text>
-              <View style={styles.durationColumn}>
-                <TextInput
-                  value={expectedMins === '0' ? '' : expectedMins}
-                  placeholder="0"
-                  placeholderTextColor={Colors.textMuted}
-                  onChangeText={(text) => {
-                    const v = text.replace(/\D/g, '');
-                    if (v === '' || parseInt(v) <= 59) setExpectedMins(v);
-                  }}
-                  onBlur={() => setExpectedMins(String(parseInt(expectedMins) || 0))}
-                  keyboardType="number-pad"
-                  style={styles.durationInput}
-                  maxLength={2}
-                  accessibilityLabel="Estimated minutes"
-                  underlineColorAndroid="transparent"
-                />
-                <Text style={styles.durationLabel}>MINS</Text>
-              </View>
-              <Text style={styles.durationSeparator}>:</Text>
-              <View style={styles.durationColumn}>
-                <TextInput
-                  value={expectedSecs === '0' ? '' : expectedSecs}
-                  placeholder="0"
-                  placeholderTextColor={Colors.textMuted}
-                  onChangeText={(text) => {
-                    const v = text.replace(/\D/g, '');
-                    if (v === '' || parseInt(v) <= 59) setExpectedSecs(v);
-                  }}
-                  onBlur={() => setExpectedSecs(String(parseInt(expectedSecs) || 0))}
-                  keyboardType="number-pad"
-                  style={styles.durationInput}
-                  maxLength={2}
-                  accessibilityLabel="Estimated seconds"
-                  underlineColorAndroid="transparent"
-                />
-                <Text style={styles.durationLabel}>SECS</Text>
+            <View style={styles.inputGroup}>
+              <Text style={styles.label}>ESTIMATION</Text>
+              <View style={styles.durationContainer}>
+                <View style={styles.durationColumn}>
+                  <TextInput
+                    value={expectedHours === '0' ? '' : expectedHours}
+                    placeholder="0"
+                    placeholderTextColor={Colors.textMuted}
+                    onChangeText={(v) => setExpectedHours(v.replace(/\D/g, ''))}
+                    onBlur={() =>
+                      setExpectedHours(
+                        String(Math.min(10, Math.max(0, parseInt(expectedHours) || 0)))
+                      )
+                    }
+                    keyboardType="number-pad"
+                    style={styles.durationInput}
+                    maxLength={2}
+                    accessibilityLabel="Estimated hours"
+                    underlineColorAndroid="transparent"
+                  />
+                  <Text style={styles.durationLabel}>HRS</Text>
+                </View>
+                <Text style={styles.durationSeparator}>:</Text>
+                <View style={styles.durationColumn}>
+                  <TextInput
+                    value={expectedMins === '0' ? '' : expectedMins}
+                    placeholder="0"
+                    placeholderTextColor={Colors.textMuted}
+                    onChangeText={(text) => {
+                      const v = text.replace(/\D/g, '');
+                      if (v === '' || parseInt(v) <= 59) setExpectedMins(v);
+                    }}
+                    onBlur={() => setExpectedMins(String(parseInt(expectedMins) || 0))}
+                    keyboardType="number-pad"
+                    style={styles.durationInput}
+                    maxLength={2}
+                    accessibilityLabel="Estimated minutes"
+                    underlineColorAndroid="transparent"
+                  />
+                  <Text style={styles.durationLabel}>MINS</Text>
+                </View>
+                <Text style={styles.durationSeparator}>:</Text>
+                <View style={styles.durationColumn}>
+                  <TextInput
+                    value={expectedSecs === '0' ? '' : expectedSecs}
+                    placeholder="0"
+                    placeholderTextColor={Colors.textMuted}
+                    onChangeText={(text) => {
+                      const v = text.replace(/\D/g, '');
+                      if (v === '' || parseInt(v) <= 59) setExpectedSecs(v);
+                    }}
+                    onBlur={() => setExpectedSecs(String(parseInt(expectedSecs) || 0))}
+                    keyboardType="number-pad"
+                    style={styles.durationInput}
+                    maxLength={2}
+                    accessibilityLabel="Estimated seconds"
+                    underlineColorAndroid="transparent"
+                  />
+                  <Text style={styles.durationLabel}>SECS</Text>
+                </View>
               </View>
             </View>
-          </View>
           </OnboardingTarget>
           {(() => {
             const h = parseInt(expectedHours) || 0;

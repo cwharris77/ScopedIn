@@ -13,10 +13,10 @@ export function WelcomeOverlay() {
         <View style={styles.card}>
           <Text style={styles.title}>Welcome to ScopedIn</Text>
           <Text style={styles.body}>
-            Let's get you set up. We'll walk you through creating your first task.
+            {"Let's get you set up. We'll walk you through creating your first task."}
           </Text>
           <Pressable onPress={advance} style={styles.cta}>
-            <Text style={styles.ctaText}>Let's get started</Text>
+            <Text style={styles.ctaText}>{"Let's get started"}</Text>
           </Pressable>
         </View>
       </View>

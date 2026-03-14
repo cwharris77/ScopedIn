@@ -56,7 +56,7 @@ export function OnboardingOverlay() {
     return () => {
       cancelled = true;
     };
-  }, [stepIndex, isComplete, hasTarget, step?.id, advance]);
+  }, [stepIndex, isComplete, hasTarget, step?.id, step?.whenReadyTimeoutMs, advance]);
 
   if (isWelcome && !isComplete) return <WelcomeOverlay />;
   if (isCompletionStep && !isComplete) return <CompletionOverlay />;
@@ -158,9 +158,7 @@ export function OnboardingOverlay() {
       {spotlightRects}
 
       {/* 2. Backdrop touch absorber for hard-gated steps — rendered first so cutout Pressable sits above */}
-      {step.isHardGated && (
-        <View style={StyleSheet.absoluteFill} pointerEvents="box-only" />
-      )}
+      {step.isHardGated && <View style={StyleSheet.absoluteFill} pointerEvents="box-only" />}
 
       {/* 3. Cutout Pressable — on top of absorber */}
       {step.isHardGated && (

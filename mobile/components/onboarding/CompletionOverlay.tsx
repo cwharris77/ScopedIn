@@ -15,9 +15,9 @@ export function CompletionOverlay() {
       <View style={styles.backdrop}>
         <View style={styles.card}>
           <Text style={styles.emoji}>🎉</Text>
-          <Text style={styles.title}>You're all set!</Text>
+          <Text style={styles.title}>{"You're all set!"}</Text>
           <Text style={styles.body}>
-            You've completed the tour. Start logging tasks and watch your insights grow.
+            {"You've completed the tour. Start logging tasks and watch your insights grow."}
           </Text>
           {/* Use skip() not advance() — advance() is clamped at last index and won't
               set isComplete. skip() is the only path that forces completion. */}
