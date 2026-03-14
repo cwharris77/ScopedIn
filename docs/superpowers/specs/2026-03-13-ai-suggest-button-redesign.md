@@ -29,14 +29,14 @@ Changes are purely UI — no hook, service, or schema changes required.
 | Label | `✦ AI Suggest` |
 | Shape | Rounded pill (`border-radius: 9999px`) |
 | Enabled colors | Text `#087f8c` (primary), background `rgba(8,127,140,0.1)`, border `rgba(8,127,140,0.3)` |
-| Disabled colors | Text `#4b5563`, background `rgba(75,85,99,0.08)`, border `rgba(75,85,99,0.2)` |
+| Disabled colors | Text `Colors.textMuted` (`#6b7280`), background `rgba(75,85,99,0.08)`, border `rgba(75,85,99,0.2)` |
 | Font size | `13px` / `text-sm` |
 | Padding | `5px 13px` |
 | Icon | `✦` sparkle character (no icon library dependency) |
 
 ### ⓘ info icon
 
-Small circular icon (16×16px) with italic "i". Sits immediately to the right of the pill in a flex row. Styled with a muted border that brightens on hover/active.
+Small circular icon (16×16px on web, 16×16px on mobile) with italic "i". Sits immediately to the right of the pill in a flex row. Styled with a muted border that brightens on hover/active.
 
 ### Placement
 
@@ -71,7 +71,7 @@ Title < 3 characters.
 
 ## Web Implementation (`AddTaskModal.tsx`)
 
-Replace the existing conditional `<button>` + rate-limit `<span>` block with:
+The existing button lives inside the title field's `<div>` block (the `<div className="mt-1 flex items-center gap-2">` at line ~146). Replace that entire `<div>` with:
 
 ```tsx
 <div className="mt-2.5 flex items-center gap-2">
@@ -80,8 +80,10 @@ Replace the existing conditional `<button>` + rate-limit `<span>` block with:
     onClick={() => suggest(name.trim())}
     disabled={isSuggesting || name.trim().length < 3 || isRateLimited}
     className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm transition ${
-      isSuggesting || name.trim().length < 3 || isRateLimited
-        ? 'cursor-not-allowed border-text-muted/20 bg-text-muted/5 text-text-muted'
+      isSuggesting
+        ? 'cursor-default border-primary/30 bg-primary/10 text-primary'
+        : name.trim().length < 3 || isRateLimited
+        ? 'cursor-not-allowed border-border bg-background text-text-muted opacity-50'
         : 'border-primary/30 bg-primary/10 text-primary hover:opacity-80'
     }`}>
     {isSuggesting ? (
@@ -118,14 +120,18 @@ Replace the existing conditional `<button>` + rate-limit `<span>` block with:
 
 The `isRateLimited` state from `useSuggestTask` drives the disabled state and popover hint. Remove the existing `{isRateLimited && <span>...}` block.
 
+**Token note:** `text-text-muted`, `border-border`, `bg-background`, `text-text-secondary`, `bg-background-secondary` are all valid custom tokens already used throughout the web app (e.g. `TaskFormFields.tsx`).
+
 ---
 
 ## Mobile Implementation (`add-task.tsx`)
 
-Replace the existing `Pressable` + rate-limit `Text` block. Add a `showInfo` local state (`useState(false)`) for the ⓘ tap-to-toggle callout.
+Replace the existing `Pressable` + rate-limit `Text` block. Add two local state values: `showInfo` (`useState(false)`) for the ⓘ tap-to-toggle callout, and a `useEffect` that resets `showInfo` to `false` when `isSuggesting` becomes `true` (so the callout doesn't persist visibly while the spinner is showing).
 
 ```tsx
 const [showInfo, setShowInfo] = useState(false);
+// Reset callout when loading starts so it doesn't linger during the spinner state
+useEffect(() => { if (isSuggesting) setShowInfo(false); }, [isSuggesting]);
 const isDisabled = isSuggesting || title.trim().length < 3 || isRateLimited;
 const infoText = isRateLimited
   ? "You've hit the hourly limit. Try again later."
@@ -168,7 +174,7 @@ const infoText = isRateLimited
         accessibilityRole="button"
         accessibilityLabel="About AI Suggest"
         style={{
-          width: 18, height: 18, borderRadius: 9,
+          width: 16, height: 16, borderRadius: 8,
           borderWidth: 1.5,
           borderColor: showInfo ? Colors.textSecondary : Colors.border,
           alignItems: 'center', justifyContent: 'center',
@@ -176,7 +182,6 @@ const infoText = isRateLimited
         <Text style={{
           color: showInfo ? Colors.textSecondary : Colors.textMuted,
           fontSize: 10, fontStyle: 'italic',
-          fontFamily: 'Georgia',
           lineHeight: 12,
         }}>i</Text>
       </Pressable>
@@ -203,6 +208,8 @@ const infoText = isRateLimited
 </View>
 ```
 
+**Import note:** Add `useEffect` to the existing `useState, useCallback` import from `react`. `Colors.textSecondary`, `Colors.backgroundSecondary`, and `Colors.border` are all present in `mobile/constants/Colors.ts`.
+
 **Key alignment fixes:**
 - Outer `View` wraps the full pill+ⓘ row plus callout — provides consistent left-edge alignment with the input above it
 - `flexDirection: 'row', alignItems: 'center'` on the inner row ensures ✦ icon and text are vertically centered
@@ -216,6 +223,7 @@ const infoText = isRateLimited
 - The conditional `{title.trim().length >= 3 && ...}` wrapper — pill is always rendered
 - The separate `{isRateLimited && <span/Text>}` below the button — rate limit info moves into the ⓘ popover/callout
 - `marginLeft: 4` on the mobile button (was causing misalignment)
+- `Ionicons name="sparkles-outline"` for the pill icon — replaced with plain `✦` Text character (removes icon library dependency for this element)
 
 ---
 
