@@ -303,7 +303,6 @@ export type Database = {
       tasks: {
         Row: {
           actual_seconds: number | null
-          category: string
           completed_at: string | null
           completion_notes: string | null
           created_at: string
@@ -324,7 +323,6 @@ export type Database = {
         }
         Insert: {
           actual_seconds?: number | null
-          category?: string
           completed_at?: string | null
           completion_notes?: string | null
           created_at?: string
@@ -345,7 +343,6 @@ export type Database = {
         }
         Update: {
           actual_seconds?: number | null
-          category?: string
           completed_at?: string | null
           completion_notes?: string | null
           created_at?: string
@@ -535,7 +532,6 @@ export type Database = {
         }
         Returns: {
           actual_seconds: number | null
-          category: string
           completed_at: string | null
           completion_notes: string | null
           created_at: string
@@ -561,12 +557,23 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      consume_ai_credit_and_save: {
+        Args: {
+          p_analysis: Json
+          p_completed_count: number
+          p_goals_snapshot?: Json
+          p_milestones_hit?: Json
+          p_tier: string
+          p_user_id: string
+        }
+        Returns: Json
+      }
       get_admin_metrics: { Args: never; Returns: Json }
+      get_task_view: { Args: { p_task_id: string }; Returns: Json }
       pause_task: {
         Args: { p_task_id: string; p_user_id: string }
         Returns: {
           actual_seconds: number | null
-          category: string
           completed_at: string | null
           completion_notes: string | null
           created_at: string
@@ -596,11 +603,14 @@ export type Database = {
         Args: { p_date: string; p_user_id: string }
         Returns: undefined
       }
+      refresh_ai_credits_if_expired: {
+        Args: { p_tier?: string; p_user_id: string }
+        Returns: Json
+      }
       start_task: {
         Args: { p_task_id: string; p_user_id: string }
         Returns: {
           actual_seconds: number | null
-          category: string
           completed_at: string | null
           completion_notes: string | null
           created_at: string

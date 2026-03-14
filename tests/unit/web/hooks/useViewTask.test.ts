@@ -1,6 +1,7 @@
 /**
- * Comprehensive tests for useViewTask hook (web)
- * Tests task fetching, sessions, actions, and state management
+ * Tests for useViewTask hook (web)
+ * The hook uses a single supabase.rpc('get_task_view') call that returns all
+ * task view data in one round trip.
  */
 
 import { renderHook, waitFor, act } from '@testing-library/react';
@@ -9,7 +10,6 @@ import { createQueryWrapper } from '../../../helpers/queryWrapper';
 import { useViewTask } from '@/hooks/useViewTask';
 import { TASK_STATUS } from '@shared/constants/tasks';
 import { mockTask, mockTag, mockProject } from '../../../helpers/fixtures';
-import { mockPostgrestChain } from '../../../helpers/mocks';
 
 // Mock useTasks hook
 const mockUseTasks = {
@@ -25,48 +25,44 @@ vi.mock('@shared/hooks/useTasks', () => ({
   useTasks: () => mockUseTasks,
 }));
 
-// Per-query results: tests set these; from() returns chains that resolve to them.
-// For "tasks": 1st in each fetch = main task; 2nd (after projects) = siblings.
-let prevTable = '';
-const mockQueryResults: Record<string, { data: unknown; error: unknown }> = {
-  tasks: { data: null, error: null },
-  tags: { data: [], error: null },
-  task_tags: { data: [], error: null },
-  task_sessions: { data: [], error: null },
-  projects: { data: null, error: null },
-  tasks_siblings: { data: [], error: null },
-};
-
 const mockSupabase = vi.hoisted(() => ({
-  from: vi.fn().mockImplementation((table: string) => {
-    const key =
-      table === 'tasks'
-        ? (prevTable === 'projects' ? 'tasks_siblings' : 'tasks')
-        : table;
-    prevTable = table;
-    return mockPostgrestChain(mockQueryResults[key] ?? { data: [], error: null });
-  }),
+  rpc: vi.fn(),
 }));
 
 vi.mock('@/lib/supabase/client', () => ({
   createClient: () => mockSupabase,
 }));
 
+/** Build a successful RPC response wrapping the given row fields. */
+function rpcOk(row: {
+  task: ReturnType<typeof mockTask>;
+  tags?: ReturnType<typeof mockTag>[];
+  sessions?: unknown[];
+  project?: ReturnType<typeof mockProject> | null;
+  siblings?: { id: string; name: string; status: string }[];
+}) {
+  return {
+    data: {
+      task: row.task,
+      tags: row.tags ?? [],
+      sessions: row.sessions ?? [],
+      project: row.project ?? null,
+      siblings: row.siblings ?? [],
+    },
+    error: null,
+  };
+}
+
 describe('useViewTask', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    prevTable = '';
-    mockQueryResults.tasks = { data: null, error: null };
-    mockQueryResults.tags = { data: [], error: null };
-    mockQueryResults.task_tags = { data: [], error: null };
-    mockQueryResults.task_sessions = { data: [], error: null };
-    mockQueryResults.projects = { data: null, error: null };
-    mockQueryResults.tasks_siblings = { data: [], error: null };
     mockUseTasks.tasks = [];
     mockUseTasks.startTask.mockResolvedValue({ data: null, error: null });
     mockUseTasks.pauseTask.mockResolvedValue({ data: null, error: null });
     mockUseTasks.completeTask.mockResolvedValue({ data: null, error: null });
     mockUseTasks.markTaskInProgress.mockResolvedValue({ data: null, error: null });
+    // Default: no task found
+    mockSupabase.rpc.mockResolvedValue({ data: null, error: null });
   });
 
   describe('initial state', () => {
@@ -86,7 +82,7 @@ describe('useViewTask', () => {
       expect(result.current.sessions).toEqual([]);
     });
 
-    it('starts loading when id is provided', () => {
+    it('starts loading when id is provided and no context task', () => {
       const { result } = renderHook(() => useViewTask('task-123'), {
         wrapper: createQueryWrapper(),
       });
@@ -96,7 +92,7 @@ describe('useViewTask', () => {
   });
 
   describe('fetchDetail', () => {
-    it('fetches task, tags, and sessions', async () => {
+    it('fetches task, tags, and sessions via single RPC call', async () => {
       const task = mockTask({ id: 'task-123', user_id: 'user-1', name: 'Test Task' });
       const tags = [mockTag({ id: 'tag-1', name: 'Tag 1' })];
       const sessions = [
@@ -109,10 +105,7 @@ describe('useViewTask', () => {
         },
       ];
 
-      mockQueryResults.tasks = { data: task, error: null };
-      mockQueryResults.tags = { data: tags, error: null };
-      mockQueryResults.task_tags = { data: [{ tag_id: 'tag-1' }], error: null };
-      mockQueryResults.task_sessions = { data: sessions, error: null };
+      mockSupabase.rpc.mockResolvedValue(rpcOk({ task, tags, sessions }));
 
       const { result } = renderHook(() => useViewTask('task-123'), {
         wrapper: createQueryWrapper(),
@@ -128,23 +121,14 @@ describe('useViewTask', () => {
     });
 
     it('fetches project and sibling tasks when task has project_id', async () => {
-      const task = mockTask({
-        id: 'task-123',
-        user_id: 'user-1',
-        project_id: 'project-1',
-      });
+      const task = mockTask({ id: 'task-123', user_id: 'user-1', project_id: 'project-1' });
       const project = mockProject({ id: 'project-1', name: 'Project 1' });
-      const siblingTasks = [
+      const siblings = [
         { id: 'sibling-1', name: 'Sibling 1', status: 'pending' },
         { id: 'sibling-2', name: 'Sibling 2', status: 'completed' },
       ];
 
-      mockQueryResults.tasks = { data: task, error: null };
-      mockQueryResults.tags = { data: [], error: null };
-      mockQueryResults.task_tags = { data: [], error: null };
-      mockQueryResults.task_sessions = { data: [], error: null };
-      mockQueryResults.projects = { data: project, error: null };
-      mockQueryResults.tasks_siblings = { data: siblingTasks, error: null };
+      mockSupabase.rpc.mockResolvedValue(rpcOk({ task, project, siblings }));
 
       const { result } = renderHook(() => useViewTask('task-123'), {
         wrapper: createQueryWrapper(),
@@ -155,13 +139,43 @@ describe('useViewTask', () => {
       });
 
       expect(result.current.project).toEqual(project);
-      expect(result.current.siblingTasks).toEqual(siblingTasks);
+      expect(result.current.siblingTasks).toEqual(siblings);
     });
 
-    it('handles task not found', async () => {
+    it('calls RPC with the correct task id', async () => {
+      const task = mockTask({ id: 'task-abc' });
+      mockSupabase.rpc.mockResolvedValue(rpcOk({ task }));
+
+      renderHook(() => useViewTask('task-abc'), { wrapper: createQueryWrapper() });
+
+      await waitFor(() => {
+        expect(mockSupabase.rpc).toHaveBeenCalledWith('get_task_view', { p_task_id: 'task-abc' });
+      });
+    });
+
+    it('throws RPC errors so React Query can surface retries and error state', async () => {
+      const mockError = { message: 'DB error', code: '500' };
+
+      mockSupabase.rpc.mockResolvedValue({ data: null, error: mockError });
+
       const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
-      const mockError = { message: 'Not found', code: '404' };
-      mockQueryResults.tasks = { data: null, error: mockError };
+
+      const { result } = renderHook(() => useViewTask('nonexistent'), {
+        wrapper: createQueryWrapper(),
+      });
+
+      await waitFor(() => {
+        expect(result.current.loading).toBe(false);
+      });
+
+      // React Query catches the throw and exposes it; task stays null
+      expect(result.current.task).toBeNull();
+
+      consoleSpy.mockRestore();
+    });
+
+    it('handles null RPC data (task not found)', async () => {
+      mockSupabase.rpc.mockResolvedValue({ data: null, error: null });
 
       const { result } = renderHook(() => useViewTask('nonexistent'), {
         wrapper: createQueryWrapper(),
@@ -172,60 +186,10 @@ describe('useViewTask', () => {
       });
 
       expect(result.current.task).toBeNull();
-      expect(consoleSpy).toHaveBeenCalledWith('Error fetching task:', mockError);
-
-      consoleSpy.mockRestore();
-    });
-
-    it('handles tags fetch error', async () => {
-      const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
-      const task = mockTask({ id: 'task-123', user_id: 'user-1' });
-      const mockError = { message: 'Tags error', code: '500' };
-
-      mockQueryResults.tasks = { data: task, error: null };
-      // task_tags must return a non-empty list so the secondary tags fetch is triggered
-      mockQueryResults.task_tags = { data: [{ tag_id: 'tag-1' }], error: null };
-      mockQueryResults.tags = { data: null, error: mockError };
-
-      const { result } = renderHook(() => useViewTask('task-123'), {
-        wrapper: createQueryWrapper(),
-      });
-
-      await waitFor(() => {
-        expect(result.current.loading).toBe(false);
-      });
-
-      expect(result.current.task).toBeNull();
       expect(result.current.tags).toEqual([]);
-      expect(consoleSpy).toHaveBeenCalledWith('Error fetching tags:', mockError);
-
-      consoleSpy.mockRestore();
-    });
-
-    it('handles project fetch error gracefully', async () => {
-      const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
-      const task = mockTask({ id: 'task-123', user_id: 'user-1', project_id: 'project-1' });
-      const mockError = { message: 'Project error', code: '500' };
-
-      mockQueryResults.tasks = { data: task, error: null };
-      mockQueryResults.tags = { data: [], error: null };
-      mockQueryResults.task_tags = { data: [], error: null };
-      mockQueryResults.task_sessions = { data: [], error: null };
-      mockQueryResults.projects = { data: null, error: mockError };
-
-      const { result } = renderHook(() => useViewTask('task-123'), {
-        wrapper: createQueryWrapper(),
-      });
-
-      await waitFor(() => {
-        expect(result.current.loading).toBe(false);
-      });
-
       expect(result.current.project).toBeNull();
       expect(result.current.siblingTasks).toEqual([]);
-      expect(consoleSpy).toHaveBeenCalledWith('Error fetching project:', mockError);
-
-      consoleSpy.mockRestore();
+      expect(result.current.sessions).toEqual([]);
     });
   });
 
@@ -234,7 +198,7 @@ describe('useViewTask', () => {
       const contextTask = mockTask({ id: 'task-123', name: 'Context Task' });
       mockUseTasks.tasks = [contextTask];
 
-      mockQueryResults.tasks = { data: null, error: null };
+      mockSupabase.rpc.mockResolvedValue({ data: null, error: null });
 
       const { result } = renderHook(() => useViewTask('task-123'), {
         wrapper: createQueryWrapper(),
@@ -252,7 +216,7 @@ describe('useViewTask', () => {
       const fetchedTask = mockTask({ id: 'task-123', name: 'Fetched Task' });
       mockUseTasks.tasks = [contextTask];
 
-      mockQueryResults.tasks = { data: fetchedTask, error: null };
+      mockSupabase.rpc.mockResolvedValue(rpcOk({ task: fetchedTask }));
 
       const { result } = renderHook(() => useViewTask('task-123'), {
         wrapper: createQueryWrapper(),
@@ -284,10 +248,7 @@ describe('useViewTask', () => {
       });
       mockUseTasks.tasks = [task];
 
-      mockQueryResults.tasks = { data: task, error: null };
-      mockQueryResults.tags = { data: [], error: null };
-      mockQueryResults.task_tags = { data: [], error: null };
-      mockQueryResults.task_sessions = { data: [], error: null };
+      mockSupabase.rpc.mockResolvedValue(rpcOk({ task }));
 
       const { result } = renderHook(() => useViewTask('task-123'), {
         wrapper: createQueryWrapper(),
@@ -310,10 +271,7 @@ describe('useViewTask', () => {
       });
       mockUseTasks.tasks = [task];
 
-      mockQueryResults.tasks = { data: task, error: null };
-      mockQueryResults.tags = { data: [], error: null };
-      mockQueryResults.task_tags = { data: [], error: null };
-      mockQueryResults.task_sessions = { data: [], error: null };
+      mockSupabase.rpc.mockResolvedValue(rpcOk({ task }));
 
       const { result } = renderHook(() => useViewTask('task-123'), {
         wrapper: createQueryWrapper(),
@@ -421,21 +379,10 @@ describe('useViewTask', () => {
   describe('ensureTaskLoaded', () => {
     it('calls ensureTaskLoaded when fetchedTask is set', async () => {
       const task = mockTask({ id: 'task-123', name: 'Fetched Task' });
+      mockSupabase.rpc.mockResolvedValue(rpcOk({ task }));
 
-      mockQueryResults.tasks = { data: task, error: null };
-      mockQueryResults.tags = { data: [], error: null };
-      mockQueryResults.task_tags = { data: [], error: null };
-      mockQueryResults.task_sessions = { data: [], error: null };
+      renderHook(() => useViewTask('task-123'), { wrapper: createQueryWrapper() });
 
-      const { result } = renderHook(() => useViewTask('task-123'), {
-        wrapper: createQueryWrapper(),
-      });
-
-      await waitFor(() => {
-        expect(result.current.loading).toBe(false);
-      });
-
-      // Should be called after fetchedTask is set
       await waitFor(() => {
         expect(mockUseTasks.ensureTaskLoaded).toHaveBeenCalledWith('task-123', task);
       });
@@ -447,22 +394,17 @@ describe('useViewTask', () => {
       const initialTask = mockTask({ id: 'task-123', name: 'Initial' });
       const updatedTask = mockTask({ id: 'task-123', name: 'Updated' });
 
-      mockQueryResults.tasks = { data: initialTask, error: null };
-      mockQueryResults.tags = { data: [], error: null };
-      mockQueryResults.task_tags = { data: [], error: null };
-      mockQueryResults.task_sessions = { data: [], error: null };
+      mockSupabase.rpc.mockResolvedValue(rpcOk({ task: initialTask }));
 
       const { result } = renderHook(() => useViewTask('task-123'), {
         wrapper: createQueryWrapper(),
       });
 
       await waitFor(() => {
-        expect(result.current.loading).toBe(false);
+        expect(result.current.task).toMatchObject({ name: 'Initial' });
       });
 
-      expect(result.current.task).toMatchObject({ name: 'Initial' });
-
-      mockQueryResults.tasks = { data: updatedTask, error: null };
+      mockSupabase.rpc.mockResolvedValue(rpcOk({ task: updatedTask }));
 
       await act(async () => {
         await result.current.fetchTask();
@@ -475,7 +417,23 @@ describe('useViewTask', () => {
   });
 
   describe('edge cases', () => {
-    it('handles empty string id as valid', async () => {
+    it('returns empty siblings when task has no project', async () => {
+      const task = mockTask({ id: 'task-123', user_id: 'user-1', project_id: null });
+      mockSupabase.rpc.mockResolvedValue(rpcOk({ task, project: null, siblings: [] }));
+
+      const { result } = renderHook(() => useViewTask('task-123'), {
+        wrapper: createQueryWrapper(),
+      });
+
+      await waitFor(() => {
+        expect(result.current.loading).toBe(false);
+      });
+
+      expect(result.current.project).toBeNull();
+      expect(result.current.siblingTasks).toEqual([]);
+    });
+
+    it('handles empty string id as valid (query disabled)', async () => {
       const { result } = renderHook(() => useViewTask(''), {
         wrapper: createQueryWrapper(),
       });
@@ -499,10 +457,7 @@ describe('useViewTask', () => {
         },
       ];
 
-      mockQueryResults.tasks = { data: task, error: null };
-      mockQueryResults.tags = { data: [], error: null };
-      mockQueryResults.task_tags = { data: [], error: null };
-      mockQueryResults.task_sessions = { data: sessions, error: null };
+      mockSupabase.rpc.mockResolvedValue(rpcOk({ task, sessions }));
 
       const { result } = renderHook(() => useViewTask('task-123'), {
         wrapper: createQueryWrapper(),
@@ -514,33 +469,6 @@ describe('useViewTask', () => {
 
       expect(result.current.sessions).toEqual(sessions);
       expect(result.current.sessions[0].ended_at).toBeNull();
-    });
-
-    it('limits sibling tasks to 8', async () => {
-      const task = mockTask({ id: 'task-123', project_id: 'project-1' });
-      const project = mockProject({ id: 'project-1' });
-
-      mockQueryResults.tasks = { data: task, error: null };
-      // Include a tag so the secondary tags fetch runs, making call order deterministic:
-      // tasks(0), task_tags(1), task_sessions(2), projects(3), tasks-siblings(4), tags(5)
-      mockQueryResults.task_tags = { data: [{ tag_id: 'tag-1' }], error: null };
-      mockQueryResults.tags = { data: [], error: null };
-      mockQueryResults.task_sessions = { data: [], error: null };
-      mockQueryResults.projects = { data: project, error: null };
-      mockQueryResults.tasks_siblings = { data: [], error: null };
-
-      const { result } = renderHook(() => useViewTask('task-123'), {
-        wrapper: createQueryWrapper(),
-      });
-
-      await waitFor(() => {
-        expect(result.current.loading).toBe(false);
-      });
-
-      // Siblings query is 5th from() call (tasks, task_tags, task_sessions, projects, tasks-siblings, tags)
-      // project/siblings now fetched in parallel with task_tags/sessions; tags is last (sequential)
-      const siblingsChain = mockSupabase.from.mock.results[4]?.value;
-      expect(siblingsChain?.limit).toHaveBeenCalledWith(8);
     });
   });
 });
