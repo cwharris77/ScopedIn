@@ -46,7 +46,7 @@ export async function syncTasks(userId: string): Promise<void> {
     const rows = unsynced.map(({ synced: _synced, ...task }) => task);
     try {
       await withJwtRetry(
-        () => supabase.from('tasks').upsert(rows, { onConflict: 'id' }),
+        async () => await supabase.from('tasks').upsert(rows, { onConflict: 'id' }),
         'Push failed'
       );
     } catch (e) {
@@ -61,10 +61,10 @@ export async function syncTasks(userId: string): Promise<void> {
 
   // 2. PULL — fetch remote changes since last sync
   const lastSyncedAt = await AsyncStorage.getItem(LAST_SYNCED_KEY);
-  const pullQuery = () => {
+  const pullQuery = async () => {
     let query = supabase.from('tasks').select('*').eq('user_id', userId);
     if (lastSyncedAt) query = query.gt('updated_at', lastSyncedAt);
-    return query;
+    return await query;
   };
 
   let remoteRows: Task[] | null | undefined;
@@ -107,7 +107,7 @@ export async function bootstrapLocalDb(userId: string): Promise<void> {
   if (lastSyncedAt) return; // already bootstrapped
 
   const data = await withJwtRetry(
-    () => supabase.from('tasks').select('*').eq('user_id', userId),
+    async () => await supabase.from('tasks').select('*').eq('user_id', userId),
     'Bootstrap fetch failed'
   );
 

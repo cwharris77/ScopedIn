@@ -26,7 +26,7 @@ import type { SuggestTaskResponse } from '@shared/services/llm/service';
 import { POSTHOG_EVENTS } from '@shared/constants/posthog';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import Popover, { PopoverPlacement } from 'react-native-popover-view';
 import {
   ActivityIndicator,
@@ -57,6 +57,7 @@ export default function AddTaskScreen() {
   const [dueDate, setDueDate] = useState<string>(due_date ?? '');
   const [recurrenceInterval, setRecurrenceInterval] = useState<RecurrenceInterval | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [infoVisible, setInfoVisible] = useState(false);
 
   const { projects } = useProjects();
   const { tags } = useTags();
@@ -152,7 +153,10 @@ export default function AddTaskScreen() {
   };
 
   const isDisabled = isSuggesting || title.trim().length < 3 || isRateLimited;
-  const [infoVisible, setInfoVisible] = useState(false);
+
+  useEffect(() => {
+    if (isSuggesting) setInfoVisible(false);
+  }, [isSuggesting]);
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
@@ -199,8 +203,8 @@ export default function AddTaskScreen() {
                   paddingVertical: 7,
                   paddingHorizontal: 18,
                   borderWidth: 1,
-                  borderColor: isDisabled ? Colors.border : 'rgba(8,127,140,0.3)',
-                  backgroundColor: isDisabled ? Colors.background : 'rgba(8,127,140,0.1)',
+                  borderColor: isDisabled ? Colors.border : Colors.primary + '4D',
+                  backgroundColor: isDisabled ? Colors.background : Colors.primary + '1A',
                   opacity: isDisabled ? 0.5 : pressed ? 0.7 : 1,
                 })}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
