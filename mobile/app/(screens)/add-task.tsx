@@ -309,16 +309,18 @@ export default function AddTaskScreen() {
             />
           </View>
 
-          {/* Tags Selection */}
-          <View style={styles.inputGroup}>
-            <TagChipPicker value={selectedTagIds} onChange={setSelectedTagIds} label="TAGS" />
-          </View>
-
-          {/* Project Selection */}
-          <View style={styles.inputGroup}>
-            <Text style={styles.label}>PROJECT</Text>
-            <ProjectPicker value={projectId} onChange={setProjectId} />
-          </View>
+          {/* Tags + Project Selection */}
+          <OnboardingTarget step="task-categories">
+            <View>
+              <View style={styles.inputGroup}>
+                <TagChipPicker value={selectedTagIds} onChange={setSelectedTagIds} label="TAGS" />
+              </View>
+              <View style={styles.inputGroup}>
+                <Text style={styles.label}>PROJECT</Text>
+                <ProjectPicker value={projectId} onChange={setProjectId} />
+              </View>
+            </View>
+          </OnboardingTarget>
 
           {/* Priority Selection */}
           <View style={styles.inputGroup}>
@@ -344,6 +346,7 @@ export default function AddTaskScreen() {
           </View>
 
           {/* Duration Input */}
+          <OnboardingTarget step="task-estimation">
           <View style={styles.inputGroup}>
             <Text style={styles.label}>ESTIMATION</Text>
             <View style={styles.durationContainer}>
@@ -406,6 +409,7 @@ export default function AddTaskScreen() {
               </View>
             </View>
           </View>
+          </OnboardingTarget>
           {(() => {
             const h = parseInt(expectedHours) || 0;
             const m = parseInt(expectedMins) || 0;
@@ -419,32 +423,34 @@ export default function AddTaskScreen() {
           })()}
 
           {/* Submit Button */}
-          {(() => {
-            const h = parseInt(expectedHours) || 0;
-            const m = parseInt(expectedMins) || 0;
-            const s = parseInt(expectedSecs) || 0;
-            const totalH = h + m / 60 + s / 3600;
-            const isDurationInvalid = totalH > 10;
-            return (
-              <Pressable
-                onPress={handleSubmit}
-                disabled={isSubmitting || isDurationInvalid}
-                style={[
-                  styles.submitButton,
-                  (isSubmitting || isDurationInvalid) && styles.submitButtonDisabled,
-                ]}
-                accessibilityRole="button"
-                accessibilityLabel={isSubmitting ? 'Creating task…' : 'Initialize Task'}
-                accessibilityState={{
-                  disabled: isSubmitting || isDurationInvalid,
-                }}>
-                <Ionicons name="checkmark-circle" size={24} color={Colors.white} />
-                <Text style={styles.submitButtonText}>
-                  {isSubmitting ? 'Creating…' : 'Initialize Task'}
-                </Text>
-              </Pressable>
-            );
-          })()}
+          <OnboardingTarget step="task-submit">
+            {(() => {
+              const h = parseInt(expectedHours) || 0;
+              const m = parseInt(expectedMins) || 0;
+              const s = parseInt(expectedSecs) || 0;
+              const totalH = h + m / 60 + s / 3600;
+              const isDurationInvalid = totalH > 10;
+              return (
+                <Pressable
+                  onPress={handleSubmit}
+                  disabled={isSubmitting || isDurationInvalid}
+                  style={[
+                    styles.submitButton,
+                    (isSubmitting || isDurationInvalid) && styles.submitButtonDisabled,
+                  ]}
+                  accessibilityRole="button"
+                  accessibilityLabel={isSubmitting ? 'Creating task…' : 'Initialize Task'}
+                  accessibilityState={{
+                    disabled: isSubmitting || isDurationInvalid,
+                  }}>
+                  <Ionicons name="checkmark-circle" size={24} color={Colors.white} />
+                  <Text style={styles.submitButtonText}>
+                    {isSubmitting ? 'Creating…' : 'Initialize Task'}
+                  </Text>
+                </Pressable>
+              );
+            })()}
+          </OnboardingTarget>
         </ScrollView>
       </View>
     </SafeAreaView>
