@@ -3,6 +3,7 @@
  */
 
 import { FilterBar } from '@/components/FilterBar';
+import { OnboardingTarget } from '@/components/onboarding/OnboardingTarget';
 import { TaskCard } from '@/components/TaskCard';
 import { TasksHeader } from '@/components/TasksHeader';
 import { Colors } from '@/constants/colors';
@@ -205,26 +206,28 @@ export function TasksListView({
         />
       )}
 
-      <FlatList
-        data={listData}
-        contentInsetAdjustmentBehavior="automatic"
-        renderItem={renderItem}
-        keyExtractor={(item) => (item.type === 'section' ? `section-${item.title}` : item.task.id)}
-        ListHeaderComponent={listHeaderContent}
-        contentContainerStyle={styles.listContent}
-        ItemSeparatorComponent={ItemSeparator}
-        refreshControl={
-          onRefresh ? (
-            <RefreshControl
-              refreshing={refreshing}
-              onRefresh={onRefresh}
-              tintColor={Colors.primary}
-            />
-          ) : undefined
-        }
-        showsVerticalScrollIndicator={false}
-        style={styles.flatList}
-      />
+      <OnboardingTarget step="task-list">
+        <FlatList
+          data={listData}
+          contentInsetAdjustmentBehavior="automatic"
+          renderItem={renderItem}
+          keyExtractor={(item) => (item.type === 'section' ? `section-${item.title}` : item.task.id)}
+          ListHeaderComponent={listHeaderContent}
+          contentContainerStyle={styles.listContent}
+          ItemSeparatorComponent={ItemSeparator}
+          refreshControl={
+            onRefresh ? (
+              <RefreshControl
+                refreshing={refreshing}
+                onRefresh={onRefresh}
+                tintColor={Colors.primary}
+              />
+            ) : undefined
+          }
+          showsVerticalScrollIndicator={false}
+          style={styles.flatList}
+        />
+      </OnboardingTarget>
     </View>
   );
 }
