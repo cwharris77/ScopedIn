@@ -3,6 +3,7 @@
 import { Menu } from 'lucide-react';
 import { useState } from 'react';
 import dynamic from 'next/dynamic';
+import { OnboardingBanner } from '@/components/OnboardingBanner';
 
 const Sidebar = dynamic(() => import('@/components/Sidebar').then((mod) => mod.Sidebar), {
   ssr: false,
@@ -25,6 +26,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             <Menu size={24} />
           </button>
         </div>
+        <OnboardingBanner />
         {children}
       </main>
     </div>
