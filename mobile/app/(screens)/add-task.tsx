@@ -231,19 +231,18 @@ export default function AddTaskScreen() {
                       onPress={() => setInfoVisible(true)}
                       accessibilityRole="button"
                       accessibilityLabel="About AI Suggest"
-                      style={({ pressed }) => ({
-                        flexDirection: 'row',
+                      style={{
+                        width: 16,
+                        height: 16,
+                        borderRadius: 8,
+                        borderWidth: 1.5,
+                        borderColor: Colors.border,
                         alignItems: 'center',
-                        gap: 6,
-                        borderRadius: 999,
-                        paddingVertical: 5,
-                        paddingHorizontal: 13,
-                        borderWidth: 1,
-                        borderColor: 'rgba(75,85,99,0.2)',
-                        backgroundColor: 'rgba(75,85,99,0.08)',
-                        opacity: pressed ? 0.7 : 1,
-                      })}>
-                      <Text style={{ color: Colors.textMuted, fontSize: 13 }}>ⓘ Info</Text>
+                        justifyContent: 'center',
+                      }}>
+                      <Text style={{ color: Colors.textMuted, fontSize: 10, fontStyle: 'italic', lineHeight: 12 }}>
+                        i
+                      </Text>
                     </Pressable>
                   }>
                   <Text style={{ color: Colors.textSecondary, fontSize: 12, lineHeight: 18 }}>
