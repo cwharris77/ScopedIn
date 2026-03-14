@@ -55,6 +55,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           supabase.auth.signOut({ scope: 'local' }).catch(() => {});
           posthog.reset();
           setSession(null);
+        } else if (error) {
+          logger.error(error, { context: 'auth_get_session' });
+          supabase.auth.signOut({ scope: 'local' }).catch(() => {});
+          setSession(null);
         } else {
           setSession(session);
         }
