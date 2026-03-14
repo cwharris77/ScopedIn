@@ -68,6 +68,9 @@ export async function runRecipe<TInput, TOutput>(
       choices?: Array<{ message?: { content?: string } }>;
     };
     raw = data.choices?.[0]?.message?.content ?? '';
+    if (!raw) {
+      throw new Error('Empty response from Groq API');
+    }
   } finally {
     clearTimeout(timeout);
   }
