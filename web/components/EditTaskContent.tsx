@@ -25,8 +25,7 @@ import { TaskFormFields } from './TaskFormFields';
 export default function EditTaskContent() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
-  const viewPath = `/tasks/${id}`;
-  const supabase = useMemo(() => createClient(), []);
+const supabase = useMemo(() => createClient(), []);
 
   const { projects } = useProjects();
   const { tags: hookTags } = useTags();
@@ -151,7 +150,11 @@ export default function EditTaskContent() {
         .insert(tagIds.map((tagId) => ({ task_id: task.id, tag_id: tagId })));
     }
 
-    router.push(viewPath);
+    if (typeof window !== 'undefined' && (window.history.state?.idx ?? 0) > 0) {
+      router.back();
+    } else {
+      router.push('/tasks');
+    }
     router.refresh();
   };
 
@@ -179,7 +182,7 @@ export default function EditTaskContent() {
           if (typeof window !== 'undefined' && (window.history.state?.idx ?? 0) > 0) {
             router.back();
           } else {
-            router.push(viewPath);
+            router.push('/tasks');
           }
         }}
         className="text-text-secondary mb-6 flex items-center gap-2 transition hover:text-white">
@@ -303,7 +306,7 @@ export default function EditTaskContent() {
               if (typeof window !== 'undefined' && (window.history.state?.idx ?? 0) > 0) {
                 router.back();
               } else {
-                router.push(viewPath);
+                router.push('/tasks');
               }
             }}
             className="border-border text-text-secondary rounded-lg border px-6 py-2.5 transition hover:text-white w-1/3 flex items-center justify-center">

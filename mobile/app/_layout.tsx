@@ -13,7 +13,6 @@ import { useForceUpdate } from '@/hooks/useForceUpdate';
 import { useOTAUpdate } from '@/hooks/useOTAUpdate';
 import { useSyncStatus } from '@/hooks/useSyncStatus';
 import {
-  addForegroundNotificationListener,
   addNotificationResponseListener,
   setupNotificationCategories,
   setupNotificationHandler,
@@ -173,9 +172,6 @@ function RootLayout() {
     );
 
     const removeResponseListener = addNotificationResponseListener();
-    const removeForegroundListener = addForegroundNotificationListener(({ title, body }) => {
-      Toast.show({ type: 'info', text1: title, text2: body || undefined });
-    });
 
     registerIdleNudgeTask().catch((e) => console.warn('Failed to register idle nudge task:', e));
 
@@ -185,7 +181,6 @@ function RootLayout() {
 
     return () => {
       removeResponseListener();
-      removeForegroundListener();
     };
   }, []);
 
