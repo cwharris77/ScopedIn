@@ -143,23 +143,46 @@ export function AddTaskModal({ supabase, isOpen, onClose, onAdd, tags: initialTa
               className="border-border placeholder-text-muted w-full rounded-lg border bg-background px-3 py-2 text-sm text-white outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/50"
             />
             {fieldErrors.title && <p className="text-danger mt-1 text-sm">{fieldErrors.title}</p>}
-            <div className="mt-1 flex items-center gap-2">
-              {name.trim().length >= 3 && (
-                <button
-                  type="button"
-                  onClick={() => suggest(name.trim())}
-                  disabled={isSuggesting}
-                  className="flex items-center gap-1 text-sm text-primary transition hover:opacity-80 disabled:opacity-50">
-                  {isSuggesting ? (
-                    <span className="animate-spin inline-block">⟳</span>
-                  ) : (
-                    <span>✦</span>
-                  )}
-                  {isSuggesting ? 'Suggesting...' : 'Suggest'}
-                </button>
-              )}
-              {isRateLimited && (
-                <span className="text-xs text-text-secondary">Too many suggestions. Try again later.</span>
+            <div className="mt-2.5 flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => suggest(name.trim())}
+                disabled={isSuggesting || name.trim().length < 3 || isRateLimited}
+                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm transition ${
+                  isSuggesting
+                    ? 'cursor-default border-primary/30 bg-primary/10 text-primary'
+                    : name.trim().length < 3 || isRateLimited
+                    ? 'cursor-not-allowed border-border bg-background text-text-muted opacity-50'
+                    : 'border-primary/30 bg-primary/10 text-primary hover:opacity-80'
+                }`}>
+                {isSuggesting ? (
+                  <span className="inline-block h-3 w-3 animate-spin rounded-full border border-primary/30 border-t-primary" />
+                ) : (
+                  <span>✦</span>
+                )}
+                {isSuggesting ? 'Suggesting…' : 'AI Suggest'}
+              </button>
+
+              {!isSuggesting && (
+                <div className="group relative inline-flex items-center">
+                  <span className="flex h-4 w-4 cursor-default items-center justify-center rounded-full border border-border font-serif text-[9px] italic text-text-muted transition group-hover:border-text-secondary group-hover:text-text-secondary">
+                    i
+                  </span>
+                  <div className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2.5 w-52 -translate-x-1/2 rounded-xl border border-border bg-background-secondary px-3 py-2.5 text-xs leading-relaxed text-text opacity-0 shadow-lg transition group-hover:opacity-100">
+                    Uses your task history to suggest an estimate, tags, and project. Fields are editable after.
+                    {(name.trim().length < 3 || isRateLimited) && (
+                      <>
+                        <hr className="my-1.5 border-border" />
+                        <span className="text-text-secondary">
+                          {isRateLimited
+                            ? "You've hit the hourly limit. Try again later."
+                            : 'Enter at least 3 characters to enable.'}
+                        </span>
+                      </>
+                    )}
+                    <span className="absolute left-1/2 top-full -translate-x-1/2 border-4 border-transparent border-t-border" />
+                  </div>
+                </div>
               )}
             </div>
           </div>
