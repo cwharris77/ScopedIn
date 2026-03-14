@@ -42,6 +42,9 @@ begin
     return jsonb_build_object('allowed', true);
   end if;
 
+  -- Serialize concurrent requests from the same user to prevent race conditions
+  perform pg_advisory_xact_lock(hashtext(v_user_id::text));
+
   -- Free tier: count requests in the last hour
   select count(*) into v_count
   from suggestion_requests
