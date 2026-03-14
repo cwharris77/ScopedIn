@@ -126,3 +126,58 @@ export async function fetchLatestTaskAnalysis(
     has_patterns: typeof a.has_patterns === 'boolean' ? a.has_patterns : false,
   };
 }
+
+/** Response from the suggest-task edge function. */
+export interface SuggestTaskResponse {
+  estimatedMinutes: number;
+  /** Names of existing user tags only — validated by postProcess */
+  suggestedTags: string[];
+  /** Name of an existing user project, or null */
+  suggestedProject: string | null;
+  confidence: 'low' | 'medium' | 'high';
+}
+
+export interface SuggestTaskResult {
+  data: SuggestTaskResponse | null;
+  isRateLimited: boolean;
+  errorDetail?: string;
+}
+
+/**
+ * Calls the suggest-task edge function.
+ * Returns isRateLimited: true when the user has exceeded their hourly limit.
+ */
+export const suggestTask = async (
+  supabase: MinimalSupabaseClient,
+  title: string,
+): Promise<SuggestTaskResult> => {
+  const { data, error } = await supabase.functions.invoke('suggest-task', {
+    body: { title },
+  });
+
+  if (error) {
+    try {
+      if (typeof error?.context?.json === 'function') {
+        const body = await error.context.json();
+        if (body?.error_type === 'RATE_LIMITED') {
+          return { data: null, isRateLimited: true };
+        }
+      }
+    } catch {
+      // ignore body parse failure
+    }
+    return { data: null, isRateLimited: false, errorDetail: error.message };
+  }
+
+  if (
+    data === null ||
+    typeof data !== 'object' ||
+    typeof data.estimatedMinutes !== 'number' ||
+    !Array.isArray(data.suggestedTags) ||
+    !['low', 'medium', 'high'].includes(data.confidence)
+  ) {
+    return { data: null, isRateLimited: false };
+  }
+
+  return { data: data as SuggestTaskResponse, isRateLimited: false };
+};

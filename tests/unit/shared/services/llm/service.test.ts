@@ -1,7 +1,9 @@
 import {
   analyzeTaskPerformance,
   fetchLatestTaskAnalysis,
+  suggestTask,
   type AIAnalysis,
+  type SuggestTaskResponse,
 } from "@shared/services/llm/service";
 import { describe, expect, it, vi } from "vitest";
 import { mockSupabaseClient } from "../../../../helpers/mocks";
@@ -148,5 +150,63 @@ describe("fetchLatestTaskAnalysis", () => {
 
     const result = await fetchLatestTaskAnalysis(client);
     expect(result).toBeNull();
+  });
+});
+
+describe("suggestTask", () => {
+  it("returns suggestion on success", async () => {
+    const raw: SuggestTaskResponse = {
+      estimatedMinutes: 30,
+      suggestedTags: ["backend"],
+      suggestedProject: "ScopedIn",
+      confidence: "high",
+    };
+    const client = mockSupabaseClient();
+    client.functions.invoke.mockResolvedValue({ data: raw, error: null });
+
+    const result = await suggestTask(client, "Fix login bug");
+    expect(result.data).toEqual(raw);
+    expect(result.isRateLimited).toBe(false);
+    expect(client.functions.invoke).toHaveBeenCalledWith("suggest-task", {
+      body: { title: "Fix login bug" },
+    });
+  });
+
+  it("returns isRateLimited true on RATE_LIMITED error_type", async () => {
+    const client = mockSupabaseClient();
+    client.functions.invoke.mockResolvedValue({
+      data: null,
+      error: {
+        message: "Too many requests",
+        context: { json: async () => ({ error_type: "RATE_LIMITED" }) },
+      },
+    });
+
+    const result = await suggestTask(client, "Write tests");
+    expect(result.data).toBeNull();
+    expect(result.isRateLimited).toBe(true);
+  });
+
+  it("returns null data when edge function returns null (200 + null body)", async () => {
+    const client = mockSupabaseClient();
+    client.functions.invoke.mockResolvedValue({ data: null, error: null });
+
+    const result = await suggestTask(client, "Write tests");
+    expect(result.data).toBeNull();
+    expect(result.isRateLimited).toBe(false);
+    expect(result.errorDetail).toBeUndefined();
+  });
+
+  it("returns null data on generic error", async () => {
+    const client = mockSupabaseClient();
+    client.functions.invoke.mockResolvedValue({
+      data: null,
+      error: { message: "Internal error" },
+    });
+
+    const result = await suggestTask(client, "Write tests");
+    expect(result.data).toBeNull();
+    expect(result.isRateLimited).toBe(false);
+    expect(result.errorDetail).toBe("Internal error");
   });
 });

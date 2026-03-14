@@ -6,14 +6,17 @@ import {
   RECURRENCE_INTERVALS,
   type RecurrenceInterval,
 } from '@shared/validation/taskForm';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { TaskPriority } from '@shared/constants';
 import { Project, Tag, TaskInsert } from '@shared/types';
 import { ChevronDown, X } from 'lucide-react';
 import { ProjectPicker } from './ProjectPicker';
 import { TaskFormFields } from './TaskFormFields';
+import { useSuggestTask } from '@shared/hooks/useSuggestTask';
+import type { SuggestTaskResponse, MinimalSupabaseClient } from '@shared/services/llm/service';
 
 interface AddTaskModalProps {
+  supabase: MinimalSupabaseClient;
   isOpen: boolean;
   onClose: () => void;
   onAdd: (task: Omit<TaskInsert, 'user_id'>, tagIds: string[]) => void;
@@ -21,7 +24,7 @@ interface AddTaskModalProps {
   projects: Project[];
 }
 
-export function AddTaskModal({ isOpen, onClose, onAdd, tags: initialTags, projects }: AddTaskModalProps) {
+export function AddTaskModal({ supabase, isOpen, onClose, onAdd, tags: initialTags, projects }: AddTaskModalProps) {
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [priority, setPriority] = useState<number>(TaskPriority.low);
@@ -35,6 +38,31 @@ export function AddTaskModal({ isOpen, onClose, onAdd, tags: initialTags, projec
   const [recurrenceInterval, setRecurrenceInterval] = useState<RecurrenceInterval | null>(null);
   const [fieldErrors, setFieldErrors] = useState<{ title?: string; duration?: string }>({});
   const nameRef = useRef<HTMLInputElement>(null);
+
+  const handleSuggestion = useCallback(
+    (s: SuggestTaskResponse) => {
+      const hours = Math.floor(s.estimatedMinutes / 60);
+      const mins = s.estimatedMinutes % 60;
+      setHoursStr(String(hours));
+      setMinutesStr(String(mins));
+      setSecondsStr('0');
+
+      if (s.suggestedProject) {
+        const match = projects.find((p) => p.name === s.suggestedProject);
+        if (match) setProjectId(match.id);
+      }
+
+      if (s.suggestedTags.length) {
+        const matchIds = new Set(
+          tags.filter((t) => s.suggestedTags.includes(t.name)).map((t) => t.id),
+        );
+        setSelectedTagIds(matchIds);
+      }
+    },
+    [tags, projects],
+  );
+
+  const { suggest, isLoading: isSuggesting, isRateLimited } = useSuggestTask(supabase, handleSuggestion);
 
   useEffect(() => {
     const timer = setTimeout(() => nameRef.current?.focus(), 100);
@@ -115,6 +143,25 @@ export function AddTaskModal({ isOpen, onClose, onAdd, tags: initialTags, projec
               className="border-border placeholder-text-muted w-full rounded-lg border bg-background px-3 py-2 text-sm text-white outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/50"
             />
             {fieldErrors.title && <p className="text-danger mt-1 text-sm">{fieldErrors.title}</p>}
+            <div className="mt-1 flex items-center gap-2">
+              {name.trim().length >= 3 && (
+                <button
+                  type="button"
+                  onClick={() => suggest(name.trim())}
+                  disabled={isSuggesting}
+                  className="flex items-center gap-1 text-sm text-primary transition hover:opacity-80 disabled:opacity-50">
+                  {isSuggesting ? (
+                    <span className="animate-spin inline-block">⟳</span>
+                  ) : (
+                    <span>✦</span>
+                  )}
+                  {isSuggesting ? 'Suggesting...' : 'Suggest'}
+                </button>
+              )}
+              {isRateLimited && (
+                <span className="text-xs text-text-secondary">Too many suggestions. Try again later.</span>
+              )}
+            </div>
           </div>
 
           {/* Description */}
