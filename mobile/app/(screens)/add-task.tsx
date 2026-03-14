@@ -26,7 +26,7 @@ import type { SuggestTaskResponse } from '@shared/services/llm/service';
 import { POSTHOG_EVENTS } from '@shared/constants/posthog';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -146,6 +146,18 @@ export default function AddTaskScreen() {
     handleClose();
   };
 
+  const [showInfo, setShowInfo] = useState(false);
+  // Reset callout when loading starts so it doesn't linger during spinner state
+  useEffect(() => {
+    if (isSuggesting) setShowInfo(false);
+  }, [isSuggesting]);
+  const isDisabled = isSuggesting || title.trim().length < 3 || isRateLimited;
+  const infoText = isRateLimited
+    ? "You've hit the hourly limit. Try again later."
+    : title.trim().length < 3
+    ? 'Enter at least 3 characters to enable.'
+    : null;
+
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       {/* Header */}
@@ -181,33 +193,83 @@ export default function AddTaskScreen() {
               style={styles.textInput}
               accessibilityLabel="Task title"
             />
-            <Pressable
-              onPress={() => suggest(title.trim())}
-              disabled={isSuggesting || title.trim().length < 3}
-              accessibilityState={{ disabled: isSuggesting || title.trim().length < 3 }}
-              style={({ pressed }) => ({
-                flexDirection: 'row',
-                alignItems: 'center',
-                gap: 6,
-                alignSelf: 'flex-start',
-                marginTop: 8,
-                marginLeft: 4,
-                opacity: pressed || isSuggesting || title.trim().length < 3 ? 0.4 : 1,
-              })}>
-              {isSuggesting ? (
-                <ActivityIndicator size="small" color={Colors.primary} />
-              ) : (
-                <Ionicons name="sparkles-outline" size={14} color={Colors.primary} />
+            <View style={{ marginTop: 12 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                <Pressable
+                  onPress={() => !isDisabled && suggest(title.trim())}
+                  disabled={isDisabled}
+                  accessibilityState={{ disabled: isDisabled }}
+                  style={({ pressed }) => ({
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    gap: 6,
+                    borderRadius: 999,
+                    paddingVertical: 5,
+                    paddingHorizontal: 13,
+                    borderWidth: 1,
+                    borderColor: isDisabled ? 'rgba(75,85,99,0.2)' : 'rgba(8,127,140,0.3)',
+                    backgroundColor: isDisabled ? 'rgba(75,85,99,0.08)' : 'rgba(8,127,140,0.1)',
+                    opacity: pressed ? 0.7 : 1,
+                  })}>
+                  {isSuggesting ? (
+                    <ActivityIndicator size="small" color={Colors.primary} style={{ width: 14, height: 14 }} />
+                  ) : (
+                    <Text style={{ color: isDisabled ? Colors.textMuted : Colors.primary, fontSize: 12 }}>✦</Text>
+                  )}
+                  <Text style={{ color: isDisabled ? Colors.textMuted : Colors.primary, fontSize: 13 }}>
+                    {isSuggesting ? 'Suggesting…' : 'AI Suggest'}
+                  </Text>
+                </Pressable>
+
+                {!isSuggesting && (
+                  <Pressable
+                    onPress={() => setShowInfo((v) => !v)}
+                    accessibilityRole="button"
+                    accessibilityLabel="About AI Suggest"
+                    style={{
+                      width: 16,
+                      height: 16,
+                      borderRadius: 8,
+                      borderWidth: 1.5,
+                      borderColor: showInfo ? Colors.textSecondary : Colors.border,
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}>
+                    <Text
+                      style={{
+                        color: showInfo ? Colors.textSecondary : Colors.textMuted,
+                        fontSize: 10,
+                        fontStyle: 'italic',
+                        lineHeight: 12,
+                      }}>
+                      i
+                    </Text>
+                  </Pressable>
+                )}
+              </View>
+
+              {showInfo && (
+                <View
+                  style={{
+                    marginTop: 8,
+                    padding: 10,
+                    backgroundColor: Colors.backgroundSecondary,
+                    borderRadius: 8,
+                    borderWidth: 1,
+                    borderColor: Colors.border,
+                  }}>
+                  <Text style={{ color: Colors.textSecondary, fontSize: 12, lineHeight: 18 }}>
+                    Uses your task history to suggest an estimate, tags, and project. Fields are editable after.
+                  </Text>
+                  {infoText && (
+                    <>
+                      <View style={{ height: 1, backgroundColor: Colors.border, marginVertical: 6 }} />
+                      <Text style={{ color: Colors.textMuted, fontSize: 11, lineHeight: 16 }}>{infoText}</Text>
+                    </>
+                  )}
+                </View>
               )}
-              <Text style={{ color: Colors.primary, fontSize: 13 }}>
-                {isSuggesting ? 'Suggesting...' : 'Suggest'}
-              </Text>
-            </Pressable>
-            {isRateLimited && (
-              <Text style={{ color: Colors.textMuted, fontSize: 12, marginTop: 2 }}>
-                Too many suggestions. Try again later.
-              </Text>
-            )}
+            </View>
           </View>
 
           {/* Description Input */}
