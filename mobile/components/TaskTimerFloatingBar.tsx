@@ -4,6 +4,7 @@
  */
 
 import { FloatingBar } from '@/components/FloatingBar';
+import { OnboardingTarget } from '@/components/onboarding/OnboardingTarget';
 import { Colors } from '@/constants/colors';
 import { FLOATING_TAB_BAR_BOTTOM, FLOATING_TAB_BAR_HEIGHT } from '@/constants/layout';
 import { Ionicons } from '@expo/vector-icons';
@@ -31,45 +32,47 @@ export function TaskTimerFloatingBar({
     estimatedMinutes && estimatedMinutes > 0 ? minutesToDisplay(estimatedMinutes) : 'No estimate';
 
   return (
-    <FloatingBar
-      height={FLOATING_TAB_BAR_HEIGHT}
-      maxWidth={400}
-      borderRadius={32}
-      containerPaddingHorizontal={20}
-      minBottomPadding={FLOATING_TAB_BAR_BOTTOM}
-      wrapperStyle={styles.wrapperExtra}>
-      <View style={styles.side}>
-        <Text style={styles.label}>Estimate</Text>
-        <Text style={styles.value} numberOfLines={1}>
-          {estimateLabel}
-        </Text>
-      </View>
+    <OnboardingTarget step="timer-bar">
+      <FloatingBar
+        height={FLOATING_TAB_BAR_HEIGHT}
+        maxWidth={400}
+        borderRadius={32}
+        containerPaddingHorizontal={20}
+        minBottomPadding={FLOATING_TAB_BAR_BOTTOM}
+        wrapperStyle={styles.wrapperExtra}>
+        <View style={styles.side}>
+          <Text style={styles.label}>Estimate</Text>
+          <Text style={styles.value} numberOfLines={1}>
+            {estimateLabel}
+          </Text>
+        </View>
 
-      <View style={styles.centerSpacer} pointerEvents="box-none">
-        <Pressable
-          onPress={isRunning ? onPause : onStart}
-          style={({ pressed }) => [styles.centerButtonWrap, pressed && styles.buttonPressed]}
-          accessibilityRole="button"
-          accessibilityLabel={isRunning ? 'Pause' : 'Start'}>
-          <View
-            style={[
-              styles.centerButtonCircle,
-              isRunning ? styles.pauseButton : styles.startButton,
-            ]}>
-            <View style={!isRunning && styles.playIconNudge}>
-              <Ionicons name={isRunning ? 'pause' : 'play'} size={28} color={Colors.white} />
+        <View style={styles.centerSpacer} pointerEvents="box-none">
+          <Pressable
+            onPress={isRunning ? onPause : onStart}
+            style={({ pressed }) => [styles.centerButtonWrap, pressed && styles.buttonPressed]}
+            accessibilityRole="button"
+            accessibilityLabel={isRunning ? 'Pause' : 'Start'}>
+            <View
+              style={[
+                styles.centerButtonCircle,
+                isRunning ? styles.pauseButton : styles.startButton,
+              ]}>
+              <View style={!isRunning && styles.playIconNudge}>
+                <Ionicons name={isRunning ? 'pause' : 'play'} size={28} color={Colors.white} />
+              </View>
             </View>
-          </View>
-        </Pressable>
-      </View>
+          </Pressable>
+        </View>
 
-      <View style={styles.side}>
-        <Text style={styles.label}>Tracked</Text>
-        <Text style={[styles.value, isRunning && styles.valueRunning]} numberOfLines={1}>
-          {secondsToDisplay(elapsedSeconds)}
-        </Text>
-      </View>
-    </FloatingBar>
+        <View style={styles.side}>
+          <Text style={styles.label}>Tracked</Text>
+          <Text style={[styles.value, isRunning && styles.valueRunning]} numberOfLines={1}>
+            {secondsToDisplay(elapsedSeconds)}
+          </Text>
+        </View>
+      </FloatingBar>
+    </OnboardingTarget>
   );
 }
 
