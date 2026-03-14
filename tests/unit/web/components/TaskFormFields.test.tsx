@@ -111,7 +111,13 @@ describe('TaskFormFields', () => {
 
   it('shows max value warning when total exceeds 10 hours', () => {
     render(
-      <TaskFormFields {...defaultProps} hoursStr="10" minutesStr="30" secondsStr="0" />
+      <TaskFormFields
+        {...defaultProps}
+        hoursStr="10"
+        minutesStr="30"
+        secondsStr="0"
+        durationError="10 is the max value. Consider breaking this into smaller tasks."
+      />
     );
     expect(screen.getByText(/10 is the max value/)).toBeInTheDocument();
   });
