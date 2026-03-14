@@ -184,6 +184,24 @@ export type Database = {
           },
         ]
       }
+      suggestion_requests: {
+        Row: {
+          created_at: string
+          id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       tags: {
         Row: {
           color: string | null
@@ -524,6 +542,10 @@ export type Database = {
       }
     }
     Functions: {
+      check_suggestion_rate_limit: {
+        Args: { p_limit?: number; p_tier: string }
+        Returns: Json
+      }
       complete_task: {
         Args: {
           p_completion_notes?: string
