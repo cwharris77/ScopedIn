@@ -20,94 +20,35 @@ interface TaskViewData {
   sessions: TaskSession[];
 }
 
+interface TaskViewRpcRow {
+  task: Task;
+  tags: Tag[];
+  sessions: TaskSession[];
+  project: Project | null;
+  siblings: Pick<Task, 'id' | 'name' | 'status'>[];
+}
+
 async function fetchTaskView(
   supabase: ReturnType<typeof createClient>,
   id: string
 ): Promise<TaskViewData> {
-  const { data: taskData, error: taskError } = await supabase
-    .from('tasks')
-    .select('*')
-    .eq('id', id)
-    .single();
+  const { data, error } = await supabase.rpc('get_task_view', { p_task_id: id });
 
-  if (taskError || !taskData) {
-    if (taskError) console.error('Error fetching task:', taskError);
-    return {
-      task: null,
-      tags: [],
-      project: null,
-      siblingTasks: [],
-      sessions: [],
-    };
+  if (error) {
+    throw error;
   }
 
-  // Fetch task_tags, sessions, and project data all in parallel.
-  // project_id is already known from taskData so we don't need to wait for task_tags.
-  const [taskTagsRes, sessionsRes, projRes, siblingsRes] = await Promise.all([
-    supabase.from('task_tags').select('tag_id').eq('task_id', id),
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    (supabase as any)
-      .from('task_sessions')
-      .select('*')
-      .eq('task_id', id)
-      .order('started_at', { ascending: true }),
-    taskData.project_id
-      ? supabase.from('projects').select('*').eq('id', taskData.project_id).single()
-      : Promise.resolve({ data: null, error: null }),
-    taskData.project_id
-      ? supabase
-          .from('tasks')
-          .select('id, name, status')
-          .eq('project_id', taskData.project_id)
-          .neq('id', id)
-          .limit(8)
-      : Promise.resolve({ data: [], error: null }),
-  ]);
-
-  if (taskTagsRes.error) {
-    console.error('Error fetching tags:', taskTagsRes.error);
-    return {
-      task: null,
-      tags: [],
-      project: null,
-      siblingTasks: [],
-      sessions: [],
-    };
+  if (!data) {
+    return { task: null, tags: [], project: null, siblingTasks: [], sessions: [] };
   }
 
-  const tagIds = taskTagsRes.data?.map((tt) => tt.tag_id) ?? [];
-  let tags: Tag[] = [];
-  if (tagIds.length > 0) {
-    const { data: tagsData, error: tagsError } = await supabase
-      .from('tags')
-      .select('*')
-      .in('id', tagIds);
-    if (tagsError) {
-      console.error('Error fetching tags:', tagsError);
-      return { task: null, tags: [], project: null, siblingTasks: [], sessions: [] };
-    }
-    tags = (tagsData ?? []) as Tag[];
-  }
-  const sessions = (sessionsRes.data ?? []) as TaskSession[];
-
-  let project: Project | null = null;
-  let siblingTasks: Pick<Task, 'id' | 'name' | 'status'>[] = [];
-
-  if (taskData.project_id) {
-    if (projRes.error) {
-      console.error('Error fetching project:', projRes.error);
-    } else {
-      project = projRes.data as Project;
-    }
-    siblingTasks = (siblingsRes.data ?? []) as Pick<Task, 'id' | 'name' | 'status'>[];
-  }
-
+  const row = data as unknown as TaskViewRpcRow;
   return {
-    task: taskData as Task,
-    tags,
-    project,
-    siblingTasks,
-    sessions,
+    task: row.task,
+    tags: row.tags ?? [],
+    project: row.project ?? null,
+    siblingTasks: row.siblings ?? [],
+    sessions: row.sessions ?? [],
   };
 }
 
