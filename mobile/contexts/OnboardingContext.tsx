@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useTasks } from '@/contexts/TasksContext';
-import { ONBOARDING_STEP_COUNT } from '@/constants/onboardingSteps';
+import { ONBOARDING_STEP_COUNT, ONBOARDING_STEPS } from '@/constants/onboardingSteps';
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 
 const STORAGE_KEY = 'onboarding_v1';
@@ -45,10 +45,11 @@ export function OnboardingProvider({ children }: { children: React.ReactNode }) 
     }
   }, [tasks.length]);
 
-  // Auto-advance step 2 (task-title-input) when a new task is created
+  // Auto-advance the task-submit step when a new task is created
   useEffect(() => {
     if (prevTasksLengthRef.current === null) return;
-    if (stepIndex === 2 && tasks.length > prevTasksLengthRef.current) {
+    const currentStep = ONBOARDING_STEPS[stepIndex];
+    if (currentStep?.id === 'task-submit' && tasks.length > prevTasksLengthRef.current) {
       advance();
     }
     prevTasksLengthRef.current = tasks.length;

@@ -42,7 +42,7 @@ export function OnboardingOverlay() {
     }
 
     let cancelled = false;
-    onboardingTargetRegistry.whenReady(step.id).then((ready) => {
+    onboardingTargetRegistry.whenReady(step.id, step.whenReadyTimeoutMs).then((ready) => {
       if (cancelled) return;
       if (!ready) {
         advance(); // target never mounted — skip this step
@@ -127,6 +127,7 @@ export function OnboardingOverlay() {
   // The step itself still auto-advances when the underlying action completes (e.g. task saved).
   if (step.isAutoAdvance) {
     if (spotlightDismissed) {
+      if (step.hideTooltipAfterDismiss) return null;
       // Overlay is out of the way — user can now interact with the target freely.
       // Keep showing the tooltip as a floating hint until the step auto-advances.
       return tooltip;

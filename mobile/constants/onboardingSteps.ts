@@ -6,6 +6,8 @@ export type OnboardingStep = {
   isHardGated: boolean;
   isAutoAdvance?: boolean; // step advances automatically (e.g. on task save); no CTA, no cutout Pressable, no Modal
   hideCta?: boolean; // hide the CTA button — user must interact with the spotlight target directly
+  whenReadyTimeoutMs?: number; // override default 3000ms for whenReady
+  hideTooltipAfterDismiss?: boolean; // hide tooltip entirely after spotlight dismiss (auto-advance steps)
 };
 
 export const ONBOARDING_STEPS: OnboardingStep[] = [
@@ -45,6 +47,7 @@ export const ONBOARDING_STEPS: OnboardingStep[] = [
     cta: 'Got it',
     tooltipPosition: 'above',
     isHardGated: false,
+    whenReadyTimeoutMs: 10000,
   },
   {
     id: 'analytics-tab', // step 5
