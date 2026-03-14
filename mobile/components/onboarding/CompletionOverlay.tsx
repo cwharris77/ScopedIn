@@ -3,7 +3,7 @@ import { useOnboarding } from '@/contexts/OnboardingContext';
 import { ONBOARDING_STEPS } from '@/constants/onboardingSteps';
 import { Pressable, StyleSheet, Text, View, Modal } from 'react-native';
 
-const COMPLETE_STEP_INDEX = ONBOARDING_STEPS.findIndex(s => s.id === 'complete');
+const COMPLETE_STEP_INDEX = ONBOARDING_STEPS.findIndex((s) => s.id === 'complete');
 
 export function CompletionOverlay() {
   const { stepIndex, skip } = useOnboarding();
@@ -17,8 +17,7 @@ export function CompletionOverlay() {
           <Text style={styles.emoji}>🎉</Text>
           <Text style={styles.title}>You're all set!</Text>
           <Text style={styles.body}>
-            You've completed the tour. Start logging tasks and watch your insights
-            grow.
+            You've completed the tour. Start logging tasks and watch your insights grow.
           </Text>
           {/* Use skip() not advance() — advance() is clamped at last index and won't
               set isComplete. skip() is the only path that forces completion. */}

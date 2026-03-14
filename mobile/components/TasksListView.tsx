@@ -211,7 +211,9 @@ export function TasksListView({
           data={listData}
           contentInsetAdjustmentBehavior="automatic"
           renderItem={renderItem}
-          keyExtractor={(item) => (item.type === 'section' ? `section-${item.title}` : item.task.id)}
+          keyExtractor={(item) =>
+            item.type === 'section' ? `section-${item.title}` : item.task.id
+          }
           ListHeaderComponent={listHeaderContent}
           contentContainerStyle={styles.listContent}
           ItemSeparatorComponent={ItemSeparator}

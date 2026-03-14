@@ -10,10 +10,7 @@ import { useTasks } from '@/contexts/TasksContext';
 import { posthog } from '@/lib/posthog';
 import { POSTHOG_EVENTS } from '@shared/constants/posthog';
 import { supabase } from '@/lib/supabase-client';
-import {
-  getAllTimeStats,
-  formatCreditsResetDate,
-} from '@shared/utils';
+import { getAllTimeStats, formatCreditsResetDate } from '@shared/utils';
 import { Ionicons } from '@expo/vector-icons';
 import {
   AI_ANALYSIS_ERROR_MESSAGES,

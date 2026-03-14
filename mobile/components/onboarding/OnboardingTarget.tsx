@@ -7,10 +7,7 @@ interface OnboardingTargetProps {
   children: React.ReactNode;
 }
 
-export function OnboardingTarget({
-  step,
-  children,
-}: OnboardingTargetProps) {
+export function OnboardingTarget({ step, children }: OnboardingTargetProps) {
   const ref = useRef<View>(null);
 
   useLayoutEffect(() => {

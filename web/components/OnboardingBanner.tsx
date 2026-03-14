@@ -1,8 +1,8 @@
 'use client';
 
 import { useTasks } from '@shared/hooks/useTasks';
-import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 const STORAGE_KEY = 'onboarding_web_v1';
 
@@ -11,9 +11,14 @@ export function OnboardingBanner() {
   const { tasks } = useTasks();
   const prevLengthRef = useRef<number | null>(null);
 
+  const dismiss = useCallback(() => {
+    setVisible(false);
+    localStorage.setItem(STORAGE_KEY, '1');
+  }, []);
+
   useEffect(() => {
     if (localStorage.getItem(STORAGE_KEY)) return;
-    setVisible(true);
+    queueMicrotask(() => setVisible(true));
   }, []);
 
   // Dismiss when first task is created
@@ -23,15 +28,10 @@ export function OnboardingBanner() {
       return;
     }
     if (tasks.length > prevLengthRef.current && visible) {
-      dismiss();
+      queueMicrotask(() => dismiss());
     }
     prevLengthRef.current = tasks.length;
-  }, [tasks.length, visible]);
-
-  const dismiss = useCallback(() => {
-    setVisible(false);
-    localStorage.setItem(STORAGE_KEY, '1');
-  }, []);
+  }, [tasks.length, visible, dismiss]);
 
   if (!visible) return null;
 

@@ -1,6 +1,4 @@
-type MeasureInWindowFn = (
-  cb: (x: number, y: number, w: number, h: number) => void,
-) => void;
+type MeasureInWindowFn = (cb: (x: number, y: number, w: number, h: number) => void) => void;
 type TargetRef = { measureInWindow: MeasureInWindowFn };
 type MeasureResult = { x: number; y: number; width: number; height: number };
 type ReadyCallback = () => void;
@@ -39,9 +37,7 @@ export const onboardingTargetRegistry = {
     return new Promise((resolve) => {
       const ref = registry.get(step);
       if (!ref) return resolve(null);
-      ref.measureInWindow((x, y, width, height) =>
-        resolve({ x, y, width, height }),
-      );
+      ref.measureInWindow((x, y, width, height) => resolve({ x, y, width, height }));
     });
   },
 

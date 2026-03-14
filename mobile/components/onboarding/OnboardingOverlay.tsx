@@ -20,11 +20,19 @@ type TargetLayout = { x: number; y: number; width: number; height: number } | nu
 export function OnboardingOverlay() {
   const { stepIndex, isComplete, advance, skip } = useOnboarding();
   const [targetLayout, setTargetLayout] = useState<TargetLayout>(null);
+  // For isAutoAdvance steps: spotlight shows first to orient the user, then dismisses so they
+  // can interact with the target. The step itself advances when the underlying action completes.
+  const [spotlightDismissed, setSpotlightDismissed] = useState(false);
 
   const step = ONBOARDING_STEPS[stepIndex];
   const isWelcome = step?.id === 'welcome';
   const isCompletionStep = step?.id === 'complete';
   const hasTarget = step && !isWelcome && !isCompletionStep;
+
+  // Reset spotlight dismissed state when the step changes
+  useEffect(() => {
+    setSpotlightDismissed(false);
+  }, [stepIndex]);
 
   // Measure target whenever step changes
   useEffect(() => {
@@ -114,12 +122,28 @@ export function OnboardingOverlay() {
     />
   );
 
-  // isAutoAdvance steps (e.g. task-title-input): render only the floating tooltip hint, no Modal
-  // and no spotlight rects. A container View would intercept touches even with pointerEvents="box-none"
-  // because RN hit-testing bubbles up rather than falling through to siblings. By rendering just the
-  // tooltip (positioned below the target), only the tooltip's own bounds intercept touches.
+  // isAutoAdvance steps (e.g. task-title-input): show the spotlight first to orient the user,
+  // then dismiss it when they tap the cutout so the underlying input becomes accessible.
+  // The step itself still auto-advances when the underlying action completes (e.g. task saved).
   if (step.isAutoAdvance) {
-    return tooltip;
+    if (spotlightDismissed) {
+      // Overlay is out of the way — user can now interact with the target freely.
+      // Keep showing the tooltip as a floating hint until the step auto-advances.
+      return tooltip;
+    }
+    return (
+      <Modal transparent animationType="fade" visible statusBarTranslucent>
+        {spotlightRects}
+        {/* Backdrop absorber — tap anywhere outside cutout is blocked */}
+        <View style={StyleSheet.absoluteFill} pointerEvents="box-only" />
+        {/* Cutout tap dismisses the spotlight so user can interact with the target */}
+        <Pressable
+          onPress={() => setSpotlightDismissed(true)}
+          style={[styles.cutoutPressable, { left: spotX, top: spotY, width: spotW, height: spotH }]}
+        />
+        {tooltip}
+      </Modal>
+    );
   }
 
   return (
