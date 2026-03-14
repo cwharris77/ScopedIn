@@ -47,20 +47,23 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     });
 
     // Check for existing session on mount
-    supabase.auth.getSession().then(({ data: { session }, error }) => {
-      if (error?.code === 'refresh_token_not_found') {
-        // Stale refresh token — clear storage and treat as signed out; don't surface error to user
-        supabase.auth.signOut({ scope: 'local' }).catch(() => {});
-        posthog.reset();
-        setSession(null);
-      } else {
-        setSession(session);
-      }
-      setLoading(false);
-    }).catch((err) => {
-      logger.error(err, { context: 'auth_get_session' });
-      setLoading(false);
-    });
+    supabase.auth
+      .getSession()
+      .then(({ data: { session }, error }) => {
+        if (error?.code === 'refresh_token_not_found') {
+          // Stale refresh token — clear storage and treat as signed out; don't surface error to user
+          supabase.auth.signOut({ scope: 'local' }).catch(() => {});
+          posthog.reset();
+          setSession(null);
+        } else {
+          setSession(session);
+        }
+        setLoading(false);
+      })
+      .catch((err) => {
+        logger.error(err, { context: 'auth_get_session' });
+        setLoading(false);
+      });
 
     // Listen for auth state changes
     const {
