@@ -10,9 +10,12 @@ module.exports = defineConfig([
   {
     rules: {
       'react/display-name': 'off',
-      'no-nested-ternary': 'warn',
+      'no-nested-ternary': 'off',
       'no-restricted-syntax': ['warn'],
-      'max-len': ['warn', { code: 120, ignoreComments: true, ignoreStrings: true }],
+      'max-len': [
+        'warn',
+        { code: 120, ignoreComments: true, ignoreStrings: true, ignoreTemplateLiterals: true },
+      ],
       'no-param-reassign': ['error', { ignorePropertyModificationsFor: ['draft'] }],
     },
   },
