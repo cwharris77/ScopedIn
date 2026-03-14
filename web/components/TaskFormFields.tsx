@@ -20,6 +20,8 @@ interface TaskFormFieldsProps {
   onSecondsChange?: (v: string) => void;
   /** When minutes equals this value, show as placeholder (e.g. "30" for add-task default) */
   defaultMinutesPlaceholder?: string;
+  /** Validation error for the duration fields */
+  durationError?: string;
   /** Elapsed time (edit only) - set showElapsedTime true to display */
   showElapsedTime?: boolean;
   actualHoursStr?: string;
@@ -50,6 +52,7 @@ export function TaskFormFields({
   secondsStr = '0',
   onSecondsChange = () => {},
   defaultMinutesPlaceholder,
+  durationError,
   showElapsedTime = false,
   actualHoursStr = '0',
   actualMinutesStr = '0',
@@ -205,19 +208,7 @@ export function TaskFormFields({
             />
           </div>
         </div>
-        {(() => {
-          const h = parseInt(hoursStr) || 0;
-          const m =
-            parseInt(minutesStr) ||
-            (defaultMinutesPlaceholder ? parseInt(defaultMinutesPlaceholder, 10) : 0);
-          const s = parseInt(secondsStr) || 0;
-          const totalHours = h + m / 60 + s / 3600;
-          return totalHours > 10 ? (
-            <p className="text-danger mt-2 text-sm">
-              10 is the max value. Consider breaking this into smaller tasks.
-            </p>
-          ) : null;
-        })()}
+        {durationError && <p className="text-danger mt-2 text-sm">{durationError}</p>}
       </div>
 
       {/* Elapsed Time (edit mode only) */}

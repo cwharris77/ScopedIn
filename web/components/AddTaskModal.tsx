@@ -33,7 +33,7 @@ export function AddTaskModal({ isOpen, onClose, onAdd }: AddTaskModalProps) {
   const [projectDropdownOpen, setProjectDropdownOpen] = useState(false);
   const [dueDate, setDueDate] = useState<string>('');
   const [recurrenceInterval, setRecurrenceInterval] = useState<RecurrenceInterval | null>(null);
-  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<{ title?: string; duration?: string }>({});
   const nameRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -64,7 +64,7 @@ export function AddTaskModal({ isOpen, onClose, onAdd }: AddTaskModalProps) {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setSubmitError(null);
+    setFieldErrors({});
     const result = addTaskFormSchema.safeParse({
       title: name.trim(),
       description: description.trim() || '',
@@ -74,9 +74,12 @@ export function AddTaskModal({ isOpen, onClose, onAdd }: AddTaskModalProps) {
       recurrence_interval: recurrenceInterval,
     });
     if (!result.success) {
-      const first = result.error.issues[0];
-      const msg = first?.message ?? 'Please fix the form errors.';
-      setSubmitError(msg);
+      const errors: { title?: string; duration?: string } = {};
+      for (const issue of result.error.issues) {
+        if (issue.path[0] === 'title') errors.title = issue.message;
+        else errors.duration = issue.message;
+      }
+      setFieldErrors(errors);
       return;
     }
     const estimatedMinutes = formStringsToEstimatedMinutes(hoursStr, minutesStr, secondsStr, 30);
@@ -132,6 +135,9 @@ export function AddTaskModal({ isOpen, onClose, onAdd }: AddTaskModalProps) {
               placeholder="What needs to be done?"
               className="border-border placeholder-text-muted w-full rounded-lg border bg-background px-3 py-2 text-sm text-white outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/50"
             />
+            {fieldErrors.title && (
+              <p className="text-danger mt-1 text-sm">{fieldErrors.title}</p>
+            )}
           </div>
 
           {/* Description */}
@@ -255,7 +261,6 @@ export function AddTaskModal({ isOpen, onClose, onAdd }: AddTaskModalProps) {
             )}
           </div>
 
-          {submitError && <p className="text-danger text-sm">{submitError}</p>}
           <TaskFormFields
             tags={tags}
             selectedTagIds={selectedTagIds}
@@ -270,6 +275,7 @@ export function AddTaskModal({ isOpen, onClose, onAdd }: AddTaskModalProps) {
             secondsStr={secondsStr}
             onSecondsChange={setSecondsStr}
             defaultMinutesPlaceholder="30"
+            durationError={fieldErrors.duration}
           />
 
           {/* Submit */}

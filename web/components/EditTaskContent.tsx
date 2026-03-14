@@ -46,7 +46,7 @@ export default function EditTaskContent() {
   const [projectDropdownOpen, setProjectDropdownOpen] = useState(false);
   const [allTags, setAllTags] = useState<Tag[]>([]);
   const [selectedTagIds, setSelectedTagIds] = useState<Set<string>>(new Set());
-  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<{ title?: string; duration?: string }>({});
 
   const fetchTask = useCallback(async () => {
     const { data } = await supabase.from('tasks').select('*').eq('id', id).single();
@@ -100,7 +100,7 @@ export default function EditTaskContent() {
 
   const handleSave = async () => {
     if (!task) return;
-    setSubmitError(null);
+    setFieldErrors({});
     const result = editTaskFormSchema.safeParse({
       title: name.trim(),
       description: description || '',
@@ -113,8 +113,12 @@ export default function EditTaskContent() {
       recurrence_interval: recurrenceInterval,
     });
     if (!result.success) {
-      const first = result.error.issues[0];
-      setSubmitError(first?.message ?? 'Please fix the form errors.');
+      const errors: { title?: string; duration?: string } = {};
+      for (const issue of result.error.issues) {
+        if (issue.path[0] === 'title') errors.title = issue.message;
+        else errors.duration = issue.message;
+      }
+      setFieldErrors(errors);
       return;
     }
     setSaving(true);
@@ -199,6 +203,9 @@ export default function EditTaskContent() {
             onChange={(e) => setName(e.target.value)}
             className="border-border w-full rounded-lg border bg-background p-3 text-white outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/50"
           />
+          {fieldErrors.title && (
+            <p className="text-danger mt-1 text-sm">{fieldErrors.title}</p>
+          )}
         </div>
 
         {/* Description */}
@@ -321,7 +328,6 @@ export default function EditTaskContent() {
           )}
         </div>
 
-        {submitError && <p className="text-danger text-sm">{submitError}</p>}
         <TaskFormFields
           tags={allTags}
           selectedTagIds={selectedTagIds}
@@ -342,6 +348,7 @@ export default function EditTaskContent() {
           onActualHoursChange={setActualHoursStr}
           onActualMinutesChange={setActualMinutesStr}
           onActualSecondsChange={setActualSecondsStr}
+          durationError={fieldErrors.duration}
         />
 
         {/* Actions */}
