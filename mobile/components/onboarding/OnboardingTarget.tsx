@@ -1,13 +1,14 @@
 import { onboardingTargetRegistry } from '@/lib/onboardingTargetRegistry';
 import React, { useLayoutEffect, useRef } from 'react';
-import { View } from 'react-native';
+import { View, ViewStyle } from 'react-native';
 
 interface OnboardingTargetProps {
   step: string;
   children: React.ReactNode;
+  style?: ViewStyle;
 }
 
-export function OnboardingTarget({ step, children }: OnboardingTargetProps) {
+export function OnboardingTarget({ step, children, style }: OnboardingTargetProps) {
   const ref = useRef<View>(null);
 
   useLayoutEffect(() => {
@@ -17,7 +18,7 @@ export function OnboardingTarget({ step, children }: OnboardingTargetProps) {
   }, [step]);
 
   return (
-    <View ref={ref} collapsable={false}>
+    <View ref={ref} collapsable={false} style={style}>
       {children}
     </View>
   );
