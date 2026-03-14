@@ -52,8 +52,11 @@ digraph pr_workflow {
     "Tests pass?" -> "Create PR" [label="yes"];
     "Create PR" -> "Check inline comments";
     "Check inline comments" -> "Comments to address?";
-    "Comments to address?" -> "Address comments + push" [label="yes"];
-    "Address comments + push" -> "Check inline comments";
+    "Comments to address?" -> "Address comments (commit locally)" [label="yes"];
+    "Address comments (commit locally)" -> "More comments?" [shape=diamond];
+    "More comments?" -> "Address comments (commit locally)" [label="yes"];
+    "More comments?" -> "Push once (all fixes batched)" [label="no"];
+    "Push once (all fixes batched)" -> "Check inline comments";
     "Comments to address?" -> "Wait for status checks" [label="no"];
     "Wait for status checks" [shape=box];
     "All checks green?" [shape=diamond];
@@ -123,6 +126,8 @@ What to test and what not to:
 
 **Code review before every PR.** Use `superpowers:code-reviewer` before running `gh pr create`. Critical and Important issues must be fixed. Do not create the PR until the reviewer is satisfied.
 
+**Do not push to remote while addressing PR comments.** Every push to an open PR branch triggers a Vercel redeploy. After the PR is created, commit fixes locally as you go — push only once when all comments are resolved. Never push after each individual fix.
+
 **Check inline PR comments after creation.** Use the GitHub MCP tools (not `gh` CLI) to monitor the PR after creation:
 ```
 mcp__github__get_pull_request_comments  — inline review comments (CodeRabbit, reviewers)
@@ -181,6 +186,7 @@ If a function inside a component could be tested independently, move it out.
 ## Red Flags — STOP Immediately
 
 - About to run `gh pr merge` without being asked
+- Pushing a commit to fix a single PR comment (batch all fixes, push once)
 - Thinking "Cooper already said yes earlier, so..."
 - Skipping code-reviewer because "the change is small"
 - Creating PR while on `main` branch (all work must be on a feature branch)
@@ -196,6 +202,7 @@ If a function inside a component could be tested independently, move it out.
 | "Cooper approved the work, so merging is implied" | Approving work ≠ approving merge. Ask explicitly. |
 | "It's just a one-line fix, no review needed" | Review before every PR. No size exceptions. |
 | "The branch is already pushed, merge is just cleanup" | Still ask. |
+| "I'll push this one fix now and batch the rest later" | Every push re-triggers Vercel. Commit locally, push once when all fixes are done. |
 | "Tests are flaky, I'll skip them this once" | Fix the test or the code. Don't skip. |
 | "This file is hard to test, 70% is close enough" | 85% is the floor for internal code. Write the tests. |
 | "I'm testing that Supabase handles this correctly" | That's Supabase's job. Test your code's response to what Supabase returns. |
