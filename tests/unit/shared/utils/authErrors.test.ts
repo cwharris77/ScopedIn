@@ -44,6 +44,15 @@ describe('friendlyAuthError', () => {
     );
   });
 
+  it('returns session expired message for refresh_token_not_found', () => {
+    expect(friendlyAuthError({ message: 'Invalid Refresh Token: Refresh Token Not Found' })).toBe(
+      'Your session has expired. Please sign in again.'
+    );
+    expect(friendlyAuthError({ message: 'foo', code: 'refresh_token_not_found' })).toBe(
+      'Your session has expired. Please sign in again.'
+    );
+  });
+
   it('returns generic message for unknown errors', () => {
     expect(friendlyAuthError({ message: 'Weird error' })).toBe(
       'Something went wrong. Please try again.'

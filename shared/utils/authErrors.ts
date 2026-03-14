@@ -31,5 +31,14 @@ export function friendlyAuthError(error: unknown): string {
     return 'Password must be at least 6 characters.';
   }
 
+  // Stale/invalid refresh token — treat as session expired; user should re-sign in
+  if (
+    message.includes('Refresh Token Not Found') ||
+    message.includes('refresh_token_not_found') ||
+    (error && typeof error === 'object' && (error as { code?: string }).code === 'refresh_token_not_found')
+  ) {
+    return 'Your session has expired. Please sign in again.';
+  }
+
   return 'Something went wrong. Please try again.';
 }

@@ -2,6 +2,20 @@
  * App entry point. Uses explicit require.context to avoid EXPO_ROUTER_APP_ROOT
  * env var issues in monorepo. Registers Expo Router and the Android widget task handler.
  */
+
+// Suppress refresh_token_not_found from surfacing to user — Supabase throws when a stored
+// refresh token is invalid/revoked; we handle this in AuthContext and sign out silently
+const g = typeof globalThis !== 'undefined' ? globalThis : (typeof global !== 'undefined' ? global : (typeof window !== 'undefined' ? window : {}));
+if (typeof (g as { addEventListener?: unknown }).addEventListener === 'function') {
+  (g as { addEventListener: (type: string, fn: (e: { reason?: unknown; preventDefault?: () => void }) => void) => void }).addEventListener('unhandledrejection', (event) => {
+    const err = event?.reason;
+    const code = err && typeof err === 'object' && 'code' in err ? (err as { code?: string }).code : undefined;
+    if (code === 'refresh_token_not_found') {
+      event.preventDefault?.();
+    }
+  });
+}
+
 import { registerRootComponent } from 'expo';
 import { ExpoRoot } from 'expo-router';
 import { registerWidgetTaskHandler } from 'react-native-android-widget';

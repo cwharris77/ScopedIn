@@ -47,8 +47,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     });
 
     // Check for existing session on mount
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session);
+    supabase.auth.getSession().then(({ data: { session }, error }) => {
+      if (error?.code === 'refresh_token_not_found') {
+        // Stale refresh token — clear storage and treat as signed out; don't surface error to user
+        supabase.auth.signOut({ scope: 'local' }).catch(() => {});
+        setSession(null);
+      } else {
+        setSession(session);
+      }
+      setLoading(false);
+    }).catch((err) => {
+      logger.error(err, { context: 'auth_get_session' });
       setLoading(false);
     });
 
@@ -56,7 +65,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((event, session) => {
-      if (session === null && event !== 'SIGNED_OUT' && isConnectedRef.current === false) {
+      if (session === null && event !== 'SIGNED_OUT' && isConnectedRef.current !== true) {
         // Don't clear the session if we're offline — this is a token refresh
         // failure caused by no network, not a real sign-out.
         return;
