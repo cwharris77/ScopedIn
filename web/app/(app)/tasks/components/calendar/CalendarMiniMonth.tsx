@@ -59,22 +59,29 @@ export function CalendarMiniMonth({
           const isSel = isSameDay(d, selectedDate);
           const isTodayCell = isToday(d);
           const hasTasks = (eventsByDate.get(toDateKey(d)) ?? []).length > 0;
+          let cellClass: string;
+          if (isOther) {
+            cellClass = 'text-text-muted opacity-35';
+          } else if (isTodayCell) {
+            cellClass = 'bg-primary font-semibold text-white';
+          } else if (isSel) {
+            cellClass = 'bg-primary/25 font-semibold text-primary-light';
+          } else {
+            cellClass = 'text-text-secondary hover:bg-background-tertiary hover:text-text';
+          }
+          const dotClass = hasTasks
+            ? 'after:absolute after:bottom-0.5 after:left-1/2 after:h-[3px] after:w-[3px] after:-translate-x-1/2 after:rounded-full after:bg-primary-light'
+            : '';
+          const todayDotClass = isTodayCell && hasTasks ? 'after:bg-white/70' : '';
+          const baseClass =
+            'relative mx-auto flex h-[22px] min-w-[22px] flex-row items-center justify-center gap-0.5 rounded-full text-[10px] transition';
+          const btnClass = `${baseClass} ${cellClass} ${dotClass} ${todayDotClass}`;
           return (
             <button
               key={d.toISOString()}
               type="button"
               onClick={() => onDaySelect(d)}
-              className={`relative mx-auto flex h-[22px] min-w-[22px] flex-row items-center justify-center gap-0.5 rounded-full text-[10px] transition ${
-                isOther
-                  ? 'text-text-muted opacity-35'
-                  : isTodayCell
-                    ? 'bg-primary font-semibold text-white'
-                    : isSel
-                      ? 'bg-primary/25 font-semibold text-primary-light'
-                      : 'text-text-secondary hover:bg-background-tertiary hover:text-text'
-              } ${hasTasks ? 'after:absolute after:bottom-0.5 after:left-1/2 after:h-[3px] after:w-[3px] after:-translate-x-1/2 after:rounded-full after:bg-primary-light' : ''} ${
-                isTodayCell && hasTasks ? 'after:bg-white/70' : ''
-              }`}>
+              className={btnClass}>
               {d.getDate() === 1 ? `${format(d, 'MMM')} ${format(d, 'd')}` : format(d, 'd')}
             </button>
           );

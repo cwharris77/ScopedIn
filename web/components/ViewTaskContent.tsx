@@ -1,5 +1,7 @@
 'use client';
 
+import { SubtaskList } from '@/app/(app)/tasks/[id]/components/SubtaskList';
+import { CompletionNotesModal } from '@/components/CompletionNotesModal';
 import { useViewTask } from '@/hooks/useViewTask';
 import { TASK_STATUS, TaskPriorityValueName, type TaskPriorityValue } from '@shared/constants';
 import {
@@ -12,8 +14,6 @@ import {
   secondsToDisplay,
 } from '@shared/utils';
 import { ArrowLeft, Calendar, Check, Pause, Pencil, Play, RotateCcw } from 'lucide-react';
-import { SubtaskList } from '@/app/(app)/tasks/[id]/components/SubtaskList';
-import { CompletionNotesModal } from '@/components/CompletionNotesModal';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -121,11 +121,14 @@ export default function ViewTaskContent() {
   const efficiency = getTimeEfficiencyStatus(elapsed, task.estimated_minutes ?? 0);
   const efficiencyBarWidth = `${Math.round(efficiency.fillRatio * (100 / 1.5))}%`;
   const barColorClass = isRunning ? 'bg-primary' : EFFICIENCY_BAR_CLASSES[efficiency.status];
-  const elapsedColorClass = isRunning
-    ? 'text-primary'
-    : isCompleted
-      ? EFFICIENCY_TEXT_CLASSES[efficiency.status]
-      : 'text-text-secondary';
+  let elapsedColorClass: string;
+  if (isRunning) {
+    elapsedColorClass = 'text-primary';
+  } else if (isCompleted) {
+    elapsedColorClass = EFFICIENCY_TEXT_CLASSES[efficiency.status];
+  } else {
+    elapsedColorClass = 'text-text-secondary';
+  }
 
   const dueUrgency = formatDueUrgency(task.due_date, isCompleted ? task.completed_at : null);
   const completionQuality = isCompleted
@@ -176,7 +179,9 @@ export default function ViewTaskContent() {
               {task.name}
             </h1>
             <span
-              className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-bold capitalize ${PRIORITY_COLORS[priorityName]} ${PRIORITY_BG[priorityName]} border-current/50`}>
+              className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-bold capitalize ${
+                PRIORITY_COLORS[priorityName]
+              } ${PRIORITY_BG[priorityName]} border-current/50`}>
               {priorityName} Priority
             </span>
           </div>
@@ -398,28 +403,28 @@ export default function ViewTaskContent() {
               <div className="overflow-hidden rounded-lg border border-border bg-background-tertiary">
                 {siblingTasks.map((sibling, index) => {
                   const sibStatus = sibling.status as string;
-                  const statusColor =
-                    sibStatus === TASK_STATUS.COMPLETED
-                      ? 'text-success bg-success/20'
-                      : sibStatus === TASK_STATUS.RUNNING
-                        ? 'text-primary bg-primary/20'
-                        : 'text-text-muted bg-white/5';
-                  const statusLabel =
-                    sibStatus === TASK_STATUS.COMPLETED
-                      ? 'Done'
-                      : sibStatus === TASK_STATUS.RUNNING
-                        ? 'Running'
-                        : sibStatus === TASK_STATUS.PAUSED
-                          ? 'Paused'
-                          : 'Pending';
+                  let statusColor: string;
+                  if (sibStatus === TASK_STATUS.COMPLETED) {
+                    statusColor = 'text-success bg-success/20';
+                  } else if (sibStatus === TASK_STATUS.RUNNING) {
+                    statusColor = 'text-primary bg-primary/20';
+                  } else {
+                    statusColor = 'text-text-muted bg-white/5';
+                  }
+                  let statusLabel: string;
+                  if (sibStatus === TASK_STATUS.COMPLETED) {
+                    statusLabel = 'Done';
+                  } else if (sibStatus === TASK_STATUS.RUNNING) {
+                    statusLabel = 'Running';
+                  } else if (sibStatus === TASK_STATUS.PAUSED) {
+                    statusLabel = 'Paused';
+                  } else {
+                    statusLabel = 'Pending';
+                  }
                   const isLast = index === siblingTasks.length - 1;
+                  const linkClass = `flex items-center justify-between gap-3 px-4 py-3 transition hover:bg-background-tertiary ${!isLast ? 'border-b border-border' : ''}`;
                   return (
-                    <Link
-                      key={sibling.id}
-                      href={`/tasks/${sibling.id}`}
-                      className={`flex items-center justify-between gap-3 px-4 py-3 transition hover:bg-background-tertiary ${
-                        !isLast ? 'border-b border-border' : ''
-                      }`}>
+                    <Link key={sibling.id} href={`/tasks/${sibling.id}`} className={linkClass}>
                       <span className="text-text-secondary text-sm font-semibold flex-1 truncate">
                         {sibling.name}
                       </span>

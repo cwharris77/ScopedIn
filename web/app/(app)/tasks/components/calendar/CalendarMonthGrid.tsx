@@ -58,6 +58,20 @@ export function CalendarMonthGrid({
           const dayTasks = tasksForDate(d);
           const mobileHiddenCount = dayTasks.length > 1 ? dayTasks.length - 1 : 0;
           const hiddenCount = dayTasks.length > 3 ? dayTasks.length - 3 : 0;
+          let dayNumClass: string;
+          if (isToday(d)) {
+            dayNumClass = 'bg-primary font-bold text-white';
+          } else if (isSel) {
+            dayNumClass = 'font-semibold text-primary-light';
+          } else {
+            dayNumClass = 'text-text-secondary';
+          }
+          const cellBase =
+            'flex min-h-0 cursor-pointer flex-col gap-0.5 overflow-hidden border-r border-b border-border p-1 transition hover:bg-primary/5';
+          const cellClass = `${cellBase} ${isSel ? 'bg-primary/10' : ''} ${isOther ? 'opacity-38' : ''}`;
+          const spanBase =
+            'flex h-[22px] min-w-[22px] items-center justify-center rounded-full px-1.5 text-xs font-medium transition';
+          const spanClass = `${spanBase} ${dayNumClass}`;
           return (
             <div
               key={d.toISOString()}
@@ -70,18 +84,9 @@ export function CalendarMonthGrid({
                   onDaySelect(d);
                 }
               }}
-              className={`flex min-h-0 cursor-pointer flex-col gap-0.5 overflow-hidden border-r border-b border-border p-1 transition hover:bg-primary/5 ${
-                isSel ? 'bg-primary/10' : ''
-              } ${isOther ? 'opacity-38' : ''}`}>
+              className={cellClass}>
               <div className="flex shrink-0 flex-row items-center justify-center gap-0.5">
-                <span
-                  className={`flex h-[22px] min-w-[22px] items-center justify-center rounded-full px-1.5 text-xs font-medium transition ${
-                    isToday(d)
-                      ? 'bg-primary font-bold text-white'
-                      : isSel
-                        ? 'font-semibold text-primary-light'
-                        : 'text-text-secondary'
-                  }`}>
+                <span className={spanClass}>
                   {d.getDate() === 1 ? `${format(d, 'MMM')} ${format(d, 'd')}` : format(d, 'd')}
                 </span>
               </div>

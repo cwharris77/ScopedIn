@@ -178,14 +178,13 @@ export function FilterBar({
                     {PRIORITY_OPTIONS.map((p) => {
                       const isActive = selectedPriorities.has(p);
                       const color = PRIORITY_COLORS_HEX[p];
+                      const btnClass = `flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold capitalize transition ${isActive ? 'text-white' : 'border'}`;
                       return (
                         <button
                           key={p}
                           type="button"
                           onClick={() => onPriorityToggle(p)}
-                          className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold capitalize transition ${
-                            isActive ? 'text-white' : 'border'
-                          }`}
+                          className={btnClass}
                           style={
                             isActive
                               ? { backgroundColor: color, borderColor: color }
@@ -213,14 +212,13 @@ export function FilterBar({
                       {projects.map((project) => {
                         const isActive = selectedProjectIds.has(project.id);
                         const color = project.color || '#087f8c';
+                        const btnClass = `flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition ${isActive ? 'text-white' : 'border'}`;
                         return (
                           <button
                             key={project.id}
                             type="button"
                             onClick={() => onProjectToggle(project.id)}
-                            className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition ${
-                              isActive ? 'text-white' : 'border'
-                            }`}
+                            className={btnClass}
                             style={
                               isActive
                                 ? { backgroundColor: color, borderColor: color }
@@ -249,14 +247,13 @@ export function FilterBar({
                       {tags.map((tag) => {
                         const isActive = selectedTagIds.has(tag.id);
                         const color = tag.color || '#087f8c';
+                        const btnClass = `flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition ${isActive ? 'text-white' : 'border'}`;
                         return (
                           <button
                             key={tag.id}
                             type="button"
                             onClick={() => onTagToggle(tag.id)}
-                            className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition ${
-                              isActive ? 'text-white' : 'border'
-                            }`}
+                            className={btnClass}
                             style={
                               isActive
                                 ? { backgroundColor: color, borderColor: color }

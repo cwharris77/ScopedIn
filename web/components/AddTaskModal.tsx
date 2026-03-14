@@ -125,6 +125,15 @@ export function AddTaskModal({
     if (e.target === e.currentTarget) onClose();
   };
 
+  let suggestBtnClass: string;
+  if (isSuggesting) {
+    suggestBtnClass = 'cursor-default border-primary/30 bg-primary/10 text-primary';
+  } else if (name.trim().length < 3 || isRateLimited) {
+    suggestBtnClass = 'cursor-not-allowed border-border bg-background text-text-muted opacity-50';
+  } else {
+    suggestBtnClass = 'border-primary/30 bg-primary/10 text-primary hover:opacity-80';
+  }
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
@@ -159,13 +168,10 @@ export function AddTaskModal({
                 type="button"
                 onClick={() => suggest(name.trim())}
                 disabled={isSuggesting || name.trim().length < 3 || isRateLimited}
-                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm transition ${
-                  isSuggesting
-                    ? 'cursor-default border-primary/30 bg-primary/10 text-primary'
-                    : name.trim().length < 3 || isRateLimited
-                      ? 'cursor-not-allowed border-border bg-background text-text-muted opacity-50'
-                      : 'border-primary/30 bg-primary/10 text-primary hover:opacity-80'
-                }`}>
+                className={
+                  `inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm transition ` +
+                  suggestBtnClass
+                }>
                 {isSuggesting ? (
                   <span className="inline-block h-3 w-3 animate-spin rounded-full border border-primary/30 border-t-primary" />
                 ) : (

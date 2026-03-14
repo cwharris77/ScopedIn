@@ -64,6 +64,15 @@ export function CalendarDayView({
               const color = getEventColor(event, task, colorOptions);
               // source badge reserved for source integrations (e.g. calendar sync)
               const est = task.estimated_minutes ? minutesToDisplay(task.estimated_minutes) : '—';
+              let badgeLabel: string;
+              if (colorMode === 'priority') {
+                const pn = getPriorityName(task.priority);
+                badgeLabel = pn.charAt(0).toUpperCase() + pn.slice(1);
+              } else if (colorMode === 'project' && task.project_id) {
+                badgeLabel = 'Project';
+              } else {
+                badgeLabel = 'ScopedIn';
+              }
               return (
                 <button
                   key={task.id}
@@ -83,12 +92,7 @@ export function CalendarDayView({
                           backgroundColor: `${color}26`,
                           color: color,
                         }}>
-                        {colorMode === 'priority'
-                          ? getPriorityName(task.priority).charAt(0).toUpperCase() +
-                            getPriorityName(task.priority).slice(1)
-                          : colorMode === 'project' && task.project_id
-                            ? 'Project'
-                            : 'ScopedIn'}
+                        {badgeLabel}
                       </span>
                       {/* source badge reserved for source integrations (e.g. calendar sync) */}
                     </div>

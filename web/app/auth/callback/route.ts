@@ -23,9 +23,8 @@ export async function GET(request: Request) {
           },
           setAll(cookiesToSet) {
             // Write cookies onto the redirect response so they survive the redirect
-            cookiesToSet.forEach(({ name, value, options }) =>
-              redirectTo.cookies.set(name, value, options)
-            );
+            for (const { name, value, options } of cookiesToSet)
+              redirectTo.cookies.set(name, value, options);
           },
         },
       }

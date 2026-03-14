@@ -77,15 +77,17 @@ export function AccuracyTrend({ tasks: completedTasks }: Props) {
         </InfoTooltip>
       </div>
 
-      {showLoading ? (
+      {showLoading && (
         <div className="flex h-[250px] items-center justify-center text-text-muted text-sm">
           Loading…
         </div>
-      ) : !hasData ? (
+      )}
+      {!showLoading && !hasData && (
         <div className="flex h-[250px] items-center justify-center text-text-muted text-sm">
           No data available for this time range
         </div>
-      ) : (
+      )}
+      {!showLoading && hasData && (
         <ResponsiveContainer width="100%" height={250}>
           <LineChart data={chartData} margin={{ top: 20, right: 52, left: 0, bottom: 0 }}>
             <XAxis dataKey="label" tick={{ fill: '#9ca3af', fontSize: 12 }} />

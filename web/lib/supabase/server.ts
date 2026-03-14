@@ -15,9 +15,8 @@ export async function createClient() {
         },
         setAll(cookiesToSet) {
           try {
-            cookiesToSet.forEach(({ name, value, options }) =>
-              cookieStore.set(name, value, options)
-            );
+            for (const { name, value, options } of cookiesToSet)
+              cookieStore.set(name, value, options);
           } catch {
             // Called from Server Component — ignore
           }

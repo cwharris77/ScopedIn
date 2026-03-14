@@ -10,6 +10,16 @@ module.exports = defineConfig([
   {
     rules: {
       'react/display-name': 'off',
+      'no-nested-ternary': 'warn',
+      'no-restricted-syntax': ['warn'],
+      'max-len': ['warn', { code: 120, ignoreComments: true, ignoreStrings: true }],
+      'no-param-reassign': ['error', { ignorePropertyModificationsFor: ['draft'] }],
+    },
+  },
+  {
+    files: ['**/*.test.ts', '**/*.test.tsx', '**/*.test.js', '**/*.test.jsx'],
+    rules: {
+      '@typescript-eslint/no-explicit-any': 'off',
     },
   },
   {
