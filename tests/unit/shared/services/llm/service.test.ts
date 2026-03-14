@@ -187,6 +187,16 @@ describe("suggestTask", () => {
     expect(result.isRateLimited).toBe(true);
   });
 
+  it("returns null data when edge function returns null (200 + null body)", async () => {
+    const client = mockSupabaseClient();
+    client.functions.invoke.mockResolvedValue({ data: null, error: null });
+
+    const result = await suggestTask(client, "Write tests");
+    expect(result.data).toBeNull();
+    expect(result.isRateLimited).toBe(false);
+    expect(result.errorDetail).toBeUndefined();
+  });
+
   it("returns null data on generic error", async () => {
     const client = mockSupabaseClient();
     client.functions.invoke.mockResolvedValue({

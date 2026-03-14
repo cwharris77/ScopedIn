@@ -36,9 +36,8 @@ begin
     raise exception 'Not authenticated';
   end if;
 
-  -- Pro tier: unlimited suggestions
+  -- Pro tier: unlimited suggestions, no tracking needed
   if p_tier = 'pro' then
-    insert into suggestion_requests(user_id) values (v_user_id);
     return jsonb_build_object('allowed', true);
   end if;
 

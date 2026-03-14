@@ -181,29 +181,28 @@ export default function AddTaskScreen() {
               style={styles.textInput}
               accessibilityLabel="Task title"
             />
-            {title.trim().length >= 3 && (
-              <Pressable
-                onPress={() => suggest(title.trim())}
-                disabled={isSuggesting}
-                style={({ pressed }) => ({
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  gap: 6,
-                  alignSelf: 'flex-start',
-                  marginTop: 8,
-                  marginLeft: 4,
-                  opacity: pressed || isSuggesting ? 0.6 : 1,
-                })}>
-                {isSuggesting ? (
-                  <ActivityIndicator size="small" color={Colors.primary} />
-                ) : (
-                  <Ionicons name="sparkles-outline" size={14} color={Colors.primary} />
-                )}
-                <Text style={{ color: Colors.primary, fontSize: 13 }}>
-                  {isSuggesting ? 'Suggesting...' : 'Suggest'}
-                </Text>
-              </Pressable>
-            )}
+            <Pressable
+              onPress={() => suggest(title.trim())}
+              disabled={isSuggesting || title.trim().length < 3}
+              accessibilityState={{ disabled: isSuggesting || title.trim().length < 3 }}
+              style={({ pressed }) => ({
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: 6,
+                alignSelf: 'flex-start',
+                marginTop: 8,
+                marginLeft: 4,
+                opacity: pressed || isSuggesting || title.trim().length < 3 ? 0.4 : 1,
+              })}>
+              {isSuggesting ? (
+                <ActivityIndicator size="small" color={Colors.primary} />
+              ) : (
+                <Ionicons name="sparkles-outline" size={14} color={Colors.primary} />
+              )}
+              <Text style={{ color: Colors.primary, fontSize: 13 }}>
+                {isSuggesting ? 'Suggesting...' : 'Suggest'}
+              </Text>
+            </Pressable>
             {isRateLimited && (
               <Text style={{ color: Colors.textMuted, fontSize: 12, marginTop: 2 }}>
                 Too many suggestions. Try again later.

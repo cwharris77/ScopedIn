@@ -3,7 +3,7 @@ import {
   suggestTask,
   type SuggestTaskResponse,
   type MinimalSupabaseClient,
-} from '../services/llm/service';
+} from '@shared/services/llm/service';
 
 export interface UseSuggestTaskReturn {
   suggest: (title: string) => Promise<void>;

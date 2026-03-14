@@ -169,5 +169,15 @@ export const suggestTask = async (
     return { data: null, isRateLimited: false, errorDetail: error.message };
   }
 
+  if (
+    data === null ||
+    typeof data !== 'object' ||
+    typeof data.estimatedMinutes !== 'number' ||
+    !Array.isArray(data.suggestedTags) ||
+    !['low', 'medium', 'high'].includes(data.confidence)
+  ) {
+    return { data: null, isRateLimited: false };
+  }
+
   return { data: data as SuggestTaskResponse, isRateLimited: false };
 };
