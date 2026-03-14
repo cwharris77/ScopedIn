@@ -214,7 +214,7 @@ export default function AddTaskScreen() {
                   {isSuggesting ? (
                     <ActivityIndicator size="small" color={Colors.primary} style={{ width: 14, height: 14 }} />
                   ) : (
-                    <Text style={{ color: isDisabled ? Colors.textMuted : Colors.primary, fontSize: 12 }}>✦</Text>
+                    <Text style={{ color: isDisabled ? Colors.textMuted : Colors.primary, fontSize: 12, lineHeight: 14, includeFontPadding: false }}>✦</Text>
                   )}
                   <Text style={{ color: isDisabled ? Colors.textMuted : Colors.primary, fontSize: 13 }}>
                     {isSuggesting ? 'Suggesting…' : 'AI Suggest'}
