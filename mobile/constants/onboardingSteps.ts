@@ -24,25 +24,48 @@ export const ONBOARDING_STEPS: OnboardingStep[] = [
     cta: 'Got it',
     tooltipPosition: 'above',
     isHardGated: true,
-    hideCta: true, // user must tap the plus button directly; no "Got it" shortcut
+    hideCta: true, // user must tap the plus button directly
   },
   {
     id: 'task-title-input', // step 2
-    copy: 'Give your task a name, then save it.',
-    cta: 'Got it',
+    copy: 'Give your task a name.',
+    cta: 'Next',
     tooltipPosition: 'above',
-    isHardGated: true, // auto-advances when task saved; CTA hidden for this step
+    isHardGated: true,
     isAutoAdvance: true,
   },
   {
-    id: 'task-list', // step 3
+    id: 'task-categories', // step 3
+    copy: 'Use tags and projects to organize your tasks.',
+    cta: 'Got it',
+    tooltipPosition: 'above',
+    isHardGated: true,
+  },
+  {
+    id: 'task-estimation', // step 4
+    copy: "Estimate how long this will take. You'll see how accurate you are over time.",
+    cta: 'Got it',
+    tooltipPosition: 'above',
+    isHardGated: true,
+  },
+  {
+    id: 'task-submit', // step 5
+    copy: 'Save your task to get started.',
+    cta: 'Got it',
+    tooltipPosition: 'above',
+    isHardGated: true,
+    isAutoAdvance: true,
+    hideTooltipAfterDismiss: true,
+  },
+  {
+    id: 'task-list', // step 6
     copy: 'Your task is here. Tap it to open.',
     cta: 'Got it',
     tooltipPosition: 'above',
     isHardGated: false,
   },
   {
-    id: 'timer-bar', // step 4
+    id: 'timer-bar', // step 7
     copy: "Use Start to begin timing your work. Pause when you stop. Complete when you're done.",
     cta: 'Got it',
     tooltipPosition: 'above',
@@ -50,14 +73,14 @@ export const ONBOARDING_STEPS: OnboardingStep[] = [
     whenReadyTimeoutMs: 10000,
   },
   {
-    id: 'analytics-tab', // step 5
+    id: 'analytics-tab', // step 8
     copy: 'Insights appear here as you log more tasks.',
     cta: 'Got it',
     tooltipPosition: 'above',
     isHardGated: false,
   },
   {
-    id: 'complete', // step 6 — handled by CompletionOverlay, no target needed
+    id: 'complete', // step 9 — handled by CompletionOverlay, no target needed
     copy: '',
     cta: '',
     tooltipPosition: 'below',
