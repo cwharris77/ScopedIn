@@ -1,0 +1,93 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useTasks } from '@/contexts/TasksContext';
+import { ONBOARDING_STEP_COUNT } from '@/constants/onboardingSteps';
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+
+const STORAGE_KEY = 'onboarding_v1';
+
+type OnboardingContextValue = {
+  stepIndex: number;
+  advance: () => void;
+  skip: () => void;
+  reset: () => void;
+  isComplete: boolean;
+};
+
+const OnboardingContext = createContext<OnboardingContextValue | null>(null);
+
+export function OnboardingProvider({ children }: { children: React.ReactNode }) {
+  const [stepIndex, setStepIndex] = useState(0);
+  const [isComplete, setIsComplete] = useState(false);
+  const { tasks } = useTasks();
+  const prevTasksLengthRef = useRef<number | null>(null);
+
+  // Load persisted state on mount
+  useEffect(() => {
+    AsyncStorage.getItem(STORAGE_KEY).then(raw => {
+      if (!raw) return;
+      const { stepIndex: saved, completed } = JSON.parse(raw);
+      if (completed) {
+        setIsComplete(true);
+      } else {
+        setStepIndex(saved ?? 0);
+      }
+    });
+  }, []);
+
+  // Seed prevTasksLengthRef once after AsyncStorage loads (avoid spurious advance on resume)
+  useEffect(() => {
+    if (prevTasksLengthRef.current === null) {
+      prevTasksLengthRef.current = tasks.length;
+    }
+  }, [tasks.length]);
+
+  // Auto-advance step 2 (task-title-input) when a new task is created
+  useEffect(() => {
+    if (prevTasksLengthRef.current === null) return;
+    if (stepIndex === 2 && tasks.length > prevTasksLengthRef.current) {
+      advance();
+    }
+    prevTasksLengthRef.current = tasks.length;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // `advance` is intentionally omitted: it uses setStepIndex(prev => ...) and stable `persist`,
+    // so a stale closure is safe — no render-time state is captured.
+  }, [tasks.length, stepIndex]);
+
+  const persist = useCallback((next: { stepIndex: number; completed: boolean }) => {
+    AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+  }, []);
+
+  const advance = useCallback(() => {
+    setStepIndex(prev => {
+      const next = Math.min(prev + 1, ONBOARDING_STEP_COUNT - 1);
+      const completed = next >= ONBOARDING_STEP_COUNT - 1;
+      persist({ stepIndex: next, completed });
+      if (completed) setIsComplete(true);
+      return next;
+    });
+  }, [persist]);
+
+  const skip = useCallback(() => {
+    setIsComplete(true);
+    persist({ stepIndex: ONBOARDING_STEP_COUNT, completed: true });
+  }, [persist]);
+
+  const reset = useCallback(() => {
+    setIsComplete(false);
+    setStepIndex(0);
+    prevTasksLengthRef.current = null;
+    persist({ stepIndex: 0, completed: false });
+  }, [persist]);
+
+  return (
+    <OnboardingContext.Provider value={{ stepIndex, advance, skip, reset, isComplete }}>
+      {children}
+    </OnboardingContext.Provider>
+  );
+}
+
+export function useOnboarding(): OnboardingContextValue {
+  const ctx = useContext(OnboardingContext);
+  if (!ctx) throw new Error('useOnboarding must be used within OnboardingProvider');
+  return ctx;
+}
