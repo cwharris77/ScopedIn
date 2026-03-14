@@ -4,7 +4,8 @@ export type OnboardingStep = {
   cta: string;
   tooltipPosition: 'above' | 'below';
   isHardGated: boolean;
-  isAutoAdvance?: boolean; // step advances automatically (e.g. on task save); no CTA, no cutout Pressable
+  isAutoAdvance?: boolean; // step advances automatically (e.g. on task save); no CTA, no cutout Pressable, no Modal
+  hideCta?: boolean; // hide the CTA button — user must interact with the spotlight target directly
 };
 
 export const ONBOARDING_STEPS: OnboardingStep[] = [
@@ -21,6 +22,7 @@ export const ONBOARDING_STEPS: OnboardingStep[] = [
     cta: 'Got it',
     tooltipPosition: 'above',
     isHardGated: true,
+    hideCta: true, // user must tap the plus button directly; no "Got it" shortcut
   },
   {
     id: 'task-title-input', // step 2
@@ -39,7 +41,7 @@ export const ONBOARDING_STEPS: OnboardingStep[] = [
   },
   {
     id: 'timer-bar', // step 4
-    copy: 'Use Start to begin timing your work. Pause when you stop. Complete when you\'re done.',
+    copy: "Use Start to begin timing your work. Pause when you stop. Complete when you're done.",
     cta: 'Got it',
     tooltipPosition: 'above',
     isHardGated: false,

@@ -34,13 +34,13 @@ export function OnboardingOverlay() {
     }
 
     let cancelled = false;
-    onboardingTargetRegistry.whenReady(step.id).then(ready => {
+    onboardingTargetRegistry.whenReady(step.id).then((ready) => {
       if (cancelled) return;
       if (!ready) {
         advance(); // target never mounted — skip this step
         return;
       }
-      onboardingTargetRegistry.measure(step.id).then(layout => {
+      onboardingTargetRegistry.measure(step.id).then((layout) => {
         if (!cancelled) setTargetLayout(layout);
       });
     });
@@ -92,30 +92,56 @@ export function OnboardingOverlay() {
     onboardingTargetRegistry.triggerAction(step.id);
   };
 
+  const spotlightRects = Object.entries(rects).map(([key, rect]) => (
+    <View
+      key={key}
+      pointerEvents="none"
+      style={[styles.overlayRect, { backgroundColor: OVERLAY_COLOR }, rect]}
+    />
+  ));
+
+  const tooltip = (
+    <OnboardingTooltip
+      copy={step.copy}
+      cta={step.cta}
+      isHardGated={step.isHardGated}
+      hideCta={step.hideCta || step.isAutoAdvance}
+      top={tooltipTop}
+      left={tooltipLeft}
+      width={TOOLTIP_WIDTH}
+      onCta={step.isHardGated ? handleCutoutPress : advance}
+      onSkip={skip}
+    />
+  );
+
+  // isAutoAdvance steps (e.g. task-title-input): render without Modal so touches pass through
+  // to the underlying UI (the text input). Spotlight rects are pointerEvents="none".
+  if (step.isAutoAdvance) {
+    return (
+      <>
+        {spotlightRects}
+        {tooltip}
+      </>
+    );
+  }
+
   return (
     <Modal
       transparent
       animationType="fade"
       visible
       statusBarTranslucent
-      onRequestClose={step.isHardGated ? undefined : skip}
-    >
+      onRequestClose={step.isHardGated ? undefined : skip}>
       {/* 1. Spotlight: four dark rects surrounding the cutout — no touch absorption */}
-      {Object.entries(rects).map(([key, rect]) => (
-        <View
-          key={key}
-          pointerEvents="none"
-          style={[styles.overlayRect, { backgroundColor: OVERLAY_COLOR }, rect]}
-        />
-      ))}
+      {spotlightRects}
 
-      {/* 2. Backdrop touch absorber for hard-gated steps — renders below cutout Pressable */}
-      {step.isHardGated && !step.isAutoAdvance && (
+      {/* 2. Backdrop touch absorber for hard-gated steps — rendered first so cutout Pressable sits above */}
+      {step.isHardGated && (
         <View style={StyleSheet.absoluteFill} pointerEvents="box-only" />
       )}
 
-      {/* 3. Cutout Pressable — on top of absorber, only for hard-gated steps */}
-      {step.isHardGated && !step.isAutoAdvance && (
+      {/* 3. Cutout Pressable — on top of absorber */}
+      {step.isHardGated && (
         <Pressable
           onPress={handleCutoutPress}
           style={[styles.cutoutPressable, { left: spotX, top: spotY, width: spotW, height: spotH }]}
@@ -123,17 +149,7 @@ export function OnboardingOverlay() {
       )}
 
       {/* 4. Tooltip — topmost */}
-      <OnboardingTooltip
-        copy={step.copy}
-        cta={step.cta}
-        isHardGated={step.isHardGated}
-        hideCta={step.isAutoAdvance}
-        top={tooltipTop}
-        left={tooltipLeft}
-        width={TOOLTIP_WIDTH}
-        onCta={step.isHardGated ? handleCutoutPress : advance}
-        onSkip={skip}
-      />
+      {tooltip}
     </Modal>
   );
 }
