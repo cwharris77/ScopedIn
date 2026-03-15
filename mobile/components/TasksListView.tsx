@@ -213,6 +213,9 @@ export function TasksListView({
         ListHeaderComponent={listHeaderContent}
         contentContainerStyle={styles.listContent}
         ItemSeparatorComponent={ItemSeparator}
+        removeClippedSubviews
+        maxToRenderPerBatch={15}
+        windowSize={7}
         refreshControl={
           onRefresh ? (
             <RefreshControl

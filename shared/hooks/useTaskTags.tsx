@@ -13,19 +13,11 @@ function taskTagsQueryKey(userId: string | undefined) {
 }
 
 async function fetchTaskTags(userId: string): Promise<Map<string, Tag[]>> {
-  const { data: taskRows } = await supabase
-    .from('tasks')
-    .select('id')
-    .eq('user_id', userId);
-
-  const taskIds = taskRows?.map((t) => t.id) || [];
-
-  if (taskIds.length === 0) return new Map();
-
+  // Single query — RLS on task_tags already ensures user ownership via tasks table
   const { data, error } = await supabase
     .from('task_tags')
-    .select('task_id, tags(*)')
-    .in('task_id', taskIds);
+    .select('task_id, tags(*), tasks!inner(user_id)')
+    .eq('tasks.user_id', userId);
 
   if (error) throw error;
 

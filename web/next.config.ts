@@ -10,7 +10,7 @@ const nextConfig: NextConfig = {
     root: path.join(__dirname, '..'),
   },
   experimental: {
-    optimizePackageImports: ['lucide-react', '@radix-ui/react-tooltip'],
+    optimizePackageImports: ['lucide-react', '@radix-ui/react-tooltip', 'recharts', 'date-fns'],
   },
   async rewrites() {
     return [

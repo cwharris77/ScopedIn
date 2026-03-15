@@ -49,7 +49,12 @@ export function CalendarView({
 
   const eventsByDate = useMemo(() => groupEventsByDate(events), [events]);
 
-  const tasksForDate = useCallback((d: Date) => getTasksForDate(tasks, events, d), [tasks, events]);
+  const taskMap = useMemo(() => new Map(tasks.map((t) => [t.id, t])), [tasks]);
+
+  const tasksForDate = useCallback(
+    (d: Date) => getTasksForDate(tasks, events, d, taskMap),
+    [tasks, events, taskMap]
+  );
 
   const selectedTasks = useMemo(() => tasksForDate(selectedDate), [tasksForDate, selectedDate]);
 
