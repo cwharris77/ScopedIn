@@ -12,3 +12,4 @@ export {
   type ProjectInsert,
   type ProjectUpdate,
 } from './task';
+export { type MinimalPostgrestError, normalizePostgrestError } from './errors';

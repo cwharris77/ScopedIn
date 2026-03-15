@@ -1,5 +1,6 @@
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/lib/supabase';
+import { calculateGoalStreak } from '@shared/utils/goals';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
 
@@ -177,34 +178,7 @@ export function useGoals() {
   );
 
   const getStreakForGoal = useCallback(
-    (goalId: string): number => {
-      const cps = getCheckpointsForGoal(goalId)
-        .filter((c) => c.achieved)
-        .sort((a, b) => b.window_end.localeCompare(a.window_end));
-
-      if (cps.length === 0) return 0;
-
-      let streak = 0;
-      let prevEnd: Date | null = null;
-      for (const cp of cps) {
-        const cpEnd = new Date(cp.window_end);
-        if (prevEnd === null) {
-          const daysSince = (Date.now() - cpEnd.getTime()) / (24 * 60 * 60 * 1000);
-          if (daysSince > 14) break;
-          streak = 1;
-          prevEnd = cpEnd;
-        } else {
-          const daysDiff = (prevEnd.getTime() - cpEnd.getTime()) / (24 * 60 * 60 * 1000);
-          if (daysDiff >= 5 && daysDiff <= 9) {
-            streak++;
-            prevEnd = cpEnd;
-          } else {
-            break;
-          }
-        }
-      }
-      return streak;
-    },
+    (goalId: string): number => calculateGoalStreak(getCheckpointsForGoal(goalId)),
     [getCheckpointsForGoal]
   );
 

@@ -19,8 +19,11 @@ import { useTaskTags } from '@/contexts/TaskTagsContext';
 import { useTasks } from '@/contexts/TasksContext';
 import { posthog } from '@/lib/posthog';
 import { Ionicons } from '@expo/vector-icons';
+import { DUE_STATUS_COLORS_HEX } from '@shared/constants/colors';
+import { PRIORITY_COLORS_HEX } from '@shared/constants/calendar';
 import { POSTHOG_EVENTS } from '@shared/constants/posthog';
 import {
+  formatDateShort,
   formatDueUrgency,
   formatSessionForDisplay,
   getCompletionQualityLabel,
@@ -44,34 +47,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-const PRIORITY_COLORS: Record<string, string> = {
-  low: Colors.lowPriority,
-  medium: Colors.mediumPriority,
-  high: Colors.highPriority,
-};
 
-const DUE_STATUS_COLORS: Record<string, string> = {
-  overdue: Colors.danger,
-  soon: Colors.warning,
-  today: Colors.success,
-  future: Colors.textSecondary,
-  none: Colors.textSecondary,
-};
-
-/**
- * Format an ISO 8601 date string into a short, localized date string or return a placeholder when absent.
- *
- * @param iso - The ISO 8601 date string to format; may be `null` or `undefined`.
- * @returns The formatted date (for example, `Mar 5, 2026`) or the placeholder `—` when `iso` is `null` or `undefined`.
- */
-function formatDate(iso: string | null | undefined): string {
-  if (!iso) return '—';
-  return new Date(iso).toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-  });
-}
 
 /**
  * Render the read-only task detail screen with controls to start, pause, or complete a task.
@@ -232,7 +208,7 @@ export default function ViewTaskScreen() {
   const tags = getTagsForTask(task.id);
   const project = task.project_id ? projects.find((p) => p.id === task.project_id) : null;
   const priorityName = TaskPriorityValueName[task.priority as TaskPriorityValue] || 'medium';
-  const priorityColor = PRIORITY_COLORS[priorityName];
+  const priorityColor = PRIORITY_COLORS_HEX[priorityName as keyof typeof PRIORITY_COLORS_HEX];
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
@@ -289,7 +265,7 @@ export default function ViewTaskScreen() {
                 styles.duePill,
                 task.due_date
                   ? {
-                      backgroundColor: `${DUE_STATUS_COLORS[dueUrgency.status] || Colors.textSecondary}20`,
+                      backgroundColor: `${DUE_STATUS_COLORS_HEX[dueUrgency.status] || Colors.textSecondary}20`,
                     }
                   : styles.duePillEmpty,
               ]}>
@@ -298,7 +274,7 @@ export default function ViewTaskScreen() {
                 size={14}
                 color={
                   task.due_date
-                    ? DUE_STATUS_COLORS[dueUrgency.status] || Colors.textSecondary
+                    ? DUE_STATUS_COLORS_HEX[dueUrgency.status] || Colors.textSecondary
                     : Colors.textMuted
                 }
               />
@@ -306,7 +282,7 @@ export default function ViewTaskScreen() {
                 style={[
                   styles.duePillText,
                   task.due_date
-                    ? { color: DUE_STATUS_COLORS[dueUrgency.status] || Colors.textSecondary }
+                    ? { color: DUE_STATUS_COLORS_HEX[dueUrgency.status] || Colors.textSecondary }
                     : styles.duePillTextEmpty,
                 ]}
                 numberOfLines={1}>
@@ -405,12 +381,12 @@ export default function ViewTaskScreen() {
             <View style={styles.statsGrid}>
               <View style={styles.statCard}>
                 <Text style={styles.statLabel}>CREATED</Text>
-                <Text style={styles.statValue}>{formatDate(task.created_at)}</Text>
+                <Text style={styles.statValue}>{formatDateShort(task.created_at)}</Text>
               </View>
               <View style={styles.statDivider} />
               <View style={styles.statCard}>
                 <Text style={styles.statLabel}>LAST UPDATED</Text>
-                <Text style={styles.statValue}>{formatDate(task.updated_at)}</Text>
+                <Text style={styles.statValue}>{formatDateShort(task.updated_at)}</Text>
               </View>
             </View>
             {isCompleted && task.completed_at && (
@@ -418,7 +394,7 @@ export default function ViewTaskScreen() {
                 <View style={[styles.statCard, { flex: 1 }]}>
                   <Text style={styles.statLabel}>COMPLETED</Text>
                   <Text style={[styles.statValue, { color: Colors.success }]}>
-                    {formatDate(task.completed_at)}
+                    {formatDateShort(task.completed_at)}
                   </Text>
                 </View>
               </View>

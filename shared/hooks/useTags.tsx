@@ -1,18 +1,8 @@
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/lib/supabase';
-import type { Tag, TagInsert, TagUpdate } from '@shared/types';
+import { type Tag, type TagInsert, type TagUpdate, normalizePostgrestError } from '@shared/types';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
-
-/**
- * Minimal error interface to avoid direct dependency on @supabase/supabase-js
- */
-export interface MinimalPostgrestError {
-  message: string;
-  details: string;
-  hint: string;
-  code: string;
-}
 
 const TAGS_QUERY_KEY = ['tags'] as const;
 
@@ -49,14 +39,7 @@ export function useTags() {
     staleTime: 1000 * 60 * 2,
   });
 
-  const error = queryError
-    ? ({
-        message: (queryError as unknown as MinimalPostgrestError).message ?? String(queryError),
-        details: (queryError as unknown as MinimalPostgrestError).details ?? '',
-        hint: (queryError as unknown as MinimalPostgrestError).hint ?? '',
-        code: (queryError as unknown as MinimalPostgrestError).code ?? '',
-      } as MinimalPostgrestError)
-    : null;
+  const error = queryError ? normalizePostgrestError(queryError) : null;
 
   const invalidateTags = useCallback(() => {
     void queryClient.invalidateQueries({ queryKey: TAGS_QUERY_KEY });
