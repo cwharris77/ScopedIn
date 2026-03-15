@@ -136,6 +136,10 @@ export default function EditTaskContent() {
       recurrence_interval: recurrenceInterval,
     };
     if (task.status === 'running' && task.started_at) {
+      const liveElapsed =
+        (task.actual_seconds || 0) +
+        Math.max(0, Math.floor((Date.now() - new Date(task.started_at).getTime()) / 1000));
+      updates.actual_seconds = liveElapsed;
       updates.started_at = new Date().toISOString();
     }
 
