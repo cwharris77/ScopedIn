@@ -326,3 +326,15 @@ export function getTimeToCompletionStory(
   const pct = Math.round((actualSeconds / estimatedSeconds) * 100);
   return `Started ${agoLabel} ago · ${pct}% of estimate used`;
 }
+
+/**
+ * Format an ISO 8601 date string as "Mon D, YYYY" or return a placeholder when absent.
+ */
+export function formatDateShort(iso: string | null | undefined): string {
+  if (!iso) return '—';
+  return new Date(iso).toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  });
+}

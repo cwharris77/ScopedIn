@@ -1,21 +1,11 @@
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/lib/supabase';
-import type { Task, TaskInsert } from '@shared/types';
+import { type Task, type TaskInsert, type MinimalPostgrestError, normalizePostgrestError } from '@shared/types';
 import { TASK_STATUS } from '@shared/constants/tasks';
+import { calculateNextDueDate } from '@shared/utils/recurrence';
 import type { RecurrenceInterval } from '@shared/validation/taskForm';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
-
-/**
- * Minimal error interface to avoid direct dependency on @supabase/supabase-js
- * which causes build issues in some environments.
- */
-export interface MinimalPostgrestError {
-  message: string;
-  details: string;
-  hint: string;
-  code: string;
-}
 
 const TASKS_QUERY_KEY = ['tasks'] as const;
 
@@ -67,14 +57,7 @@ export function useTasks() {
     staleTime: 1000 * 60 * 2, // 2 minutes
   });
 
-  const error = queryError
-    ? ({
-        message: (queryError as unknown as MinimalPostgrestError).message ?? String(queryError),
-        details: (queryError as unknown as MinimalPostgrestError).details ?? '',
-        hint: (queryError as unknown as MinimalPostgrestError).hint ?? '',
-        code: (queryError as unknown as MinimalPostgrestError).code ?? '',
-      } as MinimalPostgrestError)
-    : null;
+  const error = queryError ? normalizePostgrestError(queryError) : null;
 
   const invalidateTasks = useCallback(() => {
     void queryClient.invalidateQueries({ queryKey: TASKS_QUERY_KEY });
@@ -345,25 +328,9 @@ export function useTasks() {
 
       const recurrence = task.recurrence_interval as RecurrenceInterval | null;
       if (!error && recurrence) {
-        let nextDueDate: string | null = null;
-        if (task.due_date) {
-          const [y, m, day] = task.due_date.split('-').map(Number);
-          const d = new Date(Date.UTC(y, m - 1, day));
-          if (recurrence === 'daily') {
-            d.setUTCDate(d.getUTCDate() + 1);
-          } else if (recurrence === 'weekly') {
-            d.setUTCDate(d.getUTCDate() + 7);
-          } else if (recurrence === 'monthly') {
-            const origDay = d.getUTCDate();
-            const targetYear = d.getUTCFullYear();
-            const targetMonth = d.getUTCMonth() + 1;
-            const lastDay = new Date(Date.UTC(targetYear, targetMonth + 1, 0)).getUTCDate();
-            d.setUTCFullYear(targetYear);
-            d.setUTCMonth(targetMonth);
-            d.setUTCDate(Math.min(origDay, lastDay));
-          }
-          nextDueDate = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
-        }
+        const nextDueDate = task.due_date
+          ? calculateNextDueDate(task.due_date, recurrence)
+          : null;
         try {
           const { error: addError } = await addTask({
             name: task.name,

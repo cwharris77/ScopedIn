@@ -1,18 +1,8 @@
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/lib/supabase';
-import type { Project, ProjectInsert, ProjectUpdate } from '@shared/types';
+import { type Project, type ProjectInsert, type ProjectUpdate, normalizePostgrestError } from '@shared/types';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
-
-/**
- * Minimal error interface to avoid direct dependency on @supabase/supabase-js
- */
-export interface MinimalPostgrestError {
-  message: string;
-  details: string;
-  hint: string;
-  code: string;
-}
 
 const PROJECTS_QUERY_KEY = ['projects'] as const;
 
@@ -50,14 +40,7 @@ export function useProjects() {
     staleTime: 1000 * 60 * 2,
   });
 
-  const error = queryError
-    ? ({
-        message: (queryError as unknown as MinimalPostgrestError).message ?? String(queryError),
-        details: (queryError as unknown as MinimalPostgrestError).details ?? '',
-        hint: (queryError as unknown as MinimalPostgrestError).hint ?? '',
-        code: (queryError as unknown as MinimalPostgrestError).code ?? '',
-      } as MinimalPostgrestError)
-    : null;
+  const error = queryError ? normalizePostgrestError(queryError) : null;
 
   const invalidateProjects = useCallback(() => {
     void queryClient.invalidateQueries({ queryKey: PROJECTS_QUERY_KEY });

@@ -5,6 +5,7 @@ import { calcElapsedSeconds } from '@/utils/timerMath';
 import type { Task, TaskInsert } from '@shared/types';
 import * as Crypto from 'expo-crypto';
 import { TASK_STATUS } from '@shared/constants/tasks';
+import { calculateNextDueDate } from '@shared/utils/recurrence';
 import type { RecurrenceInterval } from '@shared/validation/taskForm';
 import NetInfo from '@react-native-community/netinfo';
 import Toast from 'react-native-toast-message';
@@ -202,22 +203,9 @@ export function useTasks() {
       // Spawn recurrence
       const recurrence = task.recurrence_interval as RecurrenceInterval | null;
       if (recurrence) {
-        let nextDueDate: string | null = null;
-        if (task.due_date) {
-          const [y, m, day] = task.due_date.split('T')[0].split('-').map(Number);
-          const d = new Date(Date.UTC(y, m - 1, day));
-          if (recurrence === 'daily') d.setUTCDate(d.getUTCDate() + 1);
-          else if (recurrence === 'weekly') d.setUTCDate(d.getUTCDate() + 7);
-          else if (recurrence === 'monthly') {
-            const origDay = d.getUTCDate();
-            d.setUTCMonth(d.getUTCMonth() + 1);
-            const lastDay = new Date(
-              Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)
-            ).getUTCDate();
-            d.setUTCDate(Math.min(origDay, lastDay));
-          }
-          nextDueDate = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
-        }
+        const nextDueDate = task.due_date
+          ? calculateNextDueDate(task.due_date, recurrence)
+          : null;
         await addTask({
           name: task.name,
           description: task.description,

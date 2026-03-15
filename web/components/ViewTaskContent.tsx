@@ -5,6 +5,7 @@ import { CompletionNotesModal } from '@/components/CompletionNotesModal';
 import { useViewTask } from '@/hooks/useViewTask';
 import { TASK_STATUS, TaskPriorityValueName, type TaskPriorityValue } from '@shared/constants';
 import {
+  formatDateShort,
   formatDueUrgency,
   formatSessionForDisplay,
   getCompletionQualityLabel,
@@ -57,21 +58,6 @@ const EFFICIENCY_TEXT_CLASSES: Record<string, string> = {
   warning: 'text-warning',
   danger: 'text-danger',
 };
-
-/**
- * Formats an ISO date string as "Mon D, YYYY" or returns a placeholder when no date is provided.
- *
- * @param iso - The ISO 8601 date string to format, or null/undefined if absent.
- * @returns The formatted date (e.g., "Jan 1, 2023"), or '—' when `iso` is null/undefined.
- */
-function formatDate(iso: string | null | undefined): string {
-  if (!iso) return '—';
-  return new Date(iso).toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-  });
-}
 
 /**
  * Render the detailed view for a single task, showing its metadata, time/efficiency panel, dates, work log, related project tasks, tags, notes, and action controls.
@@ -313,7 +299,7 @@ export default function ViewTaskContent() {
                     CREATED
                   </p>
                   <p className="text-[13px] font-bold tabular-nums text-text-secondary">
-                    {formatDate(task.created_at)}
+                    {formatDateShort(task.created_at)}
                   </p>
                 </div>
                 <div className="py-2.5 px-3 text-center">
@@ -321,7 +307,7 @@ export default function ViewTaskContent() {
                     LAST UPDATED
                   </p>
                   <p className="text-[13px] font-bold tabular-nums text-text-secondary">
-                    {formatDate(task.updated_at)}
+                    {formatDateShort(task.updated_at)}
                   </p>
                 </div>
               </div>
@@ -331,7 +317,7 @@ export default function ViewTaskContent() {
                     COMPLETED
                   </p>
                   <p className="text-[13px] font-bold tabular-nums text-success">
-                    {formatDate(task.completed_at)}
+                    {formatDateShort(task.completed_at)}
                   </p>
                 </div>
               )}

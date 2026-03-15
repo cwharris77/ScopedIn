@@ -42,6 +42,15 @@ export const Colors = {
 
 export type ColorKey = keyof typeof Colors;
 
+/** Hex colors for due-status styling — maps urgency status to color. */
+export const DUE_STATUS_COLORS_HEX = {
+  overdue: Colors.danger,
+  soon: Colors.warning,
+  today: Colors.success,
+  future: Colors.textSecondary,
+  none: Colors.textSecondary,
+} as const satisfies Record<string, string>;
+
 export const PROJECT_COLORS = [
   '#087f8c', // teal (primary)
   '#10b981', // green
