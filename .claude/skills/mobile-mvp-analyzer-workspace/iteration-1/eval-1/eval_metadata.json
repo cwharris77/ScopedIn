@@ -1,0 +1,31 @@
+{
+  "eval_id": 1,
+  "eval_name": "store-rejection-check",
+  "prompt": "Check our shipping readiness — are we going to get rejected by the App Store?",
+  "assertions": [
+    {
+      "id": "addresses_apple_signin",
+      "description": "Explicitly addresses Apple sign-in requirement",
+      "type": "pattern",
+      "patterns": ["Apple sign", "Sign in with Apple", "ASAuthorizationAppleID"]
+    },
+    {
+      "id": "addresses_native_payments",
+      "description": "Explicitly addresses native payments / not using Stripe in-app",
+      "type": "pattern",
+      "patterns": ["RevenueCat", "native payment", "IAP", "in-app purchase", "Play Billing", "Stripe"]
+    },
+    {
+      "id": "addresses_privacy_policy",
+      "description": "Mentions privacy policy requirement",
+      "type": "pattern",
+      "patterns": ["privacy policy", "privacy_policy", "privacyPolicy"]
+    },
+    {
+      "id": "store_focused",
+      "description": "Output is focused on store compliance / rejection risks, not generic code quality",
+      "type": "pattern",
+      "patterns": ["reject", "approval", "App Store", "Play Store", "submission", "review"]
+    }
+  ]
+}

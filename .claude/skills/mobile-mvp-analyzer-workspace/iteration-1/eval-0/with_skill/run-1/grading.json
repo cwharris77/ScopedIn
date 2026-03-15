@@ -1,0 +1,37 @@
+{
+  "eval_id": 0,
+  "variant": "with_skill",
+  "expectations": [
+    {
+      "text": "severity_categories",
+      "passed": true,
+      "evidence": "Matched: Critical"
+    },
+    {
+      "text": "file_references",
+      "passed": true,
+      "evidence": "Matched: mobile/"
+    },
+    {
+      "text": "covers_payments",
+      "passed": true,
+      "evidence": "Matched: RevenueCat"
+    },
+    {
+      "text": "covers_analytics",
+      "passed": true,
+      "evidence": "Matched: analytics"
+    },
+    {
+      "text": "covers_observability",
+      "passed": true,
+      "evidence": "Matched: Sentry"
+    }
+  ],
+  "summary": {
+    "pass_rate": 1.0,
+    "passed": 5,
+    "failed": 0,
+    "total": 5
+  }
+}

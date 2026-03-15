@@ -1,0 +1,25 @@
+{
+  "eval_id": 2,
+  "eval_name": "stack-gap-analysis",
+  "prompt": "Analyze the stack and give me a prioritized list of gaps",
+  "assertions": [
+    {
+      "id": "covers_five_layers",
+      "description": "Covers at least 5 distinct stack layers",
+      "type": "pattern",
+      "patterns": ["auth", "payment", "analytic", "notification", "offline", "error", "observability"]
+    },
+    {
+      "id": "actionable_items",
+      "description": "Each item has a recommended action, not just a description of what's missing",
+      "type": "pattern",
+      "patterns": ["add", "implement", "configure", "integrate", "set up", "enable", "fix", "migrate"]
+    },
+    {
+      "id": "file_references",
+      "description": "References specific files or config locations",
+      "type": "pattern",
+      "patterns": ["mobile/", "shared/", ".ts", ".json", "app.json", "eas.json"]
+    }
+  ]
+}

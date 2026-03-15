@@ -1,0 +1,31 @@
+{
+  "eval_id": 0,
+  "variant": "without_skill",
+  "expectations": [
+    {
+      "text": "severity_categories",
+      "passed": true,
+      "evidence": "Matched: Critical"
+    },
+    {
+      "text": "file_references",
+      "passed": true,
+      "evidence": "Matched: mobile/"
+    },
+    {
+      "text": "covers_payments",
+      "passed": false,
+      "evidence": "No pattern matched"
+    },
+    {
+      "text": "covers_analytics",
+      "passed": true,
+      "evidence": "Matched: analytics"
+    },
+    {
+      "text": "covers_observability",
+      "passed": true,
+      "evidence": "Matched: Sentry"
+    }
+  ]
+}

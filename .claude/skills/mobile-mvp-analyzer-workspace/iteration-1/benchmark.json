@@ -1,0 +1,293 @@
+{
+  "metadata": {
+    "skill_name": "mobile-mvp-analyzer",
+    "skill_path": "<path/to/skill>",
+    "executor_model": "<model-name>",
+    "analyzer_model": "<model-name>",
+    "timestamp": "2026-03-15T03:02:25Z",
+    "evals_run": [
+      0,
+      1,
+      2
+    ],
+    "runs_per_configuration": 3
+  },
+  "runs": [
+    {
+      "eval_id": 0,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 5,
+        "failed": 0,
+        "total": 5,
+        "time_seconds": 155.9,
+        "tokens": 70440,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "severity_categories",
+          "passed": true,
+          "evidence": "Matched: Critical"
+        },
+        {
+          "text": "file_references",
+          "passed": true,
+          "evidence": "Matched: mobile/"
+        },
+        {
+          "text": "covers_payments",
+          "passed": true,
+          "evidence": "Matched: RevenueCat"
+        },
+        {
+          "text": "covers_analytics",
+          "passed": true,
+          "evidence": "Matched: analytics"
+        },
+        {
+          "text": "covers_observability",
+          "passed": true,
+          "evidence": "Matched: Sentry"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 1,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 4,
+        "failed": 0,
+        "total": 4,
+        "time_seconds": 196.8,
+        "tokens": 61569,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "addresses_apple_signin",
+          "passed": true,
+          "evidence": "Matched: Apple sign"
+        },
+        {
+          "text": "addresses_native_payments",
+          "passed": true,
+          "evidence": "Matched: RevenueCat"
+        },
+        {
+          "text": "addresses_privacy_policy",
+          "passed": true,
+          "evidence": "Matched: privacy policy"
+        },
+        {
+          "text": "store_focused",
+          "passed": true,
+          "evidence": "Matched: reject"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 2,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "time_seconds": 173.0,
+        "tokens": 62634,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "covers_five_layers",
+          "passed": true,
+          "evidence": "Matched: auth"
+        },
+        {
+          "text": "actionable_items",
+          "passed": true,
+          "evidence": "Matched: add"
+        },
+        {
+          "text": "file_references",
+          "passed": true,
+          "evidence": "Matched: mobile/"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 0,
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.8,
+        "passed": 4,
+        "failed": 1,
+        "total": 5,
+        "time_seconds": 250.8,
+        "tokens": 117586,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "severity_categories",
+          "passed": true,
+          "evidence": "Matched: Critical"
+        },
+        {
+          "text": "file_references",
+          "passed": true,
+          "evidence": "Matched: mobile/"
+        },
+        {
+          "text": "covers_payments",
+          "passed": false,
+          "evidence": "No pattern matched"
+        },
+        {
+          "text": "covers_analytics",
+          "passed": true,
+          "evidence": "Matched: analytics"
+        },
+        {
+          "text": "covers_observability",
+          "passed": true,
+          "evidence": "Matched: Sentry"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 1,
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 4,
+        "failed": 0,
+        "total": 4,
+        "time_seconds": 303.4,
+        "tokens": 72857,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "addresses_apple_signin",
+          "passed": true,
+          "evidence": "Matched: Apple sign"
+        },
+        {
+          "text": "addresses_native_payments",
+          "passed": true,
+          "evidence": "Matched: in-app purchase"
+        },
+        {
+          "text": "addresses_privacy_policy",
+          "passed": true,
+          "evidence": "Matched: privacy policy"
+        },
+        {
+          "text": "store_focused",
+          "passed": true,
+          "evidence": "Matched: reject"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 2,
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "time_seconds": 343.6,
+        "tokens": 80008,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "covers_five_layers",
+          "passed": true,
+          "evidence": "Matched: auth"
+        },
+        {
+          "text": "actionable_items",
+          "passed": true,
+          "evidence": "Matched: add"
+        },
+        {
+          "text": "file_references",
+          "passed": true,
+          "evidence": "Matched: mobile/"
+        }
+      ],
+      "notes": []
+    }
+  ],
+  "run_summary": {
+    "with_skill": {
+      "pass_rate": {
+        "mean": 1.0,
+        "stddev": 0.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "time_seconds": {
+        "mean": 175.2333,
+        "stddev": 20.5413,
+        "min": 155.9,
+        "max": 196.8
+      },
+      "tokens": {
+        "mean": 64881.0,
+        "stddev": 4843.5955,
+        "min": 61569,
+        "max": 70440
+      }
+    },
+    "without_skill": {
+      "pass_rate": {
+        "mean": 0.9333,
+        "stddev": 0.1155,
+        "min": 0.8,
+        "max": 1.0
+      },
+      "time_seconds": {
+        "mean": 299.2667,
+        "stddev": 46.5379,
+        "min": 250.8,
+        "max": 343.6
+      },
+      "tokens": {
+        "mean": 90150.3333,
+        "stddev": 24027.5062,
+        "min": 72857,
+        "max": 117586
+      }
+    },
+    "delta": {
+      "pass_rate": "+0.07",
+      "time_seconds": "-124.0",
+      "tokens": "-25269"
+    }
+  },
+  "notes": []
+}

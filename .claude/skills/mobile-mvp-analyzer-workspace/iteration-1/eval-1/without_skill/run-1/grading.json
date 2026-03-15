@@ -1,0 +1,32 @@
+{
+  "eval_id": 1,
+  "variant": "without_skill",
+  "expectations": [
+    {
+      "text": "addresses_apple_signin",
+      "passed": true,
+      "evidence": "Matched: Apple sign"
+    },
+    {
+      "text": "addresses_native_payments",
+      "passed": true,
+      "evidence": "Matched: in-app purchase"
+    },
+    {
+      "text": "addresses_privacy_policy",
+      "passed": true,
+      "evidence": "Matched: privacy policy"
+    },
+    {
+      "text": "store_focused",
+      "passed": true,
+      "evidence": "Matched: reject"
+    }
+  ],
+  "summary": {
+    "pass_rate": 1.0,
+    "passed": 4,
+    "failed": 0,
+    "total": 4
+  }
+}

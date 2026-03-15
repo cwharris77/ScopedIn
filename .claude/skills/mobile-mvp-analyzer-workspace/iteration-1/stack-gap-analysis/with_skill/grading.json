@@ -1,0 +1,21 @@
+{
+  "eval_id": 2,
+  "variant": "with_skill",
+  "expectations": [
+    {
+      "text": "covers_five_layers",
+      "passed": true,
+      "evidence": "Matched: auth"
+    },
+    {
+      "text": "actionable_items",
+      "passed": true,
+      "evidence": "Matched: add"
+    },
+    {
+      "text": "file_references",
+      "passed": true,
+      "evidence": "Matched: mobile/"
+    }
+  ]
+}

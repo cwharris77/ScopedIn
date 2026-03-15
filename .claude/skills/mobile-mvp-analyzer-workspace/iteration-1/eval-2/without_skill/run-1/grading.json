@@ -1,0 +1,27 @@
+{
+  "eval_id": 2,
+  "variant": "without_skill",
+  "expectations": [
+    {
+      "text": "covers_five_layers",
+      "passed": true,
+      "evidence": "Matched: auth"
+    },
+    {
+      "text": "actionable_items",
+      "passed": true,
+      "evidence": "Matched: add"
+    },
+    {
+      "text": "file_references",
+      "passed": true,
+      "evidence": "Matched: mobile/"
+    }
+  ],
+  "summary": {
+    "pass_rate": 1.0,
+    "passed": 3,
+    "failed": 0,
+    "total": 3
+  }
+}

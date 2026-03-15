@@ -1,0 +1,37 @@
+{
+  "eval_id": 0,
+  "eval_name": "audit-best-practices",
+  "prompt": "Audit the app against mobile best practices and tell me what to fix",
+  "assertions": [
+    {
+      "id": "severity_categories",
+      "description": "Output uses severity-based categories (Critical/High/Medium or equivalent like 🔴/🟡/🟢)",
+      "type": "pattern",
+      "patterns": ["Critical", "High", "Medium", "🔴", "🟡", "🟢"]
+    },
+    {
+      "id": "file_references",
+      "description": "References at least 3 specific file paths from the codebase",
+      "type": "pattern",
+      "patterns": ["mobile/", "shared/", "supabase/"]
+    },
+    {
+      "id": "covers_payments",
+      "description": "Addresses in-app payments, RevenueCat, or native billing",
+      "type": "pattern",
+      "patterns": ["RevenueCat", "in-app purchase", "IAP", "native payment", "Play Billing", "Apple IAP"]
+    },
+    {
+      "id": "covers_analytics",
+      "description": "Addresses analytics, PostHog, or Firebase Analytics",
+      "type": "pattern",
+      "patterns": ["analytics", "PostHog", "Firebase", "event track"]
+    },
+    {
+      "id": "covers_observability",
+      "description": "Addresses error tracking, Sentry, or BetterStack",
+      "type": "pattern",
+      "patterns": ["Sentry", "BetterStack", "error track", "crash", "observability"]
+    }
+  ]
+}
