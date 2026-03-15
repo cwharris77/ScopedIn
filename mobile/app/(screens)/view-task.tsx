@@ -47,8 +47,6 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-
-
 /**
  * Render the read-only task detail screen with controls to start, pause, or complete a task.
  *

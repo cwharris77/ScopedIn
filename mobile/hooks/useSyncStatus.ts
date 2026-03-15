@@ -1,6 +1,7 @@
 import { useAuth } from '@/contexts/AuthContext';
 import { bootstrapLocalDb, syncTasks } from '@/services/sync/service';
 import { useNetworkState } from '@/hooks/useNetworkState';
+import { logger } from '@shared/utils';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, AppStateStatus } from 'react-native';
 
@@ -24,7 +25,9 @@ export function useSyncStatus({ onSyncComplete }: { onSyncComplete?: () => void 
       setLastSyncedAt(new Date());
       onSyncComplete?.();
     } catch (e) {
-      setSyncError(e instanceof Error ? e.message : 'Sync failed');
+      const msg = e instanceof Error ? e.message : 'Sync failed';
+      setSyncError(msg);
+      logger.error('Task sync failed', { error: msg });
     } finally {
       isSyncing.current = false;
       setSyncing(false);
@@ -35,7 +38,11 @@ export function useSyncStatus({ onSyncComplete }: { onSyncComplete?: () => void 
     (userId: string) => {
       void bootstrapLocalDb(userId)
         .then(() => sync())
-        .catch((e) => setSyncError(e instanceof Error ? e.message : 'Bootstrap failed'));
+        .catch((e) => {
+          const msg = e instanceof Error ? e.message : 'Bootstrap failed';
+          setSyncError(msg);
+          logger.error('Local DB bootstrap failed', { error: msg });
+        });
     },
     [sync]
   );

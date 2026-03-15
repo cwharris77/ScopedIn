@@ -203,9 +203,7 @@ export function useTasks() {
       // Spawn recurrence
       const recurrence = task.recurrence_interval as RecurrenceInterval | null;
       if (recurrence) {
-        const nextDueDate = task.due_date
-          ? calculateNextDueDate(task.due_date, recurrence)
-          : null;
+        const nextDueDate = task.due_date ? calculateNextDueDate(task.due_date, recurrence) : null;
         await addTask({
           name: task.name,
           description: task.description,

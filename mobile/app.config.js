@@ -92,8 +92,6 @@ const expoConfig = {
     bundleIdentifier: 'com.cwharris77.ScopedIn',
     infoPlist: {
       ITSAppUsesNonExemptEncryption: false,
-      NSUserTrackingUsageDescription:
-        'This identifier will be used to deliver personalized productivity insights.',
     },
     privacyManifests: {
       NSPrivacyAccessedAPITypes: [],
