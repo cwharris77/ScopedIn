@@ -192,7 +192,9 @@ export function computeRatioPatterns(tasks: TaskForAnalysis[]): RatioPattern[] {
       .filter(Boolean) as string[];
     const names = tagNames.length ? tagNames : ['Untagged'];
     for (const name of names) {
-      byTag.set(name, [...(byTag.get(name) ?? []), t]);
+      const arr = byTag.get(name);
+      if (arr) arr.push(t);
+      else byTag.set(name, [t]);
     }
   }
   for (const [tag, tagTasks] of byTag) addPattern(tagTasks, tag, 'tag');
@@ -200,7 +202,9 @@ export function computeRatioPatterns(tasks: TaskForAnalysis[]): RatioPattern[] {
   const byProject = new Map<string, TaskForAnalysis[]>();
   for (const t of tasks) {
     const name = t.project?.name ?? 'No project';
-    byProject.set(name, [...(byProject.get(name) ?? []), t]);
+    const arr = byProject.get(name);
+    if (arr) arr.push(t);
+    else byProject.set(name, [t]);
   }
   for (const [project, pts] of byProject) addPattern(pts, project, 'project');
 
@@ -258,7 +262,9 @@ export async function fetchRicherTaskData(
   const byProject = new Map<string, TaskForAnalysis[]>();
   for (const t of cleanTasks) {
     const name = t.project?.name ?? 'No project';
-    byProject.set(name, [...(byProject.get(name) ?? []), t]);
+    const arr = byProject.get(name);
+    if (arr) arr.push(t);
+    else byProject.set(name, [t]);
   }
   const accuracyByProject: Record<string, number> = {};
   for (const [name, arr] of byProject) {
@@ -274,7 +280,9 @@ export async function fetchRicherTaskData(
       .filter(Boolean) as string[];
     const names = tagNames.length ? tagNames : ['Untagged'];
     for (const name of names) {
-      byTag.set(name, [...(byTag.get(name) ?? []), t]);
+      const arr = byTag.get(name);
+      if (arr) arr.push(t);
+      else byTag.set(name, [t]);
     }
   }
   const accuracyByTag: Record<string, number> = {};

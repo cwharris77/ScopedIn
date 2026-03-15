@@ -128,7 +128,9 @@ export function computeRatioPatterns(tasks: SlimTask[]): RatioPattern[] {
   for (const t of tasks) {
     const names = t.tagNames?.length ? t.tagNames : ['Untagged'];
     for (const name of names) {
-      byTag.set(name, [...(byTag.get(name) ?? []), t]);
+      const arr = byTag.get(name);
+      if (arr) arr.push(t);
+      else byTag.set(name, [t]);
     }
   }
   for (const [tag, tagTasks] of byTag) addPattern(tagTasks, tag, 'tag');
@@ -137,7 +139,9 @@ export function computeRatioPatterns(tasks: SlimTask[]): RatioPattern[] {
   const byProject = new Map<string, SlimTask[]>();
   for (const t of tasks) {
     const name = t.projectName ?? 'No project';
-    byProject.set(name, [...(byProject.get(name) ?? []), t]);
+    const arr = byProject.get(name);
+    if (arr) arr.push(t);
+    else byProject.set(name, [t]);
   }
   for (const [project, pts] of byProject) addPattern(pts, project, 'project');
 

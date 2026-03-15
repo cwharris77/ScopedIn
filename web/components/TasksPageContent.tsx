@@ -18,7 +18,7 @@ import { Calendar, List, Plus } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { POSTHOG_EVENTS } from '@shared/constants/posthog';
 import posthog from 'posthog-js';
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
 
 const localStorageAdapter = {
@@ -132,91 +132,106 @@ export function TasksPageContent() {
     tagsByTaskId,
   ]);
 
-  const addTask = async (taskData: Omit<TaskInsert, 'user_id'>, tagIds: string[] = []) => {
-    const { data } = await sharedAddTask(taskData);
-    if (data) {
-      if (tagIds.length > 0) {
-        await setTaskTags(data.id, tagIds);
+  const addTask = useCallback(
+    async (taskData: Omit<TaskInsert, 'user_id'>, tagIds: string[] = []) => {
+      const { data } = await sharedAddTask(taskData);
+      if (data) {
+        if (tagIds.length > 0) {
+          await setTaskTags(data.id, tagIds);
+        }
+        posthog.capture(POSTHOG_EVENTS.TASK_CREATED, {
+          task_id: data.id,
+          priority: taskData.priority,
+          has_project: !!taskData.project_id,
+          has_tags: tagIds.length > 0,
+          has_due_date: !!taskData.due_date,
+        });
       }
-      posthog.capture(POSTHOG_EVENTS.TASK_CREATED, {
-        task_id: data.id,
-        priority: taskData.priority,
-        has_project: !!taskData.project_id,
-        has_tags: tagIds.length > 0,
-        has_due_date: !!taskData.due_date,
-      });
-    }
-    setShowAddModal(false);
-  };
+      setShowAddModal(false);
+    },
+    [sharedAddTask, setTaskTags]
+  );
 
-  const handleTagToggle = (tagId: string) => {
+  const handleTagToggle = useCallback((tagId: string) => {
     setSelectedTagIds((prev) => {
       const next = new Set(prev);
       if (next.has(tagId)) next.delete(tagId);
       else next.add(tagId);
       return next;
     });
-  };
+  }, []);
 
-  const handleProjectToggle = (projectId: string) => {
+  const handleProjectToggle = useCallback((projectId: string) => {
     setSelectedProjectIds((prev) => {
       const next = new Set(prev);
       if (next.has(projectId)) next.delete(projectId);
       else next.add(projectId);
       return next;
     });
-  };
+  }, []);
 
-  const handlePriorityToggle = (priority: TaskPriorityName) => {
+  const handlePriorityToggle = useCallback((priority: TaskPriorityName) => {
     setSelectedPriorities((prev) => {
       const next = new Set(prev);
       if (next.has(priority)) next.delete(priority);
       else next.add(priority);
       return next;
     });
-  };
+  }, []);
 
-  const handleClearFilters = () => {
+  const handleClearFilters = useCallback(() => {
     setSearchQuery('');
     setSelectedTagIds(new Set());
     setSelectedProjectIds(new Set());
     setSelectedPriorities(new Set());
-  };
+  }, []);
 
-  const handleCompleteClick = (id: string) => {
-    const task = tasks.find((t) => t.id === id);
-    if (task) setCompletingTask({ id, task });
-  };
+  const handleCompleteClick = useCallback(
+    (id: string) => {
+      const task = tasks.find((t) => t.id === id);
+      if (task) setCompletingTask({ id, task });
+    },
+    [tasks]
+  );
 
-  const handleStartTask = async (id: string) => {
-    await startTask(id);
-    const task = tasks.find((t) => t.id === id);
-    posthog.capture(POSTHOG_EVENTS.TASK_STARTED, {
-      task_id: id,
-      priority: task?.priority,
-    });
-  };
+  const handleStartTask = useCallback(
+    async (id: string) => {
+      await startTask(id);
+      const task = tasks.find((t) => t.id === id);
+      posthog.capture(POSTHOG_EVENTS.TASK_STARTED, {
+        task_id: id,
+        priority: task?.priority,
+      });
+    },
+    [startTask, tasks]
+  );
 
-  const handleDeleteTask = async (id: string) => {
-    const task = tasks.find((t) => t.id === id);
-    await deleteTask(id);
-    posthog.capture(POSTHOG_EVENTS.TASK_DELETED, {
-      task_id: id,
-      priority: task?.priority,
-      status: task?.status,
-    });
-  };
+  const handleDeleteTask = useCallback(
+    async (id: string) => {
+      const task = tasks.find((t) => t.id === id);
+      await deleteTask(id);
+      posthog.capture(POSTHOG_EVENTS.TASK_DELETED, {
+        task_id: id,
+        priority: task?.priority,
+        status: task?.status,
+      });
+    },
+    [deleteTask, tasks]
+  );
 
-  const handleCompletionSubmit = async (notes: string | null) => {
-    if (!completingTask) return;
-    await completeTask(completingTask.id, { completion_notes: notes ?? undefined });
-    posthog.capture(POSTHOG_EVENTS.TASK_COMPLETED, {
-      task_id: completingTask.id,
-      priority: completingTask.task.priority,
-      has_notes: !!notes,
-    });
-    setCompletingTask(null);
-  };
+  const handleCompletionSubmit = useCallback(
+    async (notes: string | null) => {
+      if (!completingTask) return;
+      await completeTask(completingTask.id, { completion_notes: notes ?? undefined });
+      posthog.capture(POSTHOG_EVENTS.TASK_COMPLETED, {
+        task_id: completingTask.id,
+        priority: completingTask.task.priority,
+        has_notes: !!notes,
+      });
+      setCompletingTask(null);
+    },
+    [completingTask, completeTask]
+  );
 
   if (loading && tasks.length === 0) {
     return (

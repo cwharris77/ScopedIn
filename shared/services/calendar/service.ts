@@ -196,20 +196,23 @@ export function groupEventsByDate(
 
 /**
  * Get tasks with their events for a specific date. Filters tasks that have events on that day.
+ * Accepts an optional pre-built taskMap for O(1) lookups instead of O(n) per event.
  */
 export function getTasksForDate<T extends TaskForCalendar>(
   tasks: T[],
   events: CalendarEvent[],
-  date: Date
+  date: Date,
+  taskMap?: Map<string, T>
 ): { task: T; event: CalendarEvent }[] {
   const key = toDateKey(date);
   const evts = events.filter((e) => toDateKey(e.start) === key);
-  return evts
-    .map((evt) => {
-      const task = tasks.find((t) => t.id === evt.taskId);
-      return task ? { task, event: evt } : null;
-    })
-    .filter((x): x is { task: T; event: CalendarEvent } => x != null);
+  const lookup = taskMap ?? new Map(tasks.map((t) => [t.id, t]));
+  const result: { task: T; event: CalendarEvent }[] = [];
+  for (const evt of evts) {
+    const task = lookup.get(evt.taskId ?? '');
+    if (task) result.push({ task, event: evt });
+  }
+  return result;
 }
 
 // --- Mobile virtualization (FlatList month scrolling) ---

@@ -5,15 +5,17 @@ import { useTasks } from '@shared/hooks/useTasks';
 import { getAllTimeStats } from '@shared/utils/allTimeStats';
 import { secondsToDisplay } from '@shared/utils';
 import { ChevronDown, ChevronUp } from 'lucide-react';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { StatsCards } from './StatsCards';
 
 export function CollapsibleAllTimeStats() {
   const { tasks } = useTasks();
   const [expanded, setExpanded] = useState(true);
 
-  const completedTasks = tasks.filter((t) => t.status === TASK_STATUS.COMPLETED);
-  const { completedCount, totalSeconds, accuracy } = getAllTimeStats(completedTasks);
+  const { completedCount, totalSeconds, accuracy } = useMemo(() => {
+    const completedTasks = tasks.filter((t) => t.status === TASK_STATUS.COMPLETED);
+    return getAllTimeStats(completedTasks);
+  }, [tasks]);
 
   if (completedCount === 0) return null;
 

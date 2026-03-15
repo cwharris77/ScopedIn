@@ -1,7 +1,7 @@
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/lib/supabase';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
 
 export interface UserGoal {
   id: string;
@@ -171,9 +171,20 @@ export function useGoals() {
     [deactivateGoalMutation]
   );
 
+  // Pre-index checkpoints by goal_id for O(1) lookup
+  const checkpointsByGoal = useMemo(() => {
+    const map = new Map<string, GoalCheckpoint[]>();
+    for (const c of checkpoints) {
+      const arr = map.get(c.goal_id);
+      if (arr) arr.push(c);
+      else map.set(c.goal_id, [c]);
+    }
+    return map;
+  }, [checkpoints]);
+
   const getCheckpointsForGoal = useCallback(
-    (goalId: string) => checkpoints.filter((c) => c.goal_id === goalId),
-    [checkpoints]
+    (goalId: string) => checkpointsByGoal.get(goalId) ?? [],
+    [checkpointsByGoal]
   );
 
   const getStreakForGoal = useCallback(

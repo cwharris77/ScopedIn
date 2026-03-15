@@ -204,7 +204,8 @@ export function useTasks() {
   const pauseTask = useCallback(
     async (id: string) => {
       if (!userId) return { data: null, error: 'No user' };
-      const task = tasks.find((t) => t.id === id);
+      const cached = queryClient.getQueryData<Task[]>(key);
+      const task = cached?.find((t) => t.id === id);
       if (!task || !task.started_at) return { error: 'Task not running' };
 
       const start = new Date(task.started_at).getTime();
@@ -236,7 +237,7 @@ export function useTasks() {
       }
       return { data: data as Task, error: null };
     },
-    [userId, tasks, key, queryClient, invalidateTasks]
+    [userId, key, queryClient, invalidateTasks]
   );
 
   const startTask = useCallback(
@@ -267,12 +268,13 @@ export function useTasks() {
 
       if (data) {
         const rows = data as Task[];
-        const startedRow = rows.find((r) => r.id === id);
+        const rowMap = new Map(rows.map((r) => [r.id, r]));
+        const startedRow = rowMap.get(id);
         queryClient.setQueryData<Task[]>(key, (old) => {
           if (!old) return old;
           const hasTask = old.some((t) => t.id === id);
           const merged = old.map((t) => {
-            const updated = rows.find((r) => r.id === t.id);
+            const updated = rowMap.get(t.id);
             if (!updated) return t;
             if (t.id === id && updated.started_at)
               return { ...updated, started_at: now };
@@ -294,7 +296,8 @@ export function useTasks() {
   const completeTask = useCallback(
     async (id: string, options?: { completion_notes?: string }) => {
       if (!userId) return { data: null, error: 'No user' };
-      const task = tasks.find((t) => t.id === id);
+      const cached = queryClient.getQueryData<Task[]>(key);
+      const task = cached?.find((t) => t.id === id);
       if (!task) return { error: 'Task not found' };
 
       const completionNotes =
@@ -387,12 +390,13 @@ export function useTasks() {
 
       return { data: data as Task, error: null };
     },
-    [userId, tasks, key, queryClient, addTask, invalidateTasks]
+    [userId, key, queryClient, addTask, invalidateTasks]
   );
 
   const markTaskInProgress = useCallback(
     async (id: string) => {
-      const task = tasks.find((t) => t.id === id);
+      const cached = queryClient.getQueryData<Task[]>(key);
+      const task = cached?.find((t) => t.id === id);
       if (!task) return { error: 'Task not found' };
       if (task.status !== TASK_STATUS.COMPLETED) return { error: 'Task not completed' };
 
@@ -429,7 +433,7 @@ export function useTasks() {
       }
       return { data, error };
     },
-    [tasks, key, queryClient, invalidateTasks]
+    [key, queryClient, invalidateTasks]
   );
 
   return {
