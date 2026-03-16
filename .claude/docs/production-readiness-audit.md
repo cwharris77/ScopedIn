@@ -4,9 +4,7 @@
 
 ## 🔴 Critical (Blocks Store Approval)
 
-1. **App icon alpha channel** — `mobile/assets/icon.png` is RGBA (has transparency). Apple rejects icons with alpha. Must flatten to RGB with solid background. — `mobile/assets/icon.png`
-
-2. **Apple Sign-In missing** — Google and GitHub OAuth exist but no Apple Sign-In button on the auth screen. Apple requires it when any third-party social login is offered. AuthContext already supports `'apple'` provider, just needs the button. — `mobile/app/auth/index.tsx` *(Deferred: no Apple developer account yet)*
+1. **Apple Sign-In missing** — Google and GitHub OAuth exist but no Apple Sign-In button on the auth screen. Apple requires it when any third-party social login is offered. AuthContext already supports `'apple'` provider, just needs the button. — `mobile/app/auth/index.tsx` *(Deferred: no Apple developer account yet)*
 
 ## 🟡 High (Affects Retention or Revenue)
 
@@ -16,9 +14,7 @@
 
 ## 🟢 Medium (Quality / Post-Launch)
 
-9. **Sync error paths don't log to Sentry** — `useSyncStatus.ts` has `syncError` state but doesn't call `logger.error()` or Sentry on sync failures. Silent failures during sync = invisible data loss. — `mobile/hooks/useSyncStatus.ts`
-
-10. ~~**`VIEW_MODE_CHANGED` PostHog event unused**~~ — Actually used in web (`web/components/TasksPageContent.tsx:74`). Not a mobile event. No action needed.
+9. ~~**`VIEW_MODE_CHANGED` PostHog event unused**~~ — Actually used in web (`web/components/TasksPageContent.tsx:74`). Not a mobile event. No action needed.
 
 11. **No in-app alerting config** — Sentry and BetterStack alert rules must be configured in their dashboards. No code-side action needed, but verify dashboards have alerts for crash spikes and error rates.
 

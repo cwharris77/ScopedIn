@@ -27,7 +27,10 @@ export function useSyncStatus({ onSyncComplete }: { onSyncComplete?: () => void 
     } catch (e) {
       const msg = e instanceof Error ? e.message : 'Sync failed';
       setSyncError(msg);
-      logger.error('Task sync failed', { error: msg });
+      logger.error(e instanceof Error ? e : new Error('Task sync failed'), {
+        context: 'sync_tasks',
+        error: msg,
+      });
     } finally {
       isSyncing.current = false;
       setSyncing(false);
@@ -41,7 +44,10 @@ export function useSyncStatus({ onSyncComplete }: { onSyncComplete?: () => void 
         .catch((e) => {
           const msg = e instanceof Error ? e.message : 'Bootstrap failed';
           setSyncError(msg);
-          logger.error('Local DB bootstrap failed', { error: msg });
+          logger.error(e instanceof Error ? e : new Error('Local DB bootstrap failed'), {
+            context: 'bootstrap_local_db',
+            error: msg,
+          });
         });
     },
     [sync]
