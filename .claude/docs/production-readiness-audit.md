@@ -18,8 +18,6 @@
 
 11. **No in-app alerting config** — Sentry and BetterStack alert rules must be configured in their dashboards. No code-side action needed, but verify dashboards have alerts for crash spikes and error rates.
 
-12. **`NSPrivacyAccessedAPITypes` is empty** — `mobile/app.config.js:98-99`. If the app uses any required-reason APIs (file timestamp, disk space, user defaults, boot time), they must be declared. Verify against Apple's list. — `mobile/app.config.js:98-99`
-
 ## ✅ Good
 
 - **Auth**: Chunked SecureStore (Android 2KB limit), offline guard preserves session, OAuth + email/password + magic link. Solid.
