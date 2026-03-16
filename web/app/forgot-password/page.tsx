@@ -3,7 +3,7 @@
 import { createClient } from '@/lib/supabase/client';
 import { friendlyAuthError } from '@shared/utils/authErrors';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 const RESEND_COOLDOWN_SEC = 60;
 
@@ -21,18 +21,15 @@ export default function ForgotPasswordPage() {
   const [cooldown, setCooldown] = useState(0);
   const supabase = createClient();
 
-  const startCooldown = () => {
-    setCooldown(RESEND_COOLDOWN_SEC);
-    const interval = setInterval(() => {
-      setCooldown((prev) => {
-        if (prev <= 1) {
-          clearInterval(interval);
-          return 0;
-        }
-        return prev - 1;
-      });
+  useEffect(() => {
+    if (cooldown <= 0) return;
+    const id = setInterval(() => {
+      setCooldown((prev) => Math.max(0, prev - 1));
     }, 1000);
-  };
+    return () => clearInterval(id);
+  }, [cooldown]);
+
+  const startCooldown = () => setCooldown(RESEND_COOLDOWN_SEC);
 
   const handleSend = async (e?: React.FormEvent) => {
     e?.preventDefault();
@@ -98,7 +95,11 @@ export default function ForgotPasswordPage() {
             The link will expire in 1 hour. If you don&apos;t see it, check your spam folder.
           </p>
 
-          {error && <p className="text-danger text-sm mb-4">{error}</p>}
+          {error && (
+            <p className="text-danger text-sm mb-4" role="alert">
+              {error}
+            </p>
+          )}
 
           <button
             onClick={handleResend}
@@ -147,7 +148,11 @@ export default function ForgotPasswordPage() {
             className="w-full rounded-lg bg-background p-3 text-white border border-border outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/50"
           />
 
-          {error && <p className="text-danger text-sm">{error}</p>}
+          {error && (
+            <p className="text-danger text-sm" role="alert">
+              {error}
+            </p>
+          )}
 
           <button
             type="submit"

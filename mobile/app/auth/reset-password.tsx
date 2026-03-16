@@ -22,7 +22,7 @@ function PasswordCheck({ met, label }: { met: boolean; label: string }) {
       <Ionicons
         name={met ? 'checkmark-circle' : 'ellipse-outline'}
         size={16}
-        color={met ? '#10b981' : Colors.textSecondary}
+        color={met ? Colors.success : Colors.textSecondary}
       />
       <Text style={[styles.checkLabel, met && styles.checkLabelMet]}>{label}</Text>
     </View>
@@ -60,7 +60,7 @@ export default function ResetPassword() {
     return (
       <View style={styles.container}>
         <View style={styles.iconContainer}>
-          <Ionicons name="checkmark-circle" size={64} color="#10b981" />
+          <Ionicons name="checkmark-circle" size={64} color={Colors.success} />
         </View>
         <Text style={styles.successTitle}>Password Successfully Reset</Text>
         <Text style={styles.subtitle}>
@@ -204,14 +204,14 @@ const styles = StyleSheet.create({
     color: Colors.textSecondary,
   },
   checkLabelMet: {
-    color: '#10b981',
+    color: Colors.success,
   },
   successTitle: {
     fontSize: 28,
     fontWeight: 'bold',
     marginBottom: 8,
     textAlign: 'center',
-    color: '#10b981',
+    color: Colors.success,
   },
   backToLogin: {
     marginTop: 24,

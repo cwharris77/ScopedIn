@@ -17,16 +17,11 @@ export function SetPasswordClient() {
   const [success, setSuccess] = useState(false);
   const supabase = createClient();
 
-  const hasMinLength = password.length >= MIN_PASSWORD_LENGTH;
-  const passwordsMatch = password.length > 0 && password === confirmPassword;
-  const canSubmit = hasMinLength && passwordsMatch && !loading;
-
   useEffect(() => {
-    const client = createClient();
-    client.auth.getSession().then(({ data: { session } }) => {
+    supabase.auth.getSession().then(({ data: { session } }) => {
       if (!session) setNoSession(true);
     });
-  }, []);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- run once on mount; supabase is singleton
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -35,15 +30,26 @@ export function SetPasswordClient() {
     setLoading(true);
     setError('');
 
-    const { error } = await supabase.auth.updateUser({ password });
-    if (error) {
-      setError(friendlyAuthError(error));
-      setLoading(false);
-    } else {
-      await supabase.auth.signOut();
+    try {
+      const { error } = await supabase.auth.updateUser({ password });
+      if (error) {
+        setError(friendlyAuthError(error));
+        return;
+      }
+      try {
+        await supabase.auth.signOut();
+      } catch {
+        // Password was updated; signOut failure is non-critical
+      }
       setSuccess(true);
+    } finally {
+      setLoading(false);
     }
   };
+
+  const hasMinLength = password.length >= MIN_PASSWORD_LENGTH;
+  const passwordsMatch = password.length > 0 && password === confirmPassword;
+  const canSubmit = hasMinLength && passwordsMatch && !loading;
 
   if (noSession) {
     return (
@@ -169,7 +175,11 @@ export function SetPasswordClient() {
             </span>
           </div>
 
-          {error && <p className="text-danger text-sm">{error}</p>}
+          {error && (
+            <p className="text-danger text-sm" role="alert">
+              {error}
+            </p>
+          )}
 
           <button
             type="submit"

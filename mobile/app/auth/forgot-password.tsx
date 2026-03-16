@@ -268,10 +268,10 @@ const styles = StyleSheet.create({
     fontSize: 16,
   },
   inputError: {
-    borderColor: '#EF4444',
+    borderColor: Colors.danger,
   },
   errorText: {
-    color: '#EF4444',
+    color: Colors.danger,
     fontSize: 13,
     marginTop: -4,
     marginLeft: 4,

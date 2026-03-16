@@ -4,6 +4,7 @@
  */
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { logger } from '@shared/utils/logger';
 import { requestNotificationPermission } from '@/notifications/requestPermission';
 import * as Notifications from 'expo-notifications';
 import { useCallback, useEffect, useState } from 'react';
@@ -33,7 +34,10 @@ async function writeBool(key: string, value: boolean): Promise<void> {
   try {
     await AsyncStorage.setItem(key, value ? 'true' : 'false');
   } catch (e) {
-    console.warn(`Failed to save ${key}:`, e);
+    logger.warn(`Failed to save ${key}`, {
+      key,
+      errorSnapshot: e instanceof Error ? e : String(e),
+    });
   }
 }
 
@@ -52,7 +56,10 @@ async function cancelByType(type: 'overrun' | 'due-date' | 'idle-nudge'): Promis
         )
     );
   } catch (e) {
-    console.warn(`Failed to cancel ${type} notifications:`, e);
+    logger.warn(`Failed to cancel ${type} notifications`, {
+      type,
+      errorSnapshot: e instanceof Error ? e : String(e),
+    });
   }
 }
 

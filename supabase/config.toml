@@ -1,12 +1,12 @@
 # Configuration for local Supabase CLI (migrations, seeding, functions, storage, etc.)
 
 # --- API external URL (for auth email links) ---
-# Auth emails use this URL for verify links. Default 127.0.0.1 fails when the link is opened
-# from the Android emulator (e.g. Inbucket at 10.0.2.2:54324). Set to your host's LAN IP so
-# links work from both host browser and emulator. Get IP: ipconfig getifaddr en0
+# Auth emails use this URL for verify links. Default localhost works for host browser.
+# For Android emulator (Inbucket at 10.0.2.2:54324), set to your host's LAN IP so links work.
+# Get IP: ipconfig getifaddr en0 (macOS) or hostname -I (Linux)
 # Example: external_url = "http://192.168.1.100:54321"
 [api]
-external_url = "http://10.31.10.137:54321"
+external_url = "http://127.0.0.1:54321"
 
 # --- Database seed configuration ---
 # Seeds run for: local (supabase start/db reset) and preview branches (from PRs).

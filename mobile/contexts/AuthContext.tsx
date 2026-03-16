@@ -150,7 +150,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     // If Supabase errors, fallback to magic link
     if (error) {
-      console.warn('Sign up failed, falling back to magic link:', error.message);
+      logger.warn('Sign up failed, falling back to magic link', { errorSnapshot: error });
 
       const { error: otpError } = await supabase.auth.signInWithOtp({
         email,
