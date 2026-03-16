@@ -60,7 +60,7 @@ SplashScreen.setOptions({
 });
 
 function RootLayoutNav() {
-  const { session, loading } = useAuth();
+  const { session, loading, isPasswordRecovery } = useAuth();
   const { updateRequired, openStore } = useForceUpdate();
   const { refetch: refetchTasks } = useTasks();
   useSyncStatus({ onSyncComplete: refetchTasks });
@@ -75,19 +75,22 @@ function RootLayoutNav() {
 
     const inAuthGroup = segments[0] === '(tabs)' || segments[0] === '(screens)';
     const onAuthCallback = path.startsWith('/auth/callback');
+    const onResetPassword = path.startsWith('/auth/reset-password');
 
-    // Don't redirect if we're on the auth callback page
     if (onAuthCallback) return;
 
+    if (isPasswordRecovery && !onResetPassword) {
+      router.replace('/auth/reset-password');
+      return;
+    }
+
     if (!session && inAuthGroup) {
-      // Redirect to sign-in if not authenticated
       router.replace('/auth');
-    } else if (session && !inAuthGroup) {
-      // Redirect to app if authenticated
+    } else if (session && !inAuthGroup && !onResetPassword) {
       router.replace('/(tabs)');
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [session, loading, segments, path]);
+  }, [session, loading, segments, path, isPasswordRecovery]);
 
   // Manual screen tracking for Expo Router
   // @see https://posthog.com/docs/libraries/react-native#screen-tracking

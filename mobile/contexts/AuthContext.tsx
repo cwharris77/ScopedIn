@@ -15,9 +15,13 @@ const EMAIL_REDIRECT_URL = getEmailRedirectUrl();
 type AuthContextType = {
   session: Session | null;
   loading: boolean;
+  isPasswordRecovery: boolean;
+  clearPasswordRecovery: () => void;
   signInWithProvider: (provider: 'google' | 'apple' | 'github') => Promise<void>;
   signUpWithEmail: (email: string, password: string) => Promise<{ action: string }>;
   signInWithEmail: (email: string, password: string) => Promise<void>;
+  resetPassword: (email: string) => Promise<void>;
+  updatePassword: (newPassword: string) => Promise<void>;
   resendEmail: (email: string) => Promise<void>;
   signOut: () => Promise<void>;
 };
@@ -25,9 +29,13 @@ type AuthContextType = {
 const AuthContext = createContext<AuthContextType>({
   session: null,
   loading: true,
+  isPasswordRecovery: false,
+  clearPasswordRecovery: () => {},
   signInWithProvider: async () => {},
   signUpWithEmail: async () => ({ action: 'confirm_email' }),
   signInWithEmail: async () => {},
+  resetPassword: async () => {},
+  updatePassword: async () => {},
   resendEmail: async () => {},
   signOut: async () => {},
 });
@@ -37,6 +45,7 @@ export const useAuth = () => useContext(AuthContext);
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
+  const [isPasswordRecovery, setIsPasswordRecovery] = useState(false);
   const isConnectedRef = useRef<boolean | null>(null);
 
   useEffect(() => {
@@ -74,9 +83,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((event, session) => {
       if (session === null && event !== 'SIGNED_OUT' && isConnectedRef.current !== true) {
-        // Don't clear the session if we're offline — this is a token refresh
-        // failure caused by no network, not a real sign-out.
         return;
+      }
+      if (event === 'PASSWORD_RECOVERY') {
+        setIsPasswordRecovery(true);
       }
       setSession(session);
     });
@@ -244,6 +254,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
+  const clearPasswordRecovery = () => setIsPasswordRecovery(false);
+
+  const resetPassword = async (email: string) => {
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: getEmailRedirectUrl(),
+    });
+    if (error) throw error;
+  };
+
+  const updatePassword = async (newPassword: string) => {
+    const { error } = await supabase.auth.updateUser({ password: newPassword });
+    if (error) throw error;
+    setIsPasswordRecovery(false);
+  };
+
   const signOut = async () => {
     posthog.capture(POSTHOG_EVENTS.USER_SIGNED_OUT);
     posthog.reset();
@@ -255,11 +280,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       value={{
         session,
         loading,
+        isPasswordRecovery,
+        clearPasswordRecovery,
         signInWithProvider,
         signUpWithEmail,
         signInWithEmail,
-        signOut,
+        resetPassword,
+        updatePassword,
         resendEmail,
+        signOut,
       }}>
       {children}
     </AuthContext.Provider>

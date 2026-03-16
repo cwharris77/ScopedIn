@@ -30,7 +30,7 @@ import {
   getElapsedSecondsWithNow,
   getTimeToCompletionStory,
 } from '@shared/utils/time';
-import { useNow } from '@shared/hooks/useNow';
+import { useNow } from '@/hooks/useNow';
 import { useSubtasks } from '@shared/hooks/useSubtasks';
 import { useTaskSessions } from '@shared/hooks/useTaskSessions';
 import { supabase } from '@/lib/supabase-client';

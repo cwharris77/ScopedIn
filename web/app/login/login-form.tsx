@@ -11,7 +11,18 @@ import { SiGithub, SiGoogle } from 'react-icons/si';
 
 type LoginFormProps = {
   redirectTo?: string;
+  initialError?: string;
 };
+
+function getErrorMessage(errorCode?: string): string {
+  if (errorCode === 'auth_callback_failed') {
+    return 'The reset link may have expired or was opened in a different browser. Please request a new password reset from the same browser.';
+  }
+  if (errorCode === 'otp_expired') {
+    return 'The reset link has expired. Please request a new password reset.';
+  }
+  return '';
+}
 
 function sanitizeRedirect(redirectTo?: string): string {
   if (!redirectTo) return '/';
@@ -19,10 +30,10 @@ function sanitizeRedirect(redirectTo?: string): string {
   return '/';
 }
 
-export default function LoginForm({ redirectTo }: LoginFormProps) {
+export default function LoginForm({ redirectTo, initialError }: LoginFormProps) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
+  const [error, setError] = useState(getErrorMessage(initialError) || '');
   const [loading, setLoading] = useState(false);
   const supabase = createClient();
   const router = useRouter();
@@ -95,7 +106,26 @@ export default function LoginForm({ redirectTo }: LoginFormProps) {
             onChange={(e) => setPassword(e.target.value)}
             className="w-full rounded-lg bg-background p-3 text-white border border-border outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/50"
           />
-          {error && <p className="text-danger text-sm">{error}</p>}
+          {error && (
+            <p className="text-danger text-sm">
+              {error}
+              {(initialError === 'auth_callback_failed' || initialError === 'otp_expired') && (
+                <>
+                  {' '}
+                  <Link href="/forgot-password" className="underline hover:text-primary">
+                    Request new reset
+                  </Link>
+                </>
+              )}
+            </p>
+          )}
+          <div className="flex justify-end">
+            <Link
+              href="/forgot-password"
+              className="text-sm text-text-muted hover:text-primary transition">
+              Forgot password?
+            </Link>
+          </div>
           <button
             type="submit"
             disabled={loading}

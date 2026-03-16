@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/client';
 import { Session } from '@supabase/supabase-js';
 import { POSTHOG_EVENTS } from '@shared/constants/posthog';
 import posthog from 'posthog-js';
+import { useRouter } from 'next/navigation';
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 
 type AuthContextType = {
@@ -22,23 +23,26 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
   const supabase = createClient();
+  const router = useRouter();
 
   useEffect(() => {
-    // Check for existing session on mount
     supabase.auth.getSession().then(({ data: { session } }) => {
       setSession(session);
       setLoading(false);
     });
 
-    // Listen for auth state changes
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((event, session) => {
       setSession(session);
       setLoading(false);
 
+      if (event === 'PASSWORD_RECOVERY') {
+        router.push('/auth/set-password');
+        return;
+      }
+
       if (session?.user) {
-        // Identify the user in PostHog so all events are correlated to the right profile
         posthog.identify(session.user.id, {
           email: session.user.email,
         });
@@ -49,7 +53,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     });
 
     return () => subscription.unsubscribe();
-  }, [supabase]);
+  }, [supabase, router]);
 
   const value = useMemo(() => ({ session, loading }), [session, loading]);
 
