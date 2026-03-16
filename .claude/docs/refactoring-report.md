@@ -7,51 +7,19 @@
 
 ## 1. Duplication
 
-### 1.1 `formatGoalLabel` — mobile & web GoalCards
+### ~~1.1 `formatGoalLabel` — mobile & web GoalCards~~ ✅ COMPLETED
 
-| Location | Lines |
-|----------|-------|
-| `mobile/components/GoalCards.tsx` | 7–15 |
-| `web/components/GoalCards.tsx` | 6–14 |
+Extracted to `shared/utils/goals.ts`.
 
-**Issue:** Identical pure function duplicated in both packages.
-
-**Recommendation:** Extract to `shared/utils/goals.ts`:
-
-```ts
-export function formatGoalLabel(goal: UserGoal): string {
-  if (goal.type === 'accuracy') return `${goal.target_value}% accuracy`;
-  if (goal.type === 'cadence') return `${goal.target_value} tasks/week`;
-  return `${goal.target_value} ${goal.target_unit ?? ''}`;
-}
-```
-
-**Priority:** High
+**Priority:** High — **Done**
 
 ---
 
-### 1.2 `formatMilestoneType` — mobile & web MilestoneCallouts
+### ~~1.2 `formatMilestoneType` — mobile & web MilestoneCallouts~~ ✅ COMPLETED
 
-| Location | Lines |
-|----------|-------|
-| `mobile/components/MilestoneCallouts.tsx` | 7–13 |
-| `web/components/MilestoneCallouts.tsx` | 6–12 |
+Extracted to `shared/utils/milestones.ts`.
 
-**Issue:** Identical pure function duplicated in both packages.
-
-**Recommendation:** Extract to `shared/utils/milestones.ts`:
-
-```ts
-export function formatMilestoneType(type: string): string {
-  const m = type.match(/first_(\d+)_accuracy/);
-  if (m) return `First time you hit ${m[1]}% accuracy!`;
-  const m2 = type.match(/first_(\d+)_tasks_week/);
-  if (m2) return `First time you completed ${m2[1]} tasks in a week!`;
-  return type.replace(/_/g, ' ');
-}
-```
-
-**Priority:** High
+**Priority:** High — **Done**
 
 ---
 
@@ -92,39 +60,11 @@ Both FilterBars import and use this. `handleClearAll` remains in components (cal
 
 ---
 
-### 1.4 All-time stats computation — mobile & web CollapsibleAllTimeStats
+### ~~1.4 All-time stats computation — mobile & web CollapsibleAllTimeStats~~ ✅ COMPLETED
 
-| Location | Lines |
-|----------|-------|
-| `mobile/components/CollapsibleAllTimeStats.tsx` | 20–29 |
-| `web/components/CollapsibleAllTimeStats.tsx` | 15–25 |
+Extracted to `shared/utils/allTimeStats.ts`.
 
-**Issue:** Identical logic for `completedCount`, `totalSeconds`, and `accuracy` from completed tasks.
-
-**Recommendation:** Extract to `shared/utils/allTimeStats.ts`:
-
-```ts
-export interface AllTimeStats {
-  completedCount: number;
-  totalSeconds: number;
-  accuracy: number;
-}
-
-export function getAllTimeStats(completedTasks: TaskForAccuracy[]): AllTimeStats {
-  const completedCount = completedTasks.length;
-  const totalSeconds = Math.floor(
-    completedTasks.reduce((sum, t) => {
-      const actual = Number(t.actual_seconds) || 0;
-      const estimated = (Number(t.estimated_minutes) || 0) * 60;
-      return sum + (actual > 0 ? actual : estimated);
-    }, 0)
-  );
-  const accuracy = calculatePerTaskAccuracy(completedTasks);
-  return { completedCount, totalSeconds, accuracy };
-}
-```
-
-**Priority:** High
+**Priority:** High — **Done**
 
 ---
 
@@ -340,17 +280,11 @@ Use in both AddTaskModal and EditTaskContent.
 
 ## 5. Business Logic in Components
 
-### 5.1 Web TaskCard — elapsed time calculation
+### ~~5.1 Web TaskCard — elapsed time calculation~~ ✅ COMPLETED
 
-| Location | Lines |
-|----------|-------|
-| `web/components/TaskCard.tsx` | 40–56 |
+Extracted to `shared/hooks/useElapsedSeconds.ts`. Web TaskCard now uses the shared hook.
 
-**Issue:** `useEffect` + `setInterval` + inline `elapsed` calculation. Mobile uses `getElapsedSeconds` from `@shared/utils/time`.
-
-**Recommendation:** Use `getElapsedSeconds` from shared utils. Add `useElapsedSeconds(task)` hook that returns live-updating elapsed when task is running (uses `getElapsedSecondsWithNow` + `useNow` or similar). Web TaskCard uses the hook instead of duplicating logic.
-
-**Priority:** High
+**Priority:** High — **Done**
 
 ---
 
@@ -417,11 +351,11 @@ export const DURATION_MAX_MESSAGE = '10 is the max value. Consider breaking this
 
 ## Summary by Priority
 
-| Priority | Count | Focus |
-|----------|-------|-------|
-| High | 10 | Duplication (formatGoalLabel, formatMilestoneType, all-time stats, project dropdown), mixed concerns (AddTaskModal, EditTaskContent), non-atomic (ViewTaskContent), business logic (web TaskCard elapsed) |
-| Medium | 8 | FilterBar derived state, TasksPageContent filters, ViewTaskContent split, TasksListView split, TaskFormFields composition, analytics totalTime |
-| Low | 5 | QueryProvider, SegmentPicker types, TaskCardActions, formatDate, duration validation |
+| Priority | Count | Remaining | Focus |
+|----------|-------|-----------|-------|
+| High | 10 | 6 | ~~formatGoalLabel~~✅, ~~formatMilestoneType~~✅, ~~all-time stats~~✅, project dropdown, mixed concerns (AddTaskModal, EditTaskContent), non-atomic (ViewTaskContent), ~~web TaskCard elapsed~~✅ |
+| Medium | 8 | 8 | FilterBar derived state, TasksPageContent filters, ViewTaskContent split, TasksListView split, TaskFormFields composition, analytics totalTime |
+| Low | 5 | 5 | QueryProvider, SegmentPicker types, TaskCardActions, formatDate, duration validation |
 
 ---
 
