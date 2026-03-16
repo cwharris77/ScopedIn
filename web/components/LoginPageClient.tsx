@@ -13,8 +13,9 @@ const LoginForm = dynamic(() => import('@/app/login/login-form').then((mod) => m
 function LoginPageContent() {
   const searchParams = useSearchParams();
   const redirect = searchParams.get('redirect') ?? undefined;
+  const error = searchParams.get('error') ?? undefined;
 
-  return <LoginForm redirectTo={redirect} />;
+  return <LoginForm redirectTo={redirect} initialError={error} />;
 }
 
 export function LoginPageClient() {

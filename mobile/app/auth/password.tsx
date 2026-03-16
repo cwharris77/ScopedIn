@@ -89,6 +89,13 @@ export default function AuthPassword() {
         </TouchableOpacity>
 
         <TouchableOpacity
+          onPress={() => router.push(`/auth/forgot-password?email=${encodeURIComponent(email)}`)}
+          accessibilityRole="button"
+          accessibilityLabel="Forgot password?">
+          <Text style={styles.forgotText}>Forgot password?</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
           onPress={handleSignInWithLink}
           accessibilityRole="button"
           accessibilityLabel={hasSentLink ? 'Resend sign-in link' : 'Sign in with link'}>
@@ -151,6 +158,12 @@ const styles = StyleSheet.create({
     color: Colors.white,
     fontSize: 18,
     fontWeight: 'bold',
+  },
+  forgotText: {
+    color: Colors.textSecondary,
+    textAlign: 'center',
+    marginTop: 10,
+    fontSize: 14,
   },
   linkText: {
     color: Colors.primary,

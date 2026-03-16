@@ -51,11 +51,14 @@ export async function updateSession(request: NextRequest) {
   const publicPaths = [
     '/login',
     '/signup',
+    '/forgot-password',
+    '/auth/callback',
+    '/auth/recovery/callback',
+    '/auth/set-password',
     '/about',
     '/privacy',
     '/terms',
     '/delete-account',
-    '/auth/callback',
     '/.well-known', // assetlinks.json, apple-app-site-association (required for app link verification)
   ];
   const isPublic = publicPaths.some((p) => request.nextUrl.pathname.startsWith(p));

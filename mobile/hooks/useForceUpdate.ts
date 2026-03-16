@@ -24,14 +24,11 @@ export function useForceUpdate() {
   useEffect(() => {
     async function check() {
       try {
-        // TODO: remove `as any` once app_config is included in generated Supabase types
-        // (see memory-sessions.md — run `npm run generate-types` after migration lands)
-        // Expected shape: { key: string; value: string }
-        const { data } = (await (supabase as any)
+        const { data } = await supabase
           .from('app_config')
           .select('value')
           .eq('key', 'android_min_version')
-          .single()) as { data: { value: string } | null };
+          .single();
 
         if (!data) return;
 

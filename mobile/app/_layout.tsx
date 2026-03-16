@@ -18,7 +18,6 @@ import {
   setupNotificationHandler,
 } from '@/notifications/setup';
 import { registerIdleNudgeTask } from '@/hooks/useNudgeNotifications';
-import * as Notifications from 'expo-notifications';
 import Toast from 'react-native-toast-message';
 import { Platform, Animated, StyleSheet } from 'react-native';
 // @logtail/browser uses fetch transport; compatible with RN (unlike Node which uses http)
@@ -60,7 +59,7 @@ SplashScreen.setOptions({
 });
 
 function RootLayoutNav() {
-  const { session, loading } = useAuth();
+  const { session, loading, isPasswordRecovery } = useAuth();
   const { updateRequired, openStore } = useForceUpdate();
   const { refetch: refetchTasks } = useTasks();
   useSyncStatus({ onSyncComplete: refetchTasks });
@@ -75,19 +74,22 @@ function RootLayoutNav() {
 
     const inAuthGroup = segments[0] === '(tabs)' || segments[0] === '(screens)';
     const onAuthCallback = path.startsWith('/auth/callback');
+    const onResetPassword = path.startsWith('/auth/reset-password');
 
-    // Don't redirect if we're on the auth callback page
     if (onAuthCallback) return;
 
+    if (isPasswordRecovery && !onResetPassword) {
+      router.replace('/auth/reset-password');
+      return;
+    }
+
     if (!session && inAuthGroup) {
-      // Redirect to sign-in if not authenticated
       router.replace('/auth');
-    } else if (session && !inAuthGroup) {
-      // Redirect to app if authenticated
+    } else if (session && !inAuthGroup && !onResetPassword) {
       router.replace('/(tabs)');
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [session, loading, segments, path]);
+  }, [session, loading, segments, path, isPasswordRecovery]);
 
   // Manual screen tracking for Expo Router
   // @see https://posthog.com/docs/libraries/react-native#screen-tracking
@@ -174,10 +176,6 @@ function RootLayout() {
     const removeResponseListener = addNotificationResponseListener();
 
     registerIdleNudgeTask().catch((e) => console.warn('Failed to register idle nudge task:', e));
-
-    Notifications.requestPermissionsAsync().catch((e) =>
-      console.warn('Failed to request notification permissions:', e)
-    );
 
     return () => {
       removeResponseListener();

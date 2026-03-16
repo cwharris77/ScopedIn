@@ -1,5 +1,13 @@
 # Configuration for local Supabase CLI (migrations, seeding, functions, storage, etc.)
 
+# --- API external URL (for auth email links) ---
+# Auth emails use this URL for verify links. Default localhost works for host browser.
+# For Android emulator (Inbucket at 10.0.2.2:54324), set to your host's LAN IP so links work.
+# Get IP: ipconfig getifaddr en0 (macOS) or hostname -I (Linux)
+# Example: external_url = "http://192.168.1.100:54321"
+[api]
+external_url = "http://127.0.0.1:54321"
+
 # --- Database seed configuration ---
 # Seeds run for: local (supabase start/db reset) and preview branches (from PRs).
 # Order matters: auth → profiles → projects/tags → tasks → task_tags → templates → daily_logs → task_analyses
@@ -17,6 +25,13 @@ sql_paths = [
   "./seeds/daily_logs_seed.sql",
   "./seeds/task_analyses_seed.sql"
 ]
+
+# --- Auth: redirect URLs ---
+# site_url defaults to http://localhost:3000; without additional_redirect_urls, our
+# redirectTo (https://scopedin.app/auth/callback) is rejected and Supabase falls back to site_url.
+[auth]
+site_url = "http://localhost:3000"
+additional_redirect_urls = ["https://scopedin.app/auth/callback", "scopedin://auth/callback", "http://localhost:3000/**"]
 
 # --- Auth: disable email confirmation for local dev/testing ---
 # WARNING: enable_confirmations = false is for LOCAL/CI only. Do NOT copy this

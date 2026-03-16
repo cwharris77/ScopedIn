@@ -92,11 +92,22 @@ const expoConfig = {
     bundleIdentifier: 'com.cwharris77.ScopedIn',
     infoPlist: {
       ITSAppUsesNonExemptEncryption: false,
-      NSUserTrackingUsageDescription:
-        'This identifier will be used to deliver personalized productivity insights.',
     },
     privacyManifests: {
-      NSPrivacyAccessedAPITypes: [],
+      NSPrivacyAccessedAPITypes: [
+        {
+          NSPrivacyAccessedAPIType: 'NSPrivacyAccessedAPICategoryUserDefaults',
+          NSPrivacyAccessedAPITypeReasons: ['CA92.1'],
+        },
+        {
+          NSPrivacyAccessedAPIType: 'NSPrivacyAccessedAPICategoryFileTimestamp',
+          NSPrivacyAccessedAPITypeReasons: ['C617.1'],
+        },
+        {
+          NSPrivacyAccessedAPIType: 'NSPrivacyAccessedAPICategoryDiskSpace',
+          NSPrivacyAccessedAPITypeReasons: ['E174.1'],
+        },
+      ],
     },
   },
   android: {

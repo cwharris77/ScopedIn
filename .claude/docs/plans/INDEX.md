@@ -20,7 +20,6 @@ Admin panel, metrics, refine workflows.
 
 Authentication, signup, login.
 
-- 2026-02-16-web-signup-design.md
 
 ### calendar/
 
@@ -32,9 +31,6 @@ Calendar view, mobile responsive, email integration.
 
 Monorepo, production, Supabase, audits, shared code, performance.
 
-- 2026-02-16-audit-recommendations-design.md
-- 2026-02-16-audit-recommendations.md
-- 2026-02-21-increase-test-coverage-web-mobile.md
 
 ### projects/
 
@@ -62,7 +58,6 @@ Tasks, due dates, completion notes, recurrence, subtasks, milestones, digest.
 Best practices, brand guidelines, styling, consolidation, stats placement.
 
 - 2026-02-21-expansion-feature-plan.md
-- 2026-02-21-manage-consolidation-implementation-plan.md
 - 2026-03-14-onboarding-design.md
 - 2026-03-14-onboarding-plan.md
 

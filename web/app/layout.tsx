@@ -1,3 +1,4 @@
+import { AuthHashErrorHandler } from '@/components/AuthHashErrorHandler';
 import { DeferredScripts } from '@/components/DeferredScripts';
 import { QueryProvider } from '@/components/QueryProvider';
 import { AuthProvider } from '@/contexts/AuthContext';
@@ -34,7 +35,10 @@ export default function RootLayout({
     <html lang="en">
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
         <QueryProvider>
-          <AuthProvider>{children}</AuthProvider>
+          <AuthProvider>
+            <AuthHashErrorHandler />
+            {children}
+          </AuthProvider>
         </QueryProvider>
         <Toaster theme="dark" position="top-right" duration={6000} closeButton />
         <DeferredScripts />
