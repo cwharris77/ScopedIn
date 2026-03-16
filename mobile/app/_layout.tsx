@@ -18,7 +18,6 @@ import {
   setupNotificationHandler,
 } from '@/notifications/setup';
 import { registerIdleNudgeTask } from '@/hooks/useNudgeNotifications';
-import * as Notifications from 'expo-notifications';
 import Toast from 'react-native-toast-message';
 import { Platform, Animated, StyleSheet } from 'react-native';
 // @logtail/browser uses fetch transport; compatible with RN (unlike Node which uses http)
@@ -177,10 +176,6 @@ function RootLayout() {
     const removeResponseListener = addNotificationResponseListener();
 
     registerIdleNudgeTask().catch((e) => console.warn('Failed to register idle nudge task:', e));
-
-    Notifications.requestPermissionsAsync().catch((e) =>
-      console.warn('Failed to request notification permissions:', e)
-    );
 
     return () => {
       removeResponseListener();

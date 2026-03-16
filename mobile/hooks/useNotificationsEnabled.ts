@@ -4,6 +4,7 @@
  */
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { requestNotificationPermission } from '@/notifications/requestPermission';
 import * as Notifications from 'expo-notifications';
 import { useCallback, useEffect, useState } from 'react';
 import { AppState, Platform } from 'react-native';
@@ -131,23 +132,47 @@ export function useNotificationsEnabled() {
     return () => sub.remove();
   }, [load]);
 
-  const setOverrun = useCallback(async (enabled: boolean) => {
-    await writeBool(KEY_OVERRUN, enabled);
-    if (!enabled) await cancelByType('overrun');
-    setPrefs((p) => ({ ...p, overrun: enabled }));
-  }, []);
+  const setOverrun = useCallback(
+    async (enabled: boolean) => {
+      if (enabled && !(await requestNotificationPermission())) {
+        setPermissionDenied(true);
+        load();
+        return;
+      }
+      await writeBool(KEY_OVERRUN, enabled);
+      if (!enabled) await cancelByType('overrun');
+      setPrefs((p) => ({ ...p, overrun: enabled }));
+    },
+    [load]
+  );
 
-  const setDueDate = useCallback(async (enabled: boolean) => {
-    await writeBool(KEY_DUE_DATE, enabled);
-    if (!enabled) await cancelByType('due-date');
-    setPrefs((p) => ({ ...p, dueDate: enabled }));
-  }, []);
+  const setDueDate = useCallback(
+    async (enabled: boolean) => {
+      if (enabled && !(await requestNotificationPermission())) {
+        setPermissionDenied(true);
+        load();
+        return;
+      }
+      await writeBool(KEY_DUE_DATE, enabled);
+      if (!enabled) await cancelByType('due-date');
+      setPrefs((p) => ({ ...p, dueDate: enabled }));
+    },
+    [load]
+  );
 
-  const setIdle = useCallback(async (enabled: boolean) => {
-    await writeBool(KEY_IDLE, enabled);
-    if (!enabled) await cancelByType('idle-nudge');
-    setPrefs((p) => ({ ...p, idle: enabled }));
-  }, []);
+  const setIdle = useCallback(
+    async (enabled: boolean) => {
+      if (enabled && !(await requestNotificationPermission())) {
+        setPermissionDenied(true);
+        load();
+        return;
+      }
+      await writeBool(KEY_IDLE, enabled);
+      if (!enabled) await cancelByType('idle-nudge');
+      setPrefs((p) => ({ ...p, idle: enabled }));
+    },
+    [load]
+  );
 
   return {
     overrun: prefs.overrun,

@@ -6,6 +6,7 @@
 
 import { useAuth } from '@/contexts/AuthContext';
 import { useNotificationsEnabled } from '@/hooks/useNotificationsEnabled';
+import { requestNotificationPermission } from '@/notifications/requestPermission';
 import * as Notifications from 'expo-notifications';
 import { useCallback } from 'react';
 import { Platform } from 'react-native';
@@ -25,6 +26,7 @@ export async function scheduleOverrunNotification(
   startedAt: string
 ): Promise<string | null> {
   if (Platform.OS === 'web') return null;
+  if (!(await requestNotificationPermission())) return null;
 
   try {
     if (Platform.OS === 'android') {
@@ -88,6 +90,7 @@ export async function rescheduleOverrunForKeepGoing(
 
   const { getNotificationsOverrunEnabled } = await import('@/hooks/useNotificationsEnabled');
   if (!(await getNotificationsOverrunEnabled())) return null;
+  if (!(await requestNotificationPermission())) return null;
 
   await cancelOverrunNotification(taskId);
 

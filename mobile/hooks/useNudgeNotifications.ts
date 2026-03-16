@@ -10,6 +10,7 @@ import {
   getNotificationsIdleEnabled,
   useNotificationsEnabled,
 } from '@/hooks/useNotificationsEnabled';
+import { requestNotificationPermission } from '@/notifications/requestPermission';
 import * as Notifications from 'expo-notifications';
 import * as BackgroundTask from 'expo-background-task';
 import * as TaskManager from 'expo-task-manager';
@@ -27,6 +28,7 @@ export async function scheduleDueDateNudge(
   dueDate: string
 ): Promise<string | null> {
   if (Platform.OS === 'web') return null;
+  if (!(await requestNotificationPermission())) return null;
 
   try {
     if (Platform.OS === 'android') {

@@ -83,7 +83,9 @@ export default function ResetPassword() {
 
       <Text style={styles.title}>Set New Password</Text>
       <Text style={styles.subtitle}>
-        {"Choose a strong password to secure your account. You'll sign in with it on the next page."}
+        {
+          "Choose a strong password to secure your account. You'll sign in with it on the next page."
+        }
       </Text>
 
       <View style={styles.form}>
