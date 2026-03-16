@@ -1,9 +1,10 @@
 import { Colors } from '@/constants/colors';
 import { useAuth } from '@/contexts/AuthContext';
+import { supabase } from '@/lib/supabase-client';
 import { friendlyAuthError } from '@/utils/authErrors';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Alert,
   Pressable,
@@ -35,8 +36,15 @@ export default function ResetPassword() {
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [success, setSuccess] = useState(false);
+  const [noSession, setNoSession] = useState(false);
   const { updatePassword, signOut } = useAuth();
   const router = useRouter();
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (!session) setNoSession(true);
+    });
+  }, []);  
 
   const hasMinLength = password.length >= MIN_PASSWORD_LENGTH;
   const passwordsMatch = password.length > 0 && password === confirmPassword;
@@ -55,6 +63,30 @@ export default function ResetPassword() {
       setLoading(false);
     }
   };
+
+  if (noSession) {
+    return (
+      <View style={styles.container}>
+        <View style={styles.iconContainer}>
+          <Ionicons name="lock-closed-outline" size={48} color={Colors.textSecondary} />
+        </View>
+        <Text style={styles.title}>Link Expired</Text>
+        <Text style={[styles.subtitle, styles.expiredSubtitle]}>
+          This link has expired or has already been used. Request a new password reset.
+        </Text>
+        <TouchableOpacity
+          onPress={() => router.replace('/auth/forgot-password')}
+          style={styles.button}>
+          <Text style={styles.buttonText}>Request new reset link</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          onPress={() => router.replace('/auth/password')}
+          style={styles.backToLogin}>
+          <Text style={styles.backToLoginText}>Back to sign in</Text>
+        </TouchableOpacity>
+      </View>
+    );
+  }
 
   if (success) {
     return (
@@ -168,6 +200,9 @@ const styles = StyleSheet.create({
     marginBottom: 32,
     lineHeight: 22,
     paddingHorizontal: 10,
+  },
+  expiredSubtitle: {
+    marginBottom: 24,
   },
   form: {
     gap: 14,
