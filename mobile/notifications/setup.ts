@@ -67,7 +67,7 @@ export function addNotificationResponseListener(): () => void {
       const { requestWidgetUpdate } = await import('react-native-android-widget');
       const { TaskWidget } = await import('@/widgets/TaskWidget');
       const React = await import('react');
-      const nextTask = await getWidgetNextTaskState();
+      const nextTask = getWidgetNextTaskState();
       requestWidgetUpdate({
         widgetName: 'Task',
         renderWidget: () => React.createElement(TaskWidget, { nextTask }),

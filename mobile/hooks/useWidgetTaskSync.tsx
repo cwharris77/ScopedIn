@@ -54,11 +54,10 @@ export function useWidgetTaskSync() {
   const updateWidget = useCallback(() => {
     if (Platform.OS !== 'android') return;
 
-    getWidgetNextTaskState().then((nextTask) => {
-      requestWidgetUpdate({
-        widgetName: 'Task',
-        renderWidget: () => <TaskWidget nextTask={nextTask} />,
-      });
+    const nextTask = getWidgetNextTaskState();
+    requestWidgetUpdate({
+      widgetName: 'Task',
+      renderWidget: () => <TaskWidget nextTask={nextTask} />,
     });
   }, []);
 
@@ -66,11 +65,10 @@ export function useWidgetTaskSync() {
     if (Platform.OS !== 'android') return;
 
     const next = pickNextTask(tasks);
-    setWidgetNextTaskState(next).then(() => {
-      requestWidgetUpdate({
-        widgetName: 'Task',
-        renderWidget: () => <TaskWidget nextTask={next} />,
-      });
+    setWidgetNextTaskState(next);
+    requestWidgetUpdate({
+      widgetName: 'Task',
+      renderWidget: () => <TaskWidget nextTask={next} />,
     });
   }, []);
 

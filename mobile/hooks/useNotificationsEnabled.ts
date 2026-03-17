@@ -1,9 +1,9 @@
 /**
  * User preferences for enabling/disabling each notification type.
- * Stored in AsyncStorage so it persists and is available to background tasks.
+ * Stored in MMKV so it persists and is available to background tasks.
  */
 
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { mmkv } from '@/lib/storage';
 import { logger } from '@shared/utils/logger';
 import { requestNotificationPermission } from '@/notifications/requestPermission';
 import * as Notifications from 'expo-notifications';
@@ -20,19 +20,19 @@ const DEFAULT_ENABLED = true;
 /** Migrate from legacy single toggle if present. */
 const LEGACY_KEY = '@scopedin/notifications_enabled';
 
-async function readBool(key: string): Promise<boolean> {
+function readBool(key: string): boolean {
   try {
-    const value = await AsyncStorage.getItem(key);
-    if (value === null) return DEFAULT_ENABLED;
+    const value = mmkv.getString(key);
+    if (value === null || value === undefined) return DEFAULT_ENABLED;
     return value === 'true';
   } catch {
     return DEFAULT_ENABLED;
   }
 }
 
-async function writeBool(key: string, value: boolean): Promise<void> {
+function writeBool(key: string, value: boolean): void {
   try {
-    await AsyncStorage.setItem(key, value ? 'true' : 'false');
+    mmkv.set(key, value ? 'true' : 'false');
   } catch (e) {
     logger.warn(`Failed to save ${key}`, {
       key,
@@ -64,31 +64,31 @@ async function cancelByType(type: 'overrun' | 'due-date' | 'idle-nudge'): Promis
 }
 
 /** Read overrun preference. Used by useTaskNotifications and rescheduleOverrunForKeepGoing. */
-export async function getNotificationsOverrunEnabled(): Promise<boolean> {
+export function getNotificationsOverrunEnabled(): boolean {
   if (Platform.OS === 'web') return false;
-  const value = await AsyncStorage.getItem(KEY_OVERRUN);
-  if (value !== null) return value === 'true';
+  const value = mmkv.getString(KEY_OVERRUN);
+  if (value !== null && value !== undefined) return value === 'true';
   return readBool(LEGACY_KEY);
 }
 
 /** Read due-date preference. Used by useNudgeNotifications. */
-export async function getNotificationsDueDateEnabled(): Promise<boolean> {
+export function getNotificationsDueDateEnabled(): boolean {
   if (Platform.OS === 'web') return false;
-  const value = await AsyncStorage.getItem(KEY_DUE_DATE);
-  if (value !== null) return value === 'true';
+  const value = mmkv.getString(KEY_DUE_DATE);
+  if (value !== null && value !== undefined) return value === 'true';
   return readBool(LEGACY_KEY);
 }
 
 /** Read idle preference. Used by idle nudge background task. */
-export async function getNotificationsIdleEnabled(): Promise<boolean> {
+export function getNotificationsIdleEnabled(): boolean {
   if (Platform.OS === 'web') return false;
-  const value = await AsyncStorage.getItem(KEY_IDLE);
-  if (value !== null) return value === 'true';
+  const value = mmkv.getString(KEY_IDLE);
+  if (value !== null && value !== undefined) return value === 'true';
   return readBool(LEGACY_KEY);
 }
 
 /** Legacy: true if any type enabled. Kept for rescheduleOverrunForKeepGoing which used getNotificationsEnabled. */
-export async function getNotificationsEnabled(): Promise<boolean> {
+export function getNotificationsEnabled(): boolean {
   return getNotificationsOverrunEnabled();
 }
 
@@ -114,16 +114,19 @@ export function useNotificationsEnabled() {
       setLoading(false);
       return;
     }
-    const [{ status }, overrun, dueDate, idle] = await Promise.all([
-      Notifications.getPermissionsAsync(),
-      getNotificationsOverrunEnabled(),
-      getNotificationsDueDateEnabled(),
-      getNotificationsIdleEnabled(),
-    ]);
+    const { status } = await Notifications.getPermissionsAsync();
     const denied = status === 'denied';
     setPermissionDenied(denied);
     // If OS permission is denied, show all toggles as OFF regardless of stored prefs
-    setPrefs(denied ? { overrun: false, dueDate: false, idle: false } : { overrun, dueDate, idle });
+    setPrefs(
+      denied
+        ? { overrun: false, dueDate: false, idle: false }
+        : {
+            overrun: getNotificationsOverrunEnabled(),
+            dueDate: getNotificationsDueDateEnabled(),
+            idle: getNotificationsIdleEnabled(),
+          }
+    );
     setLoading(false);
   }, []);
 
@@ -146,7 +149,7 @@ export function useNotificationsEnabled() {
         load();
         return;
       }
-      await writeBool(KEY_OVERRUN, enabled);
+      writeBool(KEY_OVERRUN, enabled);
       if (!enabled) await cancelByType('overrun');
       setPrefs((p) => ({ ...p, overrun: enabled }));
     },
@@ -160,7 +163,7 @@ export function useNotificationsEnabled() {
         load();
         return;
       }
-      await writeBool(KEY_DUE_DATE, enabled);
+      writeBool(KEY_DUE_DATE, enabled);
       if (!enabled) await cancelByType('due-date');
       setPrefs((p) => ({ ...p, dueDate: enabled }));
     },
@@ -174,7 +177,7 @@ export function useNotificationsEnabled() {
         load();
         return;
       }
-      await writeBool(KEY_IDLE, enabled);
+      writeBool(KEY_IDLE, enabled);
       if (!enabled) await cancelByType('idle-nudge');
       setPrefs((p) => ({ ...p, idle: enabled }));
     },

@@ -1,4 +1,4 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { mmkv } from '@/lib/storage';
 import { supabase } from '@/lib/supabase-client';
 import { getDb } from '@/lib/db';
 import { mergeTasks } from './merge';
@@ -60,7 +60,7 @@ export async function syncTasks(userId: string): Promise<void> {
   }
 
   // 2. PULL — fetch remote changes since last sync
-  const lastSyncedAt = await AsyncStorage.getItem(LAST_SYNCED_KEY);
+  const lastSyncedAt = mmkv.getString(LAST_SYNCED_KEY) ?? null;
   const pullQuery = async () => {
     let query = supabase.from('tasks').select('*').eq('user_id', userId);
     if (lastSyncedAt) query = query.gt('updated_at', lastSyncedAt);
@@ -95,7 +95,7 @@ export async function syncTasks(userId: string): Promise<void> {
   }
 
   // 4. SAVE last_synced_at
-  await AsyncStorage.setItem(LAST_SYNCED_KEY, new Date().toISOString());
+  mmkv.set(LAST_SYNCED_KEY, new Date().toISOString());
 }
 
 /**
@@ -103,7 +103,7 @@ export async function syncTasks(userId: string): Promise<void> {
  * Only runs once (when last_synced_at is not set).
  */
 export async function bootstrapLocalDb(userId: string): Promise<void> {
-  const lastSyncedAt = await AsyncStorage.getItem(LAST_SYNCED_KEY);
+  const lastSyncedAt = mmkv.getString(LAST_SYNCED_KEY);
   if (lastSyncedAt) return; // already bootstrapped
 
   const data = await withJwtRetry(
@@ -122,5 +122,5 @@ export async function bootstrapLocalDb(userId: string): Promise<void> {
     );
   }
 
-  await AsyncStorage.setItem(LAST_SYNCED_KEY, new Date().toISOString());
+  mmkv.set(LAST_SYNCED_KEY, new Date().toISOString());
 }
