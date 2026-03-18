@@ -1,4 +1,4 @@
-import { renderHook, act } from '@testing-library/react-native';
+import { render, act } from '@testing-library/react-native';
 import { AppState } from 'react-native';
 
 // Mocks must be declared before imports that use them
@@ -27,6 +27,27 @@ const mockBootstrapLocalDb = bootstrapLocalDb as jest.Mock;
 
 const SESSION = { user: { id: 'user-1' } };
 
+const resultRef: { current: ReturnType<typeof useSyncStatus> | null } = { current: null };
+
+function ResultKeeper({ result }: { result: ReturnType<typeof useSyncStatus> }) {
+  resultRef.current = result;
+  return null;
+}
+
+function SyncStatusTestHost() {
+  const r = useSyncStatus();
+  return (
+    <>
+      {r.SyncManager}
+      <ResultKeeper result={r} />
+    </>
+  );
+}
+
+function renderSyncStatus() {
+  return render(<SyncStatusTestHost />);
+}
+
 beforeEach(() => {
   jest.clearAllMocks();
   jest.useFakeTimers();
@@ -34,6 +55,7 @@ beforeEach(() => {
   mockUseNetworkState.mockReturnValue({ isConnected: true });
   mockSyncTasks.mockResolvedValue(undefined);
   mockBootstrapLocalDb.mockResolvedValue(undefined);
+  resultRef.current = null;
 });
 
 afterEach(() => {
@@ -42,7 +64,7 @@ afterEach(() => {
 
 describe('useSyncStatus — first-load bootstrap', () => {
   it('calls bootstrapLocalDb then syncTasks when session and network are available', async () => {
-    const { unmount } = renderHook(() => useSyncStatus());
+    const { unmount } = renderSyncStatus();
     await act(async () => {});
     expect(mockBootstrapLocalDb).toHaveBeenCalledWith(SESSION.user.id);
     expect(mockSyncTasks).toHaveBeenCalledWith(SESSION.user.id);
@@ -51,7 +73,7 @@ describe('useSyncStatus — first-load bootstrap', () => {
 
   it('does not bootstrap when session is missing', async () => {
     mockUseAuth.mockReturnValue({ session: null });
-    renderHook(() => useSyncStatus());
+    renderSyncStatus();
     await act(async () => {});
     expect(mockBootstrapLocalDb).not.toHaveBeenCalled();
     expect(mockSyncTasks).not.toHaveBeenCalled();
@@ -59,67 +81,62 @@ describe('useSyncStatus — first-load bootstrap', () => {
 
   it('does not bootstrap when offline', async () => {
     mockUseNetworkState.mockReturnValue({ isConnected: false });
-    renderHook(() => useSyncStatus());
+    renderSyncStatus();
     await act(async () => {});
     expect(mockBootstrapLocalDb).not.toHaveBeenCalled();
   });
 
   it('sets syncError when bootstrapLocalDb rejects', async () => {
     mockBootstrapLocalDb.mockRejectedValue(new Error('Bootstrap fetch failed: network error'));
-    const { result } = renderHook(() => useSyncStatus());
+    renderSyncStatus();
     await act(async () => {});
-    expect(result.current.syncError).toBe('Bootstrap fetch failed: network error');
+    expect(resultRef.current?.syncError).toBe('Bootstrap fetch failed: network error');
     expect(mockSyncTasks).not.toHaveBeenCalled();
   });
 
   it('sets syncError when syncTasks rejects', async () => {
     mockSyncTasks.mockRejectedValue(new Error('Push failed: constraint violation'));
-    const { result } = renderHook(() => useSyncStatus());
+    renderSyncStatus();
     await act(async () => {});
-    expect(result.current.syncError).toBe('Push failed: constraint violation');
+    expect(resultRef.current?.syncError).toBe('Push failed: constraint violation');
   });
 });
 
 describe('useSyncStatus — reconnect sync', () => {
   it('triggers bootstrapAndSync when isConnected goes false→true', async () => {
     mockUseNetworkState.mockReturnValue({ isConnected: false });
-    const { rerender } = renderHook(() => useSyncStatus());
+    const { rerender } = renderSyncStatus();
     await act(async () => {});
     expect(mockBootstrapLocalDb).not.toHaveBeenCalled();
 
     mockUseNetworkState.mockReturnValue({ isConnected: true });
-    await act(async () => {
-      rerender({});
-    });
+    rerender(<SyncStatusTestHost />);
+    await act(async () => {});
     expect(mockBootstrapLocalDb).toHaveBeenCalled();
     expect(mockSyncTasks).toHaveBeenCalled();
   });
 
   it('triggers bootstrapAndSync when isConnected goes null→true (cold start)', async () => {
     mockUseNetworkState.mockReturnValue({ isConnected: null });
-    const { rerender } = renderHook(() => useSyncStatus());
+    const { rerender } = renderSyncStatus();
     await act(async () => {});
     expect(mockBootstrapLocalDb).not.toHaveBeenCalled();
 
     mockUseNetworkState.mockReturnValue({ isConnected: true });
-    await act(async () => {
-      rerender({});
-    });
+    rerender(<SyncStatusTestHost />);
+    await act(async () => {});
     expect(mockBootstrapLocalDb).toHaveBeenCalled();
     expect(mockSyncTasks).toHaveBeenCalled();
   });
 
   it('does not re-sync when isConnected stays true', async () => {
-    const { rerender } = renderHook(() => useSyncStatus());
+    const { rerender } = renderSyncStatus();
     await act(async () => {});
     const firstCallCount = mockBootstrapLocalDb.mock.calls.length;
 
     mockUseNetworkState.mockReturnValue({ isConnected: true });
-    await act(async () => {
-      rerender({});
-    });
-    // bootstrapAndSync fires from bootstrap effect (isConnected dep changed) but not reconnect
-    // reconnect guard prevConnected.current === true so it's skipped
+    rerender(<SyncStatusTestHost />);
+    await act(async () => {});
     expect(mockBootstrapLocalDb.mock.calls.length).toBe(firstCallCount);
   });
 });
@@ -132,7 +149,7 @@ describe('useSyncStatus — foreground sync', () => {
       return { remove: jest.fn() };
     });
 
-    renderHook(() => useSyncStatus());
+    renderSyncStatus();
     await act(async () => {});
     mockSyncTasks.mockClear();
 
@@ -149,7 +166,7 @@ describe('useSyncStatus — foreground sync', () => {
       return { remove: jest.fn() };
     });
 
-    renderHook(() => useSyncStatus());
+    renderSyncStatus();
     await act(async () => {});
     mockSyncTasks.mockClear();
 
@@ -162,7 +179,7 @@ describe('useSyncStatus — foreground sync', () => {
 
 describe('useSyncStatus — 30s interval', () => {
   it('calls sync every 30 seconds while online', async () => {
-    renderHook(() => useSyncStatus());
+    renderSyncStatus();
     await act(async () => {});
     mockSyncTasks.mockClear();
 
@@ -179,7 +196,7 @@ describe('useSyncStatus — 30s interval', () => {
 
   it('does not start interval when offline', async () => {
     mockUseNetworkState.mockReturnValue({ isConnected: false });
-    renderHook(() => useSyncStatus());
+    renderSyncStatus();
     await act(async () => {});
 
     await act(async () => {
@@ -202,17 +219,18 @@ describe('useSyncStatus — non-reentrancy guard', () => {
       return { remove: jest.fn() };
     });
 
-    renderHook(() => useSyncStatus());
+    renderSyncStatus();
     await act(async () => {});
-    // First sync is in-flight (not resolved yet)
     expect(mockSyncTasks).toHaveBeenCalledTimes(1);
 
-    // Foreground event fires while sync in-flight
-    act(() => { appStateHandler?.('active'); });
-    expect(mockSyncTasks).toHaveBeenCalledTimes(1); // no second call
+    act(() => {
+      appStateHandler?.('active');
+    });
+    expect(mockSyncTasks).toHaveBeenCalledTimes(1);
 
-    // Resolve first sync
-    await act(async () => { resolveSync(); });
+    await act(async () => {
+      resolveSync();
+    });
   });
 });
 
@@ -223,22 +241,24 @@ describe('useSyncStatus — return values', () => {
       () => new Promise<void>((resolve) => { resolveSync = resolve; })
     );
 
-    const { result } = renderHook(() => useSyncStatus());
+    renderSyncStatus();
     await act(async () => {});
-    expect(result.current.syncing).toBe(true);
+    expect(resultRef.current?.syncing).toBe(true);
 
-    await act(async () => { resolveSync(); });
-    expect(result.current.syncing).toBe(false);
+    await act(async () => {
+      resolveSync();
+    });
+    expect(resultRef.current?.syncing).toBe(false);
   });
 
   it('sets lastSyncedAt after successful sync', async () => {
-    const { result } = renderHook(() => useSyncStatus());
+    renderSyncStatus();
     await act(async () => {});
-    expect(result.current.lastSyncedAt).toBeInstanceOf(Date);
+    expect(resultRef.current?.lastSyncedAt).toBeInstanceOf(Date);
   });
 
   it('starts with syncError null', () => {
-    const { result } = renderHook(() => useSyncStatus());
-    expect(result.current.syncError).toBeNull();
+    renderSyncStatus();
+    expect(resultRef.current?.syncError).toBeNull();
   });
 });

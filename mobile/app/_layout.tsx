@@ -136,7 +136,7 @@ function RootLayoutNav() {
   const { session, loading, isPasswordRecovery } = useAuth();
   const { updateRequired, openStore } = useForceUpdate();
   const { refetch: refetchTasks } = useTasks();
-  useSyncStatus({ onSyncComplete: refetchTasks });
+  const { SyncManager } = useSyncStatus({ onSyncComplete: refetchTasks });
   const segments = useSegments();
   const path = usePathname();
   const params = useGlobalSearchParams();
@@ -174,6 +174,7 @@ function RootLayoutNav() {
 
   return (
     <>
+      {SyncManager}
       {redirectTarget && <RedirectTo target={redirectTarget} />}
       {posthog && <ScreenTracker key={path} path={path} params={params} />}
       {!loading && posthog && (
