@@ -2,8 +2,9 @@
 
 import { createClient } from '@/lib/supabase/client';
 import { friendlyAuthError } from '@shared/utils/authErrors';
+import { useCountdown } from '@shared/hooks/useCountdown';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 const RESEND_COOLDOWN_SEC = 60;
 
@@ -18,19 +19,8 @@ export default function ForgotPasswordPage() {
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState('');
-  const [cooldown, setCooldown] = useState(0);
+  const [cooldown, startCooldown] = useCountdown(RESEND_COOLDOWN_SEC);
   const supabase = createClient();
-
-  /* eslint-disable-next-line no-restricted-syntax -- setInterval for cooldown countdown */
-  useEffect(() => {
-    if (cooldown <= 0) return;
-    const id = setInterval(() => {
-      setCooldown((prev) => Math.max(0, prev - 1));
-    }, 1000);
-    return () => clearInterval(id);
-  }, [cooldown]);
-
-  const startCooldown = () => setCooldown(RESEND_COOLDOWN_SEC);
 
   const handleSend = async (e?: React.FormEvent) => {
     e?.preventDefault();

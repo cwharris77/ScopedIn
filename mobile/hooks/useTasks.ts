@@ -9,7 +9,12 @@ import { calculateNextDueDate } from '@shared/utils/recurrence';
 import type { RecurrenceInterval } from '@shared/validation/taskForm';
 import NetInfo from '@react-native-community/netinfo';
 import Toast from 'react-native-toast-message';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
+import { useMountEffect } from '@shared/hooks/useMountEffect';
+
+export type UseTasksOptions = {
+  onTasksChange?: (tasks: Task[]) => void;
+};
 
 const COMPLETED_CUTOFF_MS = 90 * 24 * 60 * 60 * 1000;
 
@@ -17,9 +22,21 @@ function now(): string {
   return new Date().toISOString();
 }
 
-export function useTasks() {
+export function useTasks(options?: UseTasksOptions) {
   const { session } = useAuth();
+  const onTasksChange = options?.onTasksChange;
   const [tasks, setTasks] = useState<Task[]>([]);
+
+  const setTasksWithNotify = useCallback(
+    (updater: Task[] | ((prev: Task[]) => Task[])) => {
+      setTasks((prev) => {
+        const next = typeof updater === 'function' ? updater(prev) : updater;
+        queueMicrotask(() => onTasksChange?.(next));
+        return next;
+      });
+    },
+    [onTasksChange]
+  );
   const [loading, setLoading] = useState(true);
   const [error] = useState<{ message: string } | null>(null);
 
@@ -39,16 +56,15 @@ export function useTasks() {
        ORDER BY created_at DESC`,
         [session.user.id, cutoff]
       );
-      setTasks(rows);
+      setTasksWithNotify(rows);
       setLoading(false);
     },
-    [session?.user.id]
+    [session?.user.id, setTasksWithNotify]
   );
 
-  /* eslint-disable-next-line no-restricted-syntax -- load tasks on mount; Phase 2: React Query */
-  useEffect(() => {
+  useMountEffect(() => {
     loadFromDb();
-  }, [loadFromDb]);
+  });
 
   const addTask = useCallback(
     async (taskData: Omit<TaskInsert, 'user_id'>) => {
@@ -94,48 +110,54 @@ export function useTasks() {
         task.created_at,
         task.updated_at,
       ]);
-      setTasks((prev) => [task, ...prev]);
+      setTasksWithNotify((prev) => [task, ...prev]);
       return { data: task, error: null };
     },
-    [session?.user.id]
+    [session?.user.id, setTasksWithNotify]
   );
 
-  const updateTask = useCallback(async (id: string, updates: Partial<Task>) => {
-    const db = await getDb();
-    const ts = now();
-    const fields = { ...updates, updated_at: ts };
-    const keys = Object.keys(fields);
-    const setClauses = keys.map((k) => `${k} = ?`).join(', ');
-    const values = [...Object.values(fields), 0, id]; // synced = 0
-    await db.runAsync(`UPDATE tasks SET ${setClauses}, synced = ? WHERE id = ?`, values);
-    let updated: Task | null = null;
-    setTasks((prev) =>
-      prev.map((t) => {
-        if (t.id !== id) return t;
-        updated = { ...t, ...fields };
-        return updated as Task;
-      })
-    );
-    return { data: updated as Task | null, error: null };
-  }, []);
+  const updateTask = useCallback(
+    async (id: string, updates: Partial<Task>) => {
+      const db = await getDb();
+      const ts = now();
+      const fields = { ...updates, updated_at: ts };
+      const keys = Object.keys(fields);
+      const setClauses = keys.map((k) => `${k} = ?`).join(', ');
+      const values = [...Object.values(fields), 0, id]; // synced = 0
+      await db.runAsync(`UPDATE tasks SET ${setClauses}, synced = ? WHERE id = ?`, values);
+      let updated: Task | null = null;
+      setTasksWithNotify((prev) =>
+        prev.map((t) => {
+          if (t.id !== id) return t;
+          updated = { ...t, ...fields };
+          return updated as Task;
+        })
+      );
+      return { data: updated as Task | null, error: null };
+    },
+    [setTasksWithNotify]
+  );
 
-  const deleteTask = useCallback(async (id: string) => {
-    const net = await NetInfo.fetch();
-    if (!net.isConnected) {
-      Toast.show({
-        type: 'error',
-        text1: 'Failed to delete task',
-        text2: 'Network connection required',
-      });
-      return { error: 'offline' };
-    }
-    const { error } = await supabase.from('tasks').delete().eq('id', id);
-    if (error) return { error };
-    const db = await getDb();
-    await db.runAsync(`DELETE FROM tasks WHERE id = ?`, [id]);
-    setTasks((prev) => prev.filter((t) => t.id !== id));
-    return { error: null };
-  }, []);
+  const deleteTask = useCallback(
+    async (id: string) => {
+      const net = await NetInfo.fetch();
+      if (!net.isConnected) {
+        Toast.show({
+          type: 'error',
+          text1: 'Failed to delete task',
+          text2: 'Network connection required',
+        });
+        return { error: 'offline' };
+      }
+      const { error } = await supabase.from('tasks').delete().eq('id', id);
+      if (error) return { error };
+      const db = await getDb();
+      await db.runAsync(`DELETE FROM tasks WHERE id = ?`, [id]);
+      setTasksWithNotify((prev) => prev.filter((t) => t.id !== id));
+      return { error: null };
+    },
+    [setTasksWithNotify]
+  );
 
   const startTask = useCallback(
     async (id: string) => {
@@ -148,10 +170,10 @@ export function useTasks() {
         [TASK_STATUS.RUNNING, ts, ts, id]
       );
       const updated = { ...task, status: TASK_STATUS.RUNNING, started_at: ts, updated_at: ts };
-      setTasks((prev) => prev.map((t) => (t.id === id ? updated : t)));
+      setTasksWithNotify((prev) => prev.map((t) => (t.id === id ? updated : t)));
       return { data: updated, error: null };
     },
-    [tasks]
+    [tasks, setTasksWithNotify]
   );
 
   const pauseTask = useCallback(
@@ -172,10 +194,10 @@ export function useTasks() {
         actual_seconds: totalSeconds,
         updated_at: ts,
       };
-      setTasks((prev) => prev.map((t) => (t.id === id ? updated : t)));
+      setTasksWithNotify((prev) => prev.map((t) => (t.id === id ? updated : t)));
       return { data: updated, error: null };
     },
-    [tasks]
+    [tasks, setTasksWithNotify]
   );
 
   const completeTask = useCallback(
@@ -199,7 +221,7 @@ export function useTasks() {
         completion_notes: notes,
         updated_at: ts,
       };
-      setTasks((prev) => prev.map((t) => (t.id === id ? updated : t)));
+      setTasksWithNotify((prev) => prev.map((t) => (t.id === id ? updated : t)));
 
       // Spawn recurrence
       const recurrence = task.recurrence_interval as RecurrenceInterval | null;
@@ -219,7 +241,7 @@ export function useTasks() {
 
       return { data: updated, error: null };
     },
-    [tasks, addTask]
+    [tasks, addTask, setTasksWithNotify]
   );
 
   const markTaskInProgress = useCallback(
@@ -239,10 +261,10 @@ export function useTasks() {
         completion_notes: null,
         updated_at: ts,
       };
-      setTasks((prev) => prev.map((t) => (t.id === id ? updated : t)));
+      setTasksWithNotify((prev) => prev.map((t) => (t.id === id ? updated : t)));
       return { data: updated, error: null };
     },
-    [tasks]
+    [tasks, setTasksWithNotify]
   );
 
   const getTask = useCallback(async (id: string) => {
@@ -254,17 +276,18 @@ export function useTasks() {
   const ensureTaskLoaded = useCallback(
     async (id: string, task?: Task | null) => {
       if (!session?.user.id) return;
-      setTasks((prev) => {
+      setTasksWithNotify((prev) => {
         if (prev.some((t) => t.id === id)) return prev;
         if (task) return [task, ...prev];
         return prev;
       });
       if (!task) {
         const { data } = await getTask(id);
-        if (data) setTasks((prev) => (prev.some((t) => t.id === id) ? prev : [data, ...prev]));
+        if (data)
+          setTasksWithNotify((prev) => (prev.some((t) => t.id === id) ? prev : [data, ...prev]));
       }
     },
-    [session?.user.id, getTask]
+    [session?.user.id, getTask, setTasksWithNotify]
   );
 
   return {

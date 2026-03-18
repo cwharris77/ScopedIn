@@ -5,6 +5,7 @@ import { ProjectsProvider } from '@/contexts/ProjectsContext';
 import { TagsProvider } from '@/contexts/TagsContext';
 import { TaskTagsProvider } from '@/contexts/TaskTagsContext';
 import { TasksProvider, useTasks } from '@/contexts/TasksContext';
+import type { ReactNode } from 'react';
 import { posthog } from '@/lib/posthog';
 import { ForceUpdateModal } from '@/components/ForceUpdateModal';
 import { OTASplashOverlay } from '@/components/OTASplashOverlay';
@@ -67,6 +68,52 @@ function RedirectTo({ target }: { target: string }) {
   return null;
 }
 
+function TasksProviderWithAuthKey({ children }: { children: ReactNode }) {
+  const { session } = useAuth();
+  return <TasksProvider key={session?.user?.id ?? 'anon'}>{children}</TasksProvider>;
+}
+
+function ScreenTracker({ path, params }: { path: string; params: Record<string, unknown> }) {
+  useMountEffect(() => {
+    const safe =
+      params && typeof params === 'object'
+        ? Object.fromEntries(
+            Object.entries(params).filter(
+              (entry): entry is [string, string | number | boolean | null] =>
+                entry[1] !== undefined
+            )
+          )
+        : undefined;
+    posthog?.screen(path, safe);
+  });
+  return null;
+}
+
+function IdentifyTracker({
+  session,
+  appVersion,
+  buildNumber,
+}: {
+  session: { user: { id: string; email?: string | null } } | null;
+  appVersion: string;
+  buildNumber: string | null;
+}) {
+  useMountEffect(() => {
+    if (session?.user) {
+      posthog?.identify(session.user.id, {
+        $set: {
+          email: session.user.email ?? null,
+          app_version: appVersion,
+          ...(buildNumber && { build_number: buildNumber }),
+        },
+      });
+    } else {
+      posthog?.reset();
+    }
+  });
+  return null;
+}
+
 function RootLayoutNav() {
   const { session, loading, isPasswordRecovery } = useAuth();
   const { updateRequired, openStore } = useForceUpdate();
@@ -75,51 +122,6 @@ function RootLayoutNav() {
   const segments = useSegments();
   const path = usePathname();
   const params = useGlobalSearchParams();
-  const previousPathname = useRef<string | undefined>(undefined);
-
-  // Compute redirect target during render; RedirectTo runs it on mount
-  let redirectTarget: string | null = null;
-  if (!loading && !path.startsWith('/auth/callback')) {
-    if (isPasswordRecovery && !path.startsWith('/auth/reset-password')) {
-      redirectTarget = '/auth/reset-password';
-    } else {
-      const inAuthGroup = segments[0] === '(tabs)' || segments[0] === '(screens)';
-      if (!session && inAuthGroup) redirectTarget = '/auth';
-      else if (session && !inAuthGroup && !path.startsWith('/auth/reset-password'))
-        redirectTarget = '/(tabs)';
-    }
-  }
-
-  // Manual screen tracking for Expo Router
-  // @see https://posthog.com/docs/libraries/react-native#screen-tracking
-  /* eslint-disable-next-line no-restricted-syntax -- screen tracking runs on path change */
-  useEffect(() => {
-    if (posthog && previousPathname.current !== path) {
-      posthog.screen(path, {
-        previous_screen: previousPathname.current ?? null,
-        ...params,
-      });
-      previousPathname.current = path;
-    }
-  }, [path, params]);
-
-  // Identify the authenticated user in PostHog
-  /* eslint-disable-next-line no-restricted-syntax -- identify runs when session/loading change */
-  useEffect(() => {
-    if (!loading && posthog) {
-      if (session?.user) {
-        posthog.identify(session.user.id, {
-          $set: {
-            email: session.user.email ?? null,
-            app_version: appVersion,
-            ...(buildNumber && { build_number: buildNumber }),
-          },
-        });
-      } else {
-        posthog.reset();
-      }
-    }
-  }, [session, loading]);
 
   useMountEffect(() => {
     if (posthog) {
@@ -139,9 +141,31 @@ function RootLayoutNav() {
     }
   });
 
+  // Compute redirect target during render; RedirectTo runs it on mount
+  let redirectTarget: string | null = null;
+  if (!loading && !path.startsWith('/auth/callback')) {
+    if (isPasswordRecovery && !path.startsWith('/auth/reset-password')) {
+      redirectTarget = '/auth/reset-password';
+    } else {
+      const inAuthGroup = segments[0] === '(tabs)' || segments[0] === '(screens)';
+      if (!session && inAuthGroup) redirectTarget = '/auth';
+      else if (session && !inAuthGroup && !path.startsWith('/auth/reset-password'))
+        redirectTarget = '/(tabs)';
+    }
+  }
+
   return (
     <>
       {redirectTarget && <RedirectTo target={redirectTarget} />}
+      {posthog && <ScreenTracker key={path} path={path} params={params} />}
+      {!loading && posthog && (
+        <IdentifyTracker
+          key={session?.user?.id ?? 'anon'}
+          session={session}
+          appVersion={appVersion}
+          buildNumber={buildNumber}
+        />
+      )}
       <Stack
         screenOptions={{
           headerShown: false,
@@ -216,7 +240,7 @@ function RootLayout() {
         <SafeAreaProvider>
           <QueryProvider>
             <AuthProvider>
-              <TasksProvider>
+              <TasksProviderWithAuthKey>
                 <ProjectsProvider>
                   <TagsProvider>
                     <TaskTagsProvider>
@@ -224,7 +248,7 @@ function RootLayout() {
                     </TaskTagsProvider>
                   </TagsProvider>
                 </ProjectsProvider>
-              </TasksProvider>
+              </TasksProviderWithAuthKey>
             </AuthProvider>
           </QueryProvider>
           <Toast config={toastConfig} />
