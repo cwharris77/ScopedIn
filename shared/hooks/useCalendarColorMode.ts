@@ -14,6 +14,10 @@ export type CalendarColorModeStorage = {
 /**
  * Hook for persisting calendar event color mode preference.
  * Pass platform-specific storage (localStorage wrapper for web, AsyncStorage for mobile).
+ *
+ * NOTE: `storage` must be a stable reference (module-level or memoized). The initial
+ * read runs only on mount; if `storage` changes after mount the stored value will not
+ * be re-read. Current callers pass module-level adapters so this is safe.
  */
 export function useCalendarColorMode(
   storage: CalendarColorModeStorage

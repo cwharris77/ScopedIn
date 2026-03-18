@@ -175,7 +175,7 @@ function RootLayoutNav() {
   return (
     <>
       {SyncManager}
-      {redirectTarget && <RedirectTo target={redirectTarget} />}
+      {redirectTarget && <RedirectTo key={redirectTarget} target={redirectTarget} />}
       {posthog && <ScreenTracker key={path} path={path} params={params} />}
       {!loading && posthog && (
         <IdentifyTracker

@@ -6,10 +6,12 @@ const ADMIN_EMAILS = (process.env.ADMIN_EMAILS ?? '')
   .map((e) => e.trim().toLowerCase())
   .filter(Boolean);
 
+const EMAIL_RE = /^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$/;
+
 const EXCLUDED_EMAILS = (process.env.POSTHOG_EXCLUDE_EMAILS ?? process.env.ADMIN_EMAILS ?? '')
   .split(',')
   .map((e) => e.trim())
-  .filter(Boolean);
+  .filter((e) => EMAIL_RE.test(e));
 
 const emailExclusionClause =
   EXCLUDED_EMAILS.length > 0
