@@ -79,6 +79,7 @@ export function useViewTask(id: string | undefined) {
   const siblingTasks = data?.siblingTasks ?? [];
   const sessions = data?.sessions ?? [];
 
+  /* eslint-disable-next-line no-restricted-syntax -- sync task to context when data loads; Phase 2: React Query */
   useEffect(() => {
     if (id && data?.task) {
       ensureTaskLoaded(id, data.task);

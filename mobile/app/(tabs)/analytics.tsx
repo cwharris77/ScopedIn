@@ -110,6 +110,7 @@ export default function AnalyticsScreen() {
   );
 
   // run when tasks are loaded and we don't have analysis yet
+  /* eslint-disable-next-line no-restricted-syntax -- fetch analysis when tasks load; Phase 2: React Query */
   useEffect(() => {
     if (tasksLoading) return;
     if (analysis || hasError) return;
@@ -349,42 +350,41 @@ export default function AnalyticsScreen() {
             )}
 
             <View style={styles.centerAligned}>
-                {typeof analysis.credits_remaining === 'number' &&
-                analysis.credits_remaining < 1 ? (
-                  <>
-                    <View style={[styles.regenerateButton, styles.regenerateButtonDisabled]}>
-                      <Text style={[styles.regenerateButtonText, { color: Colors.textMuted }]}>
-                        Regenerate insights
-                      </Text>
-                      <Ionicons
-                        name="refresh-outline"
-                        size={16}
-                        color={Colors.textMuted}
-                        style={styles.iconSpacing}
-                      />
-                    </View>
-                    <Text style={[styles.recText, styles.outOfCreditsText]}>
-                      {creditsResetDate
-                        ? `Out of credits this week. Resets ${creditsResetDate}.`
-                        : 'Out of credits this week. Resets next week.'}
+              {typeof analysis.credits_remaining === 'number' && analysis.credits_remaining < 1 ? (
+                <>
+                  <View style={[styles.regenerateButton, styles.regenerateButtonDisabled]}>
+                    <Text style={[styles.regenerateButtonText, { color: Colors.textMuted }]}>
+                      Regenerate insights
                     </Text>
-                  </>
-                ) : (
-                  <Pressable
-                    style={styles.regenerateButton}
-                    onPress={() => fetchAnalysis(true)}
-                    accessibilityRole="button"
-                    accessibilityLabel="Regenerate insights">
-                    <Text style={styles.regenerateButtonText}>Regenerate insights</Text>
                     <Ionicons
                       name="refresh-outline"
                       size={16}
-                      color={Colors.primary}
+                      color={Colors.textMuted}
                       style={styles.iconSpacing}
                     />
-                  </Pressable>
-                )}
-              </View>
+                  </View>
+                  <Text style={[styles.recText, styles.outOfCreditsText]}>
+                    {creditsResetDate
+                      ? `Out of credits this week. Resets ${creditsResetDate}.`
+                      : 'Out of credits this week. Resets next week.'}
+                  </Text>
+                </>
+              ) : (
+                <Pressable
+                  style={styles.regenerateButton}
+                  onPress={() => fetchAnalysis(true)}
+                  accessibilityRole="button"
+                  accessibilityLabel="Regenerate insights">
+                  <Text style={styles.regenerateButtonText}>Regenerate insights</Text>
+                  <Ionicons
+                    name="refresh-outline"
+                    size={16}
+                    color={Colors.primary}
+                    style={styles.iconSpacing}
+                  />
+                </Pressable>
+              )}
+            </View>
           </View>
         ) : null}
 

@@ -21,6 +21,7 @@ interface TaskCardInfoGridProps {
 function TaskCardInfoGridInner({ task, isRunning, isCompleted }: TaskCardInfoGridProps) {
   const [now, setNow] = useState(() => Date.now());
 
+  /* eslint-disable-next-line no-restricted-syntax -- setInterval for live elapsed when isRunning; Phase 2: useNow */
   useEffect(() => {
     if (!isRunning) return;
     const interval = setInterval(() => setNow(Date.now()), 1000);

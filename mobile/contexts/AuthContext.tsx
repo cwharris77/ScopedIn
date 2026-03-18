@@ -6,7 +6,8 @@ import NetInfo from '@react-native-community/netinfo';
 import { Session } from '@supabase/supabase-js';
 import * as QueryParams from 'expo-auth-session/build/QueryParams';
 import * as WebBrowser from 'expo-web-browser';
-import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
+import React, { createContext, useContext, useRef, useState } from 'react';
+import { useMountEffect } from '@shared/hooks/useMountEffect';
 
 WebBrowser.maybeCompleteAuthSession();
 const REDIRECT_URL = getRedirectUrl();
@@ -48,7 +49,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [isPasswordRecovery, setIsPasswordRecovery] = useState(false);
   const isConnectedRef = useRef<boolean | null>(null);
 
-  useEffect(() => {
+  useMountEffect(() => {
     // Track connectivity synchronously so onAuthStateChange can check it
     // without an async hop (Supabase ignores returned Promises from the callback).
     const netUnsubscribe = NetInfo.addEventListener((state) => {
@@ -95,7 +96,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       netUnsubscribe();
       subscription.unsubscribe();
     };
-  }, []);
+  });
 
   const signInWithProvider = async (provider: 'google' | 'apple' | 'github') => {
     const { data, error } = await supabase.auth.signInWithOAuth({

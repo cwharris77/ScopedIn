@@ -30,6 +30,7 @@ import { Stack, useGlobalSearchParams, usePathname, useRouter, useSegments } fro
 import * as SplashScreen from 'expo-splash-screen';
 import { PostHogProvider } from 'posthog-react-native';
 import { useEffect, useRef, useState } from 'react';
+import { useMountEffect } from '@shared/hooks/useMountEffect';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import '../global.css';
 
@@ -69,6 +70,7 @@ function RootLayoutNav() {
   const router = useRouter();
   const previousPathname = useRef<string | undefined>(undefined);
 
+  /* eslint-disable-next-line no-restricted-syntax -- auth redirect runs when session/loading/segments change; Phase 2: move to router */
   useEffect(() => {
     if (loading) return;
 
@@ -93,6 +95,7 @@ function RootLayoutNav() {
 
   // Manual screen tracking for Expo Router
   // @see https://posthog.com/docs/libraries/react-native#screen-tracking
+  /* eslint-disable-next-line no-restricted-syntax -- screen tracking runs on path change */
   useEffect(() => {
     if (posthog && previousPathname.current !== path) {
       posthog.screen(path, {
@@ -104,6 +107,7 @@ function RootLayoutNav() {
   }, [path, params]);
 
   // Identify the authenticated user in PostHog
+  /* eslint-disable-next-line no-restricted-syntax -- identify runs when session/loading change */
   useEffect(() => {
     if (!loading && posthog) {
       if (session?.user) {
@@ -120,7 +124,7 @@ function RootLayoutNav() {
     }
   }, [session, loading]);
 
-  useEffect(() => {
+  useMountEffect(() => {
     if (posthog) {
       logger.addEventReporter((name, props) => {
         const safe =
@@ -136,7 +140,7 @@ function RootLayoutNav() {
       });
       logger.info('Logger integration initialized on Mobile');
     }
-  }, []);
+  });
 
   return (
     <>
@@ -160,12 +164,12 @@ function RootLayout() {
   const [showOverlay, setShowOverlay] = useState(true);
 
   // Dismiss the native splash immediately and let our overlay take over
-  useEffect(() => {
+  useMountEffect(() => {
     SplashScreen.hideAsync().catch(() => {});
-  }, []);
+  });
 
   // Notifications: setup handler, categories, response listener, idle nudge task
-  useEffect(() => {
+  useMountEffect(() => {
     if (Platform.OS === 'web') return;
 
     setupNotificationHandler();
@@ -186,9 +190,10 @@ function RootLayout() {
     return () => {
       removeResponseListener();
     };
-  }, []);
+  });
 
   // Fade out our overlay once OTA check is complete
+  /* eslint-disable-next-line no-restricted-syntax -- animation runs when otaReady changes */
   useEffect(() => {
     if (otaReady) {
       Animated.timing(overlayOpacity, {

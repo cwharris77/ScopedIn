@@ -47,6 +47,7 @@ export default function ForgotPassword() {
   const { resetPassword } = useAuth();
   const router = useRouter();
 
+  /* eslint-disable-next-line no-restricted-syntax -- setInterval for cooldown countdown */
   useEffect(() => {
     if (resendCooldown <= 0) return;
     const id = setInterval(() => {

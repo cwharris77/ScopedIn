@@ -25,6 +25,7 @@ function useAuthCallback() {
   const handledRef = useRef(false);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  /* eslint-disable-next-line no-restricted-syntax -- process OAuth callback once on mount; Phase 2: redirect in handler */
   useEffect(() => {
     // Ensure we only process the callback once, even if params identity changes
     if (handledRef.current) return;

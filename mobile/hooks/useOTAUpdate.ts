@@ -1,5 +1,6 @@
 import * as Updates from 'expo-updates';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import { useMountEffect } from '@shared/hooks/useMountEffect';
 
 type OTAStatus = 'checking' | 'downloading' | 'up-to-date' | 'error';
 
@@ -20,7 +21,7 @@ export function useOTAUpdate() {
   const [status, setStatus] = useState<OTAStatus>('checking');
   const [ready, setReady] = useState(false);
 
-  useEffect(() => {
+  useMountEffect(() => {
     // Skip update checks in development
     if (__DEV__) {
       setStatus('up-to-date');
@@ -59,7 +60,7 @@ export function useOTAUpdate() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  });
 
   return { status, ready };
 }

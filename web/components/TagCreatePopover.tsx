@@ -18,6 +18,7 @@ export function TagCreatePopover({ onTagCreated }: TagCreatePopoverProps) {
   const popoverRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
+  /* eslint-disable-next-line no-restricted-syntax -- focus + click-outside when isOpen; Phase 3: callback ref */
   useEffect(() => {
     if (!isOpen) return;
     setTimeout(() => inputRef.current?.focus(), 50);

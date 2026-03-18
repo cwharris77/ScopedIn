@@ -3,14 +3,14 @@
 import * as Sentry from '@sentry/nextjs';
 import { logger } from '@shared/utils';
 import posthog from 'posthog-js';
-import { useEffect } from 'react';
+import { useMountEffect } from '@shared/hooks/useMountEffect';
 
 /**
  * Client-side component that registers web-specific error and event reporters
  * (Sentry and PostHog) with the shared logger utility.
  */
 export function LoggerIntegration() {
-  useEffect(() => {
+  useMountEffect(() => {
     // Register Sentry for error tracking
     logger.addErrorReporter((error, context) => {
       Sentry.captureException(error, { extra: context });

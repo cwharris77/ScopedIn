@@ -29,6 +29,7 @@ export function PriorityPicker({ value, onChange }: PriorityPickerProps) {
 
   const segmentWidth = containerWidth > 0 ? (containerWidth - PADDING * 2) / PRIORITIES.length : 0;
 
+  /* eslint-disable-next-line no-restricted-syntax -- Animated.spring when selectedIndex changes; Phase 2 */
   useEffect(() => {
     Animated.spring(slideAnim, {
       toValue: selectedIndex,

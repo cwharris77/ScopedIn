@@ -19,8 +19,7 @@ module.exports = defineConfig([
             'Avoid useEffect. Use useMountEffect from @shared/hooks/useMountEffect for one-time external sync, or derive/event handlers/React Query. See .claude/rules/react-hooks-policy.md',
         },
         {
-          selector:
-            'CallExpression[callee.object.name="React"][callee.property.name="useEffect"]',
+          selector: 'CallExpression[callee.object.name="React"][callee.property.name="useEffect"]',
           message:
             'Avoid useEffect. Use useMountEffect from @shared/hooks/useMountEffect for one-time external sync, or derive/event handlers/React Query. See .claude/rules/react-hooks-policy.md',
         },

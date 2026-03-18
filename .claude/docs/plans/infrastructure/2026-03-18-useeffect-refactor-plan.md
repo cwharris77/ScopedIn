@@ -2,6 +2,7 @@
 
 > **Status:** Active  
 > **Created:** 2026-03-18  
+> **Phase 1:** 2026-03-18 — useMountEffect + eslint-disable applied; lint passes  
 > **Related:** ESLint `no-restricted-syntax` on `useEffect`, `.claude/rules/react-hooks-policy.md`, [Alvin Sng's pattern](https://gist.github.com/alvinsng/5dd68c6ece355dbdbd65340ec2927b1d)
 
 ## Goal

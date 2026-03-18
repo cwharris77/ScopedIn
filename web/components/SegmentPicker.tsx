@@ -36,6 +36,7 @@ export function SegmentPicker<T extends string>({
     setIndicatorStyle({ width: segmentWidth, left });
   }, [options.length, selectedIndex]);
 
+  /* eslint-disable-next-line no-restricted-syntax -- ResizeObserver for indicator; Phase 2: derive during render */
   useEffect(() => {
     updateIndicator();
     const observer = new ResizeObserver(updateIndicator);

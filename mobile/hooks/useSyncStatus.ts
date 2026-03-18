@@ -56,6 +56,7 @@ export function useSyncStatus({ onSyncComplete }: { onSyncComplete?: () => void 
   // Bootstrap on first load when session + network are available.
   // Depends on isConnected too: session often resolves before NetInfo, so isConnected
   // may still be null when session first sets — this re-runs once it resolves.
+  /* eslint-disable-next-line no-restricted-syntax -- bootstrap/sync on session+network; Phase 2: React Query */
   useEffect(() => {
     if (!session?.user.id || !isConnected) return;
     bootstrapAndSync(session.user.id);
@@ -64,6 +65,7 @@ export function useSyncStatus({ onSyncComplete }: { onSyncComplete?: () => void 
   // Sync when network reconnects. Guard against null→true (cold start with WiFi on)
   // by treating any prior non-true state as a reconnect.
   const prevConnected = useRef<boolean | null>(null);
+  /* eslint-disable-next-line no-restricted-syntax -- sync on reconnect; Phase 2 */
   useEffect(() => {
     if (isConnected === true && prevConnected.current !== true && session?.user.id) {
       bootstrapAndSync(session.user.id);
@@ -72,6 +74,7 @@ export function useSyncStatus({ onSyncComplete }: { onSyncComplete?: () => void 
   }, [isConnected, bootstrapAndSync, session?.user.id]);
 
   // Sync when app comes to foreground
+  /* eslint-disable-next-line no-restricted-syntax -- AppState subscription for sync on foreground */
   useEffect(() => {
     const handler = (state: AppStateStatus) => {
       if (state === 'active') sync();
@@ -81,6 +84,7 @@ export function useSyncStatus({ onSyncComplete }: { onSyncComplete?: () => void 
   }, [sync]);
 
   // Sync on 30s interval while online
+  /* eslint-disable-next-line no-restricted-syntax -- setInterval for periodic sync */
   useEffect(() => {
     if (!isConnected) return;
     const id = setInterval(sync, SYNC_INTERVAL_MS);

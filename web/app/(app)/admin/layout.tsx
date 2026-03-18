@@ -12,6 +12,7 @@ export default function AdminRootLayout({ children }: { children: React.ReactNod
   const { isAdmin, loading } = useIsAdmin();
   const router = useRouter();
 
+  /* eslint-disable-next-line no-restricted-syntax -- auth redirect when isAdmin/loading; Phase 2: loader */
   useEffect(() => {
     if (!loading && !isAdmin) router.replace('/');
   }, [isAdmin, loading, router]);

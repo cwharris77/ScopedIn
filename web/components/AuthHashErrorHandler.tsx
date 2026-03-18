@@ -10,6 +10,7 @@ import { useEffect } from 'react';
 export function AuthHashErrorHandler() {
   const router = useRouter();
 
+  /* eslint-disable-next-line no-restricted-syntax -- hash error detection on mount; Phase 2: event handler */
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const hash = window.location.hash?.slice(1);

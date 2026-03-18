@@ -75,6 +75,7 @@ export function AddTaskModal({
     isRateLimited,
   } = useSuggestTask(supabase, handleSuggestion);
 
+  /* eslint-disable-next-line no-restricted-syntax -- focus input after modal open; Phase 3: callback ref */
   useEffect(() => {
     const timer = setTimeout(() => nameRef.current?.focus(), 100);
     return () => clearTimeout(timer);

@@ -8,6 +8,7 @@ import { AppState, type AppStateStatus } from 'react-native';
 export function useNow(isRunning: boolean): number {
   const [now, setNow] = useState(() => Date.now());
 
+   
   useLayoutEffect(() => {
     if (!isRunning) return;
     setNow(Date.now());
@@ -15,6 +16,7 @@ export function useNow(isRunning: boolean): number {
     return () => clearInterval(interval);
   }, [isRunning]);
 
+  /* eslint-disable-next-line no-restricted-syntax -- AppState listener for foreground refresh when isRunning */
   useEffect(() => {
     if (!isRunning) return;
     const handler = (state: AppStateStatus) => {

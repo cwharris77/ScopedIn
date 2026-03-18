@@ -4,7 +4,8 @@ import { supabase } from '@/lib/supabase-client';
 import { friendlyAuthError } from '@/utils/authErrors';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import { useMountEffect } from '@shared/hooks/useMountEffect';
 import {
   Alert,
   Pressable,
@@ -40,11 +41,11 @@ export default function ResetPassword() {
   const { updatePassword, signOut } = useAuth();
   const router = useRouter();
 
-  useEffect(() => {
+  useMountEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (!session) setNoSession(true);
     });
-  }, []);
+  });
 
   const hasMinLength = password.length >= MIN_PASSWORD_LENGTH;
   const passwordsMatch = password.length > 0 && password === confirmPassword;

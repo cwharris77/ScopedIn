@@ -12,6 +12,7 @@ export function Timer({ task, onUpdate }: TimerProps) {
   const [, setTick] = useState(0);
   const isRunning = !!task.started_at;
 
+  /* eslint-disable-next-line no-restricted-syntax -- setInterval for live elapsed; Phase 2: useNow/useElapsedSeconds */
   useEffect(() => {
     if (!isRunning) return;
     const interval = setInterval(() => setTick((t) => t + 1), 1000);

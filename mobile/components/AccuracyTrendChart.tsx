@@ -63,6 +63,7 @@ export function AccuracyTrendChart({ tasks: completedTasks }: AccuracyTrendChart
     [rangeLoading, data]
   );
   const lastStableRef = useRef<{ data: TrendPoint[]; overall: number }>({ data: [], overall: 0 });
+  /* eslint-disable-next-line no-restricted-syntax -- ref sync for loading-state display; Phase 2: derive during render */
   useEffect(() => {
     if (chartData.length > 0) lastStableRef.current = { data: chartData, overall: overallAccuracy };
   }, [chartData, overallAccuracy]);

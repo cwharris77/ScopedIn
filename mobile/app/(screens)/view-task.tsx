@@ -78,6 +78,7 @@ export default function ViewTaskScreen() {
 
   const task = tasks.find((t) => t.id === id);
 
+  /* eslint-disable-next-line no-restricted-syntax -- ensure task loaded when id changes; Phase 2 */
   useEffect(() => {
     if (id && typeof id === 'string' && !task && !tasksLoading) {
       ensureTaskLoaded(id);

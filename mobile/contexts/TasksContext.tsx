@@ -12,6 +12,7 @@ export function TasksProvider({ children }: { children: ReactNode }) {
   const { scheduleDueDate, cancelDueDate } = useNudgeNotifications();
   const { updateWidget, syncNextTask } = useWidgetTaskSync();
 
+  /* eslint-disable-next-line no-restricted-syntax -- sync next task to widget when tasks change; Phase 2 */
   useEffect(() => {
     if (tasksValue.tasks) {
       syncNextTask(tasksValue.tasks);

@@ -74,6 +74,7 @@ export default function EditTaskScreen() {
   const [isLoading, setIsLoading] = useState(true);
 
   // Load task data - use same elapsed calculation as TaskCard (includes live time when running)
+  /* eslint-disable-next-line no-restricted-syntax -- form sync from task; Phase 2: derive during render */
   useEffect(() => {
     if (task) {
       setTitle(task.name || '');

@@ -21,6 +21,7 @@ export default function ForgotPasswordPage() {
   const [cooldown, setCooldown] = useState(0);
   const supabase = createClient();
 
+  /* eslint-disable-next-line no-restricted-syntax -- setInterval for cooldown countdown */
   useEffect(() => {
     if (cooldown <= 0) return;
     const id = setInterval(() => {

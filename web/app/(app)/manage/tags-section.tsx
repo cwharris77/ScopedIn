@@ -25,8 +25,9 @@ export function TagsSection() {
     setLoading(false);
   }, [supabase]);
 
+  /* eslint-disable-next-line no-restricted-syntax -- async data fetch on mount; Phase 2: React Query */
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- async data fetch on mount
+    /* eslint-disable-next-line react-hooks/set-state-in-effect -- async fetch calls setState in callback */
     void fetchTags();
   }, [fetchTags]);
 

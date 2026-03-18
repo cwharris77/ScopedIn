@@ -45,6 +45,7 @@ export function useTasks() {
     [session?.user.id]
   );
 
+  /* eslint-disable-next-line no-restricted-syntax -- load tasks on mount; Phase 2: React Query */
   useEffect(() => {
     loadFromDb();
   }, [loadFromDb]);

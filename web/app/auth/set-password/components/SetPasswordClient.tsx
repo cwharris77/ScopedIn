@@ -3,7 +3,8 @@
 import { createClient } from '@/lib/supabase/client';
 import { friendlyAuthError } from '@shared/utils/authErrors';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import { useMountEffect } from '@shared/hooks/useMountEffect';
 
 const MIN_PASSWORD_LENGTH = 6;
 
@@ -17,11 +18,11 @@ export function SetPasswordClient() {
   const [success, setSuccess] = useState(false);
   const supabase = createClient();
 
-  useEffect(() => {
+  useMountEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (!session) setNoSession(true);
     });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- run once on mount; supabase is singleton
+  });
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

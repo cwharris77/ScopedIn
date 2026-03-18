@@ -154,6 +154,7 @@ export default function AddTaskScreen() {
 
   const isDisabled = isSuggesting || title.trim().length < 3 || isRateLimited;
 
+  /* eslint-disable-next-line no-restricted-syntax -- hide info when suggesting; Phase 2: derive during render */
   useEffect(() => {
     if (isSuggesting) setInfoVisible(false);
   }, [isSuggesting]);

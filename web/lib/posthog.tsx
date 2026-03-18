@@ -3,6 +3,7 @@
 import posthog from 'posthog-js';
 import { PostHogProvider as PHProvider, usePostHog } from 'posthog-js/react';
 import { useEffect, useState } from 'react';
+import { useMountEffect } from '@shared/hooks/useMountEffect';
 import { usePathname, useSearchParams } from 'next/navigation';
 
 const POSTHOG_KEY = process.env.NEXT_PUBLIC_POSTHOG_KEY;
@@ -13,7 +14,7 @@ function usePostHogInit() {
     () => !POSTHOG_KEY || !IS_PRODUCTION || typeof window === 'undefined'
   );
 
-  useEffect(() => {
+  useMountEffect(() => {
     if (!POSTHOG_KEY || !IS_PRODUCTION || typeof window === 'undefined') {
       return;
     }
@@ -36,7 +37,7 @@ function usePostHogInit() {
     } else {
       setTimeout(init, 0);
     }
-  }, []);
+  });
 
   return ready;
 }
@@ -46,6 +47,7 @@ function PostHogPageView() {
   const searchParams = useSearchParams();
   const ph = usePostHog();
 
+  /* eslint-disable-next-line no-restricted-syntax -- pageview tracking runs on route change; Phase 2 refactor */
   useEffect(() => {
     if (pathname && ph) {
       let url = window.origin + pathname;

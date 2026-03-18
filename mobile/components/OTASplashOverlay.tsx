@@ -9,6 +9,7 @@ interface Props {
 export function OTASplashOverlay({ downloading }: Props) {
   const progress = useRef(new Animated.Value(0)).current;
 
+  /* eslint-disable-next-line no-restricted-syntax -- animation runs when downloading changes */
   useEffect(() => {
     if (downloading) {
       progress.setValue(0);
