@@ -24,7 +24,8 @@ import {
   analyzeTaskPerformance,
   fetchLatestTaskAnalysis,
 } from '@shared/services/llm/service';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Toast from 'react-native-toast-message';
 import {
   ActivityIndicator,
@@ -37,88 +38,82 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+async function fetchAIAnalysis(
+  forceRegen: boolean,
+  completedCount: number,
+  onSuccess?: (data: AIAnalysis) => void
+): Promise<AIAnalysis> {
+  const { data, errorCode } = await analyzeTaskPerformance(supabase, undefined, forceRegen);
+  if (data) {
+    const hasContent =
+      (typeof data.summary === 'string' && data.summary.trim().length > 0) ||
+      (Array.isArray(data.insights) &&
+        data.insights.some((s) => typeof s === 'string' && s.trim().length > 0)) ||
+      (Array.isArray(data.recommendations) &&
+        data.recommendations.some((s) => typeof s === 'string' && s.trim().length > 0));
+    if (hasContent) {
+      onSuccess?.(data);
+      return data;
+    }
+    Toast.show({
+      type: 'error',
+      text1: 'Insights',
+      text2: AI_ANALYSIS_ERROR_MESSAGES['UNKNOWN'],
+    });
+  } else {
+    Toast.show({
+      type: 'error',
+      text1: 'Insights',
+      text2: AI_ANALYSIS_ERROR_MESSAGES[errorCode ?? 'UNKNOWN'],
+    });
+  }
+  const fallback = await fetchLatestTaskAnalysis(supabase).catch(() => null);
+  if (fallback) return fallback;
+  throw new Error('AI_ANALYSIS_FAILED');
+}
+
 export default function AnalyticsScreen() {
+  const queryClient = useQueryClient();
   const { loading: tasksLoading } = useTasks();
   const completedTasks = useCompletedTasks();
-  const [analysis, setAnalysis] = useState<AIAnalysis | null>(null);
-  const [loading, setLoading] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
-  const [hasError, setHasError] = useState(false);
 
   const tasksNeeded = Math.max(0, AI_INSIGHTS_TASK_MIN - completedTasks.length);
 
-  const fetchAnalysis = useCallback(
-    async (forceRegen = false) => {
-      if (completedTasks.length < AI_INSIGHTS_TASK_MIN && !forceRegen) return;
-      setLoading(true);
-      setHasError(false);
-      try {
-        const { data, errorCode } = await analyzeTaskPerformance(supabase, undefined, forceRegen);
-        if (data) {
-          const hasContent =
-            (typeof data.summary === 'string' && data.summary.trim().length > 0) ||
-            (Array.isArray(data.insights) &&
-              data.insights.some((s) => typeof s === 'string' && s.trim().length > 0)) ||
-            (Array.isArray(data.recommendations) &&
-              data.recommendations.some((s) => typeof s === 'string' && s.trim().length > 0));
-          if (hasContent) {
-            setAnalysis(data);
-            posthog.capture(POSTHOG_EVENTS.AI_INSIGHTS_VIEWED, {
-              has_summary: typeof data.summary === 'string' && data.summary.trim().length > 0,
-              insights_count: data.insights?.length ?? 0,
-              recommendations_count: data.recommendations?.length ?? 0,
-              completed_tasks_count: completedTasks.length,
-            });
-          } else {
-            Toast.show({
-              type: 'error',
-              text1: 'Insights',
-              text2: AI_ANALYSIS_ERROR_MESSAGES['UNKNOWN'],
-            });
-            setHasError(true);
-          }
-        } else {
-          Toast.show({
-            type: 'error',
-            text1: 'Insights',
-            text2: AI_ANALYSIS_ERROR_MESSAGES[errorCode ?? 'UNKNOWN'],
-          });
-          const fallback = await fetchLatestTaskAnalysis(supabase).catch(() => null);
-          if (fallback) {
-            setAnalysis(fallback);
-          } else {
-            setHasError(true);
-          }
-        }
-      } catch {
-        Toast.show({
-          type: 'error',
-          text1: 'Insights',
-          text2: AI_ANALYSIS_ERROR_MESSAGES['UNKNOWN'],
-        });
-        const fallback = await fetchLatestTaskAnalysis(supabase).catch(() => null);
-        if (fallback) {
-          setAnalysis(fallback);
-        } else {
-          setHasError(true);
-        }
-      } finally {
-        setLoading(false);
-      }
+  const captureInsightsViewed = useCallback(
+    (data: AIAnalysis) => {
+      posthog.capture(POSTHOG_EVENTS.AI_INSIGHTS_VIEWED, {
+        has_summary: typeof data.summary === 'string' && data.summary.trim().length > 0,
+        insights_count: data.insights?.length ?? 0,
+        recommendations_count: data.recommendations?.length ?? 0,
+        completed_tasks_count: completedTasks.length,
+      });
     },
     [completedTasks.length]
   );
 
-  // run when tasks are loaded and we don't have analysis yet
-  useEffect(() => {
-    if (tasksLoading) return;
-    if (analysis || hasError) return;
-    fetchAnalysis();
-  }, [fetchAnalysis, analysis, hasError, tasksLoading]);
+  const {
+    data: analysis,
+    isLoading: loading,
+    isError: hasError,
+    refetch,
+  } = useQuery({
+    queryKey: ['ai-analysis', completedTasks.length],
+    queryFn: () => fetchAIAnalysis(false, completedTasks.length, captureInsightsViewed),
+    enabled: !tasksLoading && completedTasks.length >= AI_INSIGHTS_TASK_MIN,
+    retry: false,
+  });
+
+  const regenerateMutation = useMutation({
+    mutationFn: () => fetchAIAnalysis(true, completedTasks.length, captureInsightsViewed),
+    onSuccess: (data) => {
+      queryClient.setQueryData(['ai-analysis', completedTasks.length], data);
+    },
+  });
 
   const handleRefresh = async () => {
     setRefreshing(true);
-    await fetchAnalysis();
+    await refetch();
     setRefreshing(false);
   };
 
@@ -277,7 +272,7 @@ export default function AnalyticsScreen() {
         ) : hasError && !analysis ? (
           <View style={styles.insightCard}>
             <Pressable
-              onPress={() => fetchAnalysis(true)}
+              onPress={() => refetch()}
               hitSlop={16}
               accessibilityRole="button"
               accessibilityLabel="Retry analysis">
@@ -292,7 +287,7 @@ export default function AnalyticsScreen() {
               <View style={styles.insightTitleRow}>
                 <Ionicons name="sparkles" size={24} color={Colors.primary} />
                 <Text style={styles.insightTitle}>AI Insight</Text>
-                {loading && (
+                {(loading || regenerateMutation.isPending) && (
                   <ActivityIndicator
                     size="small"
                     color={Colors.textMuted}
@@ -349,42 +344,41 @@ export default function AnalyticsScreen() {
             )}
 
             <View style={styles.centerAligned}>
-                {typeof analysis.credits_remaining === 'number' &&
-                analysis.credits_remaining < 1 ? (
-                  <>
-                    <View style={[styles.regenerateButton, styles.regenerateButtonDisabled]}>
-                      <Text style={[styles.regenerateButtonText, { color: Colors.textMuted }]}>
-                        Regenerate insights
-                      </Text>
-                      <Ionicons
-                        name="refresh-outline"
-                        size={16}
-                        color={Colors.textMuted}
-                        style={styles.iconSpacing}
-                      />
-                    </View>
-                    <Text style={[styles.recText, styles.outOfCreditsText]}>
-                      {creditsResetDate
-                        ? `Out of credits this week. Resets ${creditsResetDate}.`
-                        : 'Out of credits this week. Resets next week.'}
+              {typeof analysis.credits_remaining === 'number' && analysis.credits_remaining < 1 ? (
+                <>
+                  <View style={[styles.regenerateButton, styles.regenerateButtonDisabled]}>
+                    <Text style={[styles.regenerateButtonText, { color: Colors.textMuted }]}>
+                      Regenerate insights
                     </Text>
-                  </>
-                ) : (
-                  <Pressable
-                    style={styles.regenerateButton}
-                    onPress={() => fetchAnalysis(true)}
-                    accessibilityRole="button"
-                    accessibilityLabel="Regenerate insights">
-                    <Text style={styles.regenerateButtonText}>Regenerate insights</Text>
                     <Ionicons
                       name="refresh-outline"
                       size={16}
-                      color={Colors.primary}
+                      color={Colors.textMuted}
                       style={styles.iconSpacing}
                     />
-                  </Pressable>
-                )}
-              </View>
+                  </View>
+                  <Text style={[styles.recText, styles.outOfCreditsText]}>
+                    {creditsResetDate
+                      ? `Out of credits this week. Resets ${creditsResetDate}.`
+                      : 'Out of credits this week. Resets next week.'}
+                  </Text>
+                </>
+              ) : (
+                <Pressable
+                  style={styles.regenerateButton}
+                  onPress={() => regenerateMutation.mutate()}
+                  accessibilityRole="button"
+                  accessibilityLabel="Regenerate insights">
+                  <Text style={styles.regenerateButtonText}>Regenerate insights</Text>
+                  <Ionicons
+                    name="refresh-outline"
+                    size={16}
+                    color={Colors.primary}
+                    style={styles.iconSpacing}
+                  />
+                </Pressable>
+              )}
+            </View>
           </View>
         ) : null}
 

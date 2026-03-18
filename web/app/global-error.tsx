@@ -10,6 +10,7 @@ export default function GlobalError({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  /* eslint-disable-next-line no-restricted-syntax -- Sentry error reporting on error change */
   useEffect(() => {
     Sentry.captureException(error);
   }, [error]);

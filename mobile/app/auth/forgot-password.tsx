@@ -3,7 +3,8 @@ import { useAuth } from '@/contexts/AuthContext';
 import { friendlyAuthError } from '@/utils/authErrors';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
+import { useCountdown } from '@shared/hooks/useCountdown';
 import {
   Linking,
   Platform,
@@ -42,25 +43,21 @@ export default function ForgotPassword() {
   const [email, setEmail] = useState(initialEmail || passwordResetSentEmail || '');
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(remainingOnMount > 0);
-  const [resendCooldown, setResendCooldown] = useState(remainingOnMount);
+  const [resendCooldown, startResendCooldown] = useCountdown(RESEND_COOLDOWN_SEC, {
+    initialValue: remainingOnMount,
+    onReachZero: () => {
+      passwordResetCooldownEndsAt = null;
+      passwordResetSentEmail = null;
+    },
+  });
   const [error, setError] = useState<string | null>(null);
   const { resetPassword } = useAuth();
   const router = useRouter();
 
-  useEffect(() => {
-    if (resendCooldown <= 0) return;
-    const id = setInterval(() => {
-      setResendCooldown((prev) => {
-        const next = Math.max(0, prev - 1);
-        if (next === 0) {
-          passwordResetCooldownEndsAt = null;
-          passwordResetSentEmail = null;
-        }
-        return next;
-      });
-    }, 1000);
-    return () => clearInterval(id);
-  }, [resendCooldown]);
+  const startCooldown = useCallback(() => {
+    setGlobalCooldown(email.trim());
+    startResendCooldown();
+  }, [email, startResendCooldown]);
 
   const handleSend = async () => {
     if (!email.trim()) {
@@ -72,8 +69,7 @@ export default function ForgotPassword() {
     try {
       await resetPassword(email.trim());
       setSent(true);
-      setGlobalCooldown(email.trim());
-      setResendCooldown(RESEND_COOLDOWN_SEC);
+      startCooldown();
     } catch (e: any) {
       setError(friendlyAuthError(e));
     } finally {
@@ -87,8 +83,7 @@ export default function ForgotPassword() {
     setLoading(true);
     try {
       await resetPassword(email.trim());
-      setGlobalCooldown(email.trim());
-      setResendCooldown(RESEND_COOLDOWN_SEC);
+      startCooldown();
     } catch (e: any) {
       setError(friendlyAuthError(e));
     } finally {

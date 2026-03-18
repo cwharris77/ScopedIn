@@ -2,21 +2,15 @@ import { useTasks as useTasksHook } from '@/hooks/useTasks';
 import { useTaskNotifications } from '@/hooks/useTaskNotifications';
 import { useNudgeNotifications } from '@/hooks/useNudgeNotifications';
 import { useWidgetTaskSync } from '@/hooks/useWidgetTaskSync';
-import { createContext, ReactNode, useCallback, useContext, useEffect } from 'react';
+import { createContext, ReactNode, useCallback, useContext } from 'react';
 
 const TasksContext = createContext<ReturnType<typeof useTasksHook> | null>(null);
 
 export function TasksProvider({ children }: { children: ReactNode }) {
-  const tasksValue = useTasksHook();
+  const { syncNextTask, updateWidget } = useWidgetTaskSync();
+  const tasksValue = useTasksHook({ onTasksChange: syncNextTask });
   const { schedule: scheduleOverrun, cancel: cancelOverrun } = useTaskNotifications();
   const { scheduleDueDate, cancelDueDate } = useNudgeNotifications();
-  const { updateWidget, syncNextTask } = useWidgetTaskSync();
-
-  useEffect(() => {
-    if (tasksValue.tasks) {
-      syncNextTask(tasksValue.tasks);
-    }
-  }, [tasksValue.tasks, syncNextTask]);
 
   const startTask = useCallback(
     async (id: string) => {

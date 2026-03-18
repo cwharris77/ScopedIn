@@ -6,6 +6,18 @@ const ADMIN_EMAILS = (process.env.ADMIN_EMAILS ?? '')
   .map((e) => e.trim().toLowerCase())
   .filter(Boolean);
 
+const EMAIL_RE = /^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$/;
+
+const EXCLUDED_EMAILS = (process.env.POSTHOG_EXCLUDE_EMAILS ?? process.env.ADMIN_EMAILS ?? '')
+  .split(',')
+  .map((e) => e.trim())
+  .filter((e) => EMAIL_RE.test(e));
+
+const emailExclusionClause =
+  EXCLUDED_EMAILS.length > 0
+    ? `AND person.properties.$email NOT IN (${EXCLUDED_EMAILS.map((e) => `'${e}'`).join(', ')})`
+    : '';
+
 const PH_HOST = process.env.POSTHOG_HOST ?? 'https://us.posthog.com';
 const PH_PROJECT = process.env.POSTHOG_PROJECT_ID;
 const PH_KEY = process.env.POSTHOG_PERSONAL_API_KEY;
@@ -51,6 +63,7 @@ export async function GET(request: NextRequest) {
         FROM events
         WHERE event = '$pageview'
           AND timestamp >= now() - INTERVAL 30 DAY
+          ${emailExclusionClause}
         GROUP BY date
         ORDER BY date ASC
       `);
@@ -67,6 +80,7 @@ export async function GET(request: NextRequest) {
         FROM events
         WHERE event = '$pageview'
           AND timestamp >= now() - INTERVAL 30 DAY
+          ${emailExclusionClause}
         GROUP BY date
         ORDER BY date ASC
       `);
@@ -84,6 +98,7 @@ export async function GET(request: NextRequest) {
         WHERE event = '$pageview'
           AND timestamp >= now() - INTERVAL 30 DAY
           AND properties.$pathname IS NOT NULL
+          ${emailExclusionClause}
         GROUP BY path
         ORDER BY views DESC
         LIMIT 10
@@ -103,13 +118,14 @@ export async function GET(request: NextRequest) {
           countIf(event = 'task_completed') AS task_completed
         FROM events
         WHERE timestamp >= now() - INTERVAL 30 DAY
+          ${emailExclusionClause}
       `);
       const [row] = (result.results ?? [[0, 0, 0]]) as unknown[][];
       const safeRow = (row as unknown[]) ?? [0, 0, 0];
       return NextResponse.json({
         steps: [
           { label: 'Visited', count: Number(safeRow[0]) },
-          { label: 'Signed Up', count: Number(safeRow[1]) },
+          { label: 'Logged In', count: Number(safeRow[1]) },
           { label: 'Completed Task', count: Number(safeRow[2]) },
         ],
       });

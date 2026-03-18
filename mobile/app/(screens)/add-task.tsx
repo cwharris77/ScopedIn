@@ -26,7 +26,10 @@ import type { SuggestTaskResponse } from '@shared/services/llm/service';
 import { POSTHOG_EVENTS } from '@shared/constants/posthog';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
+import { useForm, Controller } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import type { z } from 'zod';
 import Popover, { PopoverPlacement } from 'react-native-popover-view';
 import {
   ActivityIndicator,
@@ -40,49 +43,62 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+type AddTaskFormValues = z.infer<typeof addTaskFormSchema>;
+
 export default function AddTaskScreen() {
   const router = useRouter();
   const { due_date } = useLocalSearchParams<{ due_date?: string }>();
   const { addTask } = useTasks();
   const { setTaskTags } = useTaskTags();
-
-  const [title, setTitle] = useState('');
-  const [description, setDescription] = useState('');
-  const [selectedTagIds, setSelectedTagIds] = useState<string[]>([]);
-  const [priority, setPriority] = useState<TaskPriorityName>('medium');
-  const [expectedHours, setExpectedHours] = useState('0');
-  const [expectedMins, setExpectedMins] = useState('0');
-  const [expectedSecs, setExpectedSecs] = useState('0');
-  const [projectId, setProjectId] = useState<string | null>(null);
-  const [dueDate, setDueDate] = useState<string>(due_date ?? '');
-  const [recurrenceInterval, setRecurrenceInterval] = useState<RecurrenceInterval | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [infoVisible, setInfoVisible] = useState(false);
-
   const { projects } = useProjects();
   const { tags } = useTags();
+
+  // priority stays as local state — mobile uses TaskPriorityName (string), schema uses number
+  const [priority, setPriority] = useState<TaskPriorityName>('medium');
+  const [infoVisible, setInfoVisible] = useState(false);
+
+  const { control, handleSubmit, formState, setValue, watch } = useForm<AddTaskFormValues>({
+    resolver: zodResolver(addTaskFormSchema),
+    defaultValues: {
+      title: '',
+      description: '',
+      hoursStr: '0',
+      minutesStr: '0',
+      secondsStr: '0',
+      projectId: null,
+      dueDate: due_date ?? '',
+      selectedTagIds: [],
+      recurrence_interval: null,
+    },
+  });
+
+  const titleValue = watch('title') ?? '';
+  const hoursStr = watch('hoursStr') ?? '0';
+  const minutesStr = watch('minutesStr') ?? '0';
+  const secondsStr = watch('secondsStr') ?? '0';
+  const recurrenceInterval = watch('recurrence_interval');
 
   const handleSuggestion = useCallback(
     (s: SuggestTaskResponse) => {
       const hours = Math.floor(s.estimatedMinutes / 60);
       const mins = s.estimatedMinutes % 60;
-      setExpectedHours(String(hours));
-      setExpectedMins(String(mins));
-      setExpectedSecs('0');
+      setValue('hoursStr', String(hours));
+      setValue('minutesStr', String(mins));
+      setValue('secondsStr', '0');
 
       if (s.suggestedProject) {
         const match = (projects ?? []).find((p) => p.name === s.suggestedProject);
-        if (match) setProjectId(match.id);
+        if (match) setValue('projectId', match.id);
       }
 
       if (s.suggestedTags.length) {
         const matchIds = (tags ?? [])
           .filter((t) => s.suggestedTags.includes(t.name))
           .map((t) => t.id);
-        setSelectedTagIds(matchIds);
+        setValue('selectedTagIds', matchIds);
       }
     },
-    [tags, projects]
+    [setValue, tags, projects]
   );
 
   const {
@@ -95,68 +111,52 @@ export default function AddTaskScreen() {
     router.back();
   };
 
-  const handleSubmit = async () => {
-    const result = addTaskFormSchema.safeParse({
-      title: title.trim(),
-      description: description.trim() || '',
-      hoursStr: expectedHours,
-      minutesStr: expectedMins,
-      secondsStr: expectedSecs,
-      recurrence_interval: recurrenceInterval,
-    });
-
-    if (!result.success) {
-      const msg = result.error.issues[0]?.message ?? 'Please fix the form errors.';
-      Alert.alert('Error', msg);
-      return;
-    }
-
+  const onSubmit = handleSubmit(async (data) => {
     const totalMinutes = formStringsToEstimatedMinutes(
-      expectedHours,
-      expectedMins,
-      expectedSecs,
+      data.hoursStr,
+      data.minutesStr,
+      data.secondsStr ?? '0',
       0
     );
 
-    setIsSubmitting(true);
-    const { data, error } = await addTask({
-      name: title.trim(),
-      description: description.trim() || null,
+    const { data: taskData, error } = await addTask({
+      name: data.title,
+      description: data.description?.trim() || null,
       priority: TaskPriority[priority],
       estimated_minutes: totalMinutes,
       status: TASK_STATUS.PENDING,
-      project_id: projectId,
-      due_date: dueDate || null,
-      recurrence_interval: recurrenceInterval,
+      project_id: data.projectId ?? null,
+      due_date: data.dueDate || null,
+      recurrence_interval: data.recurrence_interval ?? null,
     });
 
     if (error) {
-      setIsSubmitting(false);
       Alert.alert('Error', 'Failed to create task');
       return;
     }
 
-    if (data && selectedTagIds.length > 0) {
-      await setTaskTags(data.id, selectedTagIds);
+    if (taskData && (data.selectedTagIds ?? []).length > 0) {
+      await setTaskTags(taskData.id, data.selectedTagIds ?? []);
     }
 
     posthog.capture(POSTHOG_EVENTS.TASK_CREATED, {
       priority,
       estimated_minutes: totalMinutes,
-      has_project: Boolean(projectId),
-      has_tags: selectedTagIds.length > 0,
-      has_due_date: Boolean(dueDate),
+      has_project: Boolean(data.projectId),
+      has_tags: (data.selectedTagIds ?? []).length > 0,
+      has_due_date: Boolean(data.dueDate),
     });
 
-    setIsSubmitting(false);
     handleClose();
-  };
+  });
 
-  const isDisabled = isSuggesting || title.trim().length < 3 || isRateLimited;
+  const isDisabled = isSuggesting || titleValue.trim().length < 3 || isRateLimited;
+  const isSubmitting = formState.isSubmitting;
 
-  useEffect(() => {
-    if (isSuggesting) setInfoVisible(false);
-  }, [isSuggesting]);
+  const h = parseInt(hoursStr) || 0;
+  const m = parseInt(minutesStr) || 0;
+  const s = parseInt(secondsStr) || 0;
+  const isDurationInvalid = h + m / 60 + s / 3600 > 10;
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
@@ -185,17 +185,33 @@ export default function AddTaskScreen() {
           {/* Title Input */}
           <View style={styles.inputGroup}>
             <Text style={styles.label}>TITLE</Text>
-            <TextInput
-              value={title}
-              onChangeText={setTitle}
-              placeholder="e.g. Design System Sync"
-              placeholderTextColor={Colors.textMuted}
-              style={styles.textInput}
-              accessibilityLabel="Task title"
+            <Controller
+              control={control}
+              name="title"
+              render={({ field }) => (
+                <TextInput
+                  value={field.value}
+                  onChangeText={field.onChange}
+                  placeholder="e.g. Design System Sync"
+                  placeholderTextColor={Colors.textMuted}
+                  style={styles.textInput}
+                  accessibilityLabel="Task title"
+                />
+              )}
             />
+            {formState.errors.title && (
+              <Text style={{ color: Colors.danger, fontSize: 12, marginTop: 4 }}>
+                {formState.errors.title.message}
+              </Text>
+            )}
             <View style={{ marginTop: 12, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <Pressable
-                onPress={() => !isDisabled && suggest(title.trim())}
+                onPress={() => {
+                  if (!isDisabled) {
+                    setInfoVisible(false);
+                    suggest(titleValue.trim());
+                  }
+                }}
                 disabled={isDisabled}
                 accessibilityState={{ disabled: isDisabled }}
                 style={({ pressed }) => ({
@@ -273,7 +289,7 @@ export default function AddTaskScreen() {
                     Uses your task history to suggest an estimate, tags, and project. Fields are
                     editable after.
                   </Text>
-                  {(isRateLimited || title.trim().length < 3) && (
+                  {(isRateLimited || titleValue.trim().length < 3) && (
                     <>
                       <View
                         style={{ height: 1, backgroundColor: Colors.border, marginVertical: 8 }}
@@ -293,28 +309,46 @@ export default function AddTaskScreen() {
           {/* Description Input */}
           <View style={styles.inputGroup}>
             <Text style={styles.label}>DESCRIPTION</Text>
-            <TextInput
-              value={description}
-              onChangeText={setDescription}
-              placeholder="Add details about your task…"
-              placeholderTextColor={Colors.textMuted}
-              style={[styles.textInput, styles.textArea]}
-              multiline
-              numberOfLines={4}
-              textAlignVertical="top"
-              accessibilityLabel="Task description"
+            <Controller
+              control={control}
+              name="description"
+              render={({ field }) => (
+                <TextInput
+                  value={field.value ?? ''}
+                  onChangeText={field.onChange}
+                  placeholder="Add details about your task…"
+                  placeholderTextColor={Colors.textMuted}
+                  style={[styles.textInput, styles.textArea]}
+                  multiline
+                  numberOfLines={4}
+                  textAlignVertical="top"
+                  accessibilityLabel="Task description"
+                />
+              )}
             />
           </View>
 
           {/* Tags Selection */}
           <View style={styles.inputGroup}>
-            <TagChipPicker value={selectedTagIds} onChange={setSelectedTagIds} label="TAGS" />
+            <Controller
+              control={control}
+              name="selectedTagIds"
+              render={({ field }) => (
+                <TagChipPicker value={field.value ?? []} onChange={field.onChange} label="TAGS" />
+              )}
+            />
           </View>
 
           {/* Project Selection */}
           <View style={styles.inputGroup}>
             <Text style={styles.label}>PROJECT</Text>
-            <ProjectPicker value={projectId} onChange={setProjectId} />
+            <Controller
+              control={control}
+              name="projectId"
+              render={({ field }) => (
+                <ProjectPicker value={field.value ?? null} onChange={field.onChange} />
+              )}
+            />
           </View>
 
           {/* Priority Selection */}
@@ -326,13 +360,28 @@ export default function AddTaskScreen() {
           {/* Due Date */}
           <View style={styles.inputGroup}>
             <Text style={styles.label}>DUE DATE (OPTIONAL)</Text>
-            <DatePicker value={dueDate} onChange={setDueDate} />
+            <Controller
+              control={control}
+              name="dueDate"
+              render={({ field }) => (
+                <DatePicker value={field.value ?? ''} onChange={field.onChange} />
+              )}
+            />
           </View>
 
           {/* Recurrence */}
           <View style={styles.inputGroup}>
             <Text style={styles.label}>REPEATS</Text>
-            <RecurrencePicker value={recurrenceInterval} onChange={setRecurrenceInterval} />
+            <Controller
+              control={control}
+              name="recurrence_interval"
+              render={({ field }) => (
+                <RecurrencePicker
+                  value={field.value as RecurrenceInterval | null}
+                  onChange={field.onChange}
+                />
+              )}
+            />
             {recurrenceInterval && (
               <Text style={styles.helperText}>
                 Completing this task will create a new one with the same details and next due date.
@@ -345,103 +394,106 @@ export default function AddTaskScreen() {
             <Text style={styles.label}>ESTIMATION</Text>
             <View style={styles.durationContainer}>
               <View style={styles.durationColumn}>
-                <TextInput
-                  value={expectedHours === '0' ? '' : expectedHours}
-                  placeholder="0"
-                  placeholderTextColor={Colors.textMuted}
-                  onChangeText={(v) => setExpectedHours(v.replace(/\D/g, ''))}
-                  onBlur={() =>
-                    setExpectedHours(
-                      String(Math.min(10, Math.max(0, parseInt(expectedHours) || 0)))
-                    )
-                  }
-                  keyboardType="number-pad"
-                  style={styles.durationInput}
-                  maxLength={2}
-                  accessibilityLabel="Estimated hours"
-                  underlineColorAndroid="transparent"
+                <Controller
+                  control={control}
+                  name="hoursStr"
+                  render={({ field }) => (
+                    <TextInput
+                      value={field.value === '0' ? '' : field.value}
+                      placeholder="0"
+                      placeholderTextColor={Colors.textMuted}
+                      onChangeText={(v) => field.onChange(v.replace(/\D/g, ''))}
+                      onBlur={() =>
+                        field.onChange(
+                          String(Math.min(10, Math.max(0, parseInt(field.value) || 0)))
+                        )
+                      }
+                      keyboardType="number-pad"
+                      style={styles.durationInput}
+                      maxLength={2}
+                      accessibilityLabel="Estimated hours"
+                      underlineColorAndroid="transparent"
+                    />
+                  )}
                 />
                 <Text style={styles.durationLabel}>HRS</Text>
               </View>
               <Text style={styles.durationSeparator}>:</Text>
               <View style={styles.durationColumn}>
-                <TextInput
-                  value={expectedMins === '0' ? '' : expectedMins}
-                  placeholder="0"
-                  placeholderTextColor={Colors.textMuted}
-                  onChangeText={(text) => {
-                    const v = text.replace(/\D/g, '');
-                    if (v === '' || parseInt(v) <= 59) setExpectedMins(v);
-                  }}
-                  onBlur={() => setExpectedMins(String(parseInt(expectedMins) || 0))}
-                  keyboardType="number-pad"
-                  style={styles.durationInput}
-                  maxLength={2}
-                  accessibilityLabel="Estimated minutes"
-                  underlineColorAndroid="transparent"
+                <Controller
+                  control={control}
+                  name="minutesStr"
+                  render={({ field }) => (
+                    <TextInput
+                      value={field.value === '0' ? '' : field.value}
+                      placeholder="0"
+                      placeholderTextColor={Colors.textMuted}
+                      onChangeText={(text) => {
+                        const v = text.replace(/\D/g, '');
+                        if (v === '' || parseInt(v) <= 59) field.onChange(v);
+                      }}
+                      onBlur={() => field.onChange(String(parseInt(field.value) || 0))}
+                      keyboardType="number-pad"
+                      style={styles.durationInput}
+                      maxLength={2}
+                      accessibilityLabel="Estimated minutes"
+                      underlineColorAndroid="transparent"
+                    />
+                  )}
                 />
                 <Text style={styles.durationLabel}>MINS</Text>
               </View>
               <Text style={styles.durationSeparator}>:</Text>
               <View style={styles.durationColumn}>
-                <TextInput
-                  value={expectedSecs === '0' ? '' : expectedSecs}
-                  placeholder="0"
-                  placeholderTextColor={Colors.textMuted}
-                  onChangeText={(text) => {
-                    const v = text.replace(/\D/g, '');
-                    if (v === '' || parseInt(v) <= 59) setExpectedSecs(v);
-                  }}
-                  onBlur={() => setExpectedSecs(String(parseInt(expectedSecs) || 0))}
-                  keyboardType="number-pad"
-                  style={styles.durationInput}
-                  maxLength={2}
-                  accessibilityLabel="Estimated seconds"
-                  underlineColorAndroid="transparent"
+                <Controller
+                  control={control}
+                  name="secondsStr"
+                  render={({ field }) => (
+                    <TextInput
+                      value={(field.value ?? '0') === '0' ? '' : (field.value ?? '0')}
+                      placeholder="0"
+                      placeholderTextColor={Colors.textMuted}
+                      onChangeText={(text) => {
+                        const v = text.replace(/\D/g, '');
+                        if (v === '' || parseInt(v) <= 59) field.onChange(v);
+                      }}
+                      onBlur={() => field.onChange(String(parseInt(field.value ?? '0') || 0))}
+                      keyboardType="number-pad"
+                      style={styles.durationInput}
+                      maxLength={2}
+                      accessibilityLabel="Estimated seconds"
+                      underlineColorAndroid="transparent"
+                    />
+                  )}
                 />
                 <Text style={styles.durationLabel}>SECS</Text>
               </View>
             </View>
           </View>
-          {(() => {
-            const h = parseInt(expectedHours) || 0;
-            const m = parseInt(expectedMins) || 0;
-            const s = parseInt(expectedSecs) || 0;
-            const totalHours = h + m / 60 + s / 3600;
-            return totalHours > 10 ? (
-              <Text style={[styles.warningText, { color: Colors.danger }]}>
-                10 is the max value. Consider breaking this into smaller tasks.
-              </Text>
-            ) : null;
-          })()}
+          {isDurationInvalid && (
+            <Text style={[styles.warningText, { color: Colors.danger }]}>
+              10 is the max value. Consider breaking this into smaller tasks.
+            </Text>
+          )}
 
           {/* Submit Button */}
-          {(() => {
-            const h = parseInt(expectedHours) || 0;
-            const m = parseInt(expectedMins) || 0;
-            const s = parseInt(expectedSecs) || 0;
-            const totalH = h + m / 60 + s / 3600;
-            const isDurationInvalid = totalH > 10;
-            return (
-              <Pressable
-                onPress={handleSubmit}
-                disabled={isSubmitting || isDurationInvalid}
-                style={[
-                  styles.submitButton,
-                  (isSubmitting || isDurationInvalid) && styles.submitButtonDisabled,
-                ]}
-                accessibilityRole="button"
-                accessibilityLabel={isSubmitting ? 'Creating task…' : 'Initialize Task'}
-                accessibilityState={{
-                  disabled: isSubmitting || isDurationInvalid,
-                }}>
-                <Ionicons name="checkmark-circle" size={24} color={Colors.white} />
-                <Text style={styles.submitButtonText}>
-                  {isSubmitting ? 'Creating…' : 'Initialize Task'}
-                </Text>
-              </Pressable>
-            );
-          })()}
+          <Pressable
+            onPress={onSubmit}
+            disabled={isSubmitting || isDurationInvalid}
+            style={[
+              styles.submitButton,
+              (isSubmitting || isDurationInvalid) && styles.submitButtonDisabled,
+            ]}
+            accessibilityRole="button"
+            accessibilityLabel={isSubmitting ? 'Creating task…' : 'Initialize Task'}
+            accessibilityState={{
+              disabled: isSubmitting || isDurationInvalid,
+            }}>
+            <Ionicons name="checkmark-circle" size={24} color={Colors.white} />
+            <Text style={styles.submitButtonText}>
+              {isSubmitting ? 'Creating…' : 'Initialize Task'}
+            </Text>
+          </Pressable>
         </ScrollView>
       </View>
     </SafeAreaView>

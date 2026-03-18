@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState, useEffect, useCallback } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 
 export interface SegmentOption<T extends string> {
   value: T;
@@ -24,25 +24,23 @@ export function SegmentPicker<T extends string>({
   const [indicatorStyle, setIndicatorStyle] = useState({ width: 0, left: 0 });
   const selectedIndex = options.findIndex((o) => o.value === value);
 
-  const updateIndicator = useCallback(() => {
+  useLayoutEffect(() => {
     const el = containerRef.current;
     if (!el || selectedIndex < 0) return;
 
-    const containerWidth = el.offsetWidth;
-    const padding = 4;
-    const segmentWidth = (containerWidth - padding * 2) / options.length;
-    const left = padding + selectedIndex * segmentWidth;
-
-    setIndicatorStyle({ width: segmentWidth, left });
-  }, [options.length, selectedIndex]);
-
-  useEffect(() => {
-    updateIndicator();
-    const observer = new ResizeObserver(updateIndicator);
-    const el = containerRef.current;
-    if (el) observer.observe(el);
+    const update = () => {
+      if (!el) return;
+      const containerWidth = el.offsetWidth;
+      const padding = 4;
+      const segmentWidth = (containerWidth - padding * 2) / options.length;
+      const left = padding + selectedIndex * segmentWidth;
+      setIndicatorStyle({ width: segmentWidth, left });
+    };
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
     return () => observer.disconnect();
-  }, [updateIndicator]);
+  }, [selectedIndex, options.length]);
 
   return (
     <div

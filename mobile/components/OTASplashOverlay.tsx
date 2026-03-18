@@ -1,27 +1,47 @@
 import { Colors } from '@shared/constants/colors';
-import { useEffect, useRef } from 'react';
+import { useMountEffect } from '@shared/hooks/useMountEffect';
+import { useRef } from 'react';
 import { Animated, Easing, Image, StyleSheet, Text, View } from 'react-native';
 
 interface Props {
   downloading: boolean;
 }
 
+function DownloadingFooter({ progress }: { progress: Animated.Value }) {
+  useMountEffect(() => {
+    progress.setValue(0);
+    const anim = Animated.timing(progress, {
+      toValue: 0.85,
+      duration: 10000,
+      easing: Easing.out(Easing.quad),
+      useNativeDriver: false,
+    });
+    anim.start();
+    return () => anim.stop();
+  });
+
+  return (
+    <View style={styles.footer}>
+      <Text style={styles.label}>Installing update...</Text>
+      <View style={styles.track}>
+        <Animated.View
+          style={[
+            styles.bar,
+            {
+              width: progress.interpolate({
+                inputRange: [0, 1],
+                outputRange: ['0%', '100%'],
+              }),
+            },
+          ]}
+        />
+      </View>
+    </View>
+  );
+}
+
 export function OTASplashOverlay({ downloading }: Props) {
   const progress = useRef(new Animated.Value(0)).current;
-
-  useEffect(() => {
-    if (downloading) {
-      progress.setValue(0);
-      const anim = Animated.timing(progress, {
-        toValue: 0.85,
-        duration: 10000,
-        easing: Easing.out(Easing.quad),
-        useNativeDriver: false,
-      });
-      anim.start();
-      return () => anim.stop();
-    }
-  }, [downloading, progress]);
 
   return (
     <View style={styles.container}>
@@ -30,24 +50,7 @@ export function OTASplashOverlay({ downloading }: Props) {
         style={styles.logo}
         resizeMode="contain"
       />
-      {downloading && (
-        <View style={styles.footer}>
-          <Text style={styles.label}>Installing update...</Text>
-          <View style={styles.track}>
-            <Animated.View
-              style={[
-                styles.bar,
-                {
-                  width: progress.interpolate({
-                    inputRange: [0, 1],
-                    outputRange: ['0%', '100%'],
-                  }),
-                },
-              ]}
-            />
-          </View>
-        </View>
-      )}
+      {downloading && <DownloadingFooter progress={progress} />}
     </View>
   );
 }

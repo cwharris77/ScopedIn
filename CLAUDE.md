@@ -2,12 +2,36 @@
 
 Task management app: mobile (React Native/Expo) + web (Next.js), monorepo.
 
+## Quick Commands
+
+- `npm run web:dev` — start Next.js dev server
+- `npm run mobile:start` — start Expo dev server
+- `npm run fix-all` — format + lint:fix all packages
+- `npm test` — run all tests (vitest + jest)
+
+## Key Versions
+
+- Expo SDK 55 / React Native 0.83.2 / React 19
+- Next.js 16 (App Router, Turbopack, async request APIs — `await cookies()`, `await params`; use `proxy.ts` not `middleware.ts`)
+
+## Critical Supabase Rule
+
+Local dev: write migration → `supabase db reset`. **Never `supabase db push`** (pushes to remote and will corrupt production). Edge functions deploy automatically on merge — never deploy manually.
+
+## Agents
+
+Project subagents in `.claude/agents/`. Proactive triggers:
+- **`rls-reviewer`** — after any migration touching policies, RPCs, or auth
+- **`test-writer`** — after implementing new hooks, utils, or components
+- **`supabase-schema-architect`** — for schema design and migration planning
+
 ## Specs (read these)
 
 - Architecture & structure → `.claude/rules/architecture.md`
 - Commands → `.claude/rules/commands.md`
 - Mobile release flow (OTA vs native) → `.claude/docs/release-flow.md`
 - Best practices & pitfalls → `.claude/rules/best-practices.md`
+- React hooks (useEffect policy) → `.claude/rules/react-hooks-policy.md`
 - Backlog → `.claude/docs/backlog/INDEX.md`
 - Plans → `.claude/docs/plans/` (see INDEX.md for structure)
 - Research → `.claude/docs/research/`

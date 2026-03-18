@@ -2,7 +2,8 @@ import { supabase } from '@/lib/supabase-client';
 import { logger } from '@shared/utils';
 import Constants from 'expo-constants';
 import * as Linking from 'expo-linking';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import { useMountEffect } from '@shared/hooks/useMountEffect';
 import { Alert } from 'react-native';
 
 const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=com.cwharris77.ScopedIn';
@@ -22,7 +23,7 @@ function isVersionBelow(current: string, minimum: string): boolean {
 export function useForceUpdate() {
   const [updateRequired, setUpdateRequired] = useState(false);
 
-  useEffect(() => {
+  useMountEffect(() => {
     async function check() {
       try {
         const { data } = await supabase
@@ -43,7 +44,7 @@ export function useForceUpdate() {
     }
 
     check();
-  }, []);
+  });
 
   async function openStore() {
     try {

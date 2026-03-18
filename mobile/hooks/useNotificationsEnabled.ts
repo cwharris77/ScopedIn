@@ -7,7 +7,8 @@ import { mmkv } from '@/lib/storage';
 import { logger } from '@shared/utils/logger';
 import { requestNotificationPermission } from '@/notifications/requestPermission';
 import * as Notifications from 'expo-notifications';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
+import { useMountEffect } from '@shared/hooks/useMountEffect';
 import { AppState, Platform } from 'react-native';
 
 const KEY_OVERRUN = '@scopedin/notifications_overrun';
@@ -130,17 +131,17 @@ export function useNotificationsEnabled() {
     setLoading(false);
   }, []);
 
-  useEffect(() => {
+  useMountEffect(() => {
     load();
-  }, [load]);
+  });
 
   // Re-check permission when the user returns from device Settings
-  useEffect(() => {
+  useMountEffect(() => {
     const sub = AppState.addEventListener('change', (state) => {
       if (state === 'active') load();
     });
     return () => sub.remove();
-  }, [load]);
+  });
 
   const setOverrun = useCallback(
     async (enabled: boolean) => {

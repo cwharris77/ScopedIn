@@ -14,144 +14,139 @@ import {
   formStringsToEstimatedMinutes,
   parseRecurrenceInterval,
   RECURRENCE_INTERVALS,
-  type RecurrenceInterval,
 } from '@shared/validation/taskForm';
+import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft } from 'lucide-react';
 import { useParams, useRouter } from 'next/navigation';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
+import { useForm, Controller, useWatch } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import type { z } from 'zod';
 import { ProjectPicker } from './ProjectPicker';
 import { TaskFormFields } from './TaskFormFields';
 
-export default function EditTaskContent() {
-  const { id } = useParams<{ id: string }>();
+type EditTaskFormValues = z.infer<typeof editTaskFormSchema>;
+
+const EDIT_TASK_QUERY_KEY = ['editTask'] as const;
+
+interface EditTaskFormProps {
+  task: Task;
+  tagIds: string[];
+  projects: ReturnType<typeof useProjects>['projects'];
+  hookTags: ReturnType<typeof useTags>['tags'];
+}
+
+function EditTaskForm({ task, tagIds, projects, hookTags }: EditTaskFormProps) {
   const router = useRouter();
   const supabase = useMemo(() => createClient(), []);
 
-  const { projects } = useProjects();
-  const { tags: hookTags } = useTags();
+  const elapsed = getElapsedSeconds(task);
+  const { hours: ah, minutes: am, seconds: as_ } = secondsToHoursMinsSecs(elapsed);
 
-  const [task, setTask] = useState<Task | null>(null);
-  const [loading, setLoading] = useState(true);
+  const { register, control, handleSubmit, formState, setValue } = useForm<EditTaskFormValues>({
+    resolver: zodResolver(editTaskFormSchema),
+    defaultValues: {
+      title: task.name,
+      description: task.description || '',
+      hoursStr: String(Math.floor((task.estimated_minutes ?? 0) / 60)),
+      minutesStr: String((task.estimated_minutes ?? 0) % 60),
+      secondsStr: '0',
+      actualHoursStr: String(ah),
+      actualMinutesStr: String(am),
+      actualSecondsStr: String(as_),
+      priority: task.priority ?? 1,
+      projectId: task.project_id || null,
+      dueDate: task.due_date ? String(task.due_date).slice(0, 10) : '',
+      selectedTagIds: tagIds,
+      recurrence_interval: parseRecurrenceInterval(task.recurrence_interval),
+    },
+  });
+
+  const [localTags, setLocalTags] = useState<Tag[]>([]);
   const [saving, setSaving] = useState(false);
 
-  // Form state
-  const [name, setName] = useState('');
-  const [description, setDescription] = useState('');
-  const [priority, setPriority] = useState<number>(1);
-  const [hoursStr, setHoursStr] = useState('0');
-  const [minutesStr, setMinutesStr] = useState('30');
-  const [secondsStr, setSecondsStr] = useState('0');
-  const [actualHoursStr, setActualHoursStr] = useState('0');
-  const [actualMinutesStr, setActualMinutesStr] = useState('0');
-  const [actualSecondsStr, setActualSecondsStr] = useState('0');
-  const [projectId, setProjectId] = useState<string | null>(null);
-  const [dueDate, setDueDate] = useState<string>('');
-  const [recurrenceInterval, setRecurrenceInterval] = useState<RecurrenceInterval | null>(null);
-  // Local tags: starts from hook data and grows when new tags are created inline
-  const [localTags, setLocalTags] = useState<Tag[]>([]);
-  const [selectedTagIds, setSelectedTagIds] = useState<Set<string>>(new Set());
-  const [fieldErrors, setFieldErrors] = useState<{ title?: string; duration?: string }>({});
-
-  // Merge hook tags with any locally-created ones not yet in the cache
   const allTags = useMemo(() => {
     const hookIds = new Set(hookTags.map((t) => t.id));
     return [...hookTags, ...localTags.filter((t) => !hookIds.has(t.id))];
   }, [hookTags, localTags]);
 
-  const fetchTask = useCallback(async () => {
-    const { data } = await supabase.from('tasks').select('*').eq('id', id).single();
-    if (data) {
-      setTask(data);
-      setName(data.name);
-      setDescription(data.description || '');
-      setPriority(data.priority);
-      setHoursStr(String(Math.floor(data.estimated_minutes / 60)));
-      setMinutesStr(String(data.estimated_minutes % 60));
-      setSecondsStr('0'); // estimated stored as minutes, no seconds granularity on load
-      const elapsed = getElapsedSeconds(data);
-      const { hours: ah, minutes: am, seconds: as } = secondsToHoursMinsSecs(elapsed);
-      setActualHoursStr(String(ah));
-      setActualMinutesStr(String(am));
-      setActualSecondsStr(String(as));
-      setProjectId(data.project_id || null);
-      setDueDate(data.due_date ? String(data.due_date).slice(0, 10) : '');
-      setRecurrenceInterval(parseRecurrenceInterval(data.recurrence_interval));
-
-      // Fetch current task's tags
-      const { data: taskTagsData } = await supabase
-        .from('task_tags')
-        .select('tag_id')
-        .eq('task_id', id);
-      setSelectedTagIds(new Set(taskTagsData?.map((tt) => tt.tag_id) || []));
-    }
-    setLoading(false);
-  }, [id, supabase]);
-
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- async data fetch on mount
-    void fetchTask();
-  }, [fetchTask]);
+  const [
+    hoursStr,
+    minutesStr,
+    secondsStrRaw,
+    recurrenceInterval,
+    dueDate,
+    selectedTagIdsRaw,
+    priorityValue,
+    actualHoursStr,
+    actualMinutesStr,
+    actualSecondsStr,
+    titleValue,
+  ] = useWatch({
+    control,
+    name: [
+      'hoursStr',
+      'minutesStr',
+      'secondsStr',
+      'recurrence_interval',
+      'dueDate',
+      'selectedTagIds',
+      'priority',
+      'actualHoursStr',
+      'actualMinutesStr',
+      'actualSecondsStr',
+      'title',
+    ],
+  });
+  const secondsStr = secondsStrRaw ?? '0';
+  const selectedTagIds = selectedTagIdsRaw ?? [];
 
   const estimated_minutes = formStringsToEstimatedMinutes(hoursStr, minutesStr, secondsStr, 0);
   const isDurationInvalid = estimated_minutes / 60 > 10;
 
-  const handleSave = async () => {
-    if (!task) return;
-    setFieldErrors({});
-    const result = editTaskFormSchema.safeParse({
-      title: name.trim(),
-      description: description || '',
-      hoursStr,
-      minutesStr,
-      secondsStr,
-      actualHoursStr,
-      actualMinutesStr,
-      actualSecondsStr,
-      recurrence_interval: recurrenceInterval,
-    });
-    if (!result.success) {
-      const errors: { title?: string; duration?: string } = {};
-      for (const issue of result.error.issues) {
-        if (issue.path[0] === 'title') errors.title = issue.message;
-        else errors.duration = issue.message;
-      }
-      setFieldErrors(errors);
-      return;
-    }
+  const onSubmit = handleSubmit(async (data) => {
     setSaving(true);
+    const estMinutes = formStringsToEstimatedMinutes(
+      data.hoursStr,
+      data.minutesStr,
+      data.secondsStr ?? '0',
+      0
+    );
     const actualSeconds = hoursMinsSecondsToSeconds(
-      parseInt(actualHoursStr) || 0,
-      parseInt(actualMinutesStr) || 0,
-      parseInt(actualSecondsStr) || 0
+      parseInt(data.actualHoursStr) || 0,
+      parseInt(data.actualMinutesStr) || 0,
+      parseInt(data.actualSecondsStr ?? '0') || 0
     );
 
     const updates: Record<string, unknown> = {
-      name,
-      description: description || null,
-      priority,
-      estimated_minutes,
+      name: data.title,
+      description: data.description || null,
+      priority: data.priority,
+      estimated_minutes: estMinutes,
       actual_seconds: actualSeconds,
-      project_id: projectId,
-      due_date: dueDate ? `${dueDate}T12:00:00.000Z` : null,
-      recurrence_interval: recurrenceInterval,
+      project_id: data.projectId ?? null,
+      due_date: data.dueDate ? `${data.dueDate}T12:00:00.000Z` : null,
+      recurrence_interval: data.recurrence_interval ?? null,
     };
     if (task.status === 'running' && task.started_at) {
+      // eslint-disable-next-line react-hooks/purity
+      const now = Date.now();
       const liveElapsed =
         (task.actual_seconds || 0) +
-        Math.max(0, Math.floor((Date.now() - new Date(task.started_at).getTime()) / 1000));
+        Math.max(0, Math.floor((now - new Date(task.started_at).getTime()) / 1000));
       updates.actual_seconds = liveElapsed;
+
       updates.started_at = new Date().toISOString();
     }
 
     await supabase.from('tasks').update(updates).eq('id', task.id);
 
-    // Update tag assignments
     await supabase.from('task_tags').delete().eq('task_id', task.id);
-    const tagIds = Array.from(selectedTagIds);
-    if (tagIds.length > 0) {
+    const tagIdsArr = data.selectedTagIds ?? [];
+    if (tagIdsArr.length > 0) {
       await supabase
         .from('task_tags')
-        .insert(tagIds.map((tagId) => ({ task_id: task.id, tag_id: tagId })));
+        .insert(tagIdsArr.map((tagId) => ({ task_id: task.id, tag_id: tagId })));
     }
 
     if (typeof window !== 'undefined' && (window.history.state?.idx ?? 0) > 0) {
@@ -160,110 +155,106 @@ export default function EditTaskContent() {
       router.push('/');
     }
     router.refresh();
+  });
+
+  const goBack = () => {
+    if (typeof window !== 'undefined' && (window.history.state?.idx ?? 0) > 0) {
+      router.back();
+    } else {
+      router.push('/');
+    }
   };
-
-  if (loading) {
-    return (
-      <div className="flex h-64 items-center justify-center">
-        <p className="text-text-muted">Loading…</p>
-      </div>
-    );
-  }
-
-  if (!task) {
-    return (
-      <div className="flex h-64 items-center justify-center">
-        <p className="text-danger">Task not found</p>
-      </div>
-    );
-  }
 
   return (
     <div className="mx-auto max-w-2xl">
       <button
         type="button"
-        onClick={() => {
-          if (typeof window !== 'undefined' && (window.history.state?.idx ?? 0) > 0) {
-            router.back();
-          } else {
-            router.push('/');
-          }
-        }}
+        onClick={goBack}
         className="text-text-secondary mb-6 flex items-center gap-2 transition hover:text-white">
         <ArrowLeft size={20} />
         Back to task
       </button>
 
-      <div className="bg-background-secondary space-y-8 rounded-xl p-6">
+      <form onSubmit={onSubmit} className="bg-background-secondary space-y-8 rounded-xl p-6">
         <h1 className="pageheader">Edit Task</h1>
 
-        {/* Title */}
         <div>
           <label htmlFor="edit-task-title" className="text-text-secondary mb-1 block text-sm">
             Title
           </label>
           <input
+            {...register('title')}
             id="edit-task-title"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
             className="border-border w-full rounded-lg border bg-background p-3 text-white outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/50"
           />
-          {fieldErrors.title && <p className="text-danger mt-1 text-sm">{fieldErrors.title}</p>}
+          {formState.errors.title && (
+            <p className="text-danger mt-1 text-sm">{formState.errors.title.message}</p>
+          )}
         </div>
 
-        {/* Description */}
         <div>
           <label htmlFor="edit-task-description" className="text-text-secondary mb-1 block text-sm">
             Description
           </label>
           <textarea
+            {...register('description')}
             id="edit-task-description"
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
             rows={3}
             className="border-border w-full resize-none rounded-lg border bg-background p-3 text-white outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/50"
           />
         </div>
 
-        {/* Project */}
-        <ProjectPicker projects={projects} projectId={projectId} onProjectChange={setProjectId} />
+        <Controller
+          control={control}
+          name="projectId"
+          render={({ field }) => (
+            <ProjectPicker
+              projects={projects}
+              projectId={field.value ?? null}
+              onProjectChange={field.onChange}
+            />
+          )}
+        />
 
-        {/* Due Date */}
         <div>
           <label className="text-text-secondary mb-1 block text-sm">Due Date (optional)</label>
           <input
+            {...register('dueDate')}
             type="date"
-            value={dueDate}
-            onChange={(e) => setDueDate(e.target.value)}
             className="border-border w-full rounded-lg border bg-background p-3 text-white outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/50"
           />
           {dueDate && (
             <button
               type="button"
-              onClick={() => setDueDate('')}
+              onClick={() => setValue('dueDate', '')}
               className="text-text-muted mt-1 text-xs hover:text-white">
               Clear due date
             </button>
           )}
         </div>
 
-        {/* Repeats */}
         <div>
           <label htmlFor="recurrence" className="text-text-secondary mb-1 block text-sm">
             Repeats
           </label>
-          <select
-            id="recurrence"
-            value={recurrenceInterval ?? ''}
-            onChange={(e) => setRecurrenceInterval(parseRecurrenceInterval(e.target.value || null))}
-            className="border-border w-full rounded-lg border bg-background p-3 text-white outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/50">
-            <option value="">Does not repeat</option>
-            {RECURRENCE_INTERVALS.map((interval) => (
-              <option key={interval} value={interval}>
-                {interval.charAt(0).toUpperCase() + interval.slice(1)}
-              </option>
-            ))}
-          </select>
+          <Controller
+            control={control}
+            name="recurrence_interval"
+            render={({ field }) => (
+              <select
+                id="recurrence"
+                value={field.value ?? ''}
+                onChange={(e) => field.onChange(parseRecurrenceInterval(e.target.value || null))}
+                className="border-border w-full rounded-lg border bg-background p-3 text-white outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/50">
+                <option value="">Does not repeat</option>
+                {RECURRENCE_INTERVALS.map((interval) => (
+                  <option key={interval} value={interval}>
+                    {interval.charAt(0).toUpperCase() + interval.slice(1)}
+                  </option>
+                ))}
+              </select>
+            )}
+          />
           {recurrenceInterval && (
             <p className="text-text-muted mt-1.5 text-xs">
               Completing this task will create a new one with the same details and next due date.
@@ -273,51 +264,91 @@ export default function EditTaskContent() {
 
         <TaskFormFields
           tags={allTags}
-          selectedTagIds={selectedTagIds}
+          selectedTagIds={new Set(selectedTagIds)}
           onTagsChange={(updated) =>
             setLocalTags(updated.filter((t) => !hookTags.some((h) => h.id === t.id)))
           }
-          onSelectedTagIdsChange={setSelectedTagIds}
-          priority={priority}
-          onPriorityChange={setPriority}
+          onSelectedTagIdsChange={(newSet) => setValue('selectedTagIds', Array.from(newSet))}
+          priority={priorityValue ?? 1}
+          onPriorityChange={(p) => setValue('priority', p)}
           hoursStr={hoursStr}
-          onHoursChange={setHoursStr}
+          onHoursChange={(v) => setValue('hoursStr', v)}
           minutesStr={minutesStr}
-          onMinutesChange={setMinutesStr}
+          onMinutesChange={(v) => setValue('minutesStr', v)}
           secondsStr={secondsStr}
-          onSecondsChange={setSecondsStr}
+          onSecondsChange={(v) => setValue('secondsStr', v)}
           showElapsedTime
           actualHoursStr={actualHoursStr}
           actualMinutesStr={actualMinutesStr}
           actualSecondsStr={actualSecondsStr}
-          onActualHoursChange={setActualHoursStr}
-          onActualMinutesChange={setActualMinutesStr}
-          onActualSecondsChange={setActualSecondsStr}
-          durationError={fieldErrors.duration}
+          onActualHoursChange={(v) => setValue('actualHoursStr', v)}
+          onActualMinutesChange={(v) => setValue('actualMinutesStr', v)}
+          onActualSecondsChange={(v) => setValue('actualSecondsStr', v)}
+          durationError={formState.errors.hoursStr?.message}
         />
 
-        {/* Actions */}
         <div className="flex gap-3 pt-2 justify-center">
           <button
-            onClick={handleSave}
-            disabled={saving || !name.trim() || isDurationInvalid}
+            type="submit"
+            disabled={saving || !titleValue?.trim() || isDurationInvalid}
             className="hover:bg-primary-dark rounded-lg bg-primary px-6 py-2.5 font-semibold text-white transition disabled:opacity-50 w-1/3">
             {saving ? 'Saving…' : 'Save Changes'}
           </button>
           <button
             type="button"
-            onClick={() => {
-              if (typeof window !== 'undefined' && (window.history.state?.idx ?? 0) > 0) {
-                router.back();
-              } else {
-                router.push('/');
-              }
-            }}
+            onClick={goBack}
             className="border-border text-text-secondary rounded-lg border px-6 py-2.5 transition hover:text-white w-1/3 flex items-center justify-center">
             Cancel
           </button>
         </div>
-      </div>
+      </form>
     </div>
+  );
+}
+
+export default function EditTaskContent() {
+  const { id } = useParams<{ id: string }>();
+  const supabase = useMemo(() => createClient(), []);
+  const { projects } = useProjects();
+  const { tags: hookTags } = useTags();
+
+  const { data, isPending } = useQuery({
+    queryKey: [...EDIT_TASK_QUERY_KEY, id],
+    queryFn: async () => {
+      const [taskRes, tagsRes] = await Promise.all([
+        supabase.from('tasks').select('*').eq('id', id).single(),
+        supabase.from('task_tags').select('tag_id').eq('task_id', id),
+      ]);
+      const task = taskRes.data as Task | null;
+      const tagIds = (tagsRes.data ?? []).map((tt) => tt.tag_id);
+      return { task, tagIds };
+    },
+    enabled: !!id && typeof id === 'string',
+  });
+
+  if (isPending) {
+    return (
+      <div className="flex h-64 items-center justify-center">
+        <p className="text-text-muted">Loading…</p>
+      </div>
+    );
+  }
+
+  if (!data?.task) {
+    return (
+      <div className="flex h-64 items-center justify-center">
+        <p className="text-danger">Task not found</p>
+      </div>
+    );
+  }
+
+  return (
+    <EditTaskForm
+      key={id}
+      task={data.task}
+      tagIds={data.tagIds}
+      projects={projects}
+      hookTags={hookTags}
+    />
   );
 }

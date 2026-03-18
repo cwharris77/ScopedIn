@@ -5,6 +5,7 @@ import { ProjectsProvider } from '@/contexts/ProjectsContext';
 import { TagsProvider } from '@/contexts/TagsContext';
 import { TaskTagsProvider } from '@/contexts/TaskTagsContext';
 import { TasksProvider, useTasks } from '@/contexts/TasksContext';
+import type { ReactNode } from 'react';
 import { posthog } from '@/lib/posthog';
 import { ForceUpdateModal } from '@/components/ForceUpdateModal';
 import { OTASplashOverlay } from '@/components/OTASplashOverlay';
@@ -29,7 +30,8 @@ import { logger } from '@shared/utils';
 import { Stack, useGlobalSearchParams, usePathname, useRouter, useSegments } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { PostHogProvider } from 'posthog-react-native';
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
+import { useMountEffect } from '@shared/hooks/useMountEffect';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import '../global.css';
 
@@ -58,69 +60,88 @@ SplashScreen.setOptions({
   duration: 500,
 });
 
+function OTAOverlayFade({
+  overlayOpacity,
+  onComplete,
+}: {
+  overlayOpacity: Animated.Value;
+  onComplete: () => void;
+}) {
+  useMountEffect(() => {
+    Animated.timing(overlayOpacity, {
+      toValue: 0,
+      duration: 400,
+      useNativeDriver: true,
+    }).start(({ finished }) => {
+      if (finished) onComplete();
+    });
+  });
+  return null;
+}
+
+function RedirectTo({ target }: { target: string }) {
+  const router = useRouter();
+  useMountEffect(() => {
+    router.replace(target);
+  });
+  return null;
+}
+
+function TasksProviderWithAuthKey({ children }: { children: ReactNode }) {
+  const { session } = useAuth();
+  return <TasksProvider key={session?.user?.id ?? 'anon'}>{children}</TasksProvider>;
+}
+
+function ScreenTracker({ path, params }: { path: string; params: Record<string, unknown> }) {
+  useMountEffect(() => {
+    const safe =
+      params && typeof params === 'object'
+        ? Object.fromEntries(
+            Object.entries(params).filter(
+              (entry): entry is [string, string | number | boolean | null] => entry[1] !== undefined
+            )
+          )
+        : undefined;
+    posthog?.screen(path, safe);
+  });
+  return null;
+}
+
+function IdentifyTracker({
+  session,
+  appVersion,
+  buildNumber,
+}: {
+  session: { user: { id: string; email?: string | null } } | null;
+  appVersion: string;
+  buildNumber: string | null;
+}) {
+  useMountEffect(() => {
+    if (session?.user) {
+      posthog?.identify(session.user.id, {
+        $set: {
+          email: session.user.email ?? null,
+          app_version: appVersion,
+          ...(buildNumber && { build_number: buildNumber }),
+        },
+      });
+    } else {
+      posthog?.reset();
+    }
+  });
+  return null;
+}
+
 function RootLayoutNav() {
   const { session, loading, isPasswordRecovery } = useAuth();
   const { updateRequired, openStore } = useForceUpdate();
   const { refetch: refetchTasks } = useTasks();
-  useSyncStatus({ onSyncComplete: refetchTasks });
+  const { SyncManager } = useSyncStatus({ onSyncComplete: refetchTasks });
   const segments = useSegments();
   const path = usePathname();
   const params = useGlobalSearchParams();
-  const router = useRouter();
-  const previousPathname = useRef<string | undefined>(undefined);
 
-  useEffect(() => {
-    if (loading) return;
-
-    const inAuthGroup = segments[0] === '(tabs)' || segments[0] === '(screens)';
-    const onAuthCallback = path.startsWith('/auth/callback');
-    const onResetPassword = path.startsWith('/auth/reset-password');
-
-    if (onAuthCallback) return;
-
-    if (isPasswordRecovery && !onResetPassword) {
-      router.replace('/auth/reset-password');
-      return;
-    }
-
-    if (!session && inAuthGroup) {
-      router.replace('/auth');
-    } else if (session && !inAuthGroup && !onResetPassword) {
-      router.replace('/(tabs)');
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [session, loading, segments, path, isPasswordRecovery]);
-
-  // Manual screen tracking for Expo Router
-  // @see https://posthog.com/docs/libraries/react-native#screen-tracking
-  useEffect(() => {
-    if (posthog && previousPathname.current !== path) {
-      posthog.screen(path, {
-        previous_screen: previousPathname.current ?? null,
-        ...params,
-      });
-      previousPathname.current = path;
-    }
-  }, [path, params]);
-
-  // Identify the authenticated user in PostHog
-  useEffect(() => {
-    if (!loading && posthog) {
-      if (session?.user) {
-        posthog.identify(session.user.id, {
-          $set: {
-            email: session.user.email ?? null,
-            app_version: appVersion,
-            ...(buildNumber && { build_number: buildNumber }),
-          },
-        });
-      } else {
-        posthog.reset();
-      }
-    }
-  }, [session, loading]);
-
-  useEffect(() => {
+  useMountEffect(() => {
     if (posthog) {
       logger.addEventReporter((name, props) => {
         const safe =
@@ -136,10 +157,34 @@ function RootLayoutNav() {
       });
       logger.info('Logger integration initialized on Mobile');
     }
-  }, []);
+  });
+
+  // Compute redirect target during render; RedirectTo runs it on mount
+  let redirectTarget: string | null = null;
+  if (!loading && !path.startsWith('/auth/callback')) {
+    if (isPasswordRecovery && !path.startsWith('/auth/reset-password')) {
+      redirectTarget = '/auth/reset-password';
+    } else {
+      const inAuthGroup = segments[0] === '(tabs)' || segments[0] === '(screens)';
+      if (!session && inAuthGroup) redirectTarget = '/auth';
+      else if (session && !inAuthGroup && !path.startsWith('/auth/reset-password'))
+        redirectTarget = '/(tabs)';
+    }
+  }
 
   return (
     <>
+      {SyncManager}
+      {redirectTarget && <RedirectTo key={redirectTarget} target={redirectTarget} />}
+      {posthog && <ScreenTracker key={path} path={path} params={params} />}
+      {!loading && posthog && (
+        <IdentifyTracker
+          key={session?.user?.id ?? 'anon'}
+          session={session}
+          appVersion={appVersion}
+          buildNumber={buildNumber}
+        />
+      )}
       <Stack
         screenOptions={{
           headerShown: false,
@@ -160,12 +205,12 @@ function RootLayout() {
   const [showOverlay, setShowOverlay] = useState(true);
 
   // Dismiss the native splash immediately and let our overlay take over
-  useEffect(() => {
+  useMountEffect(() => {
     SplashScreen.hideAsync().catch(() => {});
-  }, []);
+  });
 
   // Notifications: setup handler, categories, response listener, idle nudge task
-  useEffect(() => {
+  useMountEffect(() => {
     if (Platform.OS === 'web') return;
 
     setupNotificationHandler();
@@ -186,20 +231,7 @@ function RootLayout() {
     return () => {
       removeResponseListener();
     };
-  }, []);
-
-  // Fade out our overlay once OTA check is complete
-  useEffect(() => {
-    if (otaReady) {
-      Animated.timing(overlayOpacity, {
-        toValue: 0,
-        duration: 400,
-        useNativeDriver: true,
-      }).start(({ finished }) => {
-        if (finished) setShowOverlay(false);
-      });
-    }
-  }, [otaReady, overlayOpacity]);
+  });
 
   return (
     <ReactNativeGrabRoot>
@@ -213,7 +245,7 @@ function RootLayout() {
         <SafeAreaProvider>
           <QueryProvider>
             <AuthProvider>
-              <TasksProvider>
+              <TasksProviderWithAuthKey>
                 <ProjectsProvider>
                   <TagsProvider>
                     <TaskTagsProvider>
@@ -221,11 +253,17 @@ function RootLayout() {
                     </TaskTagsProvider>
                   </TagsProvider>
                 </ProjectsProvider>
-              </TasksProvider>
+              </TasksProviderWithAuthKey>
             </AuthProvider>
           </QueryProvider>
           <Toast config={toastConfig} />
         </SafeAreaProvider>
+        {otaReady && (
+          <OTAOverlayFade
+            overlayOpacity={overlayOpacity}
+            onComplete={() => setShowOverlay(false)}
+          />
+        )}
         {showOverlay && (
           <Animated.View
             style={[StyleSheet.absoluteFill, { opacity: overlayOpacity }]}

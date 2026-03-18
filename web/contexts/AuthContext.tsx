@@ -5,7 +5,8 @@ import { Session } from '@supabase/supabase-js';
 import { POSTHOG_EVENTS } from '@shared/constants/posthog';
 import posthog from 'posthog-js';
 import { useRouter } from 'next/navigation';
-import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useContext, useMemo, useState } from 'react';
+import { useMountEffect } from '@shared/hooks/useMountEffect';
 
 type AuthContextType = {
   session: Session | null;
@@ -25,7 +26,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const supabase = createClient();
   const router = useRouter();
 
-  useEffect(() => {
+  useMountEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
       setSession(session);
       setLoading(false);
@@ -43,6 +44,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
 
       if (session?.user) {
+        const adminEmails = (process.env.NEXT_PUBLIC_ADMIN_EMAILS ?? '')
+          .split(',')
+          .map((e) => e.trim().toLowerCase());
+        if (adminEmails.includes(session.user.email?.toLowerCase() ?? '')) {
+          posthog.opt_out_capturing();
+        } else {
+          posthog.opt_in_capturing();
+        }
         posthog.identify(session.user.id, {
           email: session.user.email,
         });
@@ -53,7 +62,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     });
 
     return () => subscription.unsubscribe();
-  }, [supabase, router]);
+  });
 
   const value = useMemo(() => ({ session, loading }), [session, loading]);
 

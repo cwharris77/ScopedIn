@@ -6,7 +6,11 @@ import {
   RECURRENCE_INTERVALS,
   type RecurrenceInterval,
 } from '@shared/validation/taskForm';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useRef } from 'react';
+import { useForm, Controller, useWatch } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import type { z } from 'zod';
+import { useMountEffect } from '@shared/hooks/useMountEffect';
 import { TaskPriority } from '@shared/constants';
 import { Project, Tag, TaskInsert } from '@shared/types';
 import { ChevronDown, X } from 'lucide-react';
@@ -14,6 +18,9 @@ import { ProjectPicker } from './ProjectPicker';
 import { TaskFormFields } from './TaskFormFields';
 import { useSuggestTask } from '@shared/hooks/useSuggestTask';
 import type { SuggestTaskResponse, MinimalSupabaseClient } from '@shared/services/llm/service';
+import { useState, useCallback } from 'react';
+
+type AddTaskFormValues = z.infer<typeof addTaskFormSchema>;
 
 interface AddTaskModalProps {
   supabase: MinimalSupabaseClient;
@@ -24,6 +31,14 @@ interface AddTaskModalProps {
   projects: Project[];
 }
 
+function FocusOnMount({ inputRef }: { inputRef: React.RefObject<HTMLInputElement | null> }) {
+  useMountEffect(() => {
+    const timer = setTimeout(() => inputRef.current?.focus(), 100);
+    return () => clearTimeout(timer);
+  });
+  return null;
+}
+
 export function AddTaskModal({
   supabase,
   isOpen,
@@ -32,41 +47,45 @@ export function AddTaskModal({
   tags: initialTags,
   projects,
 }: AddTaskModalProps) {
-  const [name, setName] = useState('');
-  const [description, setDescription] = useState('');
-  const [priority, setPriority] = useState<number>(TaskPriority.low);
-  const [hoursStr, setHoursStr] = useState('0');
-  const [minutesStr, setMinutesStr] = useState('30');
-  const [secondsStr, setSecondsStr] = useState('0');
-  const [tags, setTags] = useState<Tag[]>(initialTags);
-  const [selectedTagIds, setSelectedTagIds] = useState<Set<string>>(new Set());
-  const [projectId, setProjectId] = useState<string | null>(null);
-  const [dueDate, setDueDate] = useState<string>('');
-  const [recurrenceInterval, setRecurrenceInterval] = useState<RecurrenceInterval | null>(null);
-  const [fieldErrors, setFieldErrors] = useState<{ title?: string; duration?: string }>({});
   const nameRef = useRef<HTMLInputElement>(null);
+  const [tags, setTags] = useState<Tag[]>(initialTags);
+
+  const { register, control, handleSubmit, formState, setValue, reset } =
+    useForm<AddTaskFormValues>({
+      resolver: zodResolver(addTaskFormSchema),
+      defaultValues: {
+        title: '',
+        description: '',
+        hoursStr: '0',
+        minutesStr: '30',
+        secondsStr: '0',
+        priority: TaskPriority.low,
+        projectId: null,
+        dueDate: '',
+        selectedTagIds: [],
+        recurrence_interval: null,
+      },
+    });
 
   const handleSuggestion = useCallback(
     (s: SuggestTaskResponse) => {
       const hours = Math.floor(s.estimatedMinutes / 60);
       const mins = s.estimatedMinutes % 60;
-      setHoursStr(String(hours));
-      setMinutesStr(String(mins));
-      setSecondsStr('0');
+      setValue('hoursStr', String(hours));
+      setValue('minutesStr', String(mins));
+      setValue('secondsStr', '0');
 
       if (s.suggestedProject) {
         const match = projects.find((p) => p.name === s.suggestedProject);
-        if (match) setProjectId(match.id);
+        if (match) setValue('projectId', match.id);
       }
 
       if (s.suggestedTags.length) {
-        const matchIds = new Set(
-          tags.filter((t) => s.suggestedTags.includes(t.name)).map((t) => t.id)
-        );
-        setSelectedTagIds(matchIds);
+        const ids = tags.filter((t) => s.suggestedTags.includes(t.name)).map((t) => t.id);
+        setValue('selectedTagIds', ids);
       }
     },
-    [tags, projects]
+    [setValue, tags, projects]
   );
 
   const {
@@ -75,99 +94,116 @@ export function AddTaskModal({
     isRateLimited,
   } = useSuggestTask(supabase, handleSuggestion);
 
-  useEffect(() => {
-    const timer = setTimeout(() => nameRef.current?.focus(), 100);
-    return () => clearTimeout(timer);
-  }, []);
+  const handleClose = () => {
+    reset();
+    onClose();
+  };
 
-  if (!isOpen) return null;
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setFieldErrors({});
-    const result = addTaskFormSchema.safeParse({
-      title: name.trim(),
-      description: description.trim() || '',
-      hoursStr,
-      minutesStr,
-      secondsStr,
-      recurrence_interval: recurrenceInterval,
-    });
-    if (!result.success) {
-      const errors: { title?: string; duration?: string } = {};
-      for (const issue of result.error.issues) {
-        if (issue.path[0] === 'title') errors.title = issue.message;
-        else errors.duration = issue.message;
-      }
-      setFieldErrors(errors);
-      return;
-    }
-    const estimatedMinutes = formStringsToEstimatedMinutes(hoursStr, minutesStr, secondsStr, 30);
+  const onSubmit = handleSubmit((data) => {
+    const estimatedMinutes = formStringsToEstimatedMinutes(
+      data.hoursStr,
+      data.minutesStr,
+      data.secondsStr ?? '0',
+      30
+    );
     onAdd(
       {
-        name: result.data.title,
-        description: result.data.description || null,
-        priority,
+        name: data.title,
+        description: data.description || null,
+        priority: data.priority ?? TaskPriority.low,
         estimated_minutes: estimatedMinutes,
         status: 'pending',
-        project_id: projectId,
-        due_date: dueDate || null,
-        recurrence_interval: recurrenceInterval,
+        project_id: data.projectId ?? null,
+        due_date: data.dueDate || null,
+        recurrence_interval: data.recurrence_interval ?? null,
       },
-      Array.from(selectedTagIds)
+      data.selectedTagIds ?? []
     );
-  };
+    reset();
+  });
+
+  const [
+    titleValue,
+    hoursStr,
+    minutesStr,
+    secondsStrRaw,
+    recurrenceInterval,
+    selectedTagIdsRaw,
+    priorityValue,
+  ] = useWatch({
+    control,
+    name: [
+      'title',
+      'hoursStr',
+      'minutesStr',
+      'secondsStr',
+      'recurrence_interval',
+      'selectedTagIds',
+      'priority',
+    ],
+  });
+  const secondsStr = secondsStrRaw ?? '0';
+  const selectedTagIds = selectedTagIdsRaw ?? [];
+
+  if (!isOpen) return null;
 
   const totalHours = formStringsToEstimatedMinutes(hoursStr, minutesStr, secondsStr, 30) / 60;
   const isDurationInvalid = totalHours > 10;
 
-  const handleBackdropClick = (e: React.MouseEvent) => {
-    if (e.target === e.currentTarget) onClose();
-  };
+  const isDisabled = isSuggesting || titleValue.trim().length < 3 || isRateLimited;
 
   let suggestBtnClass: string;
   if (isSuggesting) {
     suggestBtnClass = 'cursor-default border-primary/30 bg-primary/10 text-primary';
-  } else if (name.trim().length < 3 || isRateLimited) {
+  } else if (isDisabled) {
     suggestBtnClass = 'cursor-not-allowed border-border bg-background text-text-muted opacity-50';
   } else {
     suggestBtnClass = 'border-primary/30 bg-primary/10 text-primary hover:opacity-80';
   }
 
+  const handleBackdropClick = (e: React.MouseEvent) => {
+    if (e.target === e.currentTarget) handleClose();
+  };
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
       onClick={handleBackdropClick}>
+      <FocusOnMount inputRef={nameRef} />
       <div className="bg-background-secondary scrollbar-hide w-full max-w-2xl max-h-[92dvh] overflow-y-auto rounded-2xl p-5 shadow-xl sm:p-8">
         <div className="mb-6 flex items-center justify-between">
           <h2 className="text-lg font-bold text-white">Add Task</h2>
           <button
             type="button"
-            onClick={onClose}
+            onClick={handleClose}
             aria-label="Close modal"
             className="text-text-secondary rounded-lg p-1 transition hover:text-white focus-visible:ring-2 focus-visible:ring-primary/50">
             <X size={20} />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-5">
+        <form onSubmit={onSubmit} className="space-y-5">
           {/* Title */}
           <div>
             <label className="text-text-secondary mb-1.5 block text-sm font-medium">Title</label>
             <input
-              ref={nameRef}
+              {...register('title')}
+              ref={(el) => {
+                register('title').ref(el);
+                (nameRef as React.MutableRefObject<HTMLInputElement | null>).current = el;
+              }}
               type="text"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
               placeholder="What needs to be done?"
               className="border-border placeholder-text-muted w-full rounded-lg border bg-background px-3 py-2 text-sm text-white outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/50"
             />
-            {fieldErrors.title && <p className="text-danger mt-1 text-sm">{fieldErrors.title}</p>}
+            {formState.errors.title && (
+              <p className="text-danger mt-1 text-sm">{formState.errors.title.message}</p>
+            )}
             <div className="mt-2.5 flex items-center gap-2">
               <button
                 type="button"
-                onClick={() => suggest(name.trim())}
-                disabled={isSuggesting || name.trim().length < 3 || isRateLimited}
+                onClick={() => suggest(titleValue.trim())}
+                disabled={isDisabled}
                 className={
                   `inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm transition ` +
                   suggestBtnClass
@@ -188,7 +224,7 @@ export function AddTaskModal({
                   <div className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2.5 w-52 -translate-x-1/2 rounded-xl border border-border bg-background-secondary px-3 py-2.5 text-xs leading-relaxed text-text opacity-0 shadow-lg transition group-hover:opacity-100">
                     Uses your task history to suggest an estimate, tags, and project. Fields are
                     editable after.
-                    {(name.trim().length < 3 || isRateLimited) && (
+                    {(titleValue.trim().length < 3 || isRateLimited) && (
                       <>
                         <hr className="my-1.5 border-border" />
                         <span className="text-text-secondary">
@@ -211,8 +247,7 @@ export function AddTaskModal({
               Description
             </label>
             <textarea
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
+              {...register('description')}
               placeholder="Add details (optional)"
               rows={2}
               className="border-border placeholder-text-muted w-full resize-none rounded-lg border bg-background px-3 py-2 text-sm text-white outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/50"
@@ -220,7 +255,17 @@ export function AddTaskModal({
           </div>
 
           {/* Project */}
-          <ProjectPicker projects={projects} projectId={projectId} onProjectChange={setProjectId} />
+          <Controller
+            control={control}
+            name="projectId"
+            render={({ field }) => (
+              <ProjectPicker
+                projects={projects}
+                projectId={field.value ?? null}
+                onProjectChange={field.onChange}
+              />
+            )}
+          />
 
           {/* Due Date */}
           <div>
@@ -228,9 +273,8 @@ export function AddTaskModal({
               Due Date (optional)
             </label>
             <input
+              {...register('dueDate')}
               type="date"
-              value={dueDate}
-              onChange={(e) => setDueDate(e.target.value)}
               className="border-border placeholder-text-muted w-full rounded-lg border bg-background px-3 py-2 text-sm text-white outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/50"
             />
           </div>
@@ -243,20 +287,26 @@ export function AddTaskModal({
               Repeats
             </label>
             <div className="relative">
-              <select
-                id="recurrence"
-                value={recurrenceInterval ?? ''}
-                onChange={(e) =>
-                  setRecurrenceInterval((e.target.value || null) as RecurrenceInterval | null)
-                }
-                className="border-border placeholder-text-muted w-full appearance-none rounded-lg border bg-background px-3 py-2 pr-8 text-sm text-white outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/50">
-                <option value="">Does not repeat</option>
-                {RECURRENCE_INTERVALS.map((interval) => (
-                  <option key={interval} value={interval}>
-                    {interval.charAt(0).toUpperCase() + interval.slice(1)}
-                  </option>
-                ))}
-              </select>
+              <Controller
+                control={control}
+                name="recurrence_interval"
+                render={({ field }) => (
+                  <select
+                    id="recurrence"
+                    value={field.value ?? ''}
+                    onChange={(e) =>
+                      field.onChange((e.target.value || null) as RecurrenceInterval | null)
+                    }
+                    className="border-border placeholder-text-muted w-full appearance-none rounded-lg border bg-background px-3 py-2 pr-8 text-sm text-white outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/50">
+                    <option value="">Does not repeat</option>
+                    {RECURRENCE_INTERVALS.map((interval) => (
+                      <option key={interval} value={interval}>
+                        {interval.charAt(0).toUpperCase() + interval.slice(1)}
+                      </option>
+                    ))}
+                  </select>
+                )}
+              />
               <ChevronDown
                 size={16}
                 className="text-text-muted pointer-events-none absolute right-3 top-1/2 -translate-y-1/2"
@@ -271,19 +321,19 @@ export function AddTaskModal({
 
           <TaskFormFields
             tags={tags}
-            selectedTagIds={selectedTagIds}
+            selectedTagIds={new Set(selectedTagIds)}
             onTagsChange={setTags}
-            onSelectedTagIdsChange={setSelectedTagIds}
-            priority={priority}
-            onPriorityChange={setPriority}
+            onSelectedTagIdsChange={(newSet) => setValue('selectedTagIds', Array.from(newSet))}
+            priority={priorityValue ?? TaskPriority.low}
+            onPriorityChange={(p) => setValue('priority', p)}
             hoursStr={hoursStr}
-            onHoursChange={setHoursStr}
+            onHoursChange={(v) => setValue('hoursStr', v)}
             minutesStr={minutesStr}
-            onMinutesChange={setMinutesStr}
+            onMinutesChange={(v) => setValue('minutesStr', v)}
             secondsStr={secondsStr}
-            onSecondsChange={setSecondsStr}
+            onSecondsChange={(v) => setValue('secondsStr', v)}
             defaultMinutesPlaceholder="30"
-            durationError={fieldErrors.duration}
+            durationError={formState.errors.hoursStr?.message}
           />
 
           {/* Submit */}

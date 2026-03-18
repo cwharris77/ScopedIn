@@ -4,7 +4,8 @@
  */
 
 import { Colors } from '@/constants/colors';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
+import { useMountEffect } from '@shared/hooks/useMountEffect';
 import { Animated, LayoutChangeEvent, Pressable, StyleSheet, Text } from 'react-native';
 
 export interface SegmentOption<T extends string> {
@@ -31,15 +32,29 @@ export function SegmentPicker<T extends string>({
 
   const segmentWidth = containerWidth > 0 ? (containerWidth - PADDING * 2) / options.length : 0;
 
-  useEffect(() => {
-    const idx = selectedIndex >= 0 ? selectedIndex : 0;
-    Animated.spring(slideAnim, {
-      toValue: idx,
-      useNativeDriver: false,
-      tension: 68,
-      friction: 10,
-    }).start();
-  }, [selectedIndex, slideAnim]);
+  const animateTo = useCallback(
+    (index: number) => {
+      Animated.spring(slideAnim, {
+        toValue: index,
+        useNativeDriver: false,
+        tension: 68,
+        friction: 10,
+      }).start();
+    },
+    [slideAnim]
+  );
+
+  const handleSelect = useCallback(
+    (v: T) => {
+      onChange(v);
+      animateTo(options.findIndex((o) => o.value === v));
+    },
+    [onChange, animateTo, options]
+  );
+
+  useMountEffect(() => {
+    animateTo(selectedIndex >= 0 ? selectedIndex : 0);
+  });
 
   const handleLayout = (e: LayoutChangeEvent) => {
     setContainerWidth(e.nativeEvent.layout.width);
@@ -64,7 +79,7 @@ export function SegmentPicker<T extends string>({
       {options.map((opt) => {
         const isActive = opt.value === value;
         return (
-          <Pressable key={opt.value} style={styles.segment} onPress={() => onChange(opt.value)}>
+          <Pressable key={opt.value} style={styles.segment} onPress={() => handleSelect(opt.value)}>
             <Text style={[styles.segmentText, isActive && styles.segmentTextActive]}>
               {opt.label}
             </Text>

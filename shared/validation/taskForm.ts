@@ -47,6 +47,10 @@ export const addTaskFormSchema = z
     minutesStr: z.string(),
     secondsStr: z.string().optional(),
     recurrence_interval: z.enum(RECURRENCE_INTERVALS).nullable().optional(),
+    priority: z.number().int().optional(),
+    projectId: z.string().nullable().optional(),
+    dueDate: z.string().optional(),
+    selectedTagIds: z.array(z.string()).optional(),
   })
   .refine(
     (data) => {
@@ -57,6 +61,7 @@ export const addTaskFormSchema = z
     },
     {
       message: `${MAX_ESTIMATED_HOURS} is the max value. Consider breaking this into smaller tasks.`,
+      path: ['hoursStr'],
     }
   );
 
@@ -72,6 +77,10 @@ export const editTaskFormSchema = z
     actualMinutesStr: z.string(),
     actualSecondsStr: z.string().optional(),
     recurrence_interval: z.enum(RECURRENCE_INTERVALS).nullable().optional(),
+    priority: z.number().int().optional(),
+    projectId: z.string().nullable().optional(),
+    dueDate: z.string().optional(),
+    selectedTagIds: z.array(z.string()).optional(),
   })
   .refine(
     (data) => {
@@ -82,6 +91,7 @@ export const editTaskFormSchema = z
     },
     {
       message: `${MAX_ESTIMATED_HOURS} is the max value. Consider breaking this into smaller tasks.`,
+      path: ['hoursStr'],
     }
   );
 

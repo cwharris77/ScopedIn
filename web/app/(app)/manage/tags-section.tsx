@@ -1,34 +1,17 @@
 'use client';
 
-import { createClient } from '@/lib/supabase/client';
 import { PROJECT_COLORS } from '@shared/constants';
-import { Tag } from '@shared/types';
+import { useTags } from '@shared/hooks/useTags';
+import { type Tag } from '@shared/types';
 import { Check, Pencil, Plus, Tag as TagIcon, Trash2 } from 'lucide-react';
-import { useCallback, useEffect, useState } from 'react';
+import { useState } from 'react';
 
 export function TagsSection() {
-  const supabase = createClient();
-  const [tags, setTags] = useState<Tag[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { tags, loading, addTag, updateTag, deleteTag } = useTags();
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [name, setName] = useState('');
   const [selectedColor, setSelectedColor] = useState<string>(PROJECT_COLORS[0]);
-
-  const fetchTags = useCallback(async () => {
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    if (!user) return;
-    const { data } = await supabase.from('tags').select('*').eq('user_id', user.id).order('name');
-    setTags(data || []);
-    setLoading(false);
-  }, [supabase]);
-
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- async data fetch on mount
-    void fetchTags();
-  }, [fetchTags]);
 
   const resetForm = () => {
     setName('');
@@ -39,23 +22,13 @@ export function TagsSection() {
 
   const handleSave = async () => {
     if (!name.trim()) return;
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    if (!user) return;
 
     if (editingId) {
-      await supabase
-        .from('tags')
-        .update({ name: name.trim(), color: selectedColor })
-        .eq('id', editingId);
+      await updateTag(editingId, { name: name.trim(), color: selectedColor });
     } else {
-      await supabase
-        .from('tags')
-        .insert({ name: name.trim(), color: selectedColor, user_id: user.id });
+      await addTag({ name: name.trim(), color: selectedColor });
     }
     resetForm();
-    fetchTags();
   };
 
   const handleEdit = (tag: Tag) => {
@@ -67,8 +40,7 @@ export function TagsSection() {
 
   const handleDelete = async (id: string) => {
     if (!confirm('Delete this tag? It will be removed from all tasks.')) return;
-    await supabase.from('tags').delete().eq('id', id);
-    fetchTags();
+    await deleteTag(id);
   };
 
   if (loading) {
