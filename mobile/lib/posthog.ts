@@ -1,6 +1,7 @@
 import * as Application from 'expo-application';
 import PostHog from 'posthog-react-native';
 import Constants from 'expo-constants';
+import { logger } from '@shared/utils';
 
 // Configuration loaded from app.config.js extras via expo-constants
 // Environment variables are injected at build time in app.config.js
@@ -9,7 +10,7 @@ const host = (Constants.expoConfig?.extra?.posthogHost as string) || 'https://us
 const isPostHogConfigured = Boolean(apiKey);
 
 if (__DEV__) {
-  console.log('[PostHog] config:', {
+  logger.info('[PostHog] config', {
     apiKey: apiKey ? 'SET' : 'NOT SET',
     host,
     isConfigured: isPostHogConfigured,

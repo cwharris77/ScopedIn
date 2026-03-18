@@ -1,5 +1,6 @@
 import { mmkv } from '@/lib/storage';
 import { supabase } from '@/lib/supabase-client';
+import { logger } from '@shared/utils';
 import { getDb } from '@/lib/db';
 import { mergeTasks } from './merge';
 import type { Task } from '@shared/types';
@@ -33,6 +34,7 @@ async function withJwtRetry<T>(
 }
 
 export async function syncTasks(userId: string): Promise<void> {
+  logger.info('[sync] start');
   const db = await getDb();
 
   // 1. PUSH — upsert all unsynced local rows
@@ -42,7 +44,7 @@ export async function syncTasks(userId: string): Promise<void> {
   );
 
   if (unsynced.length > 0) {
-    console.log('[sync] pushing', unsynced.length, 'unsynced tasks');
+    logger.info('[sync] pushing', { count: unsynced.length });
     const rows = unsynced.map(({ synced: _synced, ...task }) => task);
     try {
       await withJwtRetry(
@@ -50,13 +52,13 @@ export async function syncTasks(userId: string): Promise<void> {
         'Push failed'
       );
     } catch (e) {
-      console.error('[sync] push failed:', e instanceof Error ? e.message : String(e));
+      logger.error(e instanceof Error ? e : new Error(String(e)), { context: 'sync_push' });
       throw e;
     }
     const ids = unsynced.map((t) => t.id);
     const placeholders = ids.map(() => '?').join(', ');
     await db.runAsync(`UPDATE tasks SET synced = 1 WHERE id IN (${placeholders})`, ids);
-    console.log('[sync] push complete');
+    logger.info('[sync] push complete');
   }
 
   // 2. PULL — fetch remote changes since last sync
@@ -71,7 +73,7 @@ export async function syncTasks(userId: string): Promise<void> {
   try {
     remoteRows = await withJwtRetry(pullQuery, 'Pull failed');
   } catch (e) {
-    console.error('[sync] pull failed:', e instanceof Error ? e.message : String(e));
+    logger.error(e instanceof Error ? e : new Error(String(e)), { context: 'sync_pull' });
     throw e;
   }
   if (!remoteRows) return;
@@ -96,6 +98,7 @@ export async function syncTasks(userId: string): Promise<void> {
 
   // 4. SAVE last_synced_at
   mmkv.set(LAST_SYNCED_KEY, new Date().toISOString());
+  logger.info('[sync] complete', { merged: toUpsertLocally.length });
 }
 
 /**
@@ -106,6 +109,7 @@ export async function bootstrapLocalDb(userId: string): Promise<void> {
   const lastSyncedAt = mmkv.getString(LAST_SYNCED_KEY);
   if (lastSyncedAt) return; // already bootstrapped
 
+  logger.info('[sync] bootstrap start');
   const data = await withJwtRetry(
     async () => await supabase.from('tasks').select('*').eq('user_id', userId),
     'Bootstrap fetch failed'
@@ -123,4 +127,5 @@ export async function bootstrapLocalDb(userId: string): Promise<void> {
   }
 
   mmkv.set(LAST_SYNCED_KEY, new Date().toISOString());
+  logger.info('[sync] bootstrap complete', { taskCount: data.length });
 }

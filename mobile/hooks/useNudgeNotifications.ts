@@ -5,6 +5,7 @@
  */
 
 import { supabase } from '@/lib/supabase-client';
+import { logger } from '@shared/utils';
 import { useAuth } from '@/contexts/AuthContext';
 import {
   getNotificationsIdleEnabled,
@@ -57,7 +58,9 @@ export async function scheduleDueDateNudge(
 
     return identifier;
   } catch (e) {
-    console.warn('Failed to schedule due-date nudge:', e);
+    logger.warn('Failed to schedule due-date nudge', {
+      errorSnapshot: e instanceof Error ? e : String(e),
+    });
     return null;
   }
 }
@@ -75,7 +78,9 @@ export async function cancelDueDateNudge(taskId: string): Promise<void> {
       await Notifications.cancelScheduledNotificationAsync(toCancel.identifier);
     }
   } catch (e) {
-    console.warn('Failed to cancel due-date nudge:', e);
+    logger.warn('Failed to cancel due-date nudge', {
+      errorSnapshot: e instanceof Error ? e : String(e),
+    });
   }
 }
 
@@ -130,7 +135,9 @@ async function presentIdleNudge(): Promise<void> {
       },
     });
   } catch (e) {
-    console.warn('Failed to present idle nudge:', e);
+    logger.warn('Failed to present idle nudge', {
+      errorSnapshot: e instanceof Error ? e : String(e),
+    });
   }
 }
 
