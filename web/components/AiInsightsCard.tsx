@@ -15,8 +15,6 @@ export function AiInsightsCard({ analysis, regenLoading, onRegen }: AiInsightsCa
   const outOfCredits =
     typeof analysis.credits_remaining === 'number' && analysis.credits_remaining < 1;
   const resetDate = formatCreditsResetDate(analysis.credits_reset_at);
-  const showRegenControls = analysis.has_patterns !== false;
-
   return (
     <div className="rounded-xl bg-background-secondary p-6 space-y-4">
       <div className="flex items-center justify-between">
@@ -25,8 +23,7 @@ export function AiInsightsCard({ analysis, regenLoading, onRegen }: AiInsightsCa
           <h2 className="text-lg font-semibold text-white">AI Insights</h2>
           {regenLoading && <RefreshCw size={14} className="text-text-muted animate-spin" />}
         </div>
-        {showRegenControls && (
-          <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3">
             {typeof analysis.credits_remaining === 'number' && (
               <InfoTooltip content="Credits are used when regenerating your summary." side="bottom">
                 <span className="inline-flex cursor-help items-center gap-1.5">
@@ -66,7 +63,6 @@ export function AiInsightsCard({ analysis, regenLoading, onRegen }: AiInsightsCa
               </button>
             )}
           </div>
-        )}
       </div>
 
       <p className="text-text-secondary">{analysis.summary}</p>

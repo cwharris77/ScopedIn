@@ -28,7 +28,6 @@ Incremental memory from transcript mining. Plain bullets only.
 - Supabase env: later entries override earlier ones; local dev needs local URL at top or prod vars commented
 - supabase functions deploy → remote; supabase functions serve → local
 - Local Supabase dev: run supabase start; Inbucket at http://localhost:54324 captures auth emails
-- Update memory files (.claude/rules/memory-*.md) as you learn, not at the end
-- Colocate tab/screen-specific code next to that tab/screen
+- Use shared logger instead of console for logging in mobile
+- EAS: project root is mobile; shared code via Metro watchFolders; appVersion policy with appVersionSource remote + autoIncrement for updates; nativeVersion not supported
 - Mobile uses @logtail/browser (not @logtail/js) to avoid Node deps in React Native bundle
-- EAS Update: use appVersion policy with appVersionSource remote + autoIncrement; nativeVersion not supported

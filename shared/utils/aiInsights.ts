@@ -9,4 +9,4 @@ export function shouldShowAIInsightsUnlock(tasksNeeded: number): boolean {
 
 /** Message shown when AI insights are locked (before minimum tasks). */
 export const AI_INSIGHTS_UNLOCK_MESSAGE =
-  'Pattern detection requires at least 5 completed tasks with time estimates and 2 tasks in the same project or tag.';
+  'Complete 5 tasks with time estimates to unlock AI insights. For insights by project or tag, include at least 2 tasks that share a project or tag.';

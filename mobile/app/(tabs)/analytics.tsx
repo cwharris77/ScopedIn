@@ -168,7 +168,6 @@ export default function AnalyticsScreen() {
   }
 
   const creditsResetDate = formatCreditsResetDate(analysis?.credits_reset_at);
-  const hasPatterns = analysis?.has_patterns !== false;
 
   return (
     <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
@@ -308,7 +307,7 @@ export default function AnalyticsScreen() {
                 </View>
               </View>
             </View>
-            {hasPatterns && typeof analysis.credits_remaining === 'number' && (
+            {typeof analysis.credits_remaining === 'number' && (
               <Text style={styles.creditsLeftText}>
                 {analysis.credits_remaining} credit
                 {analysis.credits_remaining !== 1 ? 's' : ''} left
@@ -349,8 +348,7 @@ export default function AnalyticsScreen() {
               </View>
             )}
 
-            {hasPatterns && (
-              <View style={styles.centerAligned}>
+            <View style={styles.centerAligned}>
                 {typeof analysis.credits_remaining === 'number' &&
                 analysis.credits_remaining < 1 ? (
                   <>
@@ -387,7 +385,6 @@ export default function AnalyticsScreen() {
                   </Pressable>
                 )}
               </View>
-            )}
           </View>
         ) : null}
 
