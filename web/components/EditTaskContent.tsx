@@ -14,14 +14,18 @@ import {
   formStringsToEstimatedMinutes,
   parseRecurrenceInterval,
   RECURRENCE_INTERVALS,
-  type RecurrenceInterval,
 } from '@shared/validation/taskForm';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft } from 'lucide-react';
 import { useParams, useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
+import { useForm, Controller, useWatch } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import type { z } from 'zod';
 import { ProjectPicker } from './ProjectPicker';
 import { TaskFormFields } from './TaskFormFields';
+
+type EditTaskFormValues = z.infer<typeof editTaskFormSchema>;
 
 const EDIT_TASK_QUERY_KEY = ['editTask'] as const;
 
@@ -36,25 +40,29 @@ function EditTaskForm({ task, tagIds, projects, hookTags }: EditTaskFormProps) {
   const router = useRouter();
   const supabase = useMemo(() => createClient(), []);
 
-  const [name, setName] = useState(task.name);
-  const [description, setDescription] = useState(task.description || '');
-  const [priority, setPriority] = useState(task.priority ?? 1);
-  const [hoursStr, setHoursStr] = useState(String(Math.floor((task.estimated_minutes ?? 0) / 60)));
-  const [minutesStr, setMinutesStr] = useState(String((task.estimated_minutes ?? 0) % 60));
-  const [secondsStr, setSecondsStr] = useState('0');
   const elapsed = getElapsedSeconds(task);
-  const { hours: ah, minutes: am, seconds: as } = secondsToHoursMinsSecs(elapsed);
-  const [actualHoursStr, setActualHoursStr] = useState(String(ah));
-  const [actualMinutesStr, setActualMinutesStr] = useState(String(am));
-  const [actualSecondsStr, setActualSecondsStr] = useState(String(as));
-  const [projectId, setProjectId] = useState<string | null>(task.project_id || null);
-  const [dueDate, setDueDate] = useState(task.due_date ? String(task.due_date).slice(0, 10) : '');
-  const [recurrenceInterval, setRecurrenceInterval] = useState<RecurrenceInterval | null>(
-    parseRecurrenceInterval(task.recurrence_interval)
-  );
+  const { hours: ah, minutes: am, seconds: as_ } = secondsToHoursMinsSecs(elapsed);
+
+  const { register, control, handleSubmit, formState, setValue } = useForm<EditTaskFormValues>({
+    resolver: zodResolver(editTaskFormSchema),
+    defaultValues: {
+      title: task.name,
+      description: task.description || '',
+      hoursStr: String(Math.floor((task.estimated_minutes ?? 0) / 60)),
+      minutesStr: String((task.estimated_minutes ?? 0) % 60),
+      secondsStr: '0',
+      actualHoursStr: String(ah),
+      actualMinutesStr: String(am),
+      actualSecondsStr: String(as_),
+      priority: task.priority ?? 1,
+      projectId: task.project_id || null,
+      dueDate: task.due_date ? String(task.due_date).slice(0, 10) : '',
+      selectedTagIds: tagIds,
+      recurrence_interval: parseRecurrenceInterval(task.recurrence_interval),
+    },
+  });
+
   const [localTags, setLocalTags] = useState<Tag[]>([]);
-  const [selectedTagIds, setSelectedTagIds] = useState<Set<string>>(new Set(tagIds));
-  const [fieldErrors, setFieldErrors] = useState<{ title?: string; duration?: string }>({});
   const [saving, setSaving] = useState(false);
 
   const allTags = useMemo(() => {
@@ -62,60 +70,79 @@ function EditTaskForm({ task, tagIds, projects, hookTags }: EditTaskFormProps) {
     return [...hookTags, ...localTags.filter((t) => !hookIds.has(t.id))];
   }, [hookTags, localTags]);
 
+  const [
+    hoursStr,
+    minutesStr,
+    secondsStrRaw,
+    recurrenceInterval,
+    dueDate,
+    selectedTagIdsRaw,
+    priorityValue,
+    actualHoursStr,
+    actualMinutesStr,
+    actualSecondsStr,
+    titleValue,
+  ] = useWatch({
+    control,
+    name: [
+      'hoursStr',
+      'minutesStr',
+      'secondsStr',
+      'recurrence_interval',
+      'dueDate',
+      'selectedTagIds',
+      'priority',
+      'actualHoursStr',
+      'actualMinutesStr',
+      'actualSecondsStr',
+      'title',
+    ],
+  });
+  const secondsStr = secondsStrRaw ?? '0';
+  const selectedTagIds = selectedTagIdsRaw ?? [];
+
   const estimated_minutes = formStringsToEstimatedMinutes(hoursStr, minutesStr, secondsStr, 0);
   const isDurationInvalid = estimated_minutes / 60 > 10;
 
-  const handleSave = async () => {
-    setFieldErrors({});
-    const result = editTaskFormSchema.safeParse({
-      title: name.trim(),
-      description: description || '',
-      hoursStr,
-      minutesStr,
-      secondsStr,
-      actualHoursStr,
-      actualMinutesStr,
-      actualSecondsStr,
-      recurrence_interval: recurrenceInterval,
-    });
-    if (!result.success) {
-      const errors: { title?: string; duration?: string } = {};
-      for (const issue of result.error.issues) {
-        if (issue.path[0] === 'title') errors.title = issue.message;
-        else errors.duration = issue.message;
-      }
-      setFieldErrors(errors);
-      return;
-    }
+  const onSubmit = handleSubmit(async (data) => {
     setSaving(true);
+    const estMinutes = formStringsToEstimatedMinutes(
+      data.hoursStr,
+      data.minutesStr,
+      data.secondsStr ?? '0',
+      0
+    );
     const actualSeconds = hoursMinsSecondsToSeconds(
-      parseInt(actualHoursStr) || 0,
-      parseInt(actualMinutesStr) || 0,
-      parseInt(actualSecondsStr) || 0
+      parseInt(data.actualHoursStr) || 0,
+      parseInt(data.actualMinutesStr) || 0,
+      parseInt(data.actualSecondsStr ?? '0') || 0
     );
 
     const updates: Record<string, unknown> = {
-      name,
-      description: description || null,
-      priority,
-      estimated_minutes,
+      name: data.title,
+      description: data.description || null,
+      priority: data.priority,
+      estimated_minutes: estMinutes,
       actual_seconds: actualSeconds,
-      project_id: projectId,
-      due_date: dueDate ? `${dueDate}T12:00:00.000Z` : null,
-      recurrence_interval: recurrenceInterval,
+      project_id: data.projectId ?? null,
+      due_date: data.dueDate ? `${data.dueDate}T12:00:00.000Z` : null,
+      recurrence_interval: data.recurrence_interval ?? null,
     };
     if (task.status === 'running' && task.started_at) {
+      // eslint-disable-next-line react-hooks/purity
+      const now = Date.now();
       const liveElapsed =
         (task.actual_seconds || 0) +
-        Math.max(0, Math.floor((Date.now() - new Date(task.started_at).getTime()) / 1000));
+        Math.max(0, Math.floor((now - new Date(task.started_at).getTime()) / 1000));
       updates.actual_seconds = liveElapsed;
+
       updates.started_at = new Date().toISOString();
     }
 
     await supabase.from('tasks').update(updates).eq('id', task.id);
 
     await supabase.from('task_tags').delete().eq('task_id', task.id);
-    const tagIdsArr = Array.from(selectedTagIds);
+    const tagIdsArr = data.selectedTagIds ?? [];
     if (tagIdsArr.length > 0) {
       await supabase
         .from('task_tags')
@@ -128,7 +155,7 @@ function EditTaskForm({ task, tagIds, projects, hookTags }: EditTaskFormProps) {
       router.push('/');
     }
     router.refresh();
-  };
+  });
 
   const goBack = () => {
     if (typeof window !== 'undefined' && (window.history.state?.idx ?? 0) > 0) {
@@ -148,7 +175,7 @@ function EditTaskForm({ task, tagIds, projects, hookTags }: EditTaskFormProps) {
         Back to task
       </button>
 
-      <div className="bg-background-secondary space-y-8 rounded-xl p-6">
+      <form onSubmit={onSubmit} className="bg-background-secondary space-y-8 rounded-xl p-6">
         <h1 className="pageheader">Edit Task</h1>
 
         <div>
@@ -156,12 +183,13 @@ function EditTaskForm({ task, tagIds, projects, hookTags }: EditTaskFormProps) {
             Title
           </label>
           <input
+            {...register('title')}
             id="edit-task-title"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
             className="border-border w-full rounded-lg border bg-background p-3 text-white outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/50"
           />
-          {fieldErrors.title && <p className="text-danger mt-1 text-sm">{fieldErrors.title}</p>}
+          {formState.errors.title && (
+            <p className="text-danger mt-1 text-sm">{formState.errors.title.message}</p>
+          )}
         </div>
 
         <div>
@@ -169,28 +197,36 @@ function EditTaskForm({ task, tagIds, projects, hookTags }: EditTaskFormProps) {
             Description
           </label>
           <textarea
+            {...register('description')}
             id="edit-task-description"
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
             rows={3}
             className="border-border w-full resize-none rounded-lg border bg-background p-3 text-white outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/50"
           />
         </div>
 
-        <ProjectPicker projects={projects} projectId={projectId} onProjectChange={setProjectId} />
+        <Controller
+          control={control}
+          name="projectId"
+          render={({ field }) => (
+            <ProjectPicker
+              projects={projects}
+              projectId={field.value ?? null}
+              onProjectChange={field.onChange}
+            />
+          )}
+        />
 
         <div>
           <label className="text-text-secondary mb-1 block text-sm">Due Date (optional)</label>
           <input
+            {...register('dueDate')}
             type="date"
-            value={dueDate}
-            onChange={(e) => setDueDate(e.target.value)}
             className="border-border w-full rounded-lg border bg-background p-3 text-white outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/50"
           />
           {dueDate && (
             <button
               type="button"
-              onClick={() => setDueDate('')}
+              onClick={() => setValue('dueDate', '')}
               className="text-text-muted mt-1 text-xs hover:text-white">
               Clear due date
             </button>
@@ -201,18 +237,24 @@ function EditTaskForm({ task, tagIds, projects, hookTags }: EditTaskFormProps) {
           <label htmlFor="recurrence" className="text-text-secondary mb-1 block text-sm">
             Repeats
           </label>
-          <select
-            id="recurrence"
-            value={recurrenceInterval ?? ''}
-            onChange={(e) => setRecurrenceInterval(parseRecurrenceInterval(e.target.value || null))}
-            className="border-border w-full rounded-lg border bg-background p-3 text-white outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/50">
-            <option value="">Does not repeat</option>
-            {RECURRENCE_INTERVALS.map((interval) => (
-              <option key={interval} value={interval}>
-                {interval.charAt(0).toUpperCase() + interval.slice(1)}
-              </option>
-            ))}
-          </select>
+          <Controller
+            control={control}
+            name="recurrence_interval"
+            render={({ field }) => (
+              <select
+                id="recurrence"
+                value={field.value ?? ''}
+                onChange={(e) => field.onChange(parseRecurrenceInterval(e.target.value || null))}
+                className="border-border w-full rounded-lg border bg-background p-3 text-white outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/50">
+                <option value="">Does not repeat</option>
+                {RECURRENCE_INTERVALS.map((interval) => (
+                  <option key={interval} value={interval}>
+                    {interval.charAt(0).toUpperCase() + interval.slice(1)}
+                  </option>
+                ))}
+              </select>
+            )}
+          />
           {recurrenceInterval && (
             <p className="text-text-muted mt-1.5 text-xs">
               Completing this task will create a new one with the same details and next due date.
@@ -222,33 +264,33 @@ function EditTaskForm({ task, tagIds, projects, hookTags }: EditTaskFormProps) {
 
         <TaskFormFields
           tags={allTags}
-          selectedTagIds={selectedTagIds}
+          selectedTagIds={new Set(selectedTagIds)}
           onTagsChange={(updated) =>
             setLocalTags(updated.filter((t) => !hookTags.some((h) => h.id === t.id)))
           }
-          onSelectedTagIdsChange={setSelectedTagIds}
-          priority={priority}
-          onPriorityChange={setPriority}
+          onSelectedTagIdsChange={(newSet) => setValue('selectedTagIds', Array.from(newSet))}
+          priority={priorityValue ?? 1}
+          onPriorityChange={(p) => setValue('priority', p)}
           hoursStr={hoursStr}
-          onHoursChange={setHoursStr}
+          onHoursChange={(v) => setValue('hoursStr', v)}
           minutesStr={minutesStr}
-          onMinutesChange={setMinutesStr}
+          onMinutesChange={(v) => setValue('minutesStr', v)}
           secondsStr={secondsStr}
-          onSecondsChange={setSecondsStr}
+          onSecondsChange={(v) => setValue('secondsStr', v)}
           showElapsedTime
           actualHoursStr={actualHoursStr}
           actualMinutesStr={actualMinutesStr}
           actualSecondsStr={actualSecondsStr}
-          onActualHoursChange={setActualHoursStr}
-          onActualMinutesChange={setActualMinutesStr}
-          onActualSecondsChange={setActualSecondsStr}
-          durationError={fieldErrors.duration}
+          onActualHoursChange={(v) => setValue('actualHoursStr', v)}
+          onActualMinutesChange={(v) => setValue('actualMinutesStr', v)}
+          onActualSecondsChange={(v) => setValue('actualSecondsStr', v)}
+          durationError={formState.errors.hoursStr?.message}
         />
 
         <div className="flex gap-3 pt-2 justify-center">
           <button
-            onClick={handleSave}
-            disabled={saving || !name.trim() || isDurationInvalid}
+            type="submit"
+            disabled={saving || !titleValue?.trim() || isDurationInvalid}
             className="hover:bg-primary-dark rounded-lg bg-primary px-6 py-2.5 font-semibold text-white transition disabled:opacity-50 w-1/3">
             {saving ? 'Saving…' : 'Save Changes'}
           </button>
@@ -259,7 +301,7 @@ function EditTaskForm({ task, tagIds, projects, hookTags }: EditTaskFormProps) {
             Cancel
           </button>
         </div>
-      </div>
+      </form>
     </div>
   );
 }

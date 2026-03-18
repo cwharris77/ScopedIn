@@ -33,6 +33,9 @@ import { POSTHOG_EVENTS } from '@shared/constants/posthog';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
+import { useForm, Controller } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import type { z } from 'zod';
 import {
   ActivityIndicator,
   Alert,
@@ -47,13 +50,14 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+type EditTaskFormValues = z.infer<typeof editTaskFormSchema>;
+
 export default function EditTaskScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<TaskURLParams>();
   const { tasks, updateTask } = useTasks();
   const { getTagsForTask, setTaskTags } = useTaskTags();
 
-  // Find the task
   const task = tasks.find((t) => t.id === id);
 
   if (!id) {
@@ -88,27 +92,6 @@ export default function EditTaskScreen() {
   );
 }
 
-function taskToFormState(task: NonNullable<ReturnType<typeof useTasks>['tasks'][0]>) {
-  const totalMins = task.estimated_minutes || 0;
-  const elapsed = getElapsedSeconds(task);
-  const { hours: ah, minutes: am, seconds: as } = secondsToHoursMinsSecs(elapsed);
-  return {
-    title: task.name || '',
-    description: task.description || '',
-    priority: (TaskPriorityValueName[task.priority as TaskPriorityValue] ||
-      'medium') as TaskPriorityName,
-    expectedHours: Math.floor(totalMins / 60).toString(),
-    expectedMins: (totalMins % 60).toString(),
-    expectedSecs: '0',
-    actualHours: String(ah),
-    actualMins: String(am),
-    actualSecs: String(as),
-    projectId: task.project_id || null,
-    dueDate: task.due_date ? String(task.due_date).slice(0, 10) : '',
-    recurrenceInterval: (task.recurrence_interval as RecurrenceInterval) ?? null,
-  };
-}
-
 function EditTaskForm({
   task,
   getTagsForTask,
@@ -122,105 +105,94 @@ function EditTaskForm({
   updateTask: ReturnType<typeof useTasks>['updateTask'];
   router: ReturnType<typeof useRouter>;
 }) {
-  const initial = taskToFormState(task);
-  const [title, setTitle] = useState(initial.title);
-  const [description, setDescription] = useState(initial.description);
-  const [selectedTagIds, setSelectedTagIds] = useState<string[]>(() =>
-    getTagsForTask(task.id).map((t) => t.id)
+  const totalMins = task.estimated_minutes || 0;
+  const elapsed = getElapsedSeconds(task);
+  const { hours: ah, minutes: am, seconds: as_ } = secondsToHoursMinsSecs(elapsed);
+
+  // priority stays as local state — mobile uses TaskPriorityName (string), schema uses number
+  const [priority, setPriority] = useState<TaskPriorityName>(
+    (TaskPriorityValueName[task.priority as TaskPriorityValue] || 'medium') as TaskPriorityName
   );
-  const [priority, setPriority] = useState<TaskPriorityName>(initial.priority);
-  const [expectedHours, setExpectedHours] = useState(initial.expectedHours);
-  const [expectedMins, setExpectedMins] = useState(initial.expectedMins);
-  const [expectedSecs, setExpectedSecs] = useState(initial.expectedSecs);
-  const [actualHours, setActualHours] = useState(initial.actualHours);
-  const [actualMins, setActualMins] = useState(initial.actualMins);
-  const [actualSecs, setActualSecs] = useState(initial.actualSecs);
-  const [projectId, setProjectId] = useState<string | null>(initial.projectId);
-  const [dueDate, setDueDate] = useState<string>(initial.dueDate);
-  const [recurrenceInterval, setRecurrenceInterval] = useState<RecurrenceInterval | null>(
-    initial.recurrenceInterval
-  );
-  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const { control, handleSubmit, formState, watch } = useForm<EditTaskFormValues>({
+    resolver: zodResolver(editTaskFormSchema),
+    defaultValues: {
+      title: task.name || '',
+      description: task.description || '',
+      hoursStr: Math.floor(totalMins / 60).toString(),
+      minutesStr: (totalMins % 60).toString(),
+      secondsStr: '0',
+      actualHoursStr: String(ah),
+      actualMinutesStr: String(am),
+      actualSecondsStr: String(as_),
+      projectId: task.project_id || null,
+      dueDate: task.due_date ? String(task.due_date).slice(0, 10) : '',
+      selectedTagIds: getTagsForTask(task.id).map((t) => t.id),
+      recurrence_interval: (task.recurrence_interval as RecurrenceInterval) ?? null,
+    },
+  });
+
+  const hoursStr = watch('hoursStr') ?? '0';
+  const minutesStr = watch('minutesStr') ?? '0';
+  const secondsStr = watch('secondsStr') ?? '0';
+  const recurrenceInterval = watch('recurrence_interval');
+
+  const h = parseInt(hoursStr) || 0;
+  const m = parseInt(minutesStr) || 0;
+  const s = parseInt(secondsStr) || 0;
+  const isDurationInvalid = h + m / 60 + s / 3600 > 10;
+  const isSubmitting = formState.isSubmitting;
 
   const handleClose = () => {
     router.back();
   };
 
-  const totalEstimatedHours =
-    (parseInt(expectedHours) || 0) +
-    (parseInt(expectedMins) || 0) / 60 +
-    (parseInt(expectedSecs) || 0) / 3600;
-  const isDurationInvalid = totalEstimatedHours > 10;
-
-  const handleSave = async () => {
+  const onSubmit = handleSubmit(async (data) => {
     const totalMinutes = formStringsToEstimatedMinutes(
-      expectedHours,
-      expectedMins,
-      expectedSecs,
+      data.hoursStr,
+      data.minutesStr,
+      data.secondsStr ?? '0',
       0
     );
-
-    const result = editTaskFormSchema.safeParse({
-      title: title.trim(),
-      description: description.trim() || '',
-      hoursStr: expectedHours,
-      minutesStr: expectedMins,
-      secondsStr: expectedSecs,
-      actualHoursStr: actualHours,
-      actualMinutesStr: actualMins,
-      actualSecondsStr: actualSecs,
-      recurrence_interval: recurrenceInterval,
-    });
-
-    if (!result.success) {
-      const msg = result.error.issues[0]?.message ?? 'Please fix the form errors.';
-      Alert.alert('Error', msg);
-      return;
-    }
-
     const actualSeconds = hoursMinsSecondsToSeconds(
-      parseInt(actualHours) || 0,
-      parseInt(actualMins) || 0,
-      parseInt(actualSecs) || 0
+      parseInt(data.actualHoursStr) || 0,
+      parseInt(data.actualMinutesStr) || 0,
+      parseInt(data.actualSecondsStr ?? '0') || 0
     );
 
     const updates: Parameters<typeof updateTask>[1] = {
-      name: title.trim(),
-      description: description.trim() || null,
+      name: data.title,
+      description: data.description?.trim() || null,
       priority: TaskPriority[priority],
       estimated_minutes: totalMinutes,
       actual_seconds: actualSeconds,
-      project_id: projectId,
-      due_date: dueDate ? `${dueDate}T12:00:00.000Z` : null,
-      recurrence_interval: recurrenceInterval,
+      project_id: data.projectId ?? null,
+      due_date: data.dueDate ? `${data.dueDate}T12:00:00.000Z` : null,
+      recurrence_interval: data.recurrence_interval ?? null,
     };
-    // If task is running, reset started_at so the new actual_seconds becomes the timer base
     if (task?.status === 'running' && task.started_at) {
       updates.started_at = new Date().toISOString();
     }
 
-    setIsSubmitting(true);
     const { error } = await updateTask(task.id, updates);
 
     if (error) {
-      setIsSubmitting(false);
       Alert.alert('Error', 'Failed to update task');
       return;
     }
 
-    await setTaskTags(task.id, selectedTagIds);
+    await setTaskTags(task.id, data.selectedTagIds ?? []);
 
     posthog.capture(POSTHOG_EVENTS.TASK_UPDATED, {
       priority,
       estimated_minutes: totalMinutes,
-      has_project: Boolean(projectId),
-      has_tags: selectedTagIds.length > 0,
-      has_due_date: Boolean(dueDate),
+      has_project: Boolean(data.projectId),
+      has_tags: (data.selectedTagIds ?? []).length > 0,
+      has_due_date: Boolean(data.dueDate),
     });
 
-    setIsSubmitting(false);
     handleClose();
-  };
+  });
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
@@ -249,41 +221,70 @@ function EditTaskForm({
             {/* Title Input */}
             <View style={styles.inputGroup}>
               <Text style={styles.label}>TITLE</Text>
-              <TextInput
-                value={title}
-                onChangeText={setTitle}
-                placeholder="e.g. Design System Sync"
-                placeholderTextColor={Colors.textMuted}
-                style={styles.textInput}
-                accessibilityLabel="Task title"
+              <Controller
+                control={control}
+                name="title"
+                render={({ field }) => (
+                  <TextInput
+                    value={field.value}
+                    onChangeText={field.onChange}
+                    placeholder="e.g. Design System Sync"
+                    placeholderTextColor={Colors.textMuted}
+                    style={styles.textInput}
+                    accessibilityLabel="Task title"
+                  />
+                )}
               />
+              {formState.errors.title && (
+                <Text style={{ color: Colors.danger, fontSize: 12, marginTop: 4 }}>
+                  {formState.errors.title.message}
+                </Text>
+              )}
             </View>
 
             {/* Description Input */}
             <View style={styles.inputGroup}>
               <Text style={styles.label}>DESCRIPTION</Text>
-              <TextInput
-                value={description}
-                onChangeText={setDescription}
-                placeholder="Add details about your task…"
-                placeholderTextColor={Colors.textMuted}
-                style={[styles.textInput, styles.textArea]}
-                multiline
-                numberOfLines={4}
-                textAlignVertical="top"
-                accessibilityLabel="Task description"
+              <Controller
+                control={control}
+                name="description"
+                render={({ field }) => (
+                  <TextInput
+                    value={field.value ?? ''}
+                    onChangeText={field.onChange}
+                    placeholder="Add details about your task…"
+                    placeholderTextColor={Colors.textMuted}
+                    style={[styles.textInput, styles.textArea]}
+                    multiline
+                    numberOfLines={4}
+                    textAlignVertical="top"
+                    accessibilityLabel="Task description"
+                  />
+                )}
               />
             </View>
 
             {/* Tags Selection */}
             <View style={styles.inputGroup}>
-              <TagChipPicker value={selectedTagIds} onChange={setSelectedTagIds} label="TAGS" />
+              <Controller
+                control={control}
+                name="selectedTagIds"
+                render={({ field }) => (
+                  <TagChipPicker value={field.value ?? []} onChange={field.onChange} label="TAGS" />
+                )}
+              />
             </View>
 
             {/* Project Selection */}
             <View style={styles.inputGroup}>
               <Text style={styles.label}>PROJECT</Text>
-              <ProjectPicker value={projectId} onChange={setProjectId} />
+              <Controller
+                control={control}
+                name="projectId"
+                render={({ field }) => (
+                  <ProjectPicker value={field.value ?? null} onChange={field.onChange} />
+                )}
+              />
             </View>
 
             {/* Priority Selection */}
@@ -295,13 +296,28 @@ function EditTaskForm({
             {/* Due Date */}
             <View style={styles.inputGroup}>
               <Text style={styles.label}>DUE DATE (OPTIONAL)</Text>
-              <DatePicker value={dueDate} onChange={setDueDate} />
+              <Controller
+                control={control}
+                name="dueDate"
+                render={({ field }) => (
+                  <DatePicker value={field.value ?? ''} onChange={field.onChange} />
+                )}
+              />
             </View>
 
             {/* Recurrence */}
             <View style={styles.inputGroup}>
               <Text style={styles.label}>REPEATS</Text>
-              <RecurrencePicker value={recurrenceInterval} onChange={setRecurrenceInterval} />
+              <Controller
+                control={control}
+                name="recurrence_interval"
+                render={({ field }) => (
+                  <RecurrencePicker
+                    value={field.value as RecurrenceInterval | null}
+                    onChange={field.onChange}
+                  />
+                )}
+              />
               {recurrenceInterval && (
                 <Text style={styles.helperText}>
                   Completing this task will create a new one with the same details and next due
@@ -315,132 +331,164 @@ function EditTaskForm({
               <Text style={styles.label}>ESTIMATION</Text>
               <View style={styles.durationContainer}>
                 <View style={styles.durationColumn}>
-                  <TextInput
-                    value={expectedHours === '0' ? '' : expectedHours}
-                    placeholder="0"
-                    placeholderTextColor={Colors.textMuted}
-                    onChangeText={(v) => setExpectedHours(v.replace(/\D/g, ''))}
-                    onBlur={() =>
-                      setExpectedHours(
-                        String(Math.min(10, Math.max(0, parseInt(expectedHours) || 0)))
-                      )
-                    }
-                    keyboardType="number-pad"
-                    style={styles.durationInput}
-                    maxLength={2}
-                    accessibilityLabel="Estimated hours"
-                    underlineColorAndroid="transparent"
+                  <Controller
+                    control={control}
+                    name="hoursStr"
+                    render={({ field }) => (
+                      <TextInput
+                        value={field.value === '0' ? '' : field.value}
+                        placeholder="0"
+                        placeholderTextColor={Colors.textMuted}
+                        onChangeText={(v) => field.onChange(v.replace(/\D/g, ''))}
+                        onBlur={() =>
+                          field.onChange(
+                            String(Math.min(10, Math.max(0, parseInt(field.value) || 0)))
+                          )
+                        }
+                        keyboardType="number-pad"
+                        style={styles.durationInput}
+                        maxLength={2}
+                        accessibilityLabel="Estimated hours"
+                        underlineColorAndroid="transparent"
+                      />
+                    )}
                   />
                   <Text style={styles.durationLabel}>HRS</Text>
                 </View>
                 <Text style={styles.durationSeparator}>:</Text>
                 <View style={styles.durationColumn}>
-                  <TextInput
-                    value={expectedMins === '0' ? '' : expectedMins}
-                    placeholder="0"
-                    placeholderTextColor={Colors.textMuted}
-                    onChangeText={(text) => {
-                      const v = text.replace(/\D/g, '');
-                      if (v === '' || parseInt(v) <= 59) setExpectedMins(v);
-                    }}
-                    onBlur={() => setExpectedMins(String(parseInt(expectedMins) || 0))}
-                    keyboardType="number-pad"
-                    style={styles.durationInput}
-                    maxLength={2}
-                    accessibilityLabel="Estimated minutes"
-                    underlineColorAndroid="transparent"
+                  <Controller
+                    control={control}
+                    name="minutesStr"
+                    render={({ field }) => (
+                      <TextInput
+                        value={field.value === '0' ? '' : field.value}
+                        placeholder="0"
+                        placeholderTextColor={Colors.textMuted}
+                        onChangeText={(text) => {
+                          const v = text.replace(/\D/g, '');
+                          if (v === '' || parseInt(v) <= 59) field.onChange(v);
+                        }}
+                        onBlur={() => field.onChange(String(parseInt(field.value) || 0))}
+                        keyboardType="number-pad"
+                        style={styles.durationInput}
+                        maxLength={2}
+                        accessibilityLabel="Estimated minutes"
+                        underlineColorAndroid="transparent"
+                      />
+                    )}
                   />
                   <Text style={styles.durationLabel}>MINS</Text>
                 </View>
                 <Text style={styles.durationSeparator}>:</Text>
                 <View style={styles.durationColumn}>
-                  <TextInput
-                    value={expectedSecs === '0' ? '' : expectedSecs}
-                    placeholder="0"
-                    placeholderTextColor={Colors.textMuted}
-                    onChangeText={(text) => {
-                      const v = text.replace(/\D/g, '');
-                      if (v === '' || parseInt(v) <= 59) setExpectedSecs(v);
-                    }}
-                    onBlur={() => setExpectedSecs(String(parseInt(expectedSecs) || 0))}
-                    keyboardType="number-pad"
-                    style={styles.durationInput}
-                    maxLength={2}
-                    accessibilityLabel="Estimated seconds"
-                    underlineColorAndroid="transparent"
+                  <Controller
+                    control={control}
+                    name="secondsStr"
+                    render={({ field }) => (
+                      <TextInput
+                        value={(field.value ?? '0') === '0' ? '' : (field.value ?? '0')}
+                        placeholder="0"
+                        placeholderTextColor={Colors.textMuted}
+                        onChangeText={(text) => {
+                          const v = text.replace(/\D/g, '');
+                          if (v === '' || parseInt(v) <= 59) field.onChange(v);
+                        }}
+                        onBlur={() => field.onChange(String(parseInt(field.value ?? '0') || 0))}
+                        keyboardType="number-pad"
+                        style={styles.durationInput}
+                        maxLength={2}
+                        accessibilityLabel="Estimated seconds"
+                        underlineColorAndroid="transparent"
+                      />
+                    )}
                   />
                   <Text style={styles.durationLabel}>SECS</Text>
                 </View>
               </View>
             </View>
-            {(() => {
-              const h = parseInt(expectedHours) || 0;
-              const m = parseInt(expectedMins) || 0;
-              const s = parseInt(expectedSecs) || 0;
-              const totalHours = h + m / 60 + s / 3600;
-              return totalHours > 10 ? (
-                <Text style={[styles.warningText, { color: Colors.danger }]}>
-                  10 is the max value. Consider breaking this into smaller tasks.
-                </Text>
-              ) : null;
-            })()}
+            {isDurationInvalid && (
+              <Text style={[styles.warningText, { color: Colors.danger }]}>
+                10 is the max value. Consider breaking this into smaller tasks.
+              </Text>
+            )}
 
             {/* Elapsed Time Input */}
             <View style={styles.inputGroup}>
               <Text style={styles.label}>ELAPSED TIME</Text>
               <View style={styles.durationContainer}>
                 <View style={styles.durationColumn}>
-                  <TextInput
-                    value={actualHours === '0' ? '' : actualHours}
-                    placeholder="0"
-                    placeholderTextColor={Colors.textMuted}
-                    onChangeText={(v) => setActualHours(v.replace(/\D/g, ''))}
-                    onBlur={() =>
-                      setActualHours(String(Math.min(10, Math.max(0, parseInt(actualHours) || 0))))
-                    }
-                    keyboardType="number-pad"
-                    style={styles.durationInput}
-                    maxLength={2}
-                    accessibilityLabel="Elapsed hours"
-                    underlineColorAndroid="transparent"
+                  <Controller
+                    control={control}
+                    name="actualHoursStr"
+                    render={({ field }) => (
+                      <TextInput
+                        value={field.value === '0' ? '' : field.value}
+                        placeholder="0"
+                        placeholderTextColor={Colors.textMuted}
+                        onChangeText={(v) => field.onChange(v.replace(/\D/g, ''))}
+                        onBlur={() =>
+                          field.onChange(
+                            String(Math.min(10, Math.max(0, parseInt(field.value) || 0)))
+                          )
+                        }
+                        keyboardType="number-pad"
+                        style={styles.durationInput}
+                        maxLength={2}
+                        accessibilityLabel="Elapsed hours"
+                        underlineColorAndroid="transparent"
+                      />
+                    )}
                   />
                   <Text style={styles.durationLabel}>HRS</Text>
                 </View>
                 <Text style={styles.durationSeparator}>:</Text>
                 <View style={styles.durationColumn}>
-                  <TextInput
-                    value={actualMins === '0' ? '' : actualMins}
-                    placeholder="0"
-                    placeholderTextColor={Colors.textMuted}
-                    onChangeText={(text) => {
-                      const v = text.replace(/\D/g, '');
-                      if (v === '' || parseInt(v) <= 59) setActualMins(v);
-                    }}
-                    onBlur={() => setActualMins(String(parseInt(actualMins) || 0))}
-                    keyboardType="number-pad"
-                    style={styles.durationInput}
-                    maxLength={2}
-                    accessibilityLabel="Elapsed minutes"
-                    underlineColorAndroid="transparent"
+                  <Controller
+                    control={control}
+                    name="actualMinutesStr"
+                    render={({ field }) => (
+                      <TextInput
+                        value={field.value === '0' ? '' : field.value}
+                        placeholder="0"
+                        placeholderTextColor={Colors.textMuted}
+                        onChangeText={(text) => {
+                          const v = text.replace(/\D/g, '');
+                          if (v === '' || parseInt(v) <= 59) field.onChange(v);
+                        }}
+                        onBlur={() => field.onChange(String(parseInt(field.value) || 0))}
+                        keyboardType="number-pad"
+                        style={styles.durationInput}
+                        maxLength={2}
+                        accessibilityLabel="Elapsed minutes"
+                        underlineColorAndroid="transparent"
+                      />
+                    )}
                   />
                   <Text style={styles.durationLabel}>MINS</Text>
                 </View>
                 <Text style={styles.durationSeparator}>:</Text>
                 <View style={styles.durationColumn}>
-                  <TextInput
-                    value={actualSecs === '0' ? '' : actualSecs}
-                    placeholder="0"
-                    placeholderTextColor={Colors.textMuted}
-                    onChangeText={(text) => {
-                      const v = text.replace(/\D/g, '');
-                      if (v === '' || parseInt(v) <= 59) setActualSecs(v);
-                    }}
-                    onBlur={() => setActualSecs(String(parseInt(actualSecs) || 0))}
-                    keyboardType="number-pad"
-                    style={styles.durationInput}
-                    maxLength={2}
-                    accessibilityLabel="Elapsed seconds"
-                    underlineColorAndroid="transparent"
+                  <Controller
+                    control={control}
+                    name="actualSecondsStr"
+                    render={({ field }) => (
+                      <TextInput
+                        value={(field.value ?? '0') === '0' ? '' : (field.value ?? '0')}
+                        placeholder="0"
+                        placeholderTextColor={Colors.textMuted}
+                        onChangeText={(text) => {
+                          const v = text.replace(/\D/g, '');
+                          if (v === '' || parseInt(v) <= 59) field.onChange(v);
+                        }}
+                        onBlur={() => field.onChange(String(parseInt(field.value ?? '0') || 0))}
+                        keyboardType="number-pad"
+                        style={styles.durationInput}
+                        maxLength={2}
+                        accessibilityLabel="Elapsed seconds"
+                        underlineColorAndroid="transparent"
+                      />
+                    )}
                   />
                   <Text style={styles.durationLabel}>SECS</Text>
                 </View>
@@ -449,7 +497,7 @@ function EditTaskForm({
 
             {/* Save Button */}
             <Pressable
-              onPress={handleSave}
+              onPress={onSubmit}
               disabled={isSubmitting || isDurationInvalid}
               style={[
                 styles.submitButton,
