@@ -44,7 +44,7 @@ export default function ResetPassword() {
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (!session) setNoSession(true);
     });
-  }, []);  
+  }, []);
 
   const hasMinLength = password.length >= MIN_PASSWORD_LENGTH;
   const passwordsMatch = password.length > 0 && password === confirmPassword;

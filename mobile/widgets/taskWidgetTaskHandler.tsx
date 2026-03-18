@@ -18,7 +18,7 @@ export async function taskWidgetTaskHandler(props: WidgetTaskHandlerProps) {
   switch (widgetAction) {
     case 'WIDGET_ADDED':
     case 'WIDGET_UPDATE': {
-      const nextTask = await getWidgetNextTaskState();
+      const nextTask = getWidgetNextTaskState();
       renderWidget(<TaskWidget nextTask={nextTask} />);
       break;
     }

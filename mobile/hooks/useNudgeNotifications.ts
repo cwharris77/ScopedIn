@@ -139,7 +139,7 @@ export async function registerIdleNudgeTask(): Promise<void> {
   if (Platform.OS === 'web') return;
 
   TaskManager.defineTask(IDLE_BACKGROUND_TASK, async () => {
-    if (!(await getNotificationsIdleEnabled())) return;
+    if (!getNotificationsIdleEnabled()) return;
 
     const hour = new Date().getHours();
     if (hour < 9 || hour > 18) return;

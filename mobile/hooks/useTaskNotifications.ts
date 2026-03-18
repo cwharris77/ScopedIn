@@ -89,7 +89,7 @@ export async function rescheduleOverrunForKeepGoing(
   if (Platform.OS === 'web') return null;
 
   const { getNotificationsOverrunEnabled } = await import('@/hooks/useNotificationsEnabled');
-  if (!(await getNotificationsOverrunEnabled())) return null;
+  if (!getNotificationsOverrunEnabled()) return null;
   if (!(await requestNotificationPermission())) return null;
 
   await cancelOverrunNotification(taskId);

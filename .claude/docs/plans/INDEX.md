@@ -31,6 +31,7 @@ Calendar view, mobile responsive, email integration.
 
 Monorepo, production, Supabase, audits, shared code, performance.
 
+- 2026-03-17-zustand-mmkv-heroui-plan.md
 
 ### projects/
 

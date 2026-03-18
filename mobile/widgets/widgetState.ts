@@ -1,11 +1,12 @@
 /**
- * Widget state persisted to AsyncStorage for the Android home screen widget.
+ * Widget state persisted to MMKV for the Android home screen widget.
  * Read by the widget task handler when rendering; written by the app when task state changes.
  */
 
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { mmkv } from '@/lib/storage';
 
 const WIDGET_STATE_KEY = '@scopedin/widget_task_state';
+const WIDGET_NEXT_TASK_KEY = '@scopedin/widget_next_task';
 
 export type WidgetTaskState = {
   taskId: string;
@@ -15,9 +16,9 @@ export type WidgetTaskState = {
   projectName?: string;
 } | null;
 
-export async function getWidgetTaskState(): Promise<WidgetTaskState> {
+export function getWidgetTaskState(): WidgetTaskState {
   try {
-    const raw = await AsyncStorage.getItem(WIDGET_STATE_KEY);
+    const raw = mmkv.getString(WIDGET_STATE_KEY);
     if (!raw) return null;
     return JSON.parse(raw) as WidgetTaskState;
   } catch {
@@ -25,19 +26,17 @@ export async function getWidgetTaskState(): Promise<WidgetTaskState> {
   }
 }
 
-export async function setWidgetTaskState(state: WidgetTaskState): Promise<void> {
+export function setWidgetTaskState(state: WidgetTaskState): void {
   try {
     if (state === null) {
-      await AsyncStorage.removeItem(WIDGET_STATE_KEY);
+      mmkv.remove(WIDGET_STATE_KEY);
     } else {
-      await AsyncStorage.setItem(WIDGET_STATE_KEY, JSON.stringify(state));
+      mmkv.set(WIDGET_STATE_KEY, JSON.stringify(state));
     }
   } catch (e) {
     console.warn('Failed to persist widget state:', e);
   }
 }
-
-const WIDGET_NEXT_TASK_KEY = '@scopedin/widget_next_task';
 
 export type WidgetNextTaskState = {
   taskId: string;
@@ -48,9 +47,9 @@ export type WidgetNextTaskState = {
   estimatedMinutes?: number;
 } | null;
 
-export async function getWidgetNextTaskState(): Promise<WidgetNextTaskState> {
+export function getWidgetNextTaskState(): WidgetNextTaskState {
   try {
-    const raw = await AsyncStorage.getItem(WIDGET_NEXT_TASK_KEY);
+    const raw = mmkv.getString(WIDGET_NEXT_TASK_KEY);
     if (!raw) return null;
     return JSON.parse(raw) as WidgetNextTaskState;
   } catch {
@@ -58,12 +57,12 @@ export async function getWidgetNextTaskState(): Promise<WidgetNextTaskState> {
   }
 }
 
-export async function setWidgetNextTaskState(state: WidgetNextTaskState): Promise<void> {
+export function setWidgetNextTaskState(state: WidgetNextTaskState): void {
   try {
     if (state === null) {
-      await AsyncStorage.removeItem(WIDGET_NEXT_TASK_KEY);
+      mmkv.remove(WIDGET_NEXT_TASK_KEY);
     } else {
-      await AsyncStorage.setItem(WIDGET_NEXT_TASK_KEY, JSON.stringify(state));
+      mmkv.set(WIDGET_NEXT_TASK_KEY, JSON.stringify(state));
     }
   } catch (e) {
     console.warn('Failed to persist widget next task state:', e);
