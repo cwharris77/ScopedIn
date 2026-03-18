@@ -1,7 +1,8 @@
 import { Colors } from '@/constants/colors';
 import { TaskPriorityName } from '@/constants/tasks';
 import { Ionicons } from '@expo/vector-icons';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
+import { useMountEffect } from '@shared/hooks/useMountEffect';
 import { Animated, LayoutChangeEvent, Pressable, StyleSheet, Text } from 'react-native';
 
 interface PriorityPickerProps {
@@ -29,21 +30,35 @@ export function PriorityPicker({ value, onChange }: PriorityPickerProps) {
 
   const segmentWidth = containerWidth > 0 ? (containerWidth - PADDING * 2) / PRIORITIES.length : 0;
 
-  /* eslint-disable-next-line no-restricted-syntax -- Animated.spring when selectedIndex changes; Phase 2 */
-  useEffect(() => {
-    Animated.spring(slideAnim, {
-      toValue: selectedIndex,
-      useNativeDriver: false,
-      tension: 68,
-      friction: 10,
-    }).start();
-  }, [selectedIndex, slideAnim]);
+  const animateTo = useCallback(
+    (index: number) => {
+      Animated.spring(slideAnim, {
+        toValue: index,
+        useNativeDriver: false,
+        tension: 68,
+        friction: 10,
+      }).start();
+    },
+    [slideAnim]
+  );
+
+  const handleSelect = useCallback(
+    (v: TaskPriorityName) => {
+      onChange(v);
+      animateTo(PRIORITIES.findIndex((p) => p.value === v));
+    },
+    [onChange, animateTo]
+  );
+
+  useMountEffect(() => {
+    animateTo(selectedIndex >= 0 ? selectedIndex : 0);
+  });
 
   const handleLayout = (e: LayoutChangeEvent) => {
     setContainerWidth(e.nativeEvent.layout.width);
   };
 
-  const selectedColor = PRIORITIES[selectedIndex].color;
+  const selectedColor = PRIORITIES[selectedIndex >= 0 ? selectedIndex : 0].color;
 
   return (
     <Animated.View style={styles.container} onLayout={handleLayout}>
@@ -72,7 +87,7 @@ export function PriorityPicker({ value, onChange }: PriorityPickerProps) {
           <Pressable
             key={p.value}
             style={styles.segment}
-            onPress={() => onChange(p.value)}
+            onPress={() => handleSelect(p.value)}
             accessibilityRole="button"
             accessibilityLabel={`Priority: ${p.label}`}
             accessibilityState={{ selected: isActive }}>

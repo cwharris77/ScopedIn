@@ -35,7 +35,8 @@ import { useSubtasks } from '@shared/hooks/useSubtasks';
 import { useTaskSessions } from '@shared/hooks/useTaskSessions';
 import { supabase } from '@/lib/supabase-client';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
+import { useMountEffect } from '@shared/hooks/useMountEffect';
 import {
   ActivityIndicator,
   Alert,
@@ -46,6 +47,23 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+
+function EnsureTaskLoaded({
+  id,
+  ensureTaskLoaded,
+}: {
+  id: string;
+  ensureTaskLoaded: (id: string) => Promise<void>;
+}) {
+  useMountEffect(() => {
+    ensureTaskLoaded(id);
+  });
+  return (
+    <SafeAreaView style={styles.safeArea}>
+      <ActivityIndicator size="large" color={Colors.primary} />
+    </SafeAreaView>
+  );
+}
 
 /**
  * Render the read-only task detail screen with controls to start, pause, or complete a task.
@@ -77,20 +95,11 @@ export default function ViewTaskScreen() {
   const [showCompletion, setShowCompletion] = useState(false);
 
   const task = tasks.find((t) => t.id === id);
-
-  /* eslint-disable-next-line no-restricted-syntax -- ensure task loaded when id changes; Phase 2 */
-  useEffect(() => {
-    if (id && typeof id === 'string' && !task && !tasksLoading) {
-      ensureTaskLoaded(id);
-    }
-  }, [id, task, tasksLoading, ensureTaskLoaded]);
-
   const isRunning = task?.status === TASK_STATUS.RUNNING;
-  const now = useNow(isRunning);
-
   const status = task ? (task.status as TaskStatus) || TASK_STATUS.PENDING : null;
   const isCompleted = status === TASK_STATUS.COMPLETED;
 
+  const now = useNow(isRunning ?? false);
   const elapsedSeconds = task ? getElapsedSecondsWithNow(task, now) : 0;
   const dueUrgency = useMemo(
     () =>
@@ -185,6 +194,11 @@ export default function ViewTaskScreen() {
     },
     [completeTask, id, task, router]
   );
+
+  // When id is set but task not in list and tasks loaded, trigger load on mount (key prevents re-running)
+  if (id && typeof id === 'string' && !task && !tasksLoading) {
+    return <EnsureTaskLoaded key={id} id={id} ensureTaskLoaded={ensureTaskLoaded} />;
+  }
 
   if (tasksLoading) {
     return (

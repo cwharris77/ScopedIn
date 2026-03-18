@@ -30,7 +30,7 @@ import { logger } from '@shared/utils';
 import { Stack, useGlobalSearchParams, usePathname, useRouter, useSegments } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { PostHogProvider } from 'posthog-react-native';
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { useMountEffect } from '@shared/hooks/useMountEffect';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import '../global.css';
@@ -60,6 +60,25 @@ SplashScreen.setOptions({
   duration: 500,
 });
 
+function OTAOverlayFade({
+  overlayOpacity,
+  onComplete,
+}: {
+  overlayOpacity: Animated.Value;
+  onComplete: () => void;
+}) {
+  useMountEffect(() => {
+    Animated.timing(overlayOpacity, {
+      toValue: 0,
+      duration: 400,
+      useNativeDriver: true,
+    }).start(({ finished }) => {
+      if (finished) onComplete();
+    });
+  });
+  return null;
+}
+
 function RedirectTo({ target }: { target: string }) {
   const router = useRouter();
   useMountEffect(() => {
@@ -79,8 +98,7 @@ function ScreenTracker({ path, params }: { path: string; params: Record<string, 
       params && typeof params === 'object'
         ? Object.fromEntries(
             Object.entries(params).filter(
-              (entry): entry is [string, string | number | boolean | null] =>
-                entry[1] !== undefined
+              (entry): entry is [string, string | number | boolean | null] => entry[1] !== undefined
             )
           )
         : undefined;
@@ -214,20 +232,6 @@ function RootLayout() {
     };
   });
 
-  // Fade out our overlay once OTA check is complete
-  /* eslint-disable-next-line no-restricted-syntax -- animation runs when otaReady changes */
-  useEffect(() => {
-    if (otaReady) {
-      Animated.timing(overlayOpacity, {
-        toValue: 0,
-        duration: 400,
-        useNativeDriver: true,
-      }).start(({ finished }) => {
-        if (finished) setShowOverlay(false);
-      });
-    }
-  }, [otaReady, overlayOpacity]);
-
   return (
     <ReactNativeGrabRoot>
       <PostHogProvider
@@ -253,6 +257,12 @@ function RootLayout() {
           </QueryProvider>
           <Toast config={toastConfig} />
         </SafeAreaProvider>
+        {otaReady && (
+          <OTAOverlayFade
+            overlayOpacity={overlayOpacity}
+            onComplete={() => setShowOverlay(false)}
+          />
+        )}
         {showOverlay && (
           <Animated.View
             style={[StyleSheet.absoluteFill, { opacity: overlayOpacity }]}

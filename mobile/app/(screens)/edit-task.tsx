@@ -32,7 +32,7 @@ import { posthog } from '@/lib/posthog';
 import { POSTHOG_EVENTS } from '@shared/constants/posthog';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -56,49 +56,91 @@ export default function EditTaskScreen() {
   // Find the task
   const task = tasks.find((t) => t.id === id);
 
-  // Form state
-  const [title, setTitle] = useState('');
-  const [description, setDescription] = useState('');
-  const [selectedTagIds, setSelectedTagIds] = useState<string[]>([]);
-  const [priority, setPriority] = useState<TaskPriorityName>('medium');
-  const [expectedHours, setExpectedHours] = useState('0');
-  const [expectedMins, setExpectedMins] = useState('0');
-  const [expectedSecs, setExpectedSecs] = useState('0');
-  const [actualHours, setActualHours] = useState('0');
-  const [actualMins, setActualMins] = useState('0');
-  const [actualSecs, setActualSecs] = useState('0');
-  const [projectId, setProjectId] = useState<string | null>(null);
-  const [dueDate, setDueDate] = useState<string>('');
-  const [recurrenceInterval, setRecurrenceInterval] = useState<RecurrenceInterval | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
+  if (!id) {
+    return (
+      <SafeAreaView style={styles.errorContainer}>
+        <Ionicons name="alert-circle-outline" size={48} color={Colors.textMuted} />
+        <Text style={styles.errorText}>Task not found</Text>
+        <Pressable style={styles.backButton} onPress={() => router.back()}>
+          <Text style={styles.backButtonText}>Go Back</Text>
+        </Pressable>
+      </SafeAreaView>
+    );
+  }
 
-  // Load task data - use same elapsed calculation as TaskCard (includes live time when running)
-  /* eslint-disable-next-line no-restricted-syntax -- form sync from task; Phase 2: derive during render */
-  useEffect(() => {
-    if (task) {
-      setTitle(task.name || '');
-      setDescription(task.description || '');
-      setSelectedTagIds(getTagsForTask(task.id).map((t) => t.id));
-      setPriority(TaskPriorityValueName[task.priority as TaskPriorityValue] || 'medium');
-      const totalMins = task.estimated_minutes || 0;
-      setExpectedHours(Math.floor(totalMins / 60).toString());
-      setExpectedMins((totalMins % 60).toString());
-      setExpectedSecs('0'); // estimated stored as minutes
-      const elapsed = getElapsedSeconds(task);
-      const { hours: ah, minutes: am, seconds: as } = secondsToHoursMinsSecs(elapsed);
-      setActualHours(String(ah));
-      setActualMins(String(am));
-      setActualSecs(String(as));
-      setProjectId(task.project_id || null);
-      setDueDate(task.due_date ? String(task.due_date).slice(0, 10) : '');
-      setRecurrenceInterval((task.recurrence_interval as RecurrenceInterval) ?? null);
-      setIsLoading(false);
-    } else if (id) {
-      // Task not found
-      setIsLoading(false);
-    }
-  }, [task, id, getTagsForTask]);
+  if (!task) {
+    return (
+      <SafeAreaView style={styles.loadingContainer}>
+        <ActivityIndicator size="large" color={Colors.primary} />
+      </SafeAreaView>
+    );
+  }
+
+  return (
+    <EditTaskForm
+      key={task.id}
+      task={task}
+      getTagsForTask={getTagsForTask}
+      setTaskTags={setTaskTags}
+      updateTask={updateTask}
+      router={router}
+    />
+  );
+}
+
+function taskToFormState(task: NonNullable<ReturnType<typeof useTasks>['tasks'][0]>) {
+  const totalMins = task.estimated_minutes || 0;
+  const elapsed = getElapsedSeconds(task);
+  const { hours: ah, minutes: am, seconds: as } = secondsToHoursMinsSecs(elapsed);
+  return {
+    title: task.name || '',
+    description: task.description || '',
+    priority: (TaskPriorityValueName[task.priority as TaskPriorityValue] ||
+      'medium') as TaskPriorityName,
+    expectedHours: Math.floor(totalMins / 60).toString(),
+    expectedMins: (totalMins % 60).toString(),
+    expectedSecs: '0',
+    actualHours: String(ah),
+    actualMins: String(am),
+    actualSecs: String(as),
+    projectId: task.project_id || null,
+    dueDate: task.due_date ? String(task.due_date).slice(0, 10) : '',
+    recurrenceInterval: (task.recurrence_interval as RecurrenceInterval) ?? null,
+  };
+}
+
+function EditTaskForm({
+  task,
+  getTagsForTask,
+  setTaskTags,
+  updateTask,
+  router,
+}: {
+  task: NonNullable<ReturnType<typeof useTasks>['tasks'][0]>;
+  getTagsForTask: (taskId: string) => { id: string }[];
+  setTaskTags: (taskId: string, tagIds: string[]) => Promise<void>;
+  updateTask: ReturnType<typeof useTasks>['updateTask'];
+  router: ReturnType<typeof useRouter>;
+}) {
+  const initial = taskToFormState(task);
+  const [title, setTitle] = useState(initial.title);
+  const [description, setDescription] = useState(initial.description);
+  const [selectedTagIds, setSelectedTagIds] = useState<string[]>(() =>
+    getTagsForTask(task.id).map((t) => t.id)
+  );
+  const [priority, setPriority] = useState<TaskPriorityName>(initial.priority);
+  const [expectedHours, setExpectedHours] = useState(initial.expectedHours);
+  const [expectedMins, setExpectedMins] = useState(initial.expectedMins);
+  const [expectedSecs, setExpectedSecs] = useState(initial.expectedSecs);
+  const [actualHours, setActualHours] = useState(initial.actualHours);
+  const [actualMins, setActualMins] = useState(initial.actualMins);
+  const [actualSecs, setActualSecs] = useState(initial.actualSecs);
+  const [projectId, setProjectId] = useState<string | null>(initial.projectId);
+  const [dueDate, setDueDate] = useState<string>(initial.dueDate);
+  const [recurrenceInterval, setRecurrenceInterval] = useState<RecurrenceInterval | null>(
+    initial.recurrenceInterval
+  );
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleClose = () => {
     router.back();
@@ -158,7 +200,7 @@ export default function EditTaskScreen() {
     }
 
     setIsSubmitting(true);
-    const { error } = await updateTask(id as string, updates);
+    const { error } = await updateTask(task.id, updates);
 
     if (error) {
       setIsSubmitting(false);
@@ -166,7 +208,7 @@ export default function EditTaskScreen() {
       return;
     }
 
-    await setTaskTags(id as string, selectedTagIds);
+    await setTaskTags(task.id, selectedTagIds);
 
     posthog.capture(POSTHOG_EVENTS.TASK_UPDATED, {
       priority,
@@ -179,30 +221,6 @@ export default function EditTaskScreen() {
     setIsSubmitting(false);
     handleClose();
   };
-
-  if (isLoading) {
-    return (
-      <SafeAreaView style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color={Colors.primary} />
-      </SafeAreaView>
-    );
-  }
-
-  if (!task) {
-    return (
-      <SafeAreaView style={styles.errorContainer}>
-        <Ionicons name="alert-circle-outline" size={48} color={Colors.textMuted} />
-        <Text style={styles.errorText}>Task not found</Text>
-        <Pressable
-          style={styles.backButton}
-          onPress={handleClose}
-          accessibilityRole="button"
-          accessibilityLabel="Go back">
-          <Text style={styles.backButtonText}>Go Back</Text>
-        </Pressable>
-      </SafeAreaView>
-    );
-  }
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>

@@ -9,7 +9,7 @@ import {
   monthlyAccuracyTrend,
 } from '@shared/utils/trends';
 import { Ionicons } from '@expo/vector-icons';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { LayoutChangeEvent, Pressable, StyleSheet, Text, View } from 'react-native';
 import Popover from 'react-native-popover-view';
 import { SegmentPicker, type SegmentOption } from './SegmentPicker';
@@ -63,10 +63,9 @@ export function AccuracyTrendChart({ tasks: completedTasks }: AccuracyTrendChart
     [rangeLoading, data]
   );
   const lastStableRef = useRef<{ data: TrendPoint[]; overall: number }>({ data: [], overall: 0 });
-  /* eslint-disable-next-line no-restricted-syntax -- ref sync for loading-state display; Phase 2: derive during render */
-  useEffect(() => {
-    if (chartData.length > 0) lastStableRef.current = { data: chartData, overall: overallAccuracy };
-  }, [chartData, overallAccuracy]);
+  if (chartData.length > 0) {
+    lastStableRef.current = { data: chartData, overall: overallAccuracy };
+  }
   const useStale = rangeLoading && chartData.length === 0;
   const displayData = useStale ? lastStableRef.current.data : chartData;
   const displayAccuracy = useStale ? lastStableRef.current.overall : overallAccuracy;

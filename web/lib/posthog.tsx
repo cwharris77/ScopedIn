@@ -2,7 +2,7 @@
 
 import posthog from 'posthog-js';
 import { PostHogProvider as PHProvider, usePostHog } from 'posthog-js/react';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useMountEffect } from '@shared/hooks/useMountEffect';
 import { usePathname, useSearchParams } from 'next/navigation';
 
@@ -42,23 +42,40 @@ function usePostHogInit() {
   return ready;
 }
 
+function PostHogPageViewTracker({
+  pathname,
+  searchParams,
+}: {
+  pathname: string;
+  searchParams: URLSearchParams;
+}) {
+  const ph = usePostHog();
+
+  useMountEffect(() => {
+    if (pathname && ph) {
+      let url = window.origin + pathname;
+      const qs = searchParams.toString();
+      if (qs) url = url + '?' + qs;
+      ph.capture('$pageview', { $current_url: url });
+    }
+  });
+
+  return null;
+}
+
 function PostHogPageView() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const ph = usePostHog();
 
-  /* eslint-disable-next-line no-restricted-syntax -- pageview tracking runs on route change; Phase 2 refactor */
-  useEffect(() => {
-    if (pathname && ph) {
-      let url = window.origin + pathname;
-      if (searchParams.toString()) {
-        url = url + '?' + searchParams.toString();
-      }
-      ph.capture('$pageview', { $current_url: url });
-    }
-  }, [pathname, searchParams, ph]);
+  if (!pathname) return null;
 
-  return null;
+  return (
+    <PostHogPageViewTracker
+      key={pathname + searchParams.toString()}
+      pathname={pathname}
+      searchParams={searchParams}
+    />
+  );
 }
 
 export function PostHogProvider({ children }: { children: React.ReactNode }) {
