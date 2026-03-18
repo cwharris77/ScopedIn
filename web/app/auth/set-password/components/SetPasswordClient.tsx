@@ -5,18 +5,41 @@ import { friendlyAuthError } from '@shared/utils/authErrors';
 import Link from 'next/link';
 import { useState } from 'react';
 import { useMountEffect } from '@shared/hooks/useMountEffect';
+import { useForm, useWatch } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
 
 const MIN_PASSWORD_LENGTH = 6;
 
+const setPasswordSchema = z
+  .object({
+    password: z
+      .string()
+      .min(MIN_PASSWORD_LENGTH, `Password must be at least ${MIN_PASSWORD_LENGTH} characters`),
+    confirmPassword: z.string(),
+  })
+  .refine((d) => d.password === d.confirmPassword, {
+    message: 'Passwords do not match',
+    path: ['confirmPassword'],
+  });
+
+type SetPasswordValues = z.infer<typeof setPasswordSchema>;
+
 export function SetPasswordClient() {
-  const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [error, setError] = useState('');
-  const [loading, setLoading] = useState(false);
   const [noSession, setNoSession] = useState(false);
   const [success, setSuccess] = useState(false);
+  const [serverError, setServerError] = useState('');
   const supabase = createClient();
+
+  const { register, handleSubmit, formState, control } = useForm<SetPasswordValues>({
+    resolver: zodResolver(setPasswordSchema),
+  });
+
+  const [passwordValue, confirmValue] = useWatch({
+    control,
+    name: ['password', 'confirmPassword'],
+  });
 
   useMountEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
@@ -24,17 +47,12 @@ export function SetPasswordClient() {
     });
   });
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!canSubmit) return;
-
-    setLoading(true);
-    setError('');
-
+  const onSubmit = handleSubmit(async (data) => {
+    setServerError('');
     try {
-      const { error } = await supabase.auth.updateUser({ password });
+      const { error } = await supabase.auth.updateUser({ password: data.password });
       if (error) {
-        setError(friendlyAuthError(error));
+        setServerError(friendlyAuthError(error));
         return;
       }
       try {
@@ -43,14 +61,14 @@ export function SetPasswordClient() {
         // Password was updated; signOut failure is non-critical
       }
       setSuccess(true);
-    } finally {
-      setLoading(false);
+    } catch {
+      // errors handled above
     }
-  };
+  });
 
-  const hasMinLength = password.length >= MIN_PASSWORD_LENGTH;
-  const passwordsMatch = password.length > 0 && password === confirmPassword;
-  const canSubmit = hasMinLength && passwordsMatch && !loading;
+  const hasMinLength = (passwordValue ?? '').length >= MIN_PASSWORD_LENGTH;
+  const passwordsMatch = (passwordValue ?? '').length > 0 && passwordValue === confirmValue;
+  const canSubmit = hasMinLength && passwordsMatch && !formState.isSubmitting;
 
   if (noSession) {
     return (
@@ -105,19 +123,17 @@ export function SetPasswordClient() {
         <h1 className="pageheader mb-2">Set New Password</h1>
         <p className="text-text-muted mb-8">Choose a strong password to secure your account.</p>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={onSubmit} className="space-y-4">
           <label htmlFor="new-password" className="sr-only">
             New password
           </label>
           <div className="relative">
             <input
+              {...register('password')}
               id="new-password"
               type={showPassword ? 'text' : 'password'}
-              name="new-password"
               autoComplete="new-password"
               placeholder="New password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
               className="w-full rounded-lg bg-background p-3 text-white border border-border outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/50 pr-12"
             />
             <button
@@ -157,13 +173,11 @@ export function SetPasswordClient() {
             Confirm password
           </label>
           <input
+            {...register('confirmPassword')}
             id="confirm-password"
             type={showPassword ? 'text' : 'password'}
-            name="confirm-password"
             autoComplete="new-password"
             placeholder="Confirm password"
-            value={confirmPassword}
-            onChange={(e) => setConfirmPassword(e.target.value)}
             className="w-full rounded-lg bg-background p-3 text-white border border-border outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/50"
           />
 
@@ -176,9 +190,9 @@ export function SetPasswordClient() {
             </span>
           </div>
 
-          {error && (
+          {serverError && (
             <p className="text-danger text-sm" role="alert">
-              {error}
+              {serverError}
             </p>
           )}
 
@@ -186,7 +200,7 @@ export function SetPasswordClient() {
             type="submit"
             disabled={!canSubmit}
             className="w-full rounded-lg bg-primary p-3 text-white font-semibold hover:bg-primary-dark transition disabled:opacity-50">
-            {loading ? 'Updating…' : 'Update Password'}
+            {formState.isSubmitting ? 'Updating…' : 'Update Password'}
           </button>
         </form>
 

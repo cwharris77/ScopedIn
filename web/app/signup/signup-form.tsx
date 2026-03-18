@@ -6,69 +6,69 @@ import Link from 'next/link';
 import { POSTHOG_EVENTS } from '@shared/constants/posthog';
 import posthog from 'posthog-js';
 import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
 import { SiGithub, SiGoogle } from 'react-icons/si';
 
+const signupFormSchema = z
+  .object({
+    email: z.string().email('Please enter a valid email'),
+    password: z.string().min(6, 'Password must be at least 6 characters'),
+    confirmPassword: z.string(),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    message: 'Passwords do not match',
+    path: ['confirmPassword'],
+  });
+
+type SignupFormValues = z.infer<typeof signupFormSchema>;
+
 export default function SignupForm() {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const [error, setError] = useState('');
+  const [serverError, setServerError] = useState('');
   const [success, setSuccess] = useState(false);
-  const [loading, setLoading] = useState(false);
   const supabase = createClient();
 
-  const handleSignup = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError('');
+  const { register, handleSubmit, formState, getValues } = useForm<SignupFormValues>({
+    resolver: zodResolver(signupFormSchema),
+  });
 
-    if (password !== confirmPassword) {
-      setError('Passwords do not match');
-      return;
-    }
+  const onSubmit = handleSubmit(async (data) => {
+    setServerError('');
 
-    if (password.length < 6) {
-      setError('Password must be at least 6 characters');
-      return;
-    }
-
-    setLoading(true);
-
-    const { data, error } = await supabase.auth.signUp({
-      email,
-      password,
+    const { data: authData, error } = await supabase.auth.signUp({
+      email: data.email,
+      password: data.password,
       options: {
         emailRedirectTo: `${window.location.origin}/auth/callback`,
       },
     });
 
     if (error) {
-      setError(friendlyAuthError(error));
-      setLoading(false);
+      setServerError(friendlyAuthError(error));
       return;
     }
 
     // Empty identities means the email is already registered (Supabase anti-enumeration).
     // Fall back to magic link so the user actually receives an email.
-    if (data.user && data.user.identities?.length === 0) {
+    if (authData.user && authData.user.identities?.length === 0) {
       const { error: otpError } = await supabase.auth.signInWithOtp({
-        email,
+        email: data.email,
         options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
       });
       if (otpError) {
-        setError(friendlyAuthError(otpError));
-        setLoading(false);
+        setServerError(friendlyAuthError(otpError));
         return;
       }
     }
 
     posthog.capture(POSTHOG_EVENTS.USER_SIGNED_UP, {
       method: 'email',
-      user_id: data.user?.id,
+      user_id: authData.user?.id,
     });
 
     setSuccess(true);
-    setLoading(false);
-  };
+  });
 
   const handleOAuth = async (provider: 'google' | 'github') => {
     posthog.capture(POSTHOG_EVENTS.USER_SIGNED_UP, { method: provider });
@@ -77,6 +77,8 @@ export default function SignupForm() {
       options: { redirectTo: `${window.location.origin}/auth/callback` },
     });
   };
+
+  const loading = formState.isSubmitting;
 
   if (success) {
     return (
@@ -87,8 +89,9 @@ export default function SignupForm() {
           </h1>
           <h2 className="text-xl font-semibold text-white mt-6 mb-4">Check your email</h2>
           <p className="text-text-muted">
-            We sent a confirmation link to <strong className="text-white">{email}</strong>. Click
-            the link to activate your account.
+            We sent a confirmation link to{' '}
+            <strong className="text-white">{getValues('email')}</strong>. Click the link to activate
+            your account.
           </p>
           <Link
             href="/login"
@@ -108,50 +111,50 @@ export default function SignupForm() {
         </h1>
         <p className="text-text-muted mb-8">Create your account</p>
 
-        <form onSubmit={handleSignup} className="space-y-4">
+        <form onSubmit={onSubmit} className="space-y-4">
           <label htmlFor="signup-email" className="sr-only">
             Email
           </label>
           <input
+            {...register('email')}
             id="signup-email"
             type="email"
-            name="email"
             autoComplete="email"
             placeholder="Email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
             className="w-full rounded-lg bg-background p-3 text-white border border-border outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/50"
           />
+          {formState.errors.email && (
+            <p className="text-danger text-sm">{formState.errors.email.message}</p>
+          )}
           <label htmlFor="signup-password" className="sr-only">
             Password
           </label>
           <input
+            {...register('password')}
             id="signup-password"
             type="password"
-            name="new-password"
             autoComplete="new-password"
             placeholder="Password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
             className="w-full rounded-lg bg-background p-3 text-white border border-border outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/50"
           />
+          {formState.errors.password && (
+            <p className="text-danger text-sm">{formState.errors.password.message}</p>
+          )}
           <label htmlFor="signup-confirm" className="sr-only">
             Confirm password
           </label>
           <input
+            {...register('confirmPassword')}
             id="signup-confirm"
             type="password"
-            name="confirm-password"
             autoComplete="new-password"
             placeholder="Confirm password"
-            value={confirmPassword}
-            onChange={(e) => setConfirmPassword(e.target.value)}
-            required
             className="w-full rounded-lg bg-background p-3 text-white border border-border outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/50"
           />
-          {error && <p className="text-danger text-sm">{error}</p>}
+          {formState.errors.confirmPassword && (
+            <p className="text-danger text-sm">{formState.errors.confirmPassword.message}</p>
+          )}
+          {serverError && <p className="text-danger text-sm">{serverError}</p>}
           <button
             type="submit"
             disabled={loading}

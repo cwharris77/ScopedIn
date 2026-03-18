@@ -7,7 +7,17 @@ import { useRouter } from 'next/navigation';
 import { POSTHOG_EVENTS } from '@shared/constants/posthog';
 import posthog from 'posthog-js';
 import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
 import { SiGithub, SiGoogle } from 'react-icons/si';
+
+const loginFormSchema = z.object({
+  email: z.string().email('Please enter a valid email'),
+  password: z.string().min(1, 'Please enter your password'),
+});
+
+type LoginFormValues = z.infer<typeof loginFormSchema>;
 
 type LoginFormProps = {
   redirectTo?: string;
@@ -31,23 +41,23 @@ function sanitizeRedirect(redirectTo?: string): string {
 }
 
 export default function LoginForm({ redirectTo, initialError }: LoginFormProps) {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState(getErrorMessage(initialError) || '');
-  const [loading, setLoading] = useState(false);
+  const [serverError, setServerError] = useState(getErrorMessage(initialError) || '');
   const supabase = createClient();
   const router = useRouter();
   const destination = sanitizeRedirect(redirectTo);
 
-  const handleEmailLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
-    setError('');
+  const { register, handleSubmit, formState } = useForm<LoginFormValues>({
+    resolver: zodResolver(loginFormSchema),
+  });
 
-    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+  const onSubmit = handleSubmit(async (data) => {
+    setServerError('');
+    const { data: authData, error } = await supabase.auth.signInWithPassword({
+      email: data.email,
+      password: data.password,
+    });
     if (error) {
-      setError(friendlyAuthError(error));
-      setLoading(false);
+      setServerError(friendlyAuthError(error));
       posthog.capture(POSTHOG_EVENTS.LOGIN_ERROR, {
         method: 'email',
         error_message: error.message,
@@ -55,12 +65,12 @@ export default function LoginForm({ redirectTo, initialError }: LoginFormProps) 
     } else {
       posthog.capture(POSTHOG_EVENTS.USER_SIGNED_IN, {
         method: 'email',
-        user_id: data.user?.id,
+        user_id: authData.user?.id,
       });
       router.push(destination);
       router.refresh();
     }
-  };
+  });
 
   const handleOAuth = async (provider: 'google' | 'github') => {
     posthog.capture(POSTHOG_EVENTS.USER_SIGNED_IN, { method: provider });
@@ -73,42 +83,46 @@ export default function LoginForm({ redirectTo, initialError }: LoginFormProps) 
     });
   };
 
+  const loading = formState.isSubmitting;
+
   return (
     <div className="flex min-h-screen items-center justify-center bg-background">
       <div className="w-full max-w-md rounded-xl bg-background-secondary p-8">
         <h1 className="pageheader mb-2">ScopedIn</h1>
         <p className="text-text-muted mb-8">Master your estimation</p>
 
-        <form onSubmit={handleEmailLogin} className="space-y-4">
+        <form onSubmit={onSubmit} className="space-y-4">
           <label htmlFor="login-email" className="sr-only">
             Email
           </label>
           <input
+            {...register('email')}
             id="login-email"
             type="email"
-            name="email"
             autoComplete="email"
             placeholder="Email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
             className="w-full rounded-lg bg-background p-3 text-white border border-border outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/50"
           />
+          {formState.errors.email && (
+            <p className="text-danger text-sm">{formState.errors.email.message}</p>
+          )}
           <label htmlFor="login-password" className="sr-only">
             Password
           </label>
           <input
+            {...register('password')}
             id="login-password"
             type="password"
-            name="password"
             autoComplete="current-password"
             placeholder="Password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
             className="w-full rounded-lg bg-background p-3 text-white border border-border outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/50"
           />
-          {error && (
+          {formState.errors.password && (
+            <p className="text-danger text-sm">{formState.errors.password.message}</p>
+          )}
+          {serverError && (
             <p className="text-danger text-sm">
-              {error}
+              {serverError}
               {(initialError === 'auth_callback_failed' || initialError === 'otp_expired') && (
                 <>
                   {' '}

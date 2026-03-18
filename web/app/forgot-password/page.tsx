@@ -5,8 +5,17 @@ import { friendlyAuthError } from '@shared/utils/authErrors';
 import { useCountdown } from '@shared/hooks/useCountdown';
 import Link from 'next/link';
 import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
 
 const RESEND_COOLDOWN_SEC = 60;
+
+const forgotPasswordSchema = z.object({
+  email: z.string().email('Please enter a valid email address.'),
+});
+
+type ForgotPasswordValues = z.infer<typeof forgotPasswordSchema>;
 
 function resendLabel(loading: boolean, cooldown: number): string {
   if (loading) return 'Sending…';
@@ -15,52 +24,44 @@ function resendLabel(loading: boolean, cooldown: number): string {
 }
 
 export default function ForgotPasswordPage() {
-  const [email, setEmail] = useState('');
-  const [loading, setLoading] = useState(false);
+  const [serverError, setServerError] = useState('');
   const [sent, setSent] = useState(false);
-  const [error, setError] = useState('');
+  const [resendLoading, setResendLoading] = useState(false);
   const [cooldown, startCooldown] = useCountdown(RESEND_COOLDOWN_SEC);
   const supabase = createClient();
 
-  const handleSend = async (e?: React.FormEvent) => {
-    e?.preventDefault();
-    if (!email.trim()) {
-      setError('Please enter your email address.');
-      return;
-    }
-    setError('');
-    setLoading(true);
+  const { register, handleSubmit, formState, getValues } = useForm<ForgotPasswordValues>({
+    resolver: zodResolver(forgotPasswordSchema),
+  });
 
+  const onSubmit = handleSubmit(async (data) => {
+    setServerError('');
     const redirectUrl = `${window.location.origin}/auth/recovery/callback`;
-    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+    const { error } = await supabase.auth.resetPasswordForEmail(data.email, {
       redirectTo: redirectUrl,
     });
-
     if (error) {
-      setError(friendlyAuthError(error));
+      setServerError(friendlyAuthError(error));
     } else {
       setSent(true);
       startCooldown();
     }
-    setLoading(false);
-  };
+  });
 
   const handleResend = async () => {
     if (cooldown > 0) return;
-    setError('');
-    setLoading(true);
-
+    setServerError('');
+    setResendLoading(true);
     const redirectUrl = `${window.location.origin}/auth/recovery/callback`;
-    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+    const { error } = await supabase.auth.resetPasswordForEmail(getValues('email'), {
       redirectTo: redirectUrl,
     });
-
     if (error) {
-      setError(friendlyAuthError(error));
+      setServerError(friendlyAuthError(error));
     } else {
       startCooldown();
     }
-    setLoading(false);
+    setResendLoading(false);
   };
 
   if (sent) {
@@ -81,22 +82,22 @@ export default function ForgotPasswordPage() {
           </svg>
           <h1 className="text-2xl font-bold text-text mb-2">Check Your Email</h1>
           <p className="text-text-secondary mb-1">We sent a password reset link to</p>
-          <p className="text-text font-semibold mb-4">{email}</p>
+          <p className="text-text font-semibold mb-4">{getValues('email')}</p>
           <p className="text-text-muted text-sm mb-6">
             The link will expire in 1 hour. If you don&apos;t see it, check your spam folder.
           </p>
 
-          {error && (
+          {serverError && (
             <p className="text-danger text-sm mb-4" role="alert">
-              {error}
+              {serverError}
             </p>
           )}
 
           <button
             onClick={handleResend}
-            disabled={loading || cooldown > 0}
+            disabled={resendLoading || cooldown > 0}
             className="text-sm text-primary hover:text-primary-light transition disabled:text-text-muted">
-            {resendLabel(loading, cooldown)}
+            {resendLabel(resendLoading, cooldown)}
           </button>
 
           <p className="mt-6 text-text-muted text-sm">
@@ -120,36 +121,35 @@ export default function ForgotPasswordPage() {
           reset your password.
         </p>
 
-        <form onSubmit={handleSend} className="space-y-4">
+        <form onSubmit={onSubmit} className="space-y-4">
           <label htmlFor="reset-email" className="sr-only">
             Email
           </label>
           <input
+            {...register('email')}
             id="reset-email"
             type="email"
-            name="email"
             autoComplete="email"
             autoFocus
             placeholder="Email"
-            value={email}
-            onChange={(e) => {
-              setEmail(e.target.value);
-              if (error) setError('');
-            }}
             className="w-full rounded-lg bg-background p-3 text-white border border-border outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/50"
           />
-
-          {error && (
+          {formState.errors.email && (
             <p className="text-danger text-sm" role="alert">
-              {error}
+              {formState.errors.email.message}
+            </p>
+          )}
+          {serverError && (
+            <p className="text-danger text-sm" role="alert">
+              {serverError}
             </p>
           )}
 
           <button
             type="submit"
-            disabled={loading}
+            disabled={formState.isSubmitting}
             className="w-full rounded-lg bg-primary p-3 text-white font-semibold hover:bg-primary-dark transition disabled:opacity-50">
-            {loading ? 'Sending…' : 'Send Reset Link'}
+            {formState.isSubmitting ? 'Sending…' : 'Send Reset Link'}
           </button>
         </form>
 
