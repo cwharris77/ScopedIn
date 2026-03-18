@@ -11,7 +11,20 @@ module.exports = defineConfig([
     rules: {
       'react/display-name': 'off',
       'no-nested-ternary': 'off',
-      'no-restricted-syntax': ['warn'],
+      'no-restricted-syntax': [
+        'warn',
+        {
+          selector: 'CallExpression[callee.name="useEffect"]',
+          message:
+            'Avoid useEffect. Use useMountEffect from @shared/hooks/useMountEffect for one-time external sync, or derive/event handlers/React Query. See .claude/rules/react-hooks-policy.md',
+        },
+        {
+          selector:
+            'CallExpression[callee.object.name="React"][callee.property.name="useEffect"]',
+          message:
+            'Avoid useEffect. Use useMountEffect from @shared/hooks/useMountEffect for one-time external sync, or derive/event handlers/React Query. See .claude/rules/react-hooks-policy.md',
+        },
+      ],
       'max-len': [
         'warn',
         { code: 120, ignoreComments: true, ignoreStrings: true, ignoreTemplateLiterals: true },

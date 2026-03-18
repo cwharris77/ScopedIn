@@ -31,6 +31,7 @@ Project subagents in `.claude/agents/`. Proactive triggers:
 - Commands → `.claude/rules/commands.md`
 - Mobile release flow (OTA vs native) → `.claude/docs/release-flow.md`
 - Best practices & pitfalls → `.claude/rules/best-practices.md`
+- React hooks (useEffect policy) → `.claude/rules/react-hooks-policy.md`
 - Backlog → `.claude/docs/backlog/INDEX.md`
 - Plans → `.claude/docs/plans/` (see INDEX.md for structure)
 - Research → `.claude/docs/research/`

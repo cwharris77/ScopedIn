@@ -69,7 +69,11 @@ Every web UI component must be designed mobile-first. Before writing any layout 
 
 When a component graduates to being used by multiple pages, move it to `web/components/`.
 
-## 9. Common pitfalls
+## 9. No useEffect — use useMountEffect or alternatives
+
+See `.claude/rules/react-hooks-policy.md`. Never call `useEffect` directly. Use: derived state (inline), event handlers, React Query, or `useMountEffect` from `@shared/hooks/useMountEffect` for one-time external sync on mount. ESLint enforces this.
+
+## 10. Common pitfalls
 
 - `shared/` has NO platform-specific code — no React Native imports, no `Platform.OS`
 - Mobile lists use `FlatList` (not `.map()`); web uses standard React rendering
