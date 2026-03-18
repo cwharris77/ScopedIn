@@ -1,0 +1,42 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "FILE=$(echo $CLAUDE_TOOL_INPUT | jq -r '.file_path // empty'); if echo \"$FILE\" | grep -qE '(\\.env$|\\.env\\.)'; then echo '{\"decision\":\"block\",\"reason\":\"Blocked: env file edits require manual confirmation\"}'; elif echo \"$FILE\" | grep -qE 'package-lock\\.json$'; then echo '{\"decision\":\"block\",\"reason\":\"Blocked: never edit package-lock.json directly - use npm install\"}'; fi"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "FILE=$(echo $CLAUDE_TOOL_INPUT | jq -r '.file_path // empty'); [ -n \"$FILE\" ] && npx prettier --write \"$FILE\" 2>/dev/null || true",
+            "async": true
+          },
+          {
+            "type": "command",
+            "command": "FILE=$(echo $CLAUDE_TOOL_INPUT | jq -r '.file_path // empty'); [ -n \"$FILE\" ] && echo \"$FILE\" | grep -qE \"\\.(ts|tsx|js|jsx)$\" && PKGDIR=$(echo \"$FILE\" | grep -oE \"^.+/(web|mobile)\") && [ -n \"$PKGDIR\" ] && cd \"$PKGDIR\" && npx eslint --fix \"$FILE\" 2>/dev/null || true",
+            "async": true
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "CONTEXT=$(cat); STRONG_PATTERNS='fixed|workaround|gotcha|that.s wrong|check again|we already|should have|discovered|realized|turns out'; WEAK_PATTERNS='error|bug|issue|problem|fail'; if echo \"$CONTEXT\" | grep -qiE \"$STRONG_PATTERNS\"; then echo '{\"decision\":\"approve\",\"systemMessage\":\"This session involved fixes or discoveries. Consider updating .claude/rules/memory-sessions.md and .claude/rules/memory-decisions.md to capture learnings.\"}'; elif echo \"$CONTEXT\" | grep -qiE \"$WEAK_PATTERNS\"; then echo '{\"decision\":\"approve\",\"systemMessage\":\"If you learned something non-obvious this session, update the memory files in .claude/rules/.\"}'; else echo '{\"decision\":\"approve\"}'; fi"
+          }
+        ]
+      }
+    ]
+  }
+}
