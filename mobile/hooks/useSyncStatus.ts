@@ -86,7 +86,7 @@ export function useSyncStatus({ onSyncComplete }: { onSyncComplete?: () => void 
     syncError,
     SyncManager: shouldRender
       ? createElement(SyncManager, {
-          key: session!.user.id,
+          key: `sync-${session!.user.id}`,
           userId: session!.user.id,
           onSyncComplete,
           setSyncing,
