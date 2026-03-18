@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase-client';
+import { logger } from '@shared/utils';
 import Constants from 'expo-constants';
 import * as Linking from 'expo-linking';
 import { useEffect, useState } from 'react';
@@ -51,7 +52,9 @@ export function useForceUpdate() {
         Alert.alert('Could not open store', 'Please visit the Play Store manually to update.');
       }
     } catch (err) {
-      console.error('[useForceUpdate] Failed to open Play Store:', err);
+      logger.error(err instanceof Error ? err : new Error(String(err)), {
+        context: 'useForceUpdate_openStore',
+      });
       Alert.alert('Could not open store', 'Please visit the Play Store manually to update.');
     }
   }

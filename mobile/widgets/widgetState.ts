@@ -4,6 +4,7 @@
  */
 
 import { mmkv } from '@/lib/storage';
+import { logger } from '@shared/utils';
 
 const WIDGET_STATE_KEY = '@scopedin/widget_task_state';
 const WIDGET_NEXT_TASK_KEY = '@scopedin/widget_next_task';
@@ -34,7 +35,9 @@ export function setWidgetTaskState(state: WidgetTaskState): void {
       mmkv.set(WIDGET_STATE_KEY, JSON.stringify(state));
     }
   } catch (e) {
-    console.warn('Failed to persist widget state:', e);
+    logger.warn('Failed to persist widget state', {
+      errorSnapshot: e instanceof Error ? e : String(e),
+    });
   }
 }
 
@@ -65,6 +68,8 @@ export function setWidgetNextTaskState(state: WidgetNextTaskState): void {
       mmkv.set(WIDGET_NEXT_TASK_KEY, JSON.stringify(state));
     }
   } catch (e) {
-    console.warn('Failed to persist widget next task state:', e);
+    logger.warn('Failed to persist widget next task state', {
+      errorSnapshot: e instanceof Error ? e : String(e),
+    });
   }
 }

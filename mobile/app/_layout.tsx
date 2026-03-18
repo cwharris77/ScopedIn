@@ -170,12 +170,18 @@ function RootLayout() {
 
     setupNotificationHandler();
     setupNotificationCategories().catch((e) =>
-      console.warn('Failed to setup notification categories:', e)
+      logger.warn('Failed to setup notification categories', {
+        errorSnapshot: e instanceof Error ? e : String(e),
+      })
     );
 
     const removeResponseListener = addNotificationResponseListener();
 
-    registerIdleNudgeTask().catch((e) => console.warn('Failed to register idle nudge task:', e));
+    registerIdleNudgeTask().catch((e) =>
+      logger.warn('Failed to register idle nudge task', {
+        errorSnapshot: e instanceof Error ? e : String(e),
+      })
+    );
 
     return () => {
       removeResponseListener();

@@ -5,6 +5,7 @@
  */
 
 import { useAuth } from '@/contexts/AuthContext';
+import { logger } from '@shared/utils';
 import { useNotificationsEnabled } from '@/hooks/useNotificationsEnabled';
 import { requestNotificationPermission } from '@/notifications/requestPermission';
 import * as Notifications from 'expo-notifications';
@@ -58,7 +59,9 @@ export async function scheduleOverrunNotification(
 
     return identifier;
   } catch (e) {
-    console.warn('Failed to schedule overrun notification:', e);
+    logger.warn('Failed to schedule overrun notification', {
+      errorSnapshot: e instanceof Error ? e : String(e),
+    });
     return null;
   }
 }
@@ -76,7 +79,9 @@ export async function cancelOverrunNotification(taskId: string): Promise<void> {
       await Notifications.cancelScheduledNotificationAsync(toCancel.identifier);
     }
   } catch (e) {
-    console.warn('Failed to cancel overrun notification:', e);
+    logger.warn('Failed to cancel overrun notification', {
+      errorSnapshot: e instanceof Error ? e : String(e),
+    });
   }
 }
 
@@ -113,7 +118,9 @@ export async function rescheduleOverrunForKeepGoing(
 
     return identifier;
   } catch (e) {
-    console.warn('Failed to reschedule overrun notification:', e);
+    logger.warn('Failed to reschedule overrun notification', {
+      errorSnapshot: e instanceof Error ? e : String(e),
+    });
     return null;
   }
 }

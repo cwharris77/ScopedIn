@@ -4,6 +4,7 @@
  */
 
 import { scheduleOverrunNotification } from '@/hooks/useTaskNotifications';
+import { logger } from '@shared/utils';
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 
@@ -39,7 +40,9 @@ export async function triggerDueDateTest(): Promise<void> {
       },
     });
   } catch (e) {
-    console.warn('Failed to trigger due-date test:', e);
+    logger.warn('Failed to trigger due-date test', {
+      errorSnapshot: e instanceof Error ? e : String(e),
+    });
   }
 }
 
@@ -66,6 +69,8 @@ export async function triggerIdleTest(): Promise<void> {
       },
     });
   } catch (e) {
-    console.warn('Failed to trigger idle test:', e);
+    logger.warn('Failed to trigger idle test', {
+      errorSnapshot: e instanceof Error ? e : String(e),
+    });
   }
 }
