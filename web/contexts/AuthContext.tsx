@@ -44,6 +44,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
 
       if (session?.user) {
+        const adminEmails = (process.env.NEXT_PUBLIC_ADMIN_EMAILS ?? '').split(',').map((e) => e.trim().toLowerCase());
+        if (adminEmails.includes(session.user.email?.toLowerCase() ?? '')) {
+          posthog.opt_out_capturing();
+        } else {
+          posthog.opt_in_capturing();
+        }
         posthog.identify(session.user.id, {
           email: session.user.email,
         });
