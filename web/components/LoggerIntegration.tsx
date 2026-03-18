@@ -24,7 +24,7 @@ export function LoggerIntegration() {
     });
 
     logger.info('Logger integration initialized on Web');
-  }, []);
+  });
 
   return null;
 }

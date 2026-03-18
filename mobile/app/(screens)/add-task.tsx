@@ -26,7 +26,7 @@ import type { SuggestTaskResponse } from '@shared/services/llm/service';
 import { POSTHOG_EVENTS } from '@shared/constants/posthog';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import Popover, { PopoverPlacement } from 'react-native-popover-view';
 import {
   ActivityIndicator,
@@ -154,11 +154,6 @@ export default function AddTaskScreen() {
 
   const isDisabled = isSuggesting || title.trim().length < 3 || isRateLimited;
 
-  /* eslint-disable-next-line no-restricted-syntax -- hide info when suggesting; Phase 2: derive during render */
-  useEffect(() => {
-    if (isSuggesting) setInfoVisible(false);
-  }, [isSuggesting]);
-
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       {/* Header */}
@@ -196,7 +191,12 @@ export default function AddTaskScreen() {
             />
             <View style={{ marginTop: 12, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <Pressable
-                onPress={() => !isDisabled && suggest(title.trim())}
+                onPress={() => {
+                  if (!isDisabled) {
+                    setInfoVisible(false);
+                    suggest(title.trim());
+                  }
+                }}
                 disabled={isDisabled}
                 accessibilityState={{ disabled: isDisabled }}
                 style={({ pressed }) => ({

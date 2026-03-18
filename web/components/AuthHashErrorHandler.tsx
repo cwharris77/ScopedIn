@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useEffect } from 'react';
+import { useMountEffect } from '@shared/hooks/useMountEffect';
 
 /**
  * Detects Supabase auth errors in the URL hash (e.g. from expired recovery links)
@@ -10,8 +10,7 @@ import { useEffect } from 'react';
 export function AuthHashErrorHandler() {
   const router = useRouter();
 
-  /* eslint-disable-next-line no-restricted-syntax -- hash error detection on mount; Phase 2: event handler */
-  useEffect(() => {
+  useMountEffect(() => {
     if (typeof window === 'undefined') return;
     const hash = window.location.hash?.slice(1);
     if (!hash) return;
@@ -23,7 +22,7 @@ export function AuthHashErrorHandler() {
     if (error === 'access_denied' && (errorCode === 'otp_expired' || errorCode === 'expired')) {
       router.replace('/login?error=otp_expired');
     }
-  }, [router]);
+  });
 
   return null;
 }

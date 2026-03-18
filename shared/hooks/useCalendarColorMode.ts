@@ -1,5 +1,6 @@
 import type { CalendarEventColorMode } from '@shared/services/calendar/service';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
+import { useMountEffect } from './useMountEffect';
 
 export type { CalendarEventColorMode };
 
@@ -19,14 +20,13 @@ export function useCalendarColorMode(
 ): [CalendarEventColorMode, (mode: CalendarEventColorMode) => void] {
   const [mode, setModeState] = useState<CalendarEventColorMode>('priority');
 
-  /* eslint-disable-next-line no-restricted-syntax -- load from storage on mount; Phase 2: useSyncExternalStore */
-  useEffect(() => {
+  useMountEffect(() => {
     storage.getItem(CALENDAR_COLOR_MODE_STORAGE_KEY).then((val) => {
       if (val === 'priority' || val === 'project' || val === 'origin') {
         setModeState(val);
       }
     });
-  }, [storage]);
+  });
 
   const setMode = useCallback(
     (newMode: CalendarEventColorMode) => {

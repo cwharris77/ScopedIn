@@ -1,8 +1,9 @@
 import { supabase } from '@/lib/supabase-client';
 import { Colors } from '@/constants/colors';
 import { logger } from '@shared/utils';
+import { useMountEffect } from '@shared/hooks/useMountEffect';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
 // Handles two deep link entry points:
@@ -25,8 +26,7 @@ function useAuthCallback() {
   const handledRef = useRef(false);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  /* eslint-disable-next-line no-restricted-syntax -- process OAuth callback once on mount; Phase 2: redirect in handler */
-  useEffect(() => {
+  useMountEffect(() => {
     // Ensure we only process the callback once, even if params identity changes
     if (handledRef.current) return;
     handledRef.current = true;
@@ -111,8 +111,7 @@ function useAuthCallback() {
     return () => {
       if (timerRef.current != null) clearTimeout(timerRef.current);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [params]);
+  });
 
   return { errorMessage };
 }

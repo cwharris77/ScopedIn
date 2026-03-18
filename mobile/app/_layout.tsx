@@ -59,6 +59,14 @@ SplashScreen.setOptions({
   duration: 500,
 });
 
+function RedirectTo({ target }: { target: string }) {
+  const router = useRouter();
+  useMountEffect(() => {
+    router.replace(target);
+  });
+  return null;
+}
+
 function RootLayoutNav() {
   const { session, loading, isPasswordRecovery } = useAuth();
   const { updateRequired, openStore } = useForceUpdate();
@@ -67,31 +75,20 @@ function RootLayoutNav() {
   const segments = useSegments();
   const path = usePathname();
   const params = useGlobalSearchParams();
-  const router = useRouter();
   const previousPathname = useRef<string | undefined>(undefined);
 
-  /* eslint-disable-next-line no-restricted-syntax -- auth redirect runs when session/loading/segments change; Phase 2: move to router */
-  useEffect(() => {
-    if (loading) return;
-
-    const inAuthGroup = segments[0] === '(tabs)' || segments[0] === '(screens)';
-    const onAuthCallback = path.startsWith('/auth/callback');
-    const onResetPassword = path.startsWith('/auth/reset-password');
-
-    if (onAuthCallback) return;
-
-    if (isPasswordRecovery && !onResetPassword) {
-      router.replace('/auth/reset-password');
-      return;
+  // Compute redirect target during render; RedirectTo runs it on mount
+  let redirectTarget: string | null = null;
+  if (!loading && !path.startsWith('/auth/callback')) {
+    if (isPasswordRecovery && !path.startsWith('/auth/reset-password')) {
+      redirectTarget = '/auth/reset-password';
+    } else {
+      const inAuthGroup = segments[0] === '(tabs)' || segments[0] === '(screens)';
+      if (!session && inAuthGroup) redirectTarget = '/auth';
+      else if (session && !inAuthGroup && !path.startsWith('/auth/reset-password'))
+        redirectTarget = '/(tabs)';
     }
-
-    if (!session && inAuthGroup) {
-      router.replace('/auth');
-    } else if (session && !inAuthGroup && !onResetPassword) {
-      router.replace('/(tabs)');
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [session, loading, segments, path, isPasswordRecovery]);
+  }
 
   // Manual screen tracking for Expo Router
   // @see https://posthog.com/docs/libraries/react-native#screen-tracking
@@ -144,6 +141,7 @@ function RootLayoutNav() {
 
   return (
     <>
+      {redirectTarget && <RedirectTo target={redirectTarget} />}
       <Stack
         screenOptions={{
           headerShown: false,

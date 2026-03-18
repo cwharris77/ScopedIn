@@ -18,7 +18,6 @@ const mockUseTasks = {
   pauseTask: vi.fn(),
   completeTask: vi.fn(),
   markTaskInProgress: vi.fn(),
-  ensureTaskLoaded: vi.fn(),
 };
 
 vi.mock('@shared/hooks/useTasks', () => ({
@@ -373,19 +372,6 @@ describe('useViewTask', () => {
       expect(mockUseTasks.pauseTask).not.toHaveBeenCalled();
       expect(mockUseTasks.completeTask).not.toHaveBeenCalled();
       expect(mockUseTasks.markTaskInProgress).not.toHaveBeenCalled();
-    });
-  });
-
-  describe('ensureTaskLoaded', () => {
-    it('calls ensureTaskLoaded when fetchedTask is set', async () => {
-      const task = mockTask({ id: 'task-123', name: 'Fetched Task' });
-      mockSupabase.rpc.mockResolvedValue(rpcOk({ task }));
-
-      renderHook(() => useViewTask('task-123'), { wrapper: createQueryWrapper() });
-
-      await waitFor(() => {
-        expect(mockUseTasks.ensureTaskLoaded).toHaveBeenCalledWith('task-123', task);
-      });
     });
   });
 

@@ -8,7 +8,7 @@ import { type TaskSession } from '@shared/hooks/useTaskSessions';
 import { getElapsedSecondsWithNow } from '@shared/utils/time';
 import { Project, Tag, Task } from '@shared/types';
 import { useQuery } from '@tanstack/react-query';
-import { useCallback, useEffect, useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 
 const TASK_VIEW_QUERY_KEY = ['taskView'] as const;
 
@@ -61,8 +61,7 @@ async function fetchTaskView(
  */
 export function useViewTask(id: string | undefined) {
   const supabase = useMemo(() => createClient(), []);
-  const { tasks, startTask, pauseTask, completeTask, markTaskInProgress, ensureTaskLoaded } =
-    useTasks();
+  const { tasks, startTask, pauseTask, completeTask, markTaskInProgress } = useTasks();
 
   const taskFromContext = id ? tasks.find((t) => t.id === id) : null;
 
@@ -78,13 +77,6 @@ export function useViewTask(id: string | undefined) {
   const project = data?.project ?? null;
   const siblingTasks = data?.siblingTasks ?? [];
   const sessions = data?.sessions ?? [];
-
-  /* eslint-disable-next-line no-restricted-syntax -- sync task to context when data loads; Phase 2: React Query */
-  useEffect(() => {
-    if (id && data?.task) {
-      ensureTaskLoaded(id, data.task);
-    }
-  }, [id, data?.task, ensureTaskLoaded]);
 
   const isRunning = task?.status === TASK_STATUS.RUNNING;
   const now = useNow(isRunning);

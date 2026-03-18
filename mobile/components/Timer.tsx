@@ -1,6 +1,6 @@
 import { Task } from '@shared/types';
-import { getElapsedSeconds, msToDisplay } from '@shared/utils/time';
-import { useEffect, useState } from 'react';
+import { useElapsedSeconds } from '@shared/hooks/useElapsedSeconds';
+import { msToDisplay } from '@shared/utils/time';
 import { Pressable, Text, TextInput, View } from 'react-native';
 
 type TimerProps = {
@@ -9,15 +9,8 @@ type TimerProps = {
 };
 
 export function Timer({ task, onUpdate }: TimerProps) {
-  const [, setTick] = useState(0);
+  const elapsedSeconds = useElapsedSeconds(task);
   const isRunning = !!task.started_at;
-
-  /* eslint-disable-next-line no-restricted-syntax -- setInterval for live elapsed; Phase 2: useNow/useElapsedSeconds */
-  useEffect(() => {
-    if (!isRunning) return;
-    const interval = setInterval(() => setTick((t) => t + 1), 1000);
-    return () => clearInterval(interval);
-  }, [isRunning]);
 
   const handleToggle = () => {
     if (isRunning) {
@@ -28,8 +21,6 @@ export function Timer({ task, onUpdate }: TimerProps) {
       onUpdate({ started_at: new Date().toISOString() }, true);
     }
   };
-
-  const elapsedSeconds = getElapsedSeconds(task);
 
   return (
     <View className="flex-row items-center justify-between gap-3 py-2">

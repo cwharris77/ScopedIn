@@ -1,40 +1,22 @@
 'use client';
 
-import { createClient } from '@/lib/supabase/client';
 import { PROJECT_COLORS } from '@shared/constants';
-import { Project } from '@shared/types';
+import { useProjects } from '@shared/hooks/useProjects';
+import { type Project } from '@shared/types';
 import { Archive, Check, FolderOpen, Pencil, Plus, Trash2 } from 'lucide-react';
-import { useCallback, useEffect, useState } from 'react';
+import { useMemo, useState } from 'react';
 
 export function ProjectsSection() {
-  const supabase = createClient();
-  const [projects, setProjects] = useState<Project[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { projects, loading, addProject, updateProject, deleteProject } = useProjects();
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [name, setName] = useState('');
   const [selectedColor, setSelectedColor] = useState<string>(PROJECT_COLORS[0]);
 
-  const fetchProjects = useCallback(async () => {
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    if (!user) return;
-    const { data } = await supabase
-      .from('projects')
-      .select('*')
-      .eq('user_id', user.id)
-      .eq('archived', false)
-      .order('name');
-    setProjects(data || []);
-    setLoading(false);
-  }, [supabase]);
-
-  /* eslint-disable-next-line no-restricted-syntax -- async data fetch on mount; Phase 2: React Query */
-  useEffect(() => {
-    /* eslint-disable-next-line react-hooks/set-state-in-effect -- async fetch calls setState in callback */
-    void fetchProjects();
-  }, [fetchProjects]);
+  const sortedProjects = useMemo(
+    () => [...projects].sort((a, b) => a.name.localeCompare(b.name)),
+    [projects]
+  );
 
   const resetForm = () => {
     setName('');
@@ -45,23 +27,13 @@ export function ProjectsSection() {
 
   const handleSave = async () => {
     if (!name.trim()) return;
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    if (!user) return;
 
     if (editingId) {
-      await supabase
-        .from('projects')
-        .update({ name: name.trim(), color: selectedColor })
-        .eq('id', editingId);
+      await updateProject(editingId, { name: name.trim(), color: selectedColor });
     } else {
-      await supabase
-        .from('projects')
-        .insert({ name: name.trim(), color: selectedColor, user_id: user.id });
+      await addProject({ name: name.trim(), color: selectedColor });
     }
     resetForm();
-    fetchProjects();
   };
 
   const handleEdit = (project: Project) => {
@@ -73,14 +45,12 @@ export function ProjectsSection() {
 
   const handleArchive = async (id: string) => {
     if (!confirm('Archive this project? Tasks will keep their project assignment.')) return;
-    await supabase.from('projects').update({ archived: true }).eq('id', id);
-    fetchProjects();
+    await updateProject(id, { archived: true });
   };
 
   const handleDelete = async (id: string) => {
     if (!confirm('Delete this project? Tasks will be unassigned.')) return;
-    await supabase.from('projects').delete().eq('id', id);
-    fetchProjects();
+    await deleteProject(id);
   };
 
   if (loading) {
@@ -169,14 +139,14 @@ export function ProjectsSection() {
       )}
 
       {/* Project list */}
-      {projects.length === 0 ? (
+      {sortedProjects.length === 0 ? (
         <div className="bg-background-secondary rounded-xl p-8 text-center">
           <FolderOpen size={48} className="text-text-muted mx-auto mb-3" />
           <p className="text-text-muted">No projects yet. Create one to organize your tasks!</p>
         </div>
       ) : (
         <div className="space-y-2">
-          {projects.map((project) => (
+          {sortedProjects.map((project) => (
             <div
               key={project.id}
               className="bg-background-secondary hover:bg-background-tertiary flex items-center justify-between rounded-xl p-4 transition">

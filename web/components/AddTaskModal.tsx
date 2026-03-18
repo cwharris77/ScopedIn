@@ -6,7 +6,8 @@ import {
   RECURRENCE_INTERVALS,
   type RecurrenceInterval,
 } from '@shared/validation/taskForm';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
+import { useMountEffect } from '@shared/hooks/useMountEffect';
 import { TaskPriority } from '@shared/constants';
 import { Project, Tag, TaskInsert } from '@shared/types';
 import { ChevronDown, X } from 'lucide-react';
@@ -75,14 +76,118 @@ export function AddTaskModal({
     isRateLimited,
   } = useSuggestTask(supabase, handleSuggestion);
 
-  /* eslint-disable-next-line no-restricted-syntax -- focus input after modal open; Phase 3: callback ref */
-  useEffect(() => {
-    const timer = setTimeout(() => nameRef.current?.focus(), 100);
-    return () => clearTimeout(timer);
-  }, []);
-
   if (!isOpen) return null;
 
+  return (
+    <AddTaskModalContent
+      nameRef={nameRef}
+      name={name}
+      setName={setName}
+      description={description}
+      setDescription={setDescription}
+      priority={priority}
+      setPriority={setPriority}
+      hoursStr={hoursStr}
+      setHoursStr={setHoursStr}
+      minutesStr={minutesStr}
+      setMinutesStr={setMinutesStr}
+      secondsStr={secondsStr}
+      setSecondsStr={setSecondsStr}
+      tags={tags}
+      setTags={setTags}
+      selectedTagIds={selectedTagIds}
+      setSelectedTagIds={setSelectedTagIds}
+      projectId={projectId}
+      setProjectId={setProjectId}
+      dueDate={dueDate}
+      setDueDate={setDueDate}
+      recurrenceInterval={recurrenceInterval}
+      setRecurrenceInterval={setRecurrenceInterval}
+      fieldErrors={fieldErrors}
+      setFieldErrors={setFieldErrors}
+      onClose={onClose}
+      onAdd={onAdd}
+      projects={projects}
+      suggest={suggest}
+      isSuggesting={isSuggesting}
+      isRateLimited={isRateLimited}
+    />
+  );
+}
+
+function FocusOnMount({ inputRef }: { inputRef: React.RefObject<HTMLInputElement | null> }) {
+  useMountEffect(() => {
+    const timer = setTimeout(() => inputRef.current?.focus(), 100);
+    return () => clearTimeout(timer);
+  });
+  return null;
+}
+
+function AddTaskModalContent({
+  nameRef,
+  name,
+  setName,
+  description,
+  setDescription,
+  priority,
+  setPriority,
+  hoursStr,
+  setHoursStr,
+  minutesStr,
+  setMinutesStr,
+  secondsStr,
+  setSecondsStr,
+  tags,
+  setTags,
+  selectedTagIds,
+  setSelectedTagIds,
+  projectId,
+  setProjectId,
+  dueDate,
+  setDueDate,
+  recurrenceInterval,
+  setRecurrenceInterval,
+  fieldErrors,
+  setFieldErrors,
+  onClose,
+  onAdd,
+  projects,
+  suggest,
+  isSuggesting,
+  isRateLimited,
+}: {
+  nameRef: React.RefObject<HTMLInputElement | null>;
+  name: string;
+  setName: (v: string) => void;
+  description: string;
+  setDescription: (v: string) => void;
+  priority: number;
+  setPriority: (v: number) => void;
+  hoursStr: string;
+  setHoursStr: (v: string) => void;
+  minutesStr: string;
+  setMinutesStr: (v: string) => void;
+  secondsStr: string;
+  setSecondsStr: (v: string) => void;
+  tags: Tag[];
+  setTags: (v: Tag[]) => void;
+  selectedTagIds: Set<string>;
+  setSelectedTagIds: (v: Set<string>) => void;
+  projectId: string | null;
+  setProjectId: (v: string | null) => void;
+  dueDate: string;
+  setDueDate: (v: string) => void;
+  recurrenceInterval: RecurrenceInterval | null;
+  setRecurrenceInterval: (v: RecurrenceInterval | null) => void;
+  fieldErrors: { title?: string; duration?: string };
+  setFieldErrors: (v: { title?: string; duration?: string }) => void;
+  onClose: () => void;
+  onAdd: (task: Omit<TaskInsert, 'user_id'>, tagIds: string[]) => void;
+  projects: Project[];
+  suggest: (title: string) => void;
+  isSuggesting: boolean;
+  isRateLimited: boolean;
+}) {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setFieldErrors({});
@@ -139,6 +244,7 @@ export function AddTaskModal({
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
       onClick={handleBackdropClick}>
+      <FocusOnMount inputRef={nameRef} />
       <div className="bg-background-secondary scrollbar-hide w-full max-w-2xl max-h-[92dvh] overflow-y-auto rounded-2xl p-5 shadow-xl sm:p-8">
         <div className="mb-6 flex items-center justify-between">
           <h2 className="text-lg font-bold text-white">Add Task</h2>

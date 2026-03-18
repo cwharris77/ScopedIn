@@ -8,7 +8,6 @@ import { AppState, type AppStateStatus } from 'react-native';
 export function useNow(isRunning: boolean): number {
   const [now, setNow] = useState(() => Date.now());
 
-   
   useLayoutEffect(() => {
     if (!isRunning) return;
     setNow(Date.now());

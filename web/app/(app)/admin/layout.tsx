@@ -6,16 +6,18 @@ import routerProvider from '@refinedev/nextjs-router';
 import { adminDataProvider } from '@/lib/adminDataProvider';
 import { AdminLayout } from '@/components/admin/AdminLayout';
 import { useIsAdmin } from '@/hooks/useIsAdmin';
-import { useEffect } from 'react';
+import { useMountEffect } from '@shared/hooks/useMountEffect';
+
+function RedirectToHome() {
+  const router = useRouter();
+  useMountEffect(() => {
+    router.replace('/');
+  });
+  return null;
+}
 
 export default function AdminRootLayout({ children }: { children: React.ReactNode }) {
   const { isAdmin, loading } = useIsAdmin();
-  const router = useRouter();
-
-  /* eslint-disable-next-line no-restricted-syntax -- auth redirect when isAdmin/loading; Phase 2: loader */
-  useEffect(() => {
-    if (!loading && !isAdmin) router.replace('/');
-  }, [isAdmin, loading, router]);
 
   if (loading) {
     return (
@@ -25,7 +27,7 @@ export default function AdminRootLayout({ children }: { children: React.ReactNod
     );
   }
 
-  if (!isAdmin) return null;
+  if (!isAdmin) return <RedirectToHome />;
 
   return (
     <Refine
