@@ -16,6 +16,7 @@ Past architectural and design decisions made in this project. Reference for cons
 | 2026-03-01 | `web/lib/logger.ts` uses `@logtail/browser` for structured logs | Separate from error tracking; needs `NEXT_PUBLIC_BETTERSTACK_TOKEN` env var |
 | 2026-03-01 | EAS workflow scoped to `mobile/**` path filter | Avoid triggering Android builds on web-only changes |
 | 2026-03-09 | Supabase edge functions deploy automatically on merge — never deploy manually | CI/CD handles `supabase functions deploy`; no manual step needed |
+| 2026-03-18 | Every new edge function must have an entry in `supabase/config.toml` | Without a `[functions.<name>]` entry, the Supabase GitHub integration does not auto-deploy the function to production. Set `verify_jwt = true` for user-facing functions, `verify_jwt = false` for external webhooks (e.g. RevenueCat). |
 | 2026-03-05 | Local DB workflow: write migration file, then `supabase db reset` to apply locally. NEVER use `supabase db push` (pushes to remote). NEVER apply migrations to remote directly. | Cooper's explicit rule |
 | 2026-03-06 | No Complete button in task view floating bar | Completion from task list (TaskCard) only; keeps floating bar focused on Start/Pause/Tracked |
 | 2026-03-07 | Gemini model: `gemini-1.5-flash` (free tier) | `gemini-2.0-flash` requires billing; `gemini-2.5-flash-lite` doesn't reliably follow `responseSchema`; `gemini-1.5-flash` is free tier and handles structured output reliably |
