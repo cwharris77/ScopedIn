@@ -109,10 +109,15 @@ export function ExportTasksPanel() {
       await FileSystem.writeAsStringAsync(path, content, {
         encoding: FileSystem.EncodingType.UTF8,
       });
-      await Sharing.shareAsync(path, {
-        mimeType: format === 'csv' ? 'text/csv' : 'application/json',
-        dialogTitle: `Export ${format.toUpperCase()}`,
-      });
+      try {
+        await Sharing.shareAsync(path, {
+          mimeType: format === 'csv' ? 'text/csv' : 'application/json',
+          dialogTitle: `Export ${format.toUpperCase()}`,
+        });
+      } finally {
+        // best-effort cleanup
+        FileSystem.deleteAsync(path, { idempotent: true }).catch(() => undefined);
+      }
     } catch {
       setError('Export failed. Please try again.');
     } finally {
@@ -333,6 +338,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: Colors.border,
     alignItems: 'center',
+    minHeight: 44,
   },
   modalCancelText: {
     fontSize: 14,
@@ -345,6 +351,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     backgroundColor: Colors.primary,
     alignItems: 'center',
+    minHeight: 44,
   },
   modalDoneText: {
     fontSize: 14,
