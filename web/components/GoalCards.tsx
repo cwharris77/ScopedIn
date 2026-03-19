@@ -10,6 +10,7 @@ import {
   formatCheckpointActualSuffix,
   formatGoalHeading,
   isDuplicateActiveGoal,
+  parseGoalTarget,
 } from '@shared/utils/goals';
 import { getTierLimits } from '@shared/utils/tierGating';
 import posthog from 'posthog-js';
@@ -71,18 +72,7 @@ export function GoalCards() {
     await deactivateGoal(goalId);
   };
 
-  const parseTarget = (): number | null => {
-    if (newGoalType === 'hours') {
-      const v = parseFloat(newGoalValue.replace(',', '.'));
-      if (Number.isNaN(v) || v < 0.5 || v > 168) return null;
-      return Math.round(v * 10) / 10;
-    }
-    const v = parseInt(newGoalValue, 10);
-    if (Number.isNaN(v) || v < 1) return null;
-    if (newGoalType === 'accuracy' && v > 100) return null;
-    if (newGoalType === 'cadence' && v > 50) return null;
-    return v;
-  };
+  const parseTarget = () => parseGoalTarget(newGoalType, newGoalValue);
 
   const addForm = !loading && (
     <div className="mt-3 pt-3 border-t border-border space-y-2">
@@ -156,19 +146,24 @@ export function GoalCards() {
                 const val = parseTarget();
                 if (val == null || scopeIncomplete || duplicateGoal) return;
                 setAddingGoal(true);
-                await addGoal({
-                  type: newGoalType,
-                  target_value: val,
-                  target_unit: goalTargetUnit(newGoalType),
-                  project_id: scopeProject,
-                  tag_id: scopeTag,
-                });
-                posthog.capture(POSTHOG_EVENTS.GOAL_ADDED, {
-                  goal_type: newGoalType,
-                  target_value: val,
-                  scope: scopeMode,
-                });
-                setAddingGoal(false);
+                try {
+                  const { error } = await addGoal({
+                    type: newGoalType,
+                    target_value: val,
+                    target_unit: goalTargetUnit(newGoalType),
+                    project_id: scopeProject,
+                    tag_id: scopeTag,
+                  });
+                  if (!error) {
+                    posthog.capture(POSTHOG_EVENTS.GOAL_ADDED, {
+                      goal_type: newGoalType,
+                      target_value: val,
+                      scope: scopeMode,
+                    });
+                  }
+                } finally {
+                  setAddingGoal(false);
+                }
               }}
               disabled={addingGoal || duplicateGoal || scopeIncomplete}
               className="rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-white hover:bg-primary/90 disabled:opacity-50">

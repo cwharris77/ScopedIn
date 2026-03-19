@@ -333,7 +333,6 @@ export async function computeCheckpoints(
   };
 }
 
-/** Writes computed checkpoint and milestone records after a successful credit transaction. */
 /**
  * Last week's tracked hours + task count for a goal, from an in-memory task list.
  * Uses the same calendar window as computeCheckpoints (may under-count if the list is capped elsewhere).

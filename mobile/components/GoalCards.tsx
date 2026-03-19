@@ -10,6 +10,7 @@ import {
   formatCheckpointActualSuffix,
   formatGoalHeading,
   isDuplicateActiveGoal,
+  parseGoalTarget,
 } from '@shared/utils/goals';
 import { getTierLimits } from '@shared/utils/tierGating';
 import { Ionicons } from '@expo/vector-icons';
@@ -52,7 +53,7 @@ export function GoalCards() {
     if (scopeMode === 'all') return 'All tasks';
     if (scopeMode === 'project') {
       const n = projects.find((p) => p.id === scopeProjectId)?.name;
-      return n ? n : 'Pick project';
+      return n || 'Pick project';
     }
     const n = tags.find((t) => t.id === scopeTagId)?.name;
     return n ? `#${n}` : 'Pick tag';
@@ -68,18 +69,7 @@ export function GoalCards() {
     [goals, getLatestCheckpoint, getStreakForGoal]
   );
 
-  const parseTarget = (): number | null => {
-    if (newGoalType === 'hours') {
-      const v = parseFloat(newGoalValue.replace(',', '.'));
-      if (Number.isNaN(v) || v < 0.5 || v > 168) return null;
-      return Math.round(v * 10) / 10;
-    }
-    const v = parseInt(newGoalValue, 10);
-    if (Number.isNaN(v) || v < 1) return null;
-    if (newGoalType === 'accuracy' && v > 100) return null;
-    if (newGoalType === 'cadence' && v > 50) return null;
-    return v;
-  };
+  const parseTarget = () => parseGoalTarget(newGoalType, newGoalValue);
 
   const handleRemove = (goalId: string, goalType: string) => {
     posthog.capture(POSTHOG_EVENTS.GOAL_REMOVED, { goal_type: goalType });
@@ -237,25 +227,30 @@ export function GoalCards() {
                   const val = parseTarget();
                   if (val == null || scopeIncomplete || duplicateGoal) return;
                   setAddingGoal(true);
-                  const unit =
-                    newGoalType === 'accuracy'
-                      ? 'percent'
-                      : newGoalType === 'cadence'
-                        ? 'tasks_per_week'
-                        : 'hours_per_week';
-                  await addGoal({
-                    type: newGoalType,
-                    target_value: val,
-                    target_unit: unit,
-                    project_id: scopeProject,
-                    tag_id: scopeTag,
-                  });
-                  posthog.capture(POSTHOG_EVENTS.GOAL_ADDED, {
-                    goal_type: newGoalType,
-                    target_value: val,
-                    scope: scopeMode,
-                  });
-                  setAddingGoal(false);
+                  try {
+                    const unit =
+                      newGoalType === 'accuracy'
+                        ? 'percent'
+                        : newGoalType === 'cadence'
+                          ? 'tasks_per_week'
+                          : 'hours_per_week';
+                    const { error } = await addGoal({
+                      type: newGoalType,
+                      target_value: val,
+                      target_unit: unit,
+                      project_id: scopeProject,
+                      tag_id: scopeTag,
+                    });
+                    if (!error) {
+                      posthog.capture(POSTHOG_EVENTS.GOAL_ADDED, {
+                        goal_type: newGoalType,
+                        target_value: val,
+                        scope: scopeMode,
+                      });
+                    }
+                  } finally {
+                    setAddingGoal(false);
+                  }
                 }}
                 disabled={addingGoal || duplicateGoal || scopeIncomplete}
                 accessibilityRole="button"

@@ -54,6 +54,20 @@ export function formatCheckpointActualSuffix(
   return String(Math.round(Number(actualValue)));
 }
 
+/** Parse and validate a raw goal target string for any goal type. Returns null if invalid. */
+export function parseGoalTarget(type: UserGoal['type'], value: string): number | null {
+  if (type === 'hours') {
+    const v = parseFloat(value.replace(',', '.'));
+    if (Number.isNaN(v) || v < 0.5 || v > 168) return null;
+    return Math.round(v * 10) / 10;
+  }
+  const v = parseInt(value, 10);
+  if (Number.isNaN(v) || v < 1) return null;
+  if (type === 'accuracy' && v > 100) return null;
+  if (type === 'cadence' && v > 50) return null;
+  return v;
+}
+
 /**
  * Calculate the current streak of consecutive achieved checkpoints for a goal.
  *
