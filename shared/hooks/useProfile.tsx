@@ -15,7 +15,7 @@ const PROFILE_QUERY_KEY = ['profile'] as const;
 async function fetchProfile(userId: string): Promise<UserProfile> {
   const { data, error } = await supabase
     .from('user_profiles')
-    .select('id, tier')
+    .select('id, tier, subscription_expires_at')
     .eq('id', userId)
     .single();
 
