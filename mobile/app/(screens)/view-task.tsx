@@ -31,8 +31,10 @@ import {
   getTimeToCompletionStory,
 } from '@shared/utils/time';
 import { useNow } from '@/hooks/useNow';
+import { useProfile } from '@shared/hooks/useProfile';
 import { useSubtasks } from '@shared/hooks/useSubtasks';
 import { useTaskSessions } from '@shared/hooks/useTaskSessions';
+import { getTierLimits } from '@shared/utils/tierGating';
 import { supabase } from '@/lib/supabase-client';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
@@ -91,6 +93,8 @@ export default function ViewTaskScreen() {
   } = useTasks();
   const { getTagsForTask } = useTaskTags();
   const { projects } = useProjects();
+  const { tier } = useProfile();
+  const canFocusMode = getTierLimits(tier).canFocusMode;
 
   const [showCompletion, setShowCompletion] = useState(false);
 
@@ -374,6 +378,31 @@ export default function ViewTaskScreen() {
               {completionStory ? <Text style={styles.storyText}>{completionStory}</Text> : null}
               {completionQuality ? (
                 <Text style={styles.qualityText}>{completionQuality}</Text>
+              ) : null}
+              {!isCompleted ? (
+                <Pressable
+                  onPress={() =>
+                    canFocusMode
+                      ? router.push({ pathname: '/focus-session', params: { id: task.id } })
+                      : router.push('/upgrade')
+                  }
+                  style={styles.focusCta}
+                  accessibilityRole="button"
+                  accessibilityLabel={
+                    canFocusMode ? 'Open focus mode' : 'Upgrade to use focus mode'
+                  }>
+                  <Ionicons
+                    name="timer-outline"
+                    size={18}
+                    color={canFocusMode ? Colors.primary : Colors.textMuted}
+                  />
+                  <Text style={[styles.focusCtaText, !canFocusMode && styles.focusCtaTextMuted]}>
+                    {canFocusMode ? 'Focus mode' : 'Focus mode · Pro'}
+                  </Text>
+                  {!canFocusMode ? (
+                    <Ionicons name="chevron-forward" size={16} color={Colors.textMuted} />
+                  ) : null}
+                </Pressable>
               ) : null}
             </View>
           </View>
@@ -682,6 +711,27 @@ const styles = StyleSheet.create({
   qualityText: {
     fontSize: 13,
     fontWeight: '700',
+    color: Colors.textSecondary,
+  },
+  focusCta: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginTop: 4,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    borderRadius: 12,
+    backgroundColor: Colors.background,
+    borderWidth: 1,
+    borderColor: Colors.border,
+  },
+  focusCtaText: {
+    flex: 1,
+    fontSize: 15,
+    fontWeight: '700',
+    color: Colors.primary,
+  },
+  focusCtaTextMuted: {
     color: Colors.textSecondary,
   },
   descriptionBlock: {

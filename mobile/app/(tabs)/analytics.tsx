@@ -409,7 +409,9 @@ export default function AnalyticsScreen() {
           </View>
         ) : null}
 
-        <ExportTasksPanel />
+        <View style={styles.sectionRow}>
+          <ExportTasksPanel />
+        </View>
         <CollapsibleAllTimeStats />
       </ScrollView>
     </SafeAreaView>

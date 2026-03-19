@@ -37,8 +37,13 @@ describe('isLifetime', () => {
 describe('getTierLimits', () => {
   it('returns pro limits for pro tier', () => {
     expect(getTierLimits('pro').canExport).toBe(true);
+    expect(getTierLimits('pro').canFocusMode).toBe(true);
   });
   it('falls back to free limits for unknown tier', () => {
     expect(getTierLimits('unknown').canExport).toBe(false);
+    expect(getTierLimits('unknown').canFocusMode).toBe(false);
+  });
+  it('disables focus mode for free tier', () => {
+    expect(getTierLimits('free').canFocusMode).toBe(false);
   });
 });

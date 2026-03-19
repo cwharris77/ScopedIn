@@ -4,6 +4,10 @@ Rolling summary of web (Next.js) work. Most recent first.
 
 ---
 
+## 2026-03-19 — Focus / Pomodoro on task detail (Pro)
+
+- `web/components/FocusModePanel.tsx` — modal panel using shared `useFocusTimer`; `ViewTaskContent` Focus CTA + upgrade link for free; `useViewTask` exposes `startTask` / `pauseTask` for the panel.
+
 ## 2026-03-09 — Replace Gemini with deterministic buildInsights() (PR #95)
 - `supabase/functions/analyze-tasks/insights.ts`: new `buildInsights()` — pure function, takes `RicherTaskData` + goals + milestones, returns `{ summary, insights, recommendations }` with no network call
 - `index.ts`: removed ~200-line Gemini block (GoogleGenAI, AbortController, timeout, GEMINI_API_KEY check, `classifyGeminiError`, `salvageTruncatedJson`, prompt-building). Single `buildInsights()` call replaces it all. No-patterns short-circuit absorbed into `buildInsights()`.

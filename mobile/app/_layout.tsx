@@ -139,7 +139,11 @@ function RootLayoutNav() {
   const { session, loading, isPasswordRecovery } = useAuth();
   const { updateRequired, openStore } = useForceUpdate();
   const { refetch: refetchTasks } = useTasks();
-  const { SyncManager } = useSyncStatus({ onSyncComplete: refetchTasks });
+  const { SyncManager } = useSyncStatus({
+    onSyncComplete: () => {
+      void refetchTasks(true);
+    },
+  });
   const segments = useSegments();
   const path = usePathname();
   const params = useGlobalSearchParams();

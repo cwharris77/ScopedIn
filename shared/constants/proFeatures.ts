@@ -5,12 +5,11 @@
  * can diverge without duplicating the core set.
  */
 export const PRO_FEATURES_BASE = [
-  'Higher AI insights usage limit',
-  'Advanced analytics by project & tag',
-  'CSV / JSON data export',
-  'Custom accent colors (coming soon)',
-  'Shareable stat cards (coming soon)',
-  'Advanced recurring patterns (coming soon)',
-  'Focus / Pomodoro timer (coming soon)',
-  'Google Calendar sync (coming soon)',
+  "Higher AI insights usage limit",
+  "Advanced analytics by project & tag",
+  "Focus / Pomodoro timer",
+  "CSV / JSON data export",
+  "Custom accent colors (coming soon)",
+  "Shareable stat cards (coming soon)",
+  "Google Calendar sync (coming soon)",
 ] as const;

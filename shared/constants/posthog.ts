@@ -22,6 +22,9 @@ export const POSTHOG_EVENTS = {
   AI_INSIGHTS_VIEWED: 'ai_insights_viewed',
   VIEW_MODE_CHANGED: 'view_mode_changed',
   LOGIN_ERROR: 'login_error',
+  FOCUS_SESSION_STARTED: 'focus_session_started',
+  FOCUS_SESSION_COMPLETED: 'focus_session_completed',
+  FOCUS_SESSION_ABANDONED: 'focus_session_abandoned',
 } as const;
 
 export type PostHogEventName = (typeof POSTHOG_EVENTS)[keyof typeof POSTHOG_EVENTS];

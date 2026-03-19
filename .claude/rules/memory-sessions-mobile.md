@@ -4,6 +4,37 @@ Rolling summary of mobile (Expo/React Native) and Supabase/edge function work. M
 
 ---
 
+## 2026-03-19 — View task: “reload” when starting timer
+
+- **Bug:** Tapping Start on the task detail screen replaced the whole screen with the global tasks `ActivityIndicator` (felt like a full reload).
+- **Cause:** `loadFromDb` always did `setLoading(true)` before reading SQLite. Background refreshes—notably `useSyncStatus` `onSyncComplete` wired to `refetchTasks()` after every sync—forced global `tasksLoading` even though tasks were already loaded.
+- **Fix:** `mobile/hooks/useTasks.ts` — `loadFromDb(silent?: boolean)` skips toggling `loading` when `silent` is true; `mobile/app/_layout.tsx` — `onSyncComplete: () => void refetchTasks(true)`. Subtask flows already passed `refetchTasks(true)`; that now actually preserves the UI.
+
+## 2026-03-19 — Export panel width (Settings + Analytics)
+
+- **Bug:** `ExportTasksPanel` used `marginHorizontal: 16` on the card while Settings `ScrollView` already had `padding: 16`, so the export block was narrower than other settings cards.
+- **Fix:** `mobile/components/ExportTasksPanel.tsx` — drop horizontal margin, use `alignSelf: 'stretch'` + `width: '100%'`. `mobile/app/(tabs)/analytics.tsx` — wrap panel in `styles.sectionRow` so Insights keeps the same 16px inset as other rows.
+
+## 2026-03-19 — Settings: hide Upgrade card for Pro
+
+- **Bug:** Mobile Settings always showed the “Upgrade to Pro” card; web only shows it when `tier === 'free'`. Pro users (e.g. seeded `alice@test.com`) still saw the upsell.
+- **Fix:** `mobile/app/(tabs)/settings.tsx` — render the card only when `!profileLoading && tier === 'free'` so tier comes from `user_profiles` after fetch and matches web.
+
+## 2026-03-19 — Focus timer: phase-end sound
+
+- **Behavior:** On automatic work↔break boundary, `useFocusTimer` calls optional `onPhaseBoundaryAlert`. Native: `playFocusPhaseBoundaryAlert()` schedules an immediate local notification with `sound: 'default'` and `data.type === focus_boundary_chime`; `setupNotificationHandler` plays sound only (no banner). Scheduled phase notifications use `sound: 'default'` for background; in the foreground handler, `data.type === 'focus'` notifications are fully suppressed so the chime hook does not double-play. Web: `playFocusBoundaryWebAlert()` uses a short Web Audio sine beep (no OS timer API in browsers).
+
+## 2026-03-19 — useFocusTimer: max update depth (active session)
+
+- **Bug:** React Native logged “Maximum update depth exceeded” after starting a focus session. Root cause: default `getNow = () => Date.now()` created a **new function every render**; it was listed in `useEffect` deps, so the UI tick effect re-ran every render and called `setUiNow` → infinite loop whenever `phase !== 'idle'`.
+- **Fix:** `shared/hooks/useFocusTimer.ts` — `getNow: getNowOption` + `const getNow = getNowOption ?? Date.now` so the default is the stable `Date.now` reference.
+
+## 2026-03-19 — Focus / Pomodoro (Pro)
+
+- **Shared:** `shared/constants/focusTimer.ts` presets; `shared/utils/focusTimer/` pure helpers + canonical timing model in `types.ts`; `shared/hooks/useFocusTimer.ts` (work = `startTask`, break = `pauseTask`, client `phaseEndsAt` countdown); PostHog `FOCUS_SESSION_*` events; `canFocusMode` in `tierGating`; `PRO_FEATURES_BASE` Focus line shipped (no “coming soon”).
+- **Mobile:** `app/(screens)/focus-session.tsx` full-screen UI; `hooks/focusNotifications.ts` for phase-boundary local notifications; `view-task` Focus CTA (Pro vs upgrade); stack screen registration; `view-task.test.tsx` mocks `useProfile`.
+- **Tests:** `tests/unit/shared/utils/focusTimer/focusTimer.test.ts` for preset/long-break math and countdown formatting.
+
 ## 2026-03-08 — Offline-first sync fixes + category removal (PR #91)
 
 **SQLite / sync bugs:**

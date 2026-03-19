@@ -1,12 +1,21 @@
 import React from 'react';
-import { render, screen, fireEvent } from '@testing-library/react-native';
+import { act, cleanup, render, screen, fireEvent } from '@testing-library/react-native';
 import { PriorityPicker } from '@/components/PriorityPicker';
 
 describe('PriorityPicker', () => {
   const onChange = jest.fn();
 
   beforeEach(() => {
+    jest.useFakeTimers();
     onChange.mockClear();
+  });
+
+  afterEach(() => {
+    act(() => {
+      jest.runOnlyPendingTimers();
+    });
+    cleanup();
+    jest.useRealTimers();
   });
 
   it('renders Low, Medium, and High labels', () => {

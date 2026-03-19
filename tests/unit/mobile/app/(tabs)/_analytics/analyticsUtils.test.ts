@@ -1,4 +1,4 @@
-import { buildSlimTasks, buildTimeEntries } from '../../../../../../mobile/app/(tabs)/_analytics/analyticsUtils';
+import { buildSlimTasks, buildTimeEntries } from '@shared/utils/advancedAnalytics';
 import type { Task } from '@shared/types';
 import type { Project } from '@shared/types';
 import type { Tag } from '@shared/types';

@@ -34,3 +34,5 @@ Past architectural and design decisions made in this project. Reference for cons
 | 2026-03-08 | Offline-first mobile: SQLite writes first (`synced=0`), sync on reconnect/foreground/30s interval | `useSyncStatus` owns sync orchestration; `syncTasks` handles push+pull+merge; `bootstrapLocalDb` runs once on first launch |
 | 2026-03-19 | Any component using `useSearchParams()` must be wrapped in `<Suspense>` at the page level | Next.js App Router requires it — build fails with "missing-suspense-with-csr-bailout" otherwise |
 | 2026-03-19 | Never nest ternary expressions in JSX or logic | ESLint enforced (`no-nested-ternaries`); extract to helper functions, early returns, or `if`/`else` blocks instead |
+| 2026-03-20 | Focus / Pomodoro implementation plan lives at `.claude/docs/plans/monetization/2026-03-20-focus-pomodoro-plan.md` | Next feature per PM build sequence; Pro-gated; shared phase math + mobile immersive screen + web task-detail panel; no new DB tables in v1 |
+| 2026-03-19 | `canFocusMode` on `getTierLimits()` — `true` for Pro only | Gates focus UI; free users get upgrade path from task detail (web + mobile) |

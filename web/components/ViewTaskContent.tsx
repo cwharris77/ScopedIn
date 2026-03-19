@@ -2,6 +2,7 @@
 
 import { SubtaskList } from '@/app/(app)/tasks/[id]/components/SubtaskList';
 import { CompletionNotesModal } from '@/components/CompletionNotesModal';
+import { FocusModePanel } from '@/components/FocusModePanel';
 import { useViewTask } from '@/hooks/useViewTask';
 import { TASK_STATUS, TaskPriorityValueName, type TaskPriorityValue } from '@shared/constants';
 import {
@@ -14,8 +15,10 @@ import {
   minutesToDisplay,
   secondsToDisplay,
 } from '@shared/utils';
-import { ArrowLeft, Calendar, Check, Pause, Pencil, Play, RotateCcw } from 'lucide-react';
+import { ArrowLeft, Calendar, Check, Pause, Pencil, Play, RotateCcw, Timer } from 'lucide-react';
 import Link from 'next/link';
+import { useProfile } from '@shared/hooks/useProfile';
+import { getTierLimits } from '@shared/utils/tierGating';
 import { useParams, useRouter } from 'next/navigation';
 import { useState } from 'react';
 
@@ -68,6 +71,9 @@ export default function ViewTaskContent() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
   const [showCompletion, setShowCompletion] = useState(false);
+  const [focusOpen, setFocusOpen] = useState(false);
+  const { tier } = useProfile();
+  const canFocusMode = getTierLimits(tier).canFocusMode;
 
   const {
     task,
@@ -82,6 +88,8 @@ export default function ViewTaskContent() {
     handlePause,
     handleComplete,
     handleReopen,
+    startTask,
+    pauseTask,
   } = useViewTask(id);
 
   if (loading) {
@@ -139,6 +147,7 @@ export default function ViewTaskContent() {
       {/* Back + Edit header */}
       <div className="flex items-center justify-between">
         <button
+          type="button"
           onClick={handleBack}
           className="text-text-secondary flex items-center gap-2 transition hover:text-white"
           aria-label="Go back">
@@ -278,6 +287,23 @@ export default function ViewTaskContent() {
               )}
               {completionQuality && (
                 <p className="text-text-secondary text-[13px] font-bold">{completionQuality}</p>
+              )}
+              {!isCompleted && canFocusMode && (
+                <button
+                  type="button"
+                  onClick={() => setFocusOpen(true)}
+                  className="border-border bg-background text-text-secondary hover:border-primary/40 hover:text-primary mt-3 flex w-full items-center justify-center gap-2 rounded-xl border py-3 text-sm font-bold transition">
+                  <Timer size={18} />
+                  Focus mode
+                </button>
+              )}
+              {!isCompleted && !canFocusMode && (
+                <Link
+                  href="/upgrade"
+                  className="border-border bg-background text-text-secondary hover:border-primary/40 mt-3 flex w-full items-center justify-center gap-2 rounded-xl border py-3 text-sm font-bold transition">
+                  <Timer size={18} />
+                  Focus mode · Pro
+                </Link>
               )}
             </div>
           </div>
@@ -431,6 +457,7 @@ export default function ViewTaskContent() {
               <>
                 {isRunning ? (
                   <button
+                    type="button"
                     onClick={handlePause}
                     className="flex items-center gap-2 rounded-lg bg-warning/10 px-4 py-2 text-sm font-semibold text-warning transition hover:bg-warning/20">
                     <Pause size={16} />
@@ -438,6 +465,7 @@ export default function ViewTaskContent() {
                   </button>
                 ) : (
                   <button
+                    type="button"
                     onClick={handleStart}
                     className="flex items-center gap-2 rounded-lg bg-primary/10 px-4 py-2 text-sm font-semibold text-primary transition hover:bg-primary/20">
                     <Play size={16} />
@@ -445,6 +473,7 @@ export default function ViewTaskContent() {
                   </button>
                 )}
                 <button
+                  type="button"
                   onClick={() => setShowCompletion(true)}
                   className="flex items-center gap-2 rounded-lg bg-success/10 px-4 py-2 text-sm font-semibold text-success transition hover:bg-success/20">
                   <Check size={16} />
@@ -453,6 +482,7 @@ export default function ViewTaskContent() {
               </>
             ) : (
               <button
+                type="button"
                 onClick={handleReopen}
                 className="flex items-center gap-2 rounded-lg bg-background px-4 py-2 text-sm font-semibold text-text-secondary transition hover:text-white">
                 <RotateCcw size={16} />
@@ -468,6 +498,15 @@ export default function ViewTaskContent() {
         isOpen={showCompletion}
         onClose={() => setShowCompletion(false)}
         onSubmit={handleCompletionSubmit}
+      />
+
+      <FocusModePanel
+        taskId={task.id}
+        taskName={task.name}
+        isOpen={focusOpen}
+        onClose={() => setFocusOpen(false)}
+        startTask={startTask}
+        pauseTask={pauseTask}
       />
     </div>
   );
