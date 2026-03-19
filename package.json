@@ -36,6 +36,7 @@
     "test:mobile:watch": "jest --watch",
     "test:all": "npm test",
     "test:e2e": "npx playwright test --config web/playwright.config.ts",
+    "typecheck": "npm run typecheck -w web && npm run typecheck -w mobile",
     "lighthouse:ci": "lhci autorun",
     "lighthouse:open": "node scripts/open-lighthouse-report.js"
   },

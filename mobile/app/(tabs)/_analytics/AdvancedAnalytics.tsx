@@ -17,14 +17,6 @@ export function AdvancedAnalytics({ tasks }: AdvancedAnalyticsProps) {
   const { projects, loading: projectsLoading } = useProjects();
   const { tagsByTaskId, loading: tagsLoading } = useTaskTags();
 
-  if (projectsLoading || tagsLoading) {
-    return (
-      <View style={{ paddingVertical: 24, alignItems: 'center' }}>
-        <ActivityIndicator color={Colors.primary} />
-      </View>
-    );
-  }
-
   const { projectPatterns, tagPatterns, timeEntries } = useMemo(() => {
     const slim = buildSlimTasks(tasks, projects, tagsByTaskId);
     const { cleanTasks } = detectOutliers(slim);
@@ -35,6 +27,14 @@ export function AdvancedAnalytics({ tasks }: AdvancedAnalyticsProps) {
       timeEntries: buildTimeEntries(tasks, projects),
     };
   }, [tasks, projects, tagsByTaskId]);
+
+  if (projectsLoading || tagsLoading) {
+    return (
+      <View style={{ paddingVertical: 24, alignItems: 'center' }}>
+        <ActivityIndicator color={Colors.primary} />
+      </View>
+    );
+  }
 
   return (
     <>

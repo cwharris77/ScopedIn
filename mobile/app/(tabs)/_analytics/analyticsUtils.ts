@@ -1,6 +1,4 @@
-import type { Project } from '@shared/types';
-import type { Tag } from '@shared/types';
-import type { Task } from '@shared/types';
+import type { Project, Tag, Task } from '@shared/types';
 import type { SlimTask } from '@shared/utils/aiPatterns';
 import type { ProjectTimeEntry } from './TimeDistributionSection';
 
@@ -22,8 +20,6 @@ export function buildSlimTasks(
 
 export function buildTimeEntries(tasks: Task[], projects: Project[]): ProjectTimeEntry[] {
   const projectMap = new Map(projects.map((p) => [p.id, p.name]));
-  const minutesByProject = new Map<string, number>();
-
   const secondsByProject = new Map<string, number>();
 
   for (const t of tasks) {
