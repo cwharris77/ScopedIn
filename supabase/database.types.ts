@@ -510,18 +510,27 @@ export type Database = {
         Row: {
           created_at: string
           id: string
+          revenuecat_app_user_id: string | null
+          subscription_expires_at: string | null
+          subscription_provider: string | null
           tier: string
           updated_at: string
         }
         Insert: {
           created_at?: string
           id: string
+          revenuecat_app_user_id?: string | null
+          subscription_expires_at?: string | null
+          subscription_provider?: string | null
           tier?: string
           updated_at?: string
         }
         Update: {
           created_at?: string
           id?: string
+          revenuecat_app_user_id?: string | null
+          subscription_expires_at?: string | null
+          subscription_provider?: string | null
           tier?: string
           updated_at?: string
         }
