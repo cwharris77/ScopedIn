@@ -1,5 +1,6 @@
 import { getCorsHeaders } from '../_shared/cors.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import { extractBearerToken, isAnonKeyToken } from '../_shared/auth.ts';
 
 Deno.serve(async (req) => {
   const corsHeaders = getCorsHeaders(req);
@@ -18,22 +19,34 @@ Deno.serve(async (req) => {
   console.log('[delete-account] Function invoked');
 
   try {
-    const authHeader = req.headers.get('Authorization');
-    if (!authHeader) {
+    const anonKey = Deno.env.get('SUPABASE_ANON_KEY')!;
+    const token = extractBearerToken(req.headers.get('Authorization'));
+    if (!token) {
       return new Response(JSON.stringify({ error: 'Missing authorization header' }), {
         status: 401,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }
+    if (isAnonKeyToken(token, anonKey)) {
+      return new Response(
+        JSON.stringify({
+          error: 'Unauthorized',
+          detail: 'Sign in required. The app must call this function with a logged-in session.',
+        }),
+        {
+          status: 401,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        },
+      );
+    }
 
     // Use the user's token to verify identity
+    const bearerHeader = `Bearer ${token}`;
     const userClient = createClient(
       Deno.env.get('SUPABASE_URL')!,
-      Deno.env.get('SUPABASE_ANON_KEY')!,
-      { global: { headers: { Authorization: authHeader } } }
+      anonKey,
+      { global: { headers: { Authorization: bearerHeader } } }
     );
-
-    const token = authHeader.replace('Bearer ', '');
     const {
       data: { user },
       error: userError,

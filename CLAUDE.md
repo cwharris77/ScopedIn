@@ -27,6 +27,7 @@ Project subagents in `.claude/agents/`. Proactive triggers:
 
 ## Specs (read these)
 
+- **Planning hub (Now / Next / doc map)** → `.claude/docs/README.md`
 - Architecture & structure → `.claude/rules/architecture.md`
 - Commands → `.claude/rules/commands.md`
 - Mobile release flow (OTA vs native) → `.claude/docs/release-flow.md`

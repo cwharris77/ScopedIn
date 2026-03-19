@@ -4,7 +4,7 @@
  */
 
 import type { RicherTaskData, RatioPattern, TaskForAnalysis } from './data.ts';
-import type { UserGoal } from './goals.ts';
+import { estimateHoursGoalProgress, type UserGoal } from './goals.ts';
 
 export interface InsightsInput {
   data: RicherTaskData;
@@ -20,7 +20,8 @@ export interface InsightsOutput {
 }
 
 export function buildInsights({ data, activeGoals }: InsightsInput): InsightsOutput {
-  const { cleanTasks, ratioPatterns, overallAccuracy, accuracyByProject, accuracyByTag, trendSummary } = data;
+  const { tasks, cleanTasks, ratioPatterns, overallAccuracy, accuracyByProject, accuracyByTag, trendSummary } =
+    data;
 
   // ── Early user: not enough clean tasks for pattern detection ──────────────
   if (cleanTasks.length < 5) {
@@ -62,6 +63,17 @@ export function buildInsights({ data, activeGoals }: InsightsInput): InsightsOut
         insights.push(`You are ${Math.round(gap)}% from your ${goal.target_value}% accuracy goal.`);
       } else {
         insights.push(`You are meeting your ${goal.target_value}% accuracy goal (currently ${overallAccuracy}%).`);
+      }
+    } else if (goal.type === 'hours' && goal.target_value != null) {
+      const { hours } = estimateHoursGoalProgress(tasks, goal);
+      const tgt = goal.target_value;
+      if (hours < tgt) {
+        const short = Math.round((tgt - hours) * 10) / 10;
+        insights.push(
+          `You logged ${hours}h last week — about ${short}h short of your ${tgt}h tracking goal.`,
+        );
+      } else {
+        insights.push(`You met your ${tgt}h weekly tracking goal (${hours}h logged).`);
       }
     }
   }

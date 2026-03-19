@@ -8,7 +8,7 @@
 
 **Tech Stack:** Next.js 16 App Router, Expo SDK 55 / React Native, Supabase JS, expo-file-system, expo-sharing, @react-native-community/datetimepicker (already installed), Vitest (shared/web tests), Jest (mobile tests)
 
-**Design spec:** `.claude/docs/plans/monetization/2026-03-18-csv-json-export-design.md`
+**Design spec:** `.claude/docs/plans/monetization/completed/2026-03-18-csv-json-export-design.md`
 
 ---
 

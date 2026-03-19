@@ -10,10 +10,10 @@
 
 **Depends on:** Phase 1 (payment integration), Phase 2 (pro features).
 
-**Status as of 2026-03-19 (per PM review — see `2026-03-19-monetization-strategy.md`):**
-- Task 1 (Google Calendar Sync): MOVED — now Priority #2, after Focus Timer
-- Task 2 (AI Daily Planner): MOVED — now Priority #3
-- Task 3 (Focus Timer): MOVED — **Priority #1**, ship first
+**Status as of 2026-03-19 (docs synced to repo — see `2026-03-19-monetization-strategy.md` for current ordering):**
+- Task 1 (Google Calendar Sync): **Planned / next major retention bet** after advanced recurrence
+- Task 2 (AI Daily Planner): **Planned** — after calendar in strategy stack
+- Task 3 (Focus Timer): **SHIPPED** — see `completed/2026-03-20-focus-pomodoro-plan.md` (`mobile/app/(screens)/focus-session.tsx`, `web/components/FocusModePanel.tsx`, `shared/constants/focusTimer.ts`, `canFocusMode` in `tierGating.ts`)
 - Task 4 (GitHub Integration): **DEFERRED indefinitely** — niche developer audience; validate demand first
 
 ---

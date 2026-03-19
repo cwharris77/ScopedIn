@@ -2,6 +2,8 @@
 
 Captures the full PM assessment and decisions from the March 2026 strategy review. Reference this when making prioritization calls.
 
+**Last reviewed (docs sync):** 2026-03-19 — plan statuses aligned with the repo; **value hypothesis refocused** (see [Where value comes from](#where-value-comes-from-refocus)).
+
 ---
 
 ## Pricing (confirmed)
@@ -18,27 +20,46 @@ Decision: not yet committed — revisit once payment infra is live and we can me
 
 ---
 
-## Current Pro Value Gap
+## Where value comes from (refocus)
 
-The current Pro tier (more AI credits + CSV export + unlimited goals) is **not worth $4.99/mo** for most users. The feature delta between free and pro is too narrow to justify the ask.
+This is the **product strategist lens**: optimize for **features that create repeated touchpoints and defensible differentiation**, not a long checklist of “Pro badges.”
 
-**What's missing before a serious monetization push:**
-1. Focus/Pomodoro timer — something users actively use every session
-2. Advanced analytics — per-project/per-tag breakdowns that free users want but can't access
+### North-star outcomes (monetization-adjacent)
 
-Until these ship, the paywall should exist but we should not actively drive traffic to it.
+| Outcome | Why it matters |
+|--------|----------------|
+| **Weekly active subscribers** who use **depth features** | Revenue follows habit; one-time upgrades without habit churn |
+| **Clear “reason to pay” in-session** | Conversion spikes when the paywall blocks something the user already started |
+| **Retention after month 1** | Single-player productivity apps win on routine + integrations |
+
+### Three value layers (current vs next)
+
+1. **Habit & session value (shipped)** — Focus / Pomodoro: high frequency, emotionally salient (“don’t interrupt my block”). Best lever for *individual* contributors who pay for flow.
+2. **Insight & ownership (shipped)** — Advanced analytics + CSV/JSON export: answers “where did my time go?” and reduces fear of lock-in. Strong for analytical buyers and dual web/mobile users.
+3. **Ecosystem lock-in (next)** — Google Calendar sync: strongest **retention** bet once daily use is proven; turns ScopedIn into a hub rather than a silo.
+
+**Lower ROI for conversion right now:** cosmetic themes, shareable stat cards, niche integrations (e.g. GitHub) — revisit only when data or positioning demands them.
 
 ---
 
-## Build Sequence (confirmed)
+## Pro value gap — updated
 
-1. **Finish CSV export PR** (#123) — in review
-2. **Payment infra** (Phase 1, already complete)
-3. **Focus/Pomodoro timer** — Priority #1 next feature
-4. **Advanced analytics** (mobile + web) — Priority #2, high conversion driver
-5. **Google Calendar sync** — Priority #3, the single biggest retention feature
-6. **AI Daily Planner** — Priority #4, natural LLM cost paywall
-7. ~~GitHub integration~~ — **deferred indefinitely**
+The original gap (“AI credits + export + goals alone aren’t worth $4.99”) is **narrowed**: **focus mode**, **advanced analytics**, and **export** are now in market. Residual risk: free tier still feels generous if users never hit **focus** or **analytics** depth — instrumentation (focus starts, analytics section views, export attempts) should validate whether free users *feel* the limit.
+
+---
+
+## Build sequence (updated vs repo, 2026-03-19)
+
+| # | Item | Status |
+|---|------|--------|
+| 1 | CSV / JSON export | **Shipped** |
+| 2 | Payment infra (RevenueCat + webhook → `user_profiles`) | **Shipped** (stores / Apple account may still need manual completion) |
+| 3 | Focus / Pomodoro (Pro) | **Shipped** |
+| 4 | Advanced analytics (mobile + web) | **Shipped** |
+| 5 | Advanced recurrence patterns (Pro) | **Next** — `advancedRecurrence` exists in `tierGating`; not wired through UI/persistence yet |
+| 6 | Google Calendar sync | **Planned** — highest retention follow-on |
+| 7 | AI Daily Planner | **Planned** — natural variable-cost / credit paywall |
+| — | GitHub integration | **Deferred indefinitely** |
 
 ---
 
@@ -57,4 +78,28 @@ Niche developer audience. Building it before understanding user demographics is 
 
 ## Key Principle
 
-**Conversion happens when the paywall hits something users already want.** The focus timer and advanced analytics need to ship first so free users are already hitting the limit before we push upgrades. Don't invest in marketing the paywall until the value gap is closed.
+**Conversion happens when the paywall hits something users already want.** Focus and analytics address that; the next increment is **recurrence depth** (power users) and **calendar** (stickiness). Don’t pour paid acquisition into the paywall until funnel metrics show free users repeatedly bumping into gated value.
+
+### Metrics to watch (lightweight)
+
+- Focus: sessions started / completed (event funnel already spec’d in focus plan)
+- Analytics: gated section views vs upgrades (proxy for “felt the gap”)
+- Export: attempts blocked on free tier
+- Subscriber churn after M0/M1 — calendar sync is the designed antidote
+
+---
+
+## Document index
+
+**Active**
+
+- Strategy (this file): `2026-03-19-monetization-strategy.md`
+- Phase 2 (Pro surface area — in progress): `2026-03-15-phase2-pro-features.md`
+- Phase 3 (big tickets — in progress): `2026-03-15-phase3-big-ticket-features.md`
+
+**Completed** (see `monetization/completed/`)
+
+- Phase 1 (payments): `completed/2026-03-15-phase1-payment-integration.md`
+- CSV / JSON export plan + design: `completed/2026-03-18-csv-json-export-plan.md`, `completed/2026-03-18-csv-json-export-design.md`
+- Subscription management UI: `completed/2026-03-18-subscription-management-ui.md`
+- Focus / Pomodoro: `completed/2026-03-20-focus-pomodoro-plan.md`

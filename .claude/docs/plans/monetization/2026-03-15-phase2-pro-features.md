@@ -8,15 +8,15 @@
 
 **Tech Stack:** Recharts (web charts), NativeWind (mobile), `react-native-view-shot` (shareable images), Supabase Edge Function (export endpoint).
 
-**Status as of 2026-03-19:**
-- Task 1 (Advanced Analytics Mobile): **TODO** — high priority per PM
-- Task 2 (Advanced Analytics Web): **TODO** — high priority per PM
+**Status as of 2026-03-19 (docs synced to repo):**
+- Task 1 (Advanced Analytics Mobile): **DONE** — `mobile/app/(tabs)/_analytics/AdvancedAnalytics.tsx`, gated via `canAdvancedAnalytics`
+- Task 2 (Advanced Analytics Web): **DONE** — `web/app/(app)/analytics/components/AdvancedAnalyticsDashboard.tsx` (+ chart components), gated via `canAdvancedAnalytics`
 - Task 3 (CSV/JSON Export): **DONE** — PR #123
-- Task 4 (Custom Themes): **DEFERRED** — low conversion impact per PM; revisit after retention data
-- Task 5 (Shareable Stat Cards): **DEFERRED** — won't drive conversions at this stage per PM
-- Task 6 (Advanced Recurring Patterns): **TODO**
+- Task 4 (Custom Themes): **DEFERRED** — low conversion impact per PM; still listed as “coming soon” on shared Pro copy
+- Task 5 (Shareable Stat Cards): **DEFERRED** — same as themes
+- Task 6 (Advanced Recurring Patterns): **TODO** — `getTierLimits().advancedRecurrence` exists in `shared/utils/tierGating.ts` but is **not yet used** by recurrence UI / persistence (next monetization-adjacent slice per updated strategy doc)
 
-**Depends on:** Phase 1 (payment integration, tier gating utility).
+**Depends on:** Phase 1 — shipped; see `completed/2026-03-15-phase1-payment-integration.md`. Task 3 export detail: `completed/2026-03-18-csv-json-export-plan.md`.
 
 ---
 
@@ -60,9 +60,9 @@ git commit -m "feat(mobile): add advanced analytics dashboard for pro users"
 
 **Skills:** @vercel-react-best-practices, @scopedin-brand-guidelines
 
-**Files:**
-- Modify: `web/app/(app)/analytics/page.tsx`
-- Create: `web/components/AdvancedAnalytics.tsx`
+**Files (as implemented):**
+- Modify: `web/app/(app)/analytics/page.tsx` (and/or parent analytics layout as needed)
+- Create: `web/app/(app)/analytics/components/AdvancedAnalyticsDashboard.tsx` (plus colocated chart components under the same folder)
 
 **What to build:**
 

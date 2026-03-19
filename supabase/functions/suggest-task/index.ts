@@ -1,6 +1,7 @@
 // supabase/functions/suggest-task/index.ts
 
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import { extractBearerToken, isAnonKeyToken } from '../_shared/auth.ts';
 import { getCorsHeaders } from '../_shared/cors.ts';
 import { runRecipe } from '../_shared/llm.ts';
 import { suggestTaskRecipe, type TaskHistoryItem } from './recipes.ts';
@@ -15,21 +16,30 @@ Deno.serve(async (req) => {
   console.log('[suggest-task] Function invoked');
 
   try {
-    const authHeader = req.headers.get('Authorization');
-    if (!authHeader) {
+    const anonKey = Deno.env.get('SUPABASE_ANON_KEY')!;
+    const token = extractBearerToken(req.headers.get('Authorization'));
+    if (!token) {
       return new Response(
         JSON.stringify({ error: 'Missing authorization header' }),
         { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
       );
     }
+    if (isAnonKeyToken(token, anonKey)) {
+      return new Response(
+        JSON.stringify({
+          error: 'Unauthorized',
+          detail: 'Sign in required. The app must call this function with a logged-in session.',
+        }),
+        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+      );
+    }
 
+    const bearerHeader = `Bearer ${token}`;
     const supabase = createClient(
       Deno.env.get('SUPABASE_URL')!,
-      Deno.env.get('SUPABASE_ANON_KEY')!,
-      { global: { headers: { Authorization: authHeader } } },
+      anonKey,
+      { global: { headers: { Authorization: bearerHeader } } },
     );
-
-    const token = authHeader.replace('Bearer ', '');
     const { data: { user }, error: userError } = await supabase.auth.getUser(token);
 
     if (userError || !user) {

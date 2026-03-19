@@ -2,7 +2,9 @@
 
 > **For agentic workers:** Use `superpowers:subagent-driven-development` or `superpowers:executing-plans` to implement task-by-task. Track progress with checkboxes (`- [ ]`).
 
-**Goal:** Ship a **Pro-gated** focus / Pomodoro experience that users touch every session, closing the Pro value gap described in [2026-03-19-monetization-strategy.md](./2026-03-19-monetization-strategy.md) (Build sequence #3 after CSV export + payment infra).
+**Goal:** Ship a **Pro-gated** focus / Pomodoro experience that users touch every session, closing the Pro value gap described in [2026-03-19-monetization-strategy.md](../2026-03-19-monetization-strategy.md).
+
+**Status (2026-03-19):** **Shipped** — shared presets + tests, mobile `focus-session` screen, web `FocusModePanel`, tier `canFocusMode`, notifications. Remaining: optional QA checklist items (screenshots / device pass).
 
 **Non-goal (v1):** GitHub integration, shareable stat cards, custom themes. **Defer:** OS “Do Not Disturb” automation (optional follow-up; permissions vary by platform).
 
@@ -136,4 +138,4 @@ Add PostHog events in `@shared/constants/posthog` (names TBD during impl), e.g.:
 ## References
 
 - Existing task timing: `mobile/components/TaskTimerFloatingBar.tsx`, `mobile/app/(screens)/view-task.tsx`, `web/components/ViewTaskContent.tsx`, `shared/hooks/useTasks.tsx`, Supabase `start_task` / `pause_task`.
-- Earlier sketch: `.claude/docs/plans/monetization/2026-03-15-phase3-big-ticket-features.md` (Task 3 — update that doc’s status when this plan completes).
+- Phase 3 sketch: `../2026-03-15-phase3-big-ticket-features.md` (Task 3 — status **shipped** as of 2026-03-19).

@@ -13,9 +13,7 @@ import {
 import { posthog } from '@/lib/posthog';
 import { POSTHOG_EVENTS } from '@shared/constants/posthog';
 import { getSupabaseUrl, supabase } from '@/lib/supabase-client';
-import { useGoals } from '@shared/hooks/useGoals';
 import { useProfile } from '@shared/hooks/useProfile';
-import { getTierLimits } from '@shared/utils/tierGating';
 import { Ionicons } from '@expo/vector-icons';
 import * as Linking from 'expo-linking';
 import { useCallback, useState } from 'react';
@@ -28,7 +26,6 @@ import {
   StyleSheet,
   Switch,
   Text,
-  TextInput,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -36,10 +33,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 export default function SettingsTab() {
   const { session, signOut } = useAuth();
   const router = useRouter();
-  const { goals, addGoal, deactivateGoal, loading: goalsLoading } = useGoals();
   const { tier, loading: profileLoading } = useProfile();
-  const tierLimits = getTierLimits(tier);
-  const goalsAtLimit = goals.length >= tierLimits.maxActiveGoals;
   const {
     overrun: overrunEnabled,
     dueDate: dueDateEnabled,
@@ -69,10 +63,6 @@ export default function SettingsTab() {
     },
     [permissionDenied]
   );
-
-  const [newGoalType, setNewGoalType] = useState<'accuracy' | 'cadence'>('accuracy');
-  const [newGoalValue, setNewGoalValue] = useState('85');
-  const [addingGoal, setAddingGoal] = useState(false);
 
   const handleDeleteAccount = () => {
     Alert.alert(
@@ -243,113 +233,6 @@ export default function SettingsTab() {
         </View>
 
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Goals</Text>
-          <Text style={styles.goalsHint}>
-            Set scoping goals. The AI will reference them in your insights.
-          </Text>
-          {!goalsLoading && (
-            <View style={styles.goalsCard}>
-              <View style={styles.goalsRow}>
-                <Pressable
-                  style={[styles.goalTypeBtn, newGoalType === 'accuracy' && styles.goalTypeActive]}
-                  onPress={() => setNewGoalType('accuracy')}
-                  accessibilityRole="button"
-                  accessibilityLabel="Goal type: Accuracy percentage"
-                  accessibilityState={{ selected: newGoalType === 'accuracy' }}>
-                  <Text
-                    style={
-                      newGoalType === 'accuracy' ? styles.goalTypeTextActive : styles.goalTypeText
-                    }>
-                    Accuracy %
-                  </Text>
-                </Pressable>
-                <Pressable
-                  style={[styles.goalTypeBtn, newGoalType === 'cadence' && styles.goalTypeActive]}
-                  onPress={() => setNewGoalType('cadence')}
-                  accessibilityRole="button"
-                  accessibilityLabel="Goal type: Tasks per week"
-                  accessibilityState={{ selected: newGoalType === 'cadence' }}>
-                  <Text
-                    style={
-                      newGoalType === 'cadence' ? styles.goalTypeTextActive : styles.goalTypeText
-                    }>
-                    Tasks/week
-                  </Text>
-                </Pressable>
-              </View>
-              <View style={styles.goalsInputRow}>
-                <TextInput
-                  value={newGoalValue}
-                  onChangeText={setNewGoalValue}
-                  keyboardType="numeric"
-                  placeholder={newGoalType === 'accuracy' ? '85' : '5'}
-                  placeholderTextColor={Colors.textMuted}
-                  style={styles.goalInput}
-                  accessibilityLabel={
-                    newGoalType === 'accuracy'
-                      ? 'Goal value, accuracy percentage'
-                      : 'Goal value, tasks per week'
-                  }
-                />
-                <Pressable
-                  style={[
-                    styles.addGoalBtn,
-                    (addingGoal || goals.some((g) => g.type === newGoalType) || goalsAtLimit) &&
-                      styles.addGoalBtnDisabled,
-                  ]}
-                  onPress={async () => {
-                    if (goalsAtLimit) {
-                      router.push('/(screens)/upgrade');
-                      return;
-                    }
-                    const val = parseInt(newGoalValue, 10);
-                    if (isNaN(val) || val < 1) return;
-                    if (goals.some((g) => g.type === newGoalType)) return;
-                    setAddingGoal(true);
-                    await addGoal({
-                      type: newGoalType,
-                      target_value: val,
-                      target_unit: newGoalType === 'accuracy' ? 'percent' : 'tasks_per_week',
-                    });
-                    posthog.capture(POSTHOG_EVENTS.GOAL_ADDED, {
-                      goal_type: newGoalType,
-                      target_value: val,
-                    });
-                    setAddingGoal(false);
-                  }}
-                  disabled={addingGoal || goals.some((g) => g.type === newGoalType)}
-                  accessibilityRole="button"
-                  accessibilityLabel={addingGoal ? 'Adding goal…' : 'Add goal'}
-                  accessibilityState={{ disabled: addingGoal }}>
-                  <Text style={styles.addGoalText}>{addingGoal ? 'Adding…' : 'Add goal'}</Text>
-                </Pressable>
-              </View>
-              {goals.map((g) => (
-                <View key={g.id} style={styles.goalItem}>
-                  <Text style={styles.goalItemText}>
-                    {g.type === 'accuracy'
-                      ? `${g.target_value}% accuracy`
-                      : `${g.target_value} tasks/week`}
-                  </Text>
-                  <Pressable
-                    onPress={() => {
-                      deactivateGoal(g.id);
-                      posthog.capture(POSTHOG_EVENTS.GOAL_REMOVED, { goal_type: g.type });
-                    }}
-                    hitSlop={12}
-                    accessibilityRole="button"
-                    accessibilityLabel={`Remove goal: ${g.type === 'accuracy' ? `${g.target_value}% accuracy` : `${g.target_value} tasks per week`}`}>
-                    <Text style={styles.removeGoalText}>Remove</Text>
-                  </Pressable>
-                </View>
-              ))}
-            </View>
-          )}
-        </View>
-
-        <ExportTasksPanel />
-
-        <View style={styles.section}>
           <Text style={styles.sectionTitle}>Account</Text>
           <View style={styles.card}>
             <View style={styles.row}>
@@ -397,6 +280,9 @@ export default function SettingsTab() {
               <Ionicons name="log-out-outline" size={20} color={Colors.textSecondary} />
               <Text style={styles.rowText}>Log Out</Text>
             </Pressable>
+          </View>
+          <View style={styles.exportBelowActions}>
+            <ExportTasksPanel />
           </View>
         </View>
 
@@ -506,11 +392,6 @@ const styles = StyleSheet.create({
   dangerText: {
     color: Colors.danger,
   },
-  goalsHint: {
-    fontSize: 13,
-    color: Colors.textMuted,
-    marginBottom: 8,
-  },
   notificationRowContent: {
     flex: 1,
     marginRight: 12,
@@ -543,85 +424,12 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: Colors.textSecondary,
   },
-  goalsCard: {
-    backgroundColor: Colors.backgroundSecondary,
-    borderRadius: 12,
-    padding: 16,
-    gap: 12,
-  },
-  goalsRow: {
-    flexDirection: 'row',
-    gap: 8,
-  },
-  goalTypeBtn: {
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: Colors.border,
-  },
-  goalTypeActive: {
-    backgroundColor: Colors.primary + '30',
-    borderColor: Colors.primary,
-  },
-  goalTypeText: {
-    fontSize: 13,
-    color: Colors.textSecondary,
-  },
-  goalTypeTextActive: {
-    fontSize: 13,
-    color: Colors.primary,
-    fontWeight: '600',
-  },
-  goalsInputRow: {
-    flexDirection: 'row',
-    gap: 8,
-    alignItems: 'center',
-  },
-  goalInput: {
-    flex: 1,
-    backgroundColor: Colors.background,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    borderRadius: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    fontSize: 15,
-    color: Colors.text,
-  },
-  addGoalBtn: {
-    backgroundColor: Colors.primary,
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderRadius: 8,
-  },
-  addGoalBtnDisabled: {
-    opacity: 0.5,
-  },
-  addGoalText: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: Colors.white,
-  },
-  goalItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingVertical: 8,
-    borderTopWidth: 1,
-    borderTopColor: Colors.border,
-  },
-  goalItemText: {
-    fontSize: 14,
-    color: Colors.text,
-  },
-  removeGoalText: {
-    fontSize: 12,
-    color: Colors.textMuted,
-  },
   divider: {
     height: 1,
     backgroundColor: Colors.border,
     marginLeft: 48,
+  },
+  exportBelowActions: {
+    marginTop: 12,
   },
 });

@@ -2,8 +2,14 @@ import { render, screen } from '@testing-library/react-native';
 import { fireEvent } from '@testing-library/react-native';
 import { GoalCards } from '@/components/GoalCards';
 import { useGoals } from '@shared/hooks/useGoals';
+import { useProfile } from '@shared/hooks/useProfile';
 
 const mockUseGoals = useGoals as jest.MockedFunction<typeof useGoals>;
+const mockUseProfile = useProfile as jest.MockedFunction<typeof useProfile>;
+
+jest.mock('@shared/hooks/useProfile', () => ({
+  useProfile: jest.fn(),
+}));
 
 const mockGoal = {
   id: 'goal-1',
@@ -35,6 +41,7 @@ describe('GoalCards', () => {
 
   beforeEach(() => {
     mockUseGoals.mockClear();
+    mockUseProfile.mockReturnValue({ tier: 'free', profile: null, loading: false });
     mockGetLatestCheckpoint.mockReturnValue(mockCheckpoint);
     mockGetStreakForGoal.mockReturnValue(0);
     mockUseGoals.mockReturnValue({
@@ -84,15 +91,15 @@ describe('GoalCards', () => {
     });
 
     render(<GoalCards />);
-    expect(screen.getByText('Goals')).toBeOnTheScreen();
-    expect(screen.getByText(/Add goals in Settings/)).toBeOnTheScreen();
+    expect(screen.getByText('Your goals')).toBeOnTheScreen();
+    expect(screen.getByText(/Add a goal below/)).toBeOnTheScreen();
   });
 
   it('renders goals with checkpoint status', () => {
     render(<GoalCards />);
 
     expect(screen.getByText('85% accuracy')).toBeOnTheScreen();
-    expect(screen.getByText(/Last week: 87% — Met/)).toBeOnTheScreen();
+    expect(screen.getByText(/Last wk: 87% · Met/)).toBeOnTheScreen();
   });
 
   it('calls deactivateGoal when Remove is pressed', () => {
@@ -107,7 +114,7 @@ describe('GoalCards', () => {
     mockGetStreakForGoal.mockReturnValue(3);
     render(<GoalCards />);
 
-    expect(screen.getByText(/3 week streak/)).toBeOnTheScreen();
+    expect(screen.getByText(/3wk streak/)).toBeOnTheScreen();
   });
 
   it('shows custom goal type label', () => {
@@ -172,6 +179,6 @@ describe('GoalCards', () => {
     });
     render(<GoalCards />);
 
-    expect(screen.getByText(/Last week: 70% — Missed/)).toBeOnTheScreen();
+    expect(screen.getByText(/Last wk: 70% · Missed/)).toBeOnTheScreen();
   });
 });
