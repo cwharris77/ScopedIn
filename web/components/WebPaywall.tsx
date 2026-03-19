@@ -1,23 +1,33 @@
 'use client';
 
 import { useAuth } from '@/contexts/AuthContext';
-import { configureRevenueCatWeb } from '@/lib/revenuecat';
+import { configureRevenueCatWeb, getWebCustomerInfo } from '@/lib/revenuecat';
 import { useCallback, useState } from 'react';
 import { useMountEffect } from '@shared/hooks/useMountEffect';
+import { useQuery } from '@tanstack/react-query';
+import { useProfile } from '@shared/hooks/useProfile';
+import { isLifetime as checkIsLifetime } from '@shared/utils/tierGating';
 import type { Offerings, Package } from '@revenuecat/purchases-js';
 
 const PRO_FEATURES = [
-  'Advanced analytics by project & tag',
-  'CSV / JSON data export',
-  'Custom accent colors',
-  'Shareable stat cards',
-  'Advanced recurring patterns',
+  'Higher AI insights usage limit',
+  'Advanced analytics by project & tag (coming soon)',
+  'CSV / JSON data export (coming soon)',
+  'Custom accent colors (coming soon)',
+  'Shareable stat cards (coming soon)',
+  'Advanced recurring patterns (coming soon)',
   'Focus / Pomodoro timer (coming soon)',
   'Google Calendar sync (coming soon)',
 ];
 
 export function WebPaywall() {
   const { session } = useAuth();
+  const userId = session?.user?.id ?? null;
+  const { tier, profile, loading: profileLoading } = useProfile();
+  const expiresAt = profile?.subscription_expires_at ?? null;
+  const userIsLifetime = checkIsLifetime(tier, expiresAt);
+  const userIsRecurringPro = tier === 'pro' && !userIsLifetime;
+
   const [offerings, setOfferings] = useState<Offerings | null>(null);
   const [selectedPkg, setSelectedPkg] = useState<Package | null>(null);
   const [loading, setLoading] = useState(true);
@@ -25,8 +35,15 @@ export function WebPaywall() {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
 
+  const { data: customerInfo } = useQuery({
+    queryKey: ['rc-customer-info', userId],
+    queryFn: () => getWebCustomerInfo(userId!),
+    enabled: !!userId && userIsRecurringPro && !profileLoading,
+    staleTime: 5 * 60 * 1000,
+  });
+  const managementUrl = customerInfo?.managementURL ?? null;
+
   useMountEffect(() => {
-    const userId = session?.user?.id;
     if (!userId) {
       setLoading(false);
       return;
@@ -50,8 +67,8 @@ export function WebPaywall() {
   });
 
   const handlePurchase = useCallback(async () => {
-    if (!selectedPkg || !session?.user.id) return;
-    const rc = configureRevenueCatWeb(session.user.id);
+    if (!selectedPkg || !userId) return;
+    const rc = configureRevenueCatWeb(userId);
     if (!rc) return;
     setPurchasing(true);
     setError(null);
@@ -67,9 +84,9 @@ export function WebPaywall() {
     } finally {
       setPurchasing(false);
     }
-  }, [selectedPkg, session]);
+  }, [selectedPkg, userId]);
 
-  if (!session?.user?.id) {
+  if (!userId) {
     return (
       <div className="max-w-lg mx-auto py-16 text-center space-y-4">
         <h1 className="text-xl font-bold text-white">Sign in to subscribe</h1>
@@ -94,6 +111,85 @@ export function WebPaywall() {
           className="inline-block mt-4 rounded-xl bg-primary px-6 py-3 font-semibold text-white hover:bg-primary/90">
           Get started
         </a>
+      </div>
+    );
+  }
+
+  if (userIsLifetime) {
+    return (
+      <div className="max-w-lg mx-auto py-8 md:py-12 space-y-8">
+        <div className="text-center space-y-3">
+          <span className="inline-block rounded-md border border-primary/40 bg-primary/15 px-3 py-1 text-xs font-bold tracking-widest text-primary uppercase">
+            Lifetime
+          </span>
+          <h1 className="text-2xl font-bold text-white">You're a lifetime member</h1>
+          <p className="text-text-secondary text-sm">
+            You have permanent access to all Pro features. No subscription required.
+          </p>
+        </div>
+        <ul className="space-y-2.5">
+          {PRO_FEATURES.map((f) => (
+            <li key={f} className="flex items-center gap-3 text-sm text-white">
+              <span className="text-primary text-base">✓</span>
+              {f}
+            </li>
+          ))}
+        </ul>
+        <a
+          href="/"
+          className="block w-full rounded-xl bg-primary py-4 font-bold text-white text-center hover:bg-primary/90 transition">
+          Go to app
+        </a>
+      </div>
+    );
+  }
+
+  if (userIsRecurringPro) {
+    return (
+      <div className="max-w-lg mx-auto py-8 md:py-12 space-y-8">
+        <div className="text-center space-y-3">
+          <span className="inline-block rounded-md border border-primary/40 bg-primary/15 px-3 py-1 text-xs font-bold tracking-widest text-primary uppercase">
+            Pro
+          </span>
+          <h1 className="text-2xl font-bold text-white">Your subscription</h1>
+          {expiresAt && (
+            <p className="text-text-secondary text-sm">
+              Renews{' '}
+              {new Date(expiresAt).toLocaleDateString('en-US', {
+                month: 'long',
+                day: 'numeric',
+                year: 'numeric',
+              })}
+            </p>
+          )}
+        </div>
+        <ul className="space-y-2.5">
+          {PRO_FEATURES.map((f) => (
+            <li key={f} className="flex items-center gap-3 text-sm text-white">
+              <span className="text-primary text-base">✓</span>
+              {f}
+            </li>
+          ))}
+        </ul>
+        <div className="rounded-xl bg-background-secondary p-5 space-y-3">
+          <p className="text-sm font-semibold text-white">Manage subscription</p>
+          {managementUrl ? (
+            <a
+              href={managementUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="block w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-text-secondary text-center hover:text-white hover:border-border-light transition">
+              Cancel subscription
+            </a>
+          ) : (
+            <p className="text-sm text-text-muted">
+              To cancel, contact us at{' '}
+              <a href="mailto:support@scopedin.app" className="text-primary hover:underline">
+                support@scopedin.app
+              </a>
+            </p>
+          )}
+        </div>
       </div>
     );
   }
