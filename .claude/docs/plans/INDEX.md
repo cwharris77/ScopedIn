@@ -11,15 +11,6 @@ Plans are organized by domain. Use this index to find plans quickly.
 
 ## By Domain
 
-### monetization/
-
-Paywall, subscription management, RevenueCat integration.
-
-- 2026-03-15-phase1-payment-integration.md
-- 2026-03-18-subscription-management-ui.md
-
-
-
 ### admin/
 
 Admin panel, metrics, refine workflows.

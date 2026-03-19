@@ -2,12 +2,35 @@
 
 import { useAuth } from '@/contexts/AuthContext';
 import { configureRevenueCatWeb, getWebCustomerInfo } from '@/lib/revenuecat';
-import { useCallback, useState } from 'react';
+import { logger } from '@shared/utils';
+import { useCallback, useState, type ReactNode } from 'react';
 import { useMountEffect } from '@shared/hooks/useMountEffect';
 import { useQuery } from '@tanstack/react-query';
 import { useProfile } from '@shared/hooks/useProfile';
 import { isLifetime as checkIsLifetime } from '@shared/utils/tierGating';
 import type { Offerings, Package } from '@revenuecat/purchases-js';
+
+function getCancelContent(managementUrl: string | null): ReactNode {
+  if (managementUrl) {
+    return (
+      <a
+        href={managementUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="block w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-text-secondary text-center hover:text-white hover:border-border-light transition">
+        Manage subscription
+      </a>
+    );
+  }
+  return (
+    <p className="text-sm text-text-muted">
+      To cancel, contact us at{' '}
+      <a href="mailto:support@scopedin.app" className="text-primary hover:underline">
+        support@scopedin.app
+      </a>
+    </p>
+  );
+}
 
 const PRO_FEATURES = [
   'Higher AI insights usage limit',
@@ -41,28 +64,42 @@ export function WebPaywall() {
     enabled: !!userId && userIsRecurringPro && !profileLoading,
     staleTime: 5 * 60 * 1000,
   });
-  const managementUrl = customerInfo?.managementURL ?? null;
+  const managementUrl =
+    customerInfo?.managementURL ?? process.env.NEXT_PUBLIC_SUBSCRIPTION_MANAGEMENT_URL ?? null;
+  if (userIsRecurringPro && customerInfo !== undefined) {
+    logger.info('[WebPaywall] managementUrl', {
+      fromCustomerInfo: customerInfo?.managementURL ?? null,
+      fromEnv: process.env.NEXT_PUBLIC_SUBSCRIPTION_MANAGEMENT_URL ?? null,
+      final: managementUrl,
+      subscriptionProvider: profile?.subscription_provider ?? null,
+    });
+  }
 
   useMountEffect(() => {
-    if (!userId) {
-      setLoading(false);
-      return;
-    }
     const rc = configureRevenueCatWeb(userId);
     if (!rc) {
+      setError(
+        'RevenueCat is not configured. Set NEXT_PUBLIC_REVENUECAT_API_KEY to your Web Billing Public API key.'
+      );
       setLoading(false);
       return;
     }
     rc.getOfferings()
       .then((o) => {
         setOfferings(o);
-        // Default to annual package
+        if (!o.current?.availablePackages?.length) {
+          setError(
+            'No offerings configured. In RevenueCat: add Web Billing products to entitlements and offerings.'
+          );
+        }
         const annual = o.current?.availablePackages.find((p) =>
           p.identifier.includes('annual')
         );
         setSelectedPkg(annual ?? o.current?.availablePackages[0] ?? null);
       })
-      .catch(() => setError('Unable to load pricing. Please try again.'))
+      .catch((e) => {
+        setError(e?.message ?? 'Unable to load pricing. Please try again.');
+      })
       .finally(() => setLoading(false));
   });
 
@@ -85,20 +122,6 @@ export function WebPaywall() {
       setPurchasing(false);
     }
   }, [selectedPkg, userId]);
-
-  if (!userId) {
-    return (
-      <div className="max-w-lg mx-auto py-16 text-center space-y-4">
-        <h1 className="text-xl font-bold text-white">Sign in to subscribe</h1>
-        <p className="text-text-secondary text-sm">You need to be signed in to upgrade to Pro.</p>
-        <a
-          href="/login"
-          className="inline-block mt-4 rounded-xl bg-primary px-6 py-3 font-semibold text-white hover:bg-primary/90">
-          Sign in
-        </a>
-      </div>
-    );
-  }
 
   if (success) {
     return (
@@ -173,22 +196,7 @@ export function WebPaywall() {
         </ul>
         <div className="rounded-xl bg-background-secondary p-5 space-y-3">
           <p className="text-sm font-semibold text-white">Manage subscription</p>
-          {managementUrl ? (
-            <a
-              href={managementUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="block w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-text-secondary text-center hover:text-white hover:border-border-light transition">
-              Cancel subscription
-            </a>
-          ) : (
-            <p className="text-sm text-text-muted">
-              To cancel, contact us at{' '}
-              <a href="mailto:support@scopedin.app" className="text-primary hover:underline">
-                support@scopedin.app
-              </a>
-            </p>
-          )}
+          {getCancelContent(managementUrl)}
         </div>
       </div>
     );
@@ -275,21 +283,29 @@ export function WebPaywall() {
         <p className="text-danger text-sm text-center">{error}</p>
       )}
 
-      <button
-        type="button"
-        onClick={handlePurchase}
-        disabled={purchasing || !selectedPkg}
-        className="w-full rounded-xl bg-primary py-4 font-bold text-white hover:bg-primary/90 disabled:opacity-50 transition">
-        {purchasing
-          ? 'Processing…'
-          : selectedPkg
-            ? `Subscribe · ${
-                selectedPkg.webBillingProduct?.currentPrice?.formattedPrice ??
-                selectedPkg.rcBillingProduct?.currentPrice?.formattedPrice ??
-                ''
-              }`
-            : 'Subscribe'}
-      </button>
+      {userId ? (
+        <button
+          type="button"
+          onClick={handlePurchase}
+          disabled={purchasing || !selectedPkg}
+          className="w-full rounded-xl bg-primary py-4 font-bold text-white hover:bg-primary/90 disabled:opacity-50 transition">
+          {purchasing
+            ? 'Processing…'
+            : selectedPkg
+              ? `Subscribe · ${
+                  selectedPkg.webBillingProduct?.currentPrice?.formattedPrice ??
+                  selectedPkg.rcBillingProduct?.currentPrice?.formattedPrice ??
+                  ''
+                }`
+              : 'Subscribe'}
+        </button>
+      ) : (
+        <a
+          href="/login"
+          className="block w-full rounded-xl bg-primary py-4 font-bold text-white text-center hover:bg-primary/90 transition">
+          Sign in to subscribe
+        </a>
+      )}
 
       <p className="text-xs text-text-muted text-center leading-relaxed">
         Subscriptions renew automatically. Cancel anytime in your account settings. By subscribing

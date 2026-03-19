@@ -2,11 +2,19 @@
 
 > **For Claude:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task.
 
-**Goal:** Build the features that make pro feel worth paying for. Focus on analytics depth, data export, visual customization, and shareable stat cards. These are the "make users want to upgrade" features.
+**Goal:** Build the features that make pro feel worth paying for. Focus on analytics depth and data export — the two features with clear conversion impact. Custom themes and shareable stat cards are deprioritized per PM review (see `2026-03-19-monetization-strategy.md`).
 
 **Architecture:** All features gate on `user_profiles.tier` via `shared/utils/tierGating.ts` (created in Phase 1). Advanced analytics reuse existing `buildInsights()` data with new UI. Export is a simple endpoint. Themes use CSS variables (web) and NativeWind config (mobile). Stat cards generate shareable images client-side.
 
 **Tech Stack:** Recharts (web charts), NativeWind (mobile), `react-native-view-shot` (shareable images), Supabase Edge Function (export endpoint).
+
+**Status as of 2026-03-19:**
+- Task 1 (Advanced Analytics Mobile): **TODO** — high priority per PM
+- Task 2 (Advanced Analytics Web): **TODO** — high priority per PM
+- Task 3 (CSV/JSON Export): **DONE** — PR #123
+- Task 4 (Custom Themes): **DEFERRED** — low conversion impact per PM; revisit after retention data
+- Task 5 (Shareable Stat Cards): **DEFERRED** — won't drive conversions at this stage per PM
+- Task 6 (Advanced Recurring Patterns): **TODO**
 
 **Depends on:** Phase 1 (payment integration, tier gating utility).
 
@@ -114,7 +122,9 @@ git commit -m "feat: add CSV/JSON task export for pro users"
 
 ---
 
-## Task 4: Custom Themes / Accent Colors
+## Task 4: Custom Themes / Accent Colors — DEFERRED
+
+> **PM Decision (2026-03-19):** Low conversion impact. Cosmetic features don't move free→pro. Revisit after analytics show user demand or after higher-priority features ship.
 
 **Skills:** @scopedin-brand-guidelines
 
@@ -165,7 +175,9 @@ git commit -m "feat: add custom accent color themes for pro users"
 
 ---
 
-## Task 5: Shareable Stat Cards
+## Task 5: Shareable Stat Cards — DEFERRED
+
+> **PM Decision (2026-03-19):** Won't drive conversions at this stage. Users share results with friends, not paying customers. Revisit if virality becomes a growth lever.
 
 **Files:**
 - Create: `mobile/components/ShareableStatCard.tsx`

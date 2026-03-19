@@ -75,22 +75,27 @@ describe('formatTasksAsCsv', () => {
 });
 
 describe('formatTasksAsJson', () => {
-  it('returns "[]" for empty array', () => {
-    expect(formatTasksAsJson([])).toBe('[]');
+  it('returns empty tasks array for empty input', () => {
+    const parsed = JSON.parse(formatTasksAsJson([]));
+    expect(parsed).toEqual({ tasks: [] });
   });
 
-  it('returns valid JSON array with correct shape', () => {
-    const result = formatTasksAsJson([makeTask()]);
-    const parsed = JSON.parse(result);
-    expect(Array.isArray(parsed)).toBe(true);
-    expect(parsed[0].id).toBe('task-1');
-    expect(parsed[0].tags).toEqual(['urgent', 'client']);
-    expect(parsed[0].project).toBe('Work');
+  it('wraps tasks under a "tasks" key', () => {
+    const parsed = JSON.parse(formatTasksAsJson([makeTask()]));
+    expect(Array.isArray(parsed.tasks)).toBe(true);
+    expect(parsed.tasks[0].id).toBe('task-1');
+    expect(parsed.tasks[0].tags).toEqual(['urgent', 'client']);
+    expect(parsed.tasks[0].project).toBe('Work');
+  });
+
+  it('does not include user_id in exported tasks', () => {
+    const parsed = JSON.parse(formatTasksAsJson([makeTask()]));
+    expect(parsed.tasks[0].user_id).toBeUndefined();
   });
 
   it('preserves numeric fields without coercion', () => {
     const parsed = JSON.parse(formatTasksAsJson([makeTask()]));
-    expect(parsed[0].estimated_minutes).toBe(30);
-    expect(parsed[0].actual_seconds).toBe(1800);
+    expect(parsed.tasks[0].estimated_minutes).toBe(30);
+    expect(parsed.tasks[0].actual_seconds).toBe(1800);
   });
 });

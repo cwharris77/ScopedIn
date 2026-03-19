@@ -57,6 +57,6 @@ export function formatTasksAsCsv(tasks: EnrichedTask[]): string {
 }
 
 export function formatTasksAsJson(tasks: EnrichedTask[]): string {
-  if (tasks.length === 0) return '[]';
-  return JSON.stringify(tasks, null, 2);
+  const sanitized = tasks.map(({ user_id: _uid, ...task }) => task);
+  return JSON.stringify({ tasks: sanitized }, null, 2);
 }

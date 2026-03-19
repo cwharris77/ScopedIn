@@ -2,11 +2,21 @@ import Purchases from 'react-native-purchases';
 import { Platform } from 'react-native';
 import { logger } from '@shared/utils';
 
-const API_KEY = process.env.EXPO_PUBLIC_REVENUECAT_API_KEY;
+const IOS_KEY = process.env.EXPO_PUBLIC_REVENUECAT_IOS_KEY;
+const ANDROID_KEY = process.env.EXPO_PUBLIC_REVENUECAT_ANDROID_KEY;
 
 export function initRevenueCat() {
-  if (!API_KEY || Platform.OS === 'web') return;
-  Purchases.configure({ apiKey: API_KEY });
+  if (Platform.OS === 'web') return;
+  const apiKey = Platform.OS === 'ios' ? IOS_KEY : ANDROID_KEY;
+  if (!apiKey) {
+    logger.warn('RevenueCat not configured', {
+      platform: Platform.OS,
+      hasIosKey: !!IOS_KEY,
+      hasAndroidKey: !!ANDROID_KEY,
+    });
+    return;
+  }
+  Purchases.configure({ apiKey });
 }
 
 export async function identifyRevenueCatUser(userId: string) {
