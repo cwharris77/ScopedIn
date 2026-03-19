@@ -27,6 +27,7 @@ import { ReactNativeGrabRoot } from 'react-native-grab';
 import * as Application from 'expo-application';
 import * as Sentry from '@sentry/react-native';
 import { logger } from '@shared/utils';
+import { initRevenueCat } from '@/lib/revenuecat';
 import { Stack, useGlobalSearchParams, usePathname, useRouter, useSegments } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { PostHogProvider } from 'posthog-react-native';
@@ -54,6 +55,8 @@ logger.addErrorReporter((error, context) => {
   Sentry.captureException(error, { extra: context });
   logtail?.error(error.message, { ...context, stack: error.stack });
 });
+
+initRevenueCat();
 
 SplashScreen.setOptions({
   fade: true,
