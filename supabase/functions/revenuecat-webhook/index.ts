@@ -27,9 +27,9 @@ Deno.serve(async (req) => {
     return new Response('Method not allowed', { status: 405 });
   }
 
-  // Verify webhook auth key sent by RevenueCat
+  // Verify webhook auth key sent by RevenueCat — fail closed if secret is not set
   const authHeader = req.headers.get('Authorization');
-  if (REVENUECAT_WEBHOOK_AUTH_KEY && authHeader !== `Bearer ${REVENUECAT_WEBHOOK_AUTH_KEY}`) {
+  if (!REVENUECAT_WEBHOOK_AUTH_KEY || authHeader !== `Bearer ${REVENUECAT_WEBHOOK_AUTH_KEY}`) {
     return new Response('Unauthorized', { status: 401 });
   }
 
@@ -46,6 +46,13 @@ Deno.serve(async (req) => {
 
   if (!type || !userId) {
     return new Response('Missing event type or app_user_id', { status: 400 });
+  }
+
+  // Validate userId is a Supabase UUID to prevent targeting arbitrary rows
+  const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  if (!UUID_RE.test(userId)) {
+    console.warn(`[revenuecat-webhook] Rejected non-UUID app_user_id: ${userId}`);
+    return new Response('Invalid app_user_id', { status: 400 });
   }
 
   console.log(`[revenuecat-webhook] event=${type} user=${userId}`);

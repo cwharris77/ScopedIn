@@ -26,7 +26,7 @@ export function WebPaywall() {
   const [success, setSuccess] = useState(false);
 
   useMountEffect(() => {
-    const userId = session?.user.id;
+    const userId = session?.user?.id;
     if (!userId) {
       setLoading(false);
       return;
@@ -68,6 +68,20 @@ export function WebPaywall() {
       setPurchasing(false);
     }
   }, [selectedPkg, session]);
+
+  if (!session?.user?.id) {
+    return (
+      <div className="max-w-lg mx-auto py-16 text-center space-y-4">
+        <h1 className="text-xl font-bold text-white">Sign in to subscribe</h1>
+        <p className="text-text-secondary text-sm">You need to be signed in to upgrade to Pro.</p>
+        <a
+          href="/login"
+          className="inline-block mt-4 rounded-xl bg-primary px-6 py-3 font-semibold text-white hover:bg-primary/90">
+          Sign in
+        </a>
+      </div>
+    );
+  }
 
   if (success) {
     return (

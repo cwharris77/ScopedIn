@@ -1,8 +1,9 @@
 import { Colors } from '@/constants/colors';
 import { logger } from '@shared/utils';
-import Purchases, { LOG_LEVEL, type PurchasesPackage } from 'react-native-purchases';
+import Purchases, { type PurchasesPackage } from 'react-native-purchases';
 import { Ionicons } from '@expo/vector-icons';
 import { useCallback, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import {
   ActivityIndicator,
   Alert,
@@ -13,8 +14,6 @@ import {
   View,
 } from 'react-native';
 import { useMountEffect } from '@shared/hooks/useMountEffect';
-
-Purchases.setLogLevel(LOG_LEVEL.ERROR);
 
 type Plan = {
   pkg: PurchasesPackage;
@@ -39,8 +38,9 @@ type Props = {
 };
 
 export function PaywallScreen({ onClose }: Props) {
+  const queryClient = useQueryClient();
   const [packages, setPackages] = useState<PurchasesPackage[]>([]);
-  const [selectedIndex, setSelectedIndex] = useState(1); // default to annual
+  const [selectedIndex, setSelectedIndex] = useState(0);
   const [loading, setLoading] = useState(true);
   const [purchasing, setPurchasing] = useState(false);
   const [restoring, setRestoring] = useState(false);
@@ -50,6 +50,9 @@ export function PaywallScreen({ onClose }: Props) {
       .then((offerings) => {
         const pkgs = offerings.current?.availablePackages ?? [];
         setPackages(pkgs);
+        // Default to annual if available, otherwise first package
+        const annualIdx = pkgs.findIndex((p) => p.product.identifier.includes('annual'));
+        setSelectedIndex(annualIdx >= 0 ? annualIdx : 0);
       })
       .catch((e) => {
         logger.warn('Failed to load RevenueCat offerings', {
@@ -81,6 +84,8 @@ export function PaywallScreen({ onClose }: Props) {
     setPurchasing(true);
     try {
       await Purchases.purchasePackage(plan.pkg);
+      // Invalidate profile cache so tier updates without waiting for stale time
+      await queryClient.invalidateQueries({ queryKey: ['profile'] });
       Alert.alert('Welcome to Pro!', 'Your subscription is now active.', [
         { text: 'Get started', onPress: onClose },
       ]);
