@@ -100,7 +100,7 @@ export function FocusModePanel({ taskId, taskName, isOpen, onClose, startTask, p
     <div
       className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-4 sm:items-center"
       role="presentation"
-      onClick={onClose}>
+      onClick={() => void handleEnd()}>
       <div
         role="dialog"
         aria-modal="true"

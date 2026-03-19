@@ -4,7 +4,7 @@
  * Always shows system notifications regardless of app state.
  */
 
-import { FOCUS_BOUNDARY_CHIME_NOTIFICATION_TYPE } from '@/hooks/focusNotifications';
+import { FOCUS_BOUNDARY_CHIME_NOTIFICATION_TYPE } from '@/notifications/focusNotifications';
 import { rescheduleOverrunForKeepGoing } from '@/hooks/useTaskNotifications';
 import { supabase } from '@/lib/supabase-client';
 import * as Notifications from 'expo-notifications';

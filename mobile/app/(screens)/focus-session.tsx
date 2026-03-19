@@ -7,7 +7,7 @@ import {
   cancelFocusNotifications,
   playFocusPhaseBoundaryAlert,
   scheduleFocusBoundaryNotification,
-} from '@/hooks/focusNotifications';
+} from '@/notifications/focusNotifications';
 import { useTasks } from '@/contexts/TasksContext';
 import { posthog } from '@/lib/posthog';
 import { FOCUS_PRESETS, FOCUS_PRESET_IDS, type FocusPresetId } from '@shared/constants/focusTimer';
