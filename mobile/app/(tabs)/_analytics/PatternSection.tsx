@@ -11,10 +11,21 @@ interface PatternSectionProps {
   emptyMessage: string;
 }
 
+const CONFIDENCE_LABEL: Record<RatioPattern['confidence'], string> = {
+  high: 'High',
+  medium: 'Med',
+  low: 'Low',
+};
+
+const CONFIDENCE_COLOR: Record<RatioPattern['confidence'], string> = {
+  high: Colors.success,
+  medium: Colors.warning,
+  low: Colors.textMuted,
+};
+
 function ConfidenceBadge({ confidence }: { confidence: RatioPattern['confidence'] }) {
-  const label = confidence === 'high' ? 'High' : confidence === 'medium' ? 'Med' : 'Low';
-  const color =
-    confidence === 'high' ? Colors.success : confidence === 'medium' ? Colors.warning : Colors.textMuted;
+  const label = CONFIDENCE_LABEL[confidence];
+  const color = CONFIDENCE_COLOR[confidence];
   return (
     <View style={[styles.badge, { borderColor: color }]}>
       <Text style={[styles.badgeText, { color }]}>{label}</Text>
@@ -66,8 +77,8 @@ export function PatternSection({ title, icon, patterns, emptyMessage }: PatternS
         <Text style={styles.empty}>{emptyMessage}</Text>
       ) : (
         <View style={styles.list}>
-          {top.map((p) => (
-            <PatternRow key={`${p.groupType}-${p.group}`} pattern={p} />
+          {top.map((p, i) => (
+            <PatternRow key={`${p.groupType}-${p.group}-${i}`} pattern={p} />
           ))}
         </View>
       )}

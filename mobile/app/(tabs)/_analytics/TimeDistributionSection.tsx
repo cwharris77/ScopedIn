@@ -13,8 +13,8 @@ interface TimeDistributionSectionProps {
 }
 
 export function TimeDistributionSection({ entries }: TimeDistributionSectionProps) {
+  const total = entries.reduce((s, e) => s + e.actualMinutes, 0);
   const sorted = [...entries].sort((a, b) => b.actualMinutes - a.actualMinutes).slice(0, 6);
-  const total = sorted.reduce((s, e) => s + e.actualMinutes, 0);
 
   return (
     <View style={styles.card}>

@@ -24,14 +24,16 @@ export function buildTimeEntries(tasks: Task[], projects: Project[]): ProjectTim
   const projectMap = new Map(projects.map((p) => [p.id, p.name]));
   const minutesByProject = new Map<string, number>();
 
+  const secondsByProject = new Map<string, number>();
+
   for (const t of tasks) {
     if (!t.actual_seconds || t.actual_seconds <= 0) continue;
     const name = t.project_id ? (projectMap.get(t.project_id) ?? 'No project') : 'No project';
-    minutesByProject.set(name, (minutesByProject.get(name) ?? 0) + Math.round(t.actual_seconds / 60));
+    secondsByProject.set(name, (secondsByProject.get(name) ?? 0) + t.actual_seconds);
   }
 
-  return Array.from(minutesByProject.entries()).map(([projectName, actualMinutes]) => ({
+  return Array.from(secondsByProject.entries()).map(([projectName, totalSeconds]) => ({
     projectName,
-    actualMinutes,
+    actualMinutes: Math.round(totalSeconds / 60),
   }));
 }

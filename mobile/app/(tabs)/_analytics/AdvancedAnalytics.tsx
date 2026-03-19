@@ -1,8 +1,10 @@
+import { Colors } from '@/constants/colors';
 import { useProjects } from '@shared/hooks/useProjects';
 import { useTaskTags } from '@shared/hooks/useTaskTags';
 import { computeRatioPatterns, detectOutliers } from '@shared/utils/aiPatterns';
 import type { Task } from '@shared/types';
 import React, { useMemo } from 'react';
+import { ActivityIndicator, View } from 'react-native';
 import { PatternSection } from './PatternSection';
 import { TimeDistributionSection } from './TimeDistributionSection';
 import { buildSlimTasks, buildTimeEntries } from './analyticsUtils';
@@ -12,8 +14,16 @@ interface AdvancedAnalyticsProps {
 }
 
 export function AdvancedAnalytics({ tasks }: AdvancedAnalyticsProps) {
-  const { projects } = useProjects();
-  const { tagsByTaskId } = useTaskTags();
+  const { projects, loading: projectsLoading } = useProjects();
+  const { tagsByTaskId, loading: tagsLoading } = useTaskTags();
+
+  if (projectsLoading || tagsLoading) {
+    return (
+      <View style={{ paddingVertical: 24, alignItems: 'center' }}>
+        <ActivityIndicator color={Colors.primary} />
+      </View>
+    );
+  }
 
   const { projectPatterns, tagPatterns, timeEntries } = useMemo(() => {
     const slim = buildSlimTasks(tasks, projects, tagsByTaskId);
