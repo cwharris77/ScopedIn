@@ -5,6 +5,7 @@
 import { Colors } from '@/constants/colors';
 import {
   cancelFocusNotifications,
+  playFocusPhaseBoundaryAlert,
   scheduleFocusBoundaryNotification,
 } from '@/hooks/focusNotifications';
 import { useTasks } from '@/contexts/TasksContext';
@@ -32,6 +33,10 @@ export default function FocusSessionScreen() {
     posthog.capture(event, props as Parameters<typeof posthog.capture>[1]);
   }, []);
 
+  const onPhaseBoundaryAlert = useCallback(() => {
+    void playFocusPhaseBoundaryAlert();
+  }, []);
+
   const {
     state,
     preset,
@@ -47,6 +52,7 @@ export default function FocusSessionScreen() {
     startTask,
     pauseTask,
     onAnalytics,
+    onPhaseBoundaryAlert,
   });
 
   /* eslint-disable-next-line no-restricted-syntax -- reschedule local notifications when focus phase/deadline changes */
@@ -109,7 +115,7 @@ export default function FocusSessionScreen() {
           style={styles.iconBtn}
           accessibilityRole="button"
           accessibilityLabel="End focus and go back">
-          <Ionicons name="chevron-down" size={26} color={Colors.text} />
+          <Ionicons name="chevron-back" size={26} color={Colors.text} />
         </Pressable>
         <Text style={styles.topTitle}>Focus</Text>
         <View style={{ width: 44 }} />
@@ -135,12 +141,17 @@ export default function FocusSessionScreen() {
               const p = pid === state.presetId;
               const label = FOCUS_PRESETS[pid].label;
               return (
-                <Pressable
-                  key={pid}
-                  onPress={() => setPresetId(pid as FocusPresetId)}
-                  style={[styles.presetChip, p && styles.presetChipOn]}>
-                  <Text style={[styles.presetChipText, p && styles.presetChipTextOn]}>{label}</Text>
-                </Pressable>
+                <View key={pid} style={styles.presetChipCell}>
+                  <Pressable
+                    onPress={() => setPresetId(pid as FocusPresetId)}
+                    style={[styles.presetChip, p && styles.presetChipOn]}>
+                    <Text
+                      style={[styles.presetChipText, p && styles.presetChipTextOn]}
+                      numberOfLines={2}>
+                      {label}
+                    </Text>
+                  </Pressable>
+                </View>
               );
             })}
           </View>
@@ -234,11 +245,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 8,
     borderRadius: 999,
-    backgroundColor: `${Colors.primary}22`,
+    backgroundColor: Colors.primary,
+    color: Colors.white,
+    fontSize: 13,
+    fontWeight: '800',
+    textAlign: 'center',
     overflow: 'hidden',
   },
   phasePillBreak: {
-    backgroundColor: `${Colors.success}22`,
+    backgroundColor: Colors.success,
+    color: Colors.white,
   },
   countdown: {
     marginTop: 28,
@@ -255,27 +271,39 @@ const styles = StyleSheet.create({
   },
   presetRow: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'center',
-    gap: 10,
+    width: '100%',
+    maxWidth: 340,
+    alignSelf: 'center',
+    gap: 8,
     marginTop: 28,
   },
+  /** `Pressable` sizes to content; cell gets equal flex so every chip is the same width. */
+  presetChipCell: {
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 0,
+    minWidth: 0,
+  },
   presetChip: {
-    paddingHorizontal: 16,
-    paddingVertical: 10,
+    width: '100%',
+    paddingHorizontal: 4,
+    paddingVertical: 8,
     borderRadius: 12,
     backgroundColor: Colors.backgroundSecondary,
     borderWidth: 1,
     borderColor: Colors.border,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   presetChipOn: {
     borderColor: Colors.primary,
     backgroundColor: `${Colors.primary}18`,
   },
   presetChipText: {
-    fontSize: 14,
+    fontSize: 13,
     fontWeight: '700',
     color: Colors.textSecondary,
+    textAlign: 'center',
   },
   presetChipTextOn: {
     color: Colors.primary,

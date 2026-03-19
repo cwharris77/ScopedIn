@@ -4,6 +4,12 @@ Rolling summary of mobile (Expo/React Native) and Supabase/edge function work. M
 
 ---
 
+## 2026-03-19 — View task: “reload” when starting timer
+
+- **Bug:** Tapping Start on the task detail screen replaced the whole screen with the global tasks `ActivityIndicator` (felt like a full reload).
+- **Cause:** `loadFromDb` always did `setLoading(true)` before reading SQLite. Background refreshes—notably `useSyncStatus` `onSyncComplete` wired to `refetchTasks()` after every sync—forced global `tasksLoading` even though tasks were already loaded.
+- **Fix:** `mobile/hooks/useTasks.ts` — `loadFromDb(silent?: boolean)` skips toggling `loading` when `silent` is true; `mobile/app/_layout.tsx` — `onSyncComplete: () => void refetchTasks(true)`. Subtask flows already passed `refetchTasks(true)`; that now actually preserves the UI.
+
 ## 2026-03-19 — Export panel width (Settings + Analytics)
 
 - **Bug:** `ExportTasksPanel` used `marginHorizontal: 16` on the card while Settings `ScrollView` already had `padding: 16`, so the export block was narrower than other settings cards.
@@ -13,6 +19,10 @@ Rolling summary of mobile (Expo/React Native) and Supabase/edge function work. M
 
 - **Bug:** Mobile Settings always showed the “Upgrade to Pro” card; web only shows it when `tier === 'free'`. Pro users (e.g. seeded `alice@test.com`) still saw the upsell.
 - **Fix:** `mobile/app/(tabs)/settings.tsx` — render the card only when `!profileLoading && tier === 'free'` so tier comes from `user_profiles` after fetch and matches web.
+
+## 2026-03-19 — Focus timer: phase-end sound
+
+- **Behavior:** On automatic work↔break boundary, `useFocusTimer` calls optional `onPhaseBoundaryAlert`. Native: `playFocusPhaseBoundaryAlert()` schedules an immediate local notification with `sound: 'default'` and `data.type === focus_boundary_chime`; `setupNotificationHandler` plays sound only (no banner). Scheduled phase notifications use `sound: 'default'` for background; in the foreground handler, `data.type === 'focus'` notifications are fully suppressed so the chime hook does not double-play. Web: `playFocusBoundaryWebAlert()` uses a short Web Audio sine beep (no OS timer API in browsers).
 
 ## 2026-03-19 — useFocusTimer: max update depth (active session)
 

@@ -41,23 +41,30 @@ export function useTasks(options?: UseTasksOptions) {
   const [error] = useState<{ message: string } | null>(null);
 
   const loadFromDb = useCallback(
-    async (_silent = false) => {
+    async (silent = false) => {
       if (!session?.user.id) {
         setLoading(false);
         return;
       }
-      setLoading(true);
-      const db = await getDb();
-      const cutoff = new Date(Date.now() - COMPLETED_CUTOFF_MS).toISOString();
-      const rows = await db.getAllAsync<Task>(
-        `SELECT * FROM tasks
+      if (!silent) {
+        setLoading(true);
+      }
+      try {
+        const db = await getDb();
+        const cutoff = new Date(Date.now() - COMPLETED_CUTOFF_MS).toISOString();
+        const rows = await db.getAllAsync<Task>(
+          `SELECT * FROM tasks
        WHERE user_id = ?
          AND (status != 'completed' OR completed_at >= ?)
        ORDER BY created_at DESC`,
-        [session.user.id, cutoff]
-      );
-      setTasksWithNotify(rows);
-      setLoading(false);
+          [session.user.id, cutoff]
+        );
+        setTasksWithNotify(rows);
+      } finally {
+        if (!silent) {
+          setLoading(false);
+        }
+      }
     },
     [session?.user.id, setTasksWithNotify]
   );

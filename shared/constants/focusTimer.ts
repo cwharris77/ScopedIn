@@ -1,7 +1,8 @@
 /**
  * Focus / Pomodoro presets. Durations in minutes for UI and conversion to ms in helpers.
  */
-export const FOCUS_PRESET_IDS = ['pomodoro', 'deep', 'sprint'] as const;
+/** Display order: Sprint · Pomodoro (default) · Deep work */
+export const FOCUS_PRESET_IDS = ['sprint', 'pomodoro', 'deep'] as const;
 
 export type FocusPresetId = (typeof FOCUS_PRESET_IDS)[number];
 

@@ -9,6 +9,9 @@ import { Platform } from 'react-native';
 
 const FOCUS_CHANNEL_ID = 'focus-timer';
 
+/** Data `type` for in-app chime; `setupNotificationHandler` hides banner but plays default sound. */
+export const FOCUS_BOUNDARY_CHIME_NOTIFICATION_TYPE = 'focus_boundary_chime';
+
 export type FocusNotificationKind = 'break_start' | 'work_resume';
 
 export async function cancelFocusNotifications(taskId: string): Promise<void> {
@@ -59,6 +62,7 @@ export async function scheduleFocusBoundaryNotification(
       content: {
         title,
         body,
+        sound: 'default',
         data: { type: 'focus', taskId, kind },
       },
       trigger: {
@@ -72,5 +76,45 @@ export async function scheduleFocusBoundaryNotification(
       errorSnapshot: e instanceof Error ? e : String(e),
     });
     return null;
+  }
+}
+
+/**
+ * Plays the platform default notification alert when a focus segment ends (work↔break).
+ * Uses an immediate local notification with sound only (no banner) via notification handler.
+ */
+export async function playFocusPhaseBoundaryAlert(): Promise<void> {
+  if (Platform.OS === 'web') return;
+  if (!(await requestNotificationPermission())) return;
+
+  try {
+    if (Platform.OS === 'android') {
+      await Notifications.setNotificationChannelAsync(FOCUS_CHANNEL_ID, {
+        name: 'Focus timer',
+        importance: Notifications.AndroidImportance.HIGH,
+      });
+    }
+
+    await Notifications.scheduleNotificationAsync({
+      content: {
+        // Minimal visible text; banner suppressed for this `data.type` in app notification handler.
+        title: ' ',
+        body: ' ',
+        sound: 'default',
+        data: { type: FOCUS_BOUNDARY_CHIME_NOTIFICATION_TYPE },
+      },
+      trigger:
+        Platform.OS === 'android'
+          ? {
+              type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
+              seconds: 0,
+              channelId: FOCUS_CHANNEL_ID,
+            }
+          : null,
+    });
+  } catch (e) {
+    logger.warn('Failed to play focus boundary alert', {
+      errorSnapshot: e instanceof Error ? e : String(e),
+    });
   }
 }

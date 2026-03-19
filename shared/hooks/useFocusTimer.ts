@@ -36,6 +36,8 @@ export type UseFocusTimerOptions = {
   pauseTask: (id: string) => Promise<unknown>;
   getNow?: () => number;
   onAnalytics?: (event: string, props: Record<string, unknown>) => void;
+  /** Fired when a work or break segment ends and the next phase begins (automatic boundary only). */
+  onPhaseBoundaryAlert?: () => void;
 };
 
 /**
@@ -48,6 +50,7 @@ export function useFocusTimer({
   pauseTask,
   getNow: getNowOption,
   onAnalytics,
+  onPhaseBoundaryAlert,
 }: UseFocusTimerOptions) {
   /** Stable default — avoid `() => Date.now` default param (new ref every render → effect loops). */
   const getNow = getNowOption ?? Date.now;
@@ -58,6 +61,9 @@ export function useFocusTimer({
   const transitionLockRef = useRef(false);
   const taskIdRef = useRef(taskId);
   taskIdRef.current = taskId;
+
+  const onPhaseBoundaryAlertRef = useRef(onPhaseBoundaryAlert);
+  onPhaseBoundaryAlertRef.current = onPhaseBoundaryAlert;
 
   const [uiNow, setUiNow] = useState(() => Date.now());
   const isActiveUi = state.phase !== 'idle';
@@ -98,6 +104,7 @@ export function useFocusTimer({
           const done = cur.workSegmentsCompleted + 1;
           const p = FOCUS_PRESETS[cur.presetId];
           const breakMs = getBreakDurationMsAfterWork(done, p);
+          onPhaseBoundaryAlertRef.current?.();
           setState({
             ...cur,
             phase: 'break',
@@ -109,6 +116,7 @@ export function useFocusTimer({
           const r = await startTask(tid);
           if (hasRpcError(r)) return;
           const p = FOCUS_PRESETS[cur.presetId];
+          onPhaseBoundaryAlertRef.current?.();
           setState({
             ...cur,
             phase: 'work',

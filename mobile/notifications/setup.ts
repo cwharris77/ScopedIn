@@ -4,10 +4,11 @@
  * Always shows system notifications regardless of app state.
  */
 
+import { FOCUS_BOUNDARY_CHIME_NOTIFICATION_TYPE } from '@/hooks/focusNotifications';
+import { rescheduleOverrunForKeepGoing } from '@/hooks/useTaskNotifications';
 import { supabase } from '@/lib/supabase-client';
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
-import { rescheduleOverrunForKeepGoing } from '@/hooks/useTaskNotifications';
 
 const TASK_OVERRUN_CATEGORY = 'TASK_OVERRUN';
 
@@ -32,12 +33,33 @@ export function setupNotificationHandler(): void {
   if (Platform.OS === 'web') return;
 
   Notifications.setNotificationHandler({
-    handleNotification: async () => ({
-      shouldShowBanner: true,
-      shouldShowList: true,
-      shouldPlaySound: true,
-      shouldSetBadge: false,
-    }),
+    handleNotification: async (notification) => {
+      const data = notification.request.content.data as { type?: string } | undefined;
+      if (data?.type === FOCUS_BOUNDARY_CHIME_NOTIFICATION_TYPE) {
+        return {
+          shouldShowBanner: false,
+          shouldShowList: false,
+          shouldPlaySound: true,
+          shouldSetBadge: false,
+        };
+      }
+      if (data?.type === 'focus') {
+        // Foreground: phase UI + `playFocusPhaseBoundaryAlert` handle sound — skip duplicate ding
+        // from the scheduled boundary notification. Background delivery still uses system presentation.
+        return {
+          shouldShowBanner: false,
+          shouldShowList: false,
+          shouldPlaySound: false,
+          shouldSetBadge: false,
+        };
+      }
+      return {
+        shouldShowBanner: true,
+        shouldShowList: true,
+        shouldPlaySound: true,
+        shouldSetBadge: false,
+      };
+    },
   });
 }
 

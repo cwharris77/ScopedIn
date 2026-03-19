@@ -147,6 +147,7 @@ export default function ViewTaskContent() {
       {/* Back + Edit header */}
       <div className="flex items-center justify-between">
         <button
+          type="button"
           onClick={handleBack}
           className="text-text-secondary flex items-center gap-2 transition hover:text-white"
           aria-label="Go back">
@@ -456,6 +457,7 @@ export default function ViewTaskContent() {
               <>
                 {isRunning ? (
                   <button
+                    type="button"
                     onClick={handlePause}
                     className="flex items-center gap-2 rounded-lg bg-warning/10 px-4 py-2 text-sm font-semibold text-warning transition hover:bg-warning/20">
                     <Pause size={16} />
@@ -463,6 +465,7 @@ export default function ViewTaskContent() {
                   </button>
                 ) : (
                   <button
+                    type="button"
                     onClick={handleStart}
                     className="flex items-center gap-2 rounded-lg bg-primary/10 px-4 py-2 text-sm font-semibold text-primary transition hover:bg-primary/20">
                     <Play size={16} />
@@ -470,6 +473,7 @@ export default function ViewTaskContent() {
                   </button>
                 )}
                 <button
+                  type="button"
                   onClick={() => setShowCompletion(true)}
                   className="flex items-center gap-2 rounded-lg bg-success/10 px-4 py-2 text-sm font-semibold text-success transition hover:bg-success/20">
                   <Check size={16} />
@@ -478,6 +482,7 @@ export default function ViewTaskContent() {
               </>
             ) : (
               <button
+                type="button"
                 onClick={handleReopen}
                 className="flex items-center gap-2 rounded-lg bg-background px-4 py-2 text-sm font-semibold text-text-secondary transition hover:text-white">
                 <RotateCcw size={16} />

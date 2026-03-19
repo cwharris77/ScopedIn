@@ -1,11 +1,12 @@
 'use client';
 
+import { playFocusBoundaryWebAlert } from '@/lib/playFocusBoundaryWebAlert';
 import { FOCUS_PRESETS, FOCUS_PRESET_IDS, type FocusPresetId } from '@shared/constants/focusTimer';
 import { useFocusTimer } from '@shared/hooks/useFocusTimer';
+import type { FocusTimerPhase } from '@shared/utils/focusTimer';
 import { X } from 'lucide-react';
 import posthog from 'posthog-js';
 import { useCallback } from 'react';
-import type { FocusTimerPhase } from '@shared/utils/focusTimer';
 
 function focusPhaseLabel(phase: FocusTimerPhase, pausedBase: 'work' | 'break' | undefined): string {
   if (phase === 'idle') return 'Ready';
@@ -32,6 +33,10 @@ export function FocusModePanel({ taskId, taskName, isOpen, onClose, startTask, p
     posthog.capture(event, props);
   }, []);
 
+  const onPhaseBoundaryAlert = useCallback(() => {
+    playFocusBoundaryWebAlert();
+  }, []);
+
   const {
     state,
     preset,
@@ -47,6 +52,7 @@ export function FocusModePanel({ taskId, taskName, isOpen, onClose, startTask, p
     startTask,
     pauseTask,
     onAnalytics,
+    onPhaseBoundaryAlert,
   });
 
   const handleEnd = useCallback(async () => {
@@ -89,8 +95,8 @@ export function FocusModePanel({ taskId, taskName, isOpen, onClose, startTask, p
 
         <div className="flex justify-center">
           <span
-            className={`rounded-full px-4 py-1.5 text-xs font-bold ${
-              state.phase === 'break' ? 'bg-success/20 text-success' : 'bg-primary/20 text-primary'
+            className={`rounded-full px-4 py-1.5 text-xs font-extrabold text-white ${
+              state.phase === 'break' ? 'bg-success' : 'bg-primary'
             }`}>
             {phaseLabel}
           </span>
@@ -104,7 +110,7 @@ export function FocusModePanel({ taskId, taskName, isOpen, onClose, startTask, p
         </p>
 
         {state.phase === 'idle' ? (
-          <div className="mt-5 flex flex-wrap justify-center gap-2">
+          <div className="mt-5 flex w-full gap-2">
             {FOCUS_PRESET_IDS.map((pid) => {
               const on = pid === state.presetId;
               return (
@@ -112,11 +118,13 @@ export function FocusModePanel({ taskId, taskName, isOpen, onClose, startTask, p
                   key={pid}
                   type="button"
                   onClick={() => setPresetId(pid as FocusPresetId)}
-                  className={`rounded-xl border px-3 py-2 text-sm font-bold transition ${
+                  className={[
+                    'min-h-[2.75rem] min-w-0 flex-1 rounded-xl border px-2 py-2 text-center',
+                    'text-xs font-bold leading-snug transition sm:text-sm',
                     on
                       ? 'border-primary bg-primary/15 text-primary'
-                      : 'border-border text-text-secondary hover:border-primary/40'
-                  }`}>
+                      : 'border-border text-text-secondary hover:border-primary/40',
+                  ].join(' ')}>
                   {FOCUS_PRESETS[pid].label}
                 </button>
               );
