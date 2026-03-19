@@ -12,7 +12,7 @@ import type { Offerings, Package } from '@revenuecat/purchases-js';
 const PRO_FEATURES = [
   'Higher AI insights usage limit',
   'Advanced analytics by project & tag (coming soon)',
-  'CSV / JSON data export (coming soon)',
+  'CSV / JSON data export',
   'Custom accent colors (coming soon)',
   'Shareable stat cards (coming soon)',
   'Advanced recurring patterns (coming soon)',
