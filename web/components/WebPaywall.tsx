@@ -1,0 +1,190 @@
+'use client';
+
+import { useAuth } from '@/contexts/AuthContext';
+import { configureRevenueCatWeb } from '@/lib/revenuecat';
+import { useCallback, useState } from 'react';
+import { useMountEffect } from '@shared/hooks/useMountEffect';
+import type { Offerings, Package } from '@revenuecat/purchases-js';
+
+const PRO_FEATURES = [
+  'Advanced analytics by project & tag',
+  'CSV / JSON data export',
+  'Custom accent colors',
+  'Shareable stat cards',
+  'Advanced recurring patterns',
+  'Focus / Pomodoro timer (coming soon)',
+  'Google Calendar sync (coming soon)',
+];
+
+export function WebPaywall() {
+  const { session } = useAuth();
+  const [offerings, setOfferings] = useState<Offerings | null>(null);
+  const [selectedPkg, setSelectedPkg] = useState<Package | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [purchasing, setPurchasing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState(false);
+
+  useMountEffect(() => {
+    const userId = session?.user.id;
+    if (!userId) {
+      setLoading(false);
+      return;
+    }
+    const rc = configureRevenueCatWeb(userId);
+    if (!rc) {
+      setLoading(false);
+      return;
+    }
+    rc.getOfferings()
+      .then((o) => {
+        setOfferings(o);
+        // Default to annual package
+        const annual = o.current?.availablePackages.find((p) =>
+          p.identifier.includes('annual')
+        );
+        setSelectedPkg(annual ?? o.current?.availablePackages[0] ?? null);
+      })
+      .catch(() => setError('Unable to load pricing. Please try again.'))
+      .finally(() => setLoading(false));
+  });
+
+  const handlePurchase = useCallback(async () => {
+    if (!selectedPkg || !session?.user.id) return;
+    const rc = configureRevenueCatWeb(session.user.id);
+    if (!rc) return;
+    setPurchasing(true);
+    setError(null);
+    try {
+      await rc.purchase({ rcPackage: selectedPkg });
+      setSuccess(true);
+    } catch (e: unknown) {
+      const err = e as { errorCode?: number; message?: string };
+      // errorCode 1 = user cancelled
+      if (err.errorCode !== 1) {
+        setError(err.message ?? 'Purchase failed. Please try again.');
+      }
+    } finally {
+      setPurchasing(false);
+    }
+  }, [selectedPkg, session]);
+
+  if (success) {
+    return (
+      <div className="max-w-lg mx-auto py-16 text-center space-y-4">
+        <div className="text-5xl">🎉</div>
+        <h1 className="text-2xl font-bold text-white">Welcome to Pro!</h1>
+        <p className="text-text-secondary">Your subscription is now active.</p>
+        <a
+          href="/tasks"
+          className="inline-block mt-4 rounded-xl bg-primary px-6 py-3 font-semibold text-white hover:bg-primary/90">
+          Get started
+        </a>
+      </div>
+    );
+  }
+
+  const packages = offerings?.current?.availablePackages ?? [];
+
+  return (
+    <div className="max-w-lg mx-auto py-8 md:py-12 space-y-8">
+      <div className="text-center space-y-3">
+        <span className="inline-block rounded-md border border-primary/40 bg-primary/15 px-3 py-1 text-xs font-bold tracking-widest text-primary uppercase">
+          Pro
+        </span>
+        <h1 className="text-2xl font-bold text-white">Unlock ScopedIn Pro</h1>
+        <p className="text-text-secondary text-sm">
+          Deeper insights, powerful tools, and total control over your productivity.
+        </p>
+      </div>
+
+      <ul className="space-y-2.5">
+        {PRO_FEATURES.map((f) => (
+          <li key={f} className="flex items-center gap-3 text-sm text-white">
+            <span className="text-primary text-base">✓</span>
+            {f}
+          </li>
+        ))}
+      </ul>
+
+      {loading ? (
+        <div className="text-center text-text-muted text-sm py-8">Loading pricing…</div>
+      ) : error && packages.length === 0 ? (
+        <div className="text-center text-danger text-sm py-4">{error}</div>
+      ) : (
+        <div className="space-y-3">
+          {packages.map((pkg) => {
+            const isAnnual = pkg.identifier.includes('annual');
+            const isLifetime = pkg.identifier.includes('lifetime');
+            const label = isLifetime ? 'Lifetime' : isAnnual ? 'Annual' : 'Monthly';
+            const sublabel = isLifetime ? 'one-time' : isAnnual ? 'per year' : 'per month';
+            const badge = isAnnual ? 'Best value' : isLifetime ? 'Limited offer' : null;
+            const selected = selectedPkg?.identifier === pkg.identifier;
+
+            return (
+              <button
+                key={pkg.identifier}
+                type="button"
+                onClick={() => setSelectedPkg(pkg)}
+                className={`w-full flex items-center justify-between rounded-xl border px-4 py-3.5 transition ${
+                  selected
+                    ? 'border-primary bg-primary/10'
+                    : 'border-border bg-background-secondary hover:border-border-light'
+                }`}>
+                <div className="flex items-center gap-3">
+                  <div
+                    className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${
+                      selected ? 'border-primary' : 'border-text-muted'
+                    }`}>
+                    {selected && <div className="w-2 h-2 rounded-full bg-primary" />}
+                  </div>
+                  <div className="text-left">
+                    <p className={`text-sm font-semibold ${selected ? 'text-white' : 'text-text-secondary'}`}>
+                      {label}
+                    </p>
+                    <p className="text-xs text-text-muted">{sublabel}</p>
+                  </div>
+                </div>
+                <div className="text-right space-y-1">
+                  {badge && (
+                    <span className="block text-xs font-semibold text-success">{badge}</span>
+                  )}
+                  <span className={`text-sm font-bold ${selected ? 'text-white' : 'text-text-secondary'}`}>
+                    {pkg.webBillingProduct?.currentPrice?.formattedPrice ??
+                      pkg.rcBillingProduct?.currentPrice?.formattedPrice ??
+                      '—'}
+                  </span>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {error && packages.length > 0 && (
+        <p className="text-danger text-sm text-center">{error}</p>
+      )}
+
+      <button
+        type="button"
+        onClick={handlePurchase}
+        disabled={purchasing || !selectedPkg}
+        className="w-full rounded-xl bg-primary py-4 font-bold text-white hover:bg-primary/90 disabled:opacity-50 transition">
+        {purchasing
+          ? 'Processing…'
+          : selectedPkg
+            ? `Subscribe · ${
+                selectedPkg.webBillingProduct?.currentPrice?.formattedPrice ??
+                selectedPkg.rcBillingProduct?.currentPrice?.formattedPrice ??
+                ''
+              }`
+            : 'Subscribe'}
+      </button>
+
+      <p className="text-xs text-text-muted text-center leading-relaxed">
+        Subscriptions renew automatically. Cancel anytime in your account settings. By subscribing
+        you agree to our Terms of Service and Privacy Policy.
+      </p>
+    </div>
+  );
+}
