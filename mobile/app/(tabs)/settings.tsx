@@ -1,3 +1,4 @@
+import { ExportTasksPanel } from '@/components/ExportTasksPanel';
 import { Colors } from '@/constants/colors';
 import { PAGE_BOTTOM_PADDING } from '@/constants/layout';
 import { useAuth } from '@/contexts/AuthContext';
@@ -345,6 +346,8 @@ export default function SettingsTab() {
             </View>
           )}
         </View>
+
+        <ExportTasksPanel />
 
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Account</Text>
