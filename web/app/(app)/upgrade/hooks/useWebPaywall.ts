@@ -57,7 +57,7 @@ export function useWebPaywall(): WebPaywallState {
   const managementUrl =
     customerInfo?.managementURL ?? process.env.NEXT_PUBLIC_SUBSCRIPTION_MANAGEMENT_URL ?? null;
 
-  if (userIsRecurringPro && customerInfo !== undefined) {
+  if (userIsRecurringPro && customerInfo != null) {
     logger.info('[WebPaywall] managementUrl', {
       fromCustomerInfo: customerInfo?.managementURL ?? null,
       fromEnv: process.env.NEXT_PUBLIC_SUBSCRIPTION_MANAGEMENT_URL ?? null,
