@@ -1,6 +1,6 @@
 import { Colors } from '@/constants/colors';
-import { useProjects } from '@shared/hooks/useProjects';
-import { useTaskTags } from '@shared/hooks/useTaskTags';
+import { useProjects } from '@/contexts/ProjectsContext';
+import { useTaskTags } from '@/contexts/TaskTagsContext';
 import { computeRatioPatterns, detectOutliers } from '@shared/utils/aiPatterns';
 import type { Task } from '@shared/types';
 import React, { useMemo } from 'react';
