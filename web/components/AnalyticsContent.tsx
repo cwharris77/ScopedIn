@@ -2,6 +2,7 @@
 
 import { TASK_STATUS } from '@shared/constants';
 import { useTasks } from '@shared/hooks/useTasks';
+import { useMountEffect } from '@shared/hooks/useMountEffect';
 import dynamic from 'next/dynamic';
 import { useMemo } from 'react';
 import { AiInsights } from './AiInsights';
@@ -13,14 +14,12 @@ import { WeeklyDigestCard } from './WeeklyDigestCard';
 
 const AdvancedAnalyticsDashboard = dynamic(
   () =>
-    import('@/app/(app)/analytics/components/AdvancedAnalyticsDashboard').then(
-      (m) => ({ default: m.AdvancedAnalyticsDashboard })
-    ),
+    import('@/app/(app)/analytics/components/AdvancedAnalyticsDashboard').then((m) => ({
+      default: m.AdvancedAnalyticsDashboard,
+    })),
   {
     ssr: false,
-    loading: () => (
-      <div className="h-48 animate-pulse rounded-xl bg-background-secondary" />
-    ),
+    loading: () => <div className="h-48 animate-pulse rounded-xl bg-background-secondary" />,
   }
 );
 
@@ -45,7 +44,13 @@ const PerformanceChart = dynamic(
 );
 
 export default function AnalyticsContent() {
-  const { tasks, loading } = useTasks();
+  const { tasks, loading, refetch } = useTasks();
+
+  // Always fetch fresh data when the analytics page is visited — staleTime would otherwise
+  // serve the cached snapshot from the last mutation optimistic update without hitting the server.
+  useMountEffect(() => {
+    void refetch();
+  });
 
   const completedTasks = useMemo(
     () => tasks.filter((t) => t.status === TASK_STATUS.COMPLETED),

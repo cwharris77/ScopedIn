@@ -34,7 +34,7 @@ export function computeAllGroupStats(tasks: SlimTask[]): RatioPattern[] {
     const eligible = groupTasks.filter(
       (t) => t.estimated_minutes > 0 && (t.actual_seconds ?? 0) > 0
     );
-    if (eligible.length < 2) return;
+    if (eligible.length < 1) return;
 
     const ratios = eligible
       .map((t) => (t.actual_seconds! / 60) / t.estimated_minutes)
