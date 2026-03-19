@@ -27,6 +27,7 @@ const expoConfig = {
   },
   plugins: [
     ['expo-router'],
+    ['react-native-purchases', { apiKey: process.env.EXPO_PUBLIC_REVENUECAT_API_KEY }],
     ['expo-sqlite'],
     ['expo-background-task'],
     [

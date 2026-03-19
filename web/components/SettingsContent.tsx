@@ -7,11 +7,16 @@ import { POSTHOG_EVENTS } from '@shared/constants/posthog';
 import posthog from 'posthog-js';
 import { useState } from 'react';
 import { useGoals } from '@shared/hooks/useGoals';
+import { useProfile } from '@shared/hooks/useProfile';
+import { getTierLimits } from '@shared/utils/tierGating';
 
 export default function SettingsContent() {
   const supabase = createClient();
   const { session } = useAuth();
   const { goals, addGoal, deactivateGoal, loading: goalsLoading } = useGoals();
+  const { tier } = useProfile();
+  const tierLimits = getTierLimits(tier);
+  const goalsAtLimit = goals.length >= tierLimits.maxActiveGoals;
   const router = useRouter();
   const email = session?.user?.email ?? '';
   const [deleting, setDeleting] = useState(false);
@@ -62,6 +67,21 @@ export default function SettingsContent() {
     <div className="space-y-8">
       <h1 className="pageheader">Settings</h1>
 
+      {tier === 'free' && (
+        <a
+          href="/upgrade"
+          className="flex items-center justify-between rounded-xl border border-primary/30 bg-primary/10 px-4 py-3.5 hover:bg-primary/15 transition-colors">
+          <div className="flex items-center gap-3">
+            <span className="text-primary text-lg">★</span>
+            <div>
+              <p className="text-sm font-semibold text-white">Upgrade to Pro</p>
+              <p className="text-xs text-text-secondary">Analytics, export, themes & more</p>
+            </div>
+          </div>
+          <span className="text-text-muted text-sm">→</span>
+        </a>
+      )}
+
       <div className="mb-8">
         <h2 className="text-[13px] font-semibold text-text-muted uppercase tracking-wider mb-2 ml-1">
           Goals
@@ -105,6 +125,10 @@ export default function SettingsContent() {
               />
               <button
                 onClick={async () => {
+                  if (goalsAtLimit) {
+                    router.push('/upgrade');
+                    return;
+                  }
                   const val = parseInt(newGoalValue, 10);
                   if (isNaN(val) || val < 1) return;
                   if (goals.some((g) => g.type === newGoalType)) return;
@@ -122,7 +146,7 @@ export default function SettingsContent() {
                 }}
                 disabled={addingGoal || goals.some((g) => g.type === newGoalType)}
                 className="rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white hover:bg-primary/90 disabled:opacity-50">
-                {addingGoal ? 'Adding…' : 'Add goal'}
+                {goalsAtLimit ? '⭐ Upgrade' : addingGoal ? 'Adding…' : 'Add goal'}
               </button>
             </div>
             {goals.map((g) => (

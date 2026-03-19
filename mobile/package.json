@@ -53,6 +53,8 @@
     "react-native-grab": "^1.0.0-rc.1",
     "react-native-mmkv": "^4.2.0",
     "react-native-popover-view": "^6.1.0",
+    "react-native-purchases": "^9.14.0",
+    "react-native-purchases-ui": "^9.14.0",
     "react-native-reanimated": "~4.2.1",
     "react-native-safe-area-context": "~5.6.2",
     "react-native-screens": "~4.23.0",
