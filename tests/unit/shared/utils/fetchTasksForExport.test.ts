@@ -32,7 +32,7 @@ const BASE_RAW = {
   started_at: null, completed_at: '2026-03-01T10:00:00Z',
   completion_notes: null, description: null, recurrence_interval: null,
   created_at: '2026-02-01T00:00:00Z', updated_at: '2026-03-01T10:00:00Z',
-  user_id: 'u1', subtask_count: 0, subtask_completed_count: 0,
+  user_id: 'u1', project_id: 'proj-1', subtask_count: 0, subtask_completed_count: 0,
 };
 
 describe('fetchTasksForExport', () => {
@@ -57,6 +57,7 @@ describe('fetchTasksForExport', () => {
     expect(result).toHaveLength(1);
     expect(result[0].project).toBe('Work');
     expect(result[0].tags).toEqual(['urgent', 'client']);
+    expect('project_id' in result[0]).toBe(false);
   });
 
   it('handles null project and empty tags', async () => {
