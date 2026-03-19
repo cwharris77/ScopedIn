@@ -97,30 +97,25 @@ export function useFocusTimer({
         const tid = taskIdRef.current;
         if (!tid) return;
         if (cur.phase === 'work') {
+          onPhaseBoundaryAlertRef.current?.();
           const r = await pauseTask(tid);
           if (hasRpcError(r)) return;
           const done = cur.workSegmentsCompleted + 1;
           const p = FOCUS_PRESETS[cur.presetId];
           const breakMs = getBreakDurationMsAfterWork(done, p);
-          onPhaseBoundaryAlertRef.current?.();
+          const now = getNow();
+          setUiNow(now);
           setState({
             ...cur,
             phase: 'break',
-            phaseEndsAt: getNow() + breakMs,
+            phaseEndsAt: now + breakMs,
             workSegmentsCompleted: done,
             paused: null,
           });
         } else {
-          const r = await startTask(tid);
-          if (hasRpcError(r)) return;
-          const p = FOCUS_PRESETS[cur.presetId];
+          // Break ended — wait for user to start the next work segment.
           onPhaseBoundaryAlertRef.current?.();
-          setState({
-            ...cur,
-            phase: 'work',
-            phaseEndsAt: getNow() + getWorkDurationMs(p),
-            paused: null,
-          });
+          setState({ ...cur, phase: 'break_ended', phaseEndsAt: null, paused: null });
         }
       } finally {
         transitionLockRef.current = false;
@@ -148,6 +143,7 @@ export function useFocusTimer({
     const r = await startTask(tid);
     if (hasRpcError(r)) return false;
     const now = getNow();
+    setUiNow(now);
     setState({
       phase: 'work',
       presetId: snap.presetId,
@@ -200,17 +196,21 @@ export function useFocusTimer({
     if (s.paused.basePhase === 'work') {
       const r = await startTask(tid);
       if (hasRpcError(r)) return;
+      const now = getNow();
+      setUiNow(now);
       setState({
         ...s,
         phase: 'work',
-        phaseEndsAt: getNow() + s.paused.remainingMs,
+        phaseEndsAt: now + s.paused.remainingMs,
         paused: null,
       });
     } else {
+      const now = getNow();
+      setUiNow(now);
       setState({
         ...s,
         phase: 'break',
-        phaseEndsAt: getNow() + s.paused.remainingMs,
+        phaseEndsAt: now + s.paused.remainingMs,
         paused: null,
       });
     }
@@ -220,24 +220,16 @@ export function useFocusTimer({
     const tid = taskIdRef.current;
     if (!tid) return;
     const s = stateRef.current;
-    if (s.phase === 'break') {
+    if (s.phase === 'break' || s.phase === 'break_ended' || (s.phase === 'paused' && s.paused?.basePhase === 'break')) {
       const r = await startTask(tid);
       if (hasRpcError(r)) return;
       const p = FOCUS_PRESETS[s.presetId];
+      const now = getNow();
+      setUiNow(now);
       setState({
         ...s,
         phase: 'work',
-        phaseEndsAt: getNow() + getWorkDurationMs(p),
-        paused: null,
-      });
-    } else if (s.phase === 'paused' && s.paused?.basePhase === 'break') {
-      const r = await startTask(tid);
-      if (hasRpcError(r)) return;
-      const p = FOCUS_PRESETS[s.presetId];
-      setState({
-        ...s,
-        phase: 'work',
-        phaseEndsAt: getNow() + getWorkDurationMs(p),
+        phaseEndsAt: now + getWorkDurationMs(p),
         paused: null,
       });
     }

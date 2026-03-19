@@ -12,6 +12,7 @@ function focusPhaseLabel(phase: FocusTimerPhase, pausedBase: 'work' | 'break' | 
   if (phase === 'idle') return 'Ready';
   if (phase === 'work') return 'Focus';
   if (phase === 'break') return 'Break';
+  if (phase === 'break_ended') return 'Break done';
   if (pausedBase === 'work') return 'Paused · Focus';
   return 'Paused · Break';
 }
@@ -64,6 +65,37 @@ export function FocusModePanel({ taskId, taskName, isOpen, onClose, startTask, p
 
   const phaseLabel = focusPhaseLabel(state.phase, state.paused?.basePhase);
 
+  function renderPrimaryAction() {
+    if (state.phase === 'paused') {
+      return (
+        <button
+          type="button"
+          onClick={() => void resumeFocus()}
+          className="bg-primary text-background hover:bg-primary/90 rounded-xl py-3 text-center text-base font-extrabold transition">
+          Resume
+        </button>
+      );
+    }
+    if (state.phase === 'break_ended') {
+      return (
+        <button
+          type="button"
+          onClick={() => void skipBreak()}
+          className="bg-primary text-background hover:bg-primary/90 rounded-xl py-3 text-center text-base font-extrabold transition">
+          Start focus
+        </button>
+      );
+    }
+    return (
+      <button
+        type="button"
+        onClick={() => void pauseFocus()}
+        className="border-border text-text hover:bg-background rounded-xl border py-3 text-center text-sm font-bold transition">
+        Pause
+      </button>
+    );
+  }
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-4 sm:items-center"
@@ -96,7 +128,7 @@ export function FocusModePanel({ taskId, taskName, isOpen, onClose, startTask, p
         <div className="flex justify-center">
           <span
             className={`rounded-full px-4 py-1.5 text-xs font-extrabold text-white ${
-              state.phase === 'break' ? 'bg-success' : 'bg-primary'
+              state.phase === 'break' || state.phase === 'break_ended' ? 'bg-success' : 'bg-primary'
             }`}>
             {phaseLabel}
           </span>
@@ -142,21 +174,7 @@ export function FocusModePanel({ taskId, taskName, isOpen, onClose, startTask, p
             </button>
           ) : (
             <>
-              {state.phase === 'paused' ? (
-                <button
-                  type="button"
-                  onClick={() => void resumeFocus()}
-                  className="bg-primary text-background hover:bg-primary/90 rounded-xl py-3 text-center text-base font-extrabold transition">
-                  Resume
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => void pauseFocus()}
-                  className="border-border text-text hover:bg-background rounded-xl border py-3 text-center text-sm font-bold transition">
-                  Pause
-                </button>
-              )}
+              {renderPrimaryAction()}
               {(state.phase === 'break' ||
                 (state.phase === 'paused' && state.paused?.basePhase === 'break')) && (
                 <button

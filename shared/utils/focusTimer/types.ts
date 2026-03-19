@@ -11,7 +11,7 @@
 
 import type { FocusPresetId } from '@shared/constants/focusTimer';
 
-export type FocusTimerPhase = 'idle' | 'work' | 'break' | 'paused';
+export type FocusTimerPhase = 'idle' | 'work' | 'break' | 'break_ended' | 'paused';
 
 export type FocusTimerPausedContext = {
   basePhase: 'work' | 'break';

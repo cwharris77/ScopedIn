@@ -58,7 +58,12 @@ export default function FocusSessionScreen() {
   /* eslint-disable-next-line no-restricted-syntax -- reschedule local notifications when focus phase/deadline changes */
   useEffect(() => {
     if (!id || !task?.name) return;
-    if (state.phase === 'idle' || state.phase === 'paused' || !state.phaseEndsAt) {
+    if (
+      state.phase === 'idle' ||
+      state.phase === 'paused' ||
+      state.phase === 'break_ended' ||
+      !state.phaseEndsAt
+    ) {
       void cancelFocusNotifications(id);
       return;
     }
@@ -79,6 +84,7 @@ export default function FocusSessionScreen() {
     if (state.phase === 'idle') return 'Ready';
     if (state.phase === 'work') return 'Focus';
     if (state.phase === 'break') return 'Break';
+    if (state.phase === 'break_ended') return 'Break done';
     return state.paused?.basePhase === 'work' ? 'Paused · Focus' : 'Paused · Break';
   }, [state.phase, state.paused?.basePhase]);
 
@@ -171,6 +177,10 @@ export default function FocusSessionScreen() {
               {state.phase === 'paused' ? (
                 <Pressable onPress={() => void resumeFocus()} style={styles.primaryBtn}>
                   <Text style={styles.primaryBtnText}>Resume</Text>
+                </Pressable>
+              ) : state.phase === 'break_ended' ? (
+                <Pressable onPress={() => void skipBreak()} style={styles.primaryBtn}>
+                  <Text style={styles.primaryBtnText}>Start focus</Text>
                 </Pressable>
               ) : (
                 <Pressable onPress={() => void pauseFocus()} style={styles.secondaryBtn}>
