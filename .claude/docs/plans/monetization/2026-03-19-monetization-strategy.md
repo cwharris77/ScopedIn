@@ -48,18 +48,21 @@ The original gap (“AI credits + export + goals alone aren’t worth $4.99”) 
 
 ---
 
-## Build sequence (updated vs repo, 2026-03-19)
+## Build sequence (updated 2026-03-19)
 
 | # | Item | Status |
 |---|------|--------|
 | 1 | CSV / JSON export | **Shipped** |
-| 2 | Payment infra (RevenueCat + webhook → `user_profiles`) | **Shipped** (stores / Apple account may still need manual completion) |
+| 2 | Payment infra (RevenueCat + webhook → `user_profiles`) | **Shipped** |
 | 3 | Focus / Pomodoro (Pro) | **Shipped** |
 | 4 | Advanced analytics (mobile + web) | **Shipped** |
 | 5 | Advanced recurrence patterns (Pro) | **Next** — `advancedRecurrence` exists in `tierGating`; not wired through UI/persistence yet |
-| 6 | Google Calendar sync | **Planned** — highest retention follow-on |
-| 7 | AI Daily Planner | **Planned** — natural variable-cost / credit paywall |
+| 6 | "Forget to start" smart reminders | **Next** — core UX; increases DAU before Phase 3 |
+| 7 | Document ingestion → task creation (AI Pro) | **Planned** — LLM credits paywall; natural Pro gate |
+| 8 | Google Calendar sync | **Planned** — highest retention follow-on |
+| 9 | AI Daily Planner | **Planned** — natural variable-cost / credit paywall; best after calendar |
 | — | GitHub integration | **Deferred indefinitely** |
+| — | Granola / Glean integrations | **Research only** — see `2026-03-19-next-steps-plan.md` |
 
 ---
 
@@ -94,8 +97,9 @@ Niche developer audience. Building it before understanding user demographics is 
 **Active**
 
 - Strategy (this file): `2026-03-19-monetization-strategy.md`
-- Phase 2 (Pro surface area — in progress): `2026-03-15-phase2-pro-features.md`
-- Phase 3 (big tickets — in progress): `2026-03-15-phase3-big-ticket-features.md`
+- **Next steps (implementation plan):** `2026-03-19-next-steps-plan.md` — advanced recurrence, smart reminders, document ingestion, Granola/Glean research, Phase 3 order
+- Phase 2 (Pro surface area): `2026-03-15-phase2-pro-features.md`
+- Phase 3 (big tickets): `2026-03-15-phase3-big-ticket-features.md`
 
 **Completed** (see `monetization/completed/`)
 
