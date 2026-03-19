@@ -24,7 +24,7 @@ export function ExportTasksPanel() {
     toDateInputValue(new Date(Date.now() - 30 * 24 * 60 * 60 * 1000))
   );
   const [endDate, setEndDate] = useState(() => toDateInputValue(new Date()));
-  const [loading, setLoading] = useState(false);
+  const [loadingFormat, setLoadingFormat] = useState<'csv' | 'json' | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   if (!canExport) {
@@ -42,7 +42,7 @@ export function ExportTasksPanel() {
   async function handleExport(format: 'csv' | 'json') {
     if (!userId) return;
     setError(null);
-    setLoading(true);
+    setLoadingFormat(format);
 
     const start = startDate <= endDate ? startDate : endDate;
     const end = startDate <= endDate ? endDate : startDate;
@@ -65,7 +65,7 @@ export function ExportTasksPanel() {
     } catch {
       setError('Export failed. Please try again.');
     } finally {
-      setLoading(false);
+      setLoadingFormat(null);
     }
   }
 
@@ -74,8 +74,9 @@ export function ExportTasksPanel() {
       <h2 className="text-lg font-semibold text-white mb-4">Export Your Data</h2>
       <div className="flex flex-col sm:flex-row gap-3 mb-4">
         <div className="flex flex-col gap-1">
-          <label className="text-xs text-text-muted">From</label>
+          <label htmlFor="export-start-date" className="text-xs text-text-muted">From</label>
           <input
+            id="export-start-date"
             type="date"
             value={startDate}
             onChange={(e) => setStartDate(e.target.value)}
@@ -83,8 +84,9 @@ export function ExportTasksPanel() {
           />
         </div>
         <div className="flex flex-col gap-1">
-          <label className="text-xs text-text-muted">To</label>
+          <label htmlFor="export-end-date" className="text-xs text-text-muted">To</label>
           <input
+            id="export-end-date"
             type="date"
             value={endDate}
             onChange={(e) => setEndDate(e.target.value)}
@@ -96,15 +98,15 @@ export function ExportTasksPanel() {
       <div className="flex gap-3">
         <button
           onClick={() => handleExport('csv')}
-          disabled={loading}
+          disabled={loadingFormat !== null}
           className="flex-1 rounded-xl bg-background border border-border px-4 py-2.5 text-sm font-semibold text-white hover:border-primary transition disabled:opacity-50 disabled:cursor-not-allowed">
-          {loading ? 'Exporting…' : 'Export CSV'}
+          {loadingFormat === 'csv' ? 'Exporting…' : 'Export CSV'}
         </button>
         <button
           onClick={() => handleExport('json')}
-          disabled={loading}
+          disabled={loadingFormat !== null}
           className="flex-1 rounded-xl bg-background border border-border px-4 py-2.5 text-sm font-semibold text-white hover:border-primary transition disabled:opacity-50 disabled:cursor-not-allowed">
-          {loading ? 'Exporting…' : 'Export JSON'}
+          {loadingFormat === 'json' ? 'Exporting…' : 'Export JSON'}
         </button>
       </div>
     </div>

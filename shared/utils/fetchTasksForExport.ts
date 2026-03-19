@@ -29,7 +29,7 @@ export async function fetchTasksForExport(
       .select('*, projects(name), task_tags(tags(name))')
       .eq('user_id', userId)
       .gte('created_at', startDate)
-      .lte('created_at', endDate)
+      .lte('created_at', endDate + 'T23:59:59.999Z')
       .order('created_at', { ascending: false })
       .range(offset, offset + PAGE_SIZE - 1);
 
