@@ -5,6 +5,7 @@ export * from './milestones';
 export * from './authErrors';
 export * from "./dateRange";
 export * from "./fetchCompletedTasksInRange";
+export * from './focusTimer';
 export * from "./log-context";
 export * from "./logger";
 export * from "./time";

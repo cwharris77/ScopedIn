@@ -5,6 +5,7 @@ export const TIER_LIMITS = {
     canExport: false,
     advancedRecurrence: false,
     canAdvancedAnalytics: false,
+    canFocusMode: false,
   },
   pro: {
     maxActiveGoals: Infinity,
@@ -12,6 +13,7 @@ export const TIER_LIMITS = {
     canExport: true,
     advancedRecurrence: true,
     canAdvancedAnalytics: true,
+    canFocusMode: true,
   },
 } as const;
 

@@ -59,11 +59,14 @@ function PatternRow({ pattern }: { pattern: RatioPattern }) {
           {/* Inner clipping container for the colored bars only */}
           <View style={styles.barClip}>
             {/* Green base bar */}
-            <View style={[styles.barSegment, { width: `${baseWidthPct}%`, backgroundColor: Colors.success }]} />
+            <View
+              style={[
+                styles.barSegment,
+                { width: `${baseWidthPct}%`, backgroundColor: Colors.success },
+              ]}
+            />
             {/* Red overflow bar */}
-            {isOver && (
-              <View style={[styles.overflowBar, { width: `${overflowWidthPct}%` }]} />
-            )}
+            {isOver && <View style={[styles.overflowBar, { width: `${overflowWidthPct}%` }]} />}
           </View>
           {/* Center tick — sibling of barClip, not inside it, so it can extend above/below */}
           <View style={styles.centerTick} />

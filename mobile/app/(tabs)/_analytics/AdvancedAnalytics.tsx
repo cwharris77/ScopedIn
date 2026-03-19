@@ -1,7 +1,11 @@
 import { Colors } from '@/constants/colors';
 import { useProjects } from '@/contexts/ProjectsContext';
 import { useTaskTags } from '@/contexts/TaskTagsContext';
-import { buildSlimTasks, buildTimeEntries, computeAllGroupStats } from '@shared/utils/advancedAnalytics';
+import {
+  buildSlimTasks,
+  buildTimeEntries,
+  computeAllGroupStats,
+} from '@shared/utils/advancedAnalytics';
 import type { Task } from '@shared/types';
 import React, { useMemo } from 'react';
 import { ActivityIndicator, View } from 'react-native';

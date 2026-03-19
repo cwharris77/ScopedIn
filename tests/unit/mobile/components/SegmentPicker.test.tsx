@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen, fireEvent } from '@testing-library/react-native';
+import { act, cleanup, render, screen, fireEvent } from '@testing-library/react-native';
 import { SegmentPicker } from '@/components/SegmentPicker';
 
 const options = [
@@ -12,7 +12,16 @@ describe('SegmentPicker', () => {
   const onChange = jest.fn();
 
   beforeEach(() => {
+    jest.useFakeTimers();
     onChange.mockClear();
+  });
+
+  afterEach(() => {
+    act(() => {
+      jest.runOnlyPendingTimers();
+    });
+    cleanup();
+    jest.useRealTimers();
   });
 
   it('renders all options', () => {

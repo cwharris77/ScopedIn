@@ -222,10 +222,11 @@ export function ExportTasksPanel() {
 
 const styles = StyleSheet.create({
   card: {
+    alignSelf: 'stretch',
+    width: '100%',
     backgroundColor: Colors.backgroundSecondary,
     borderRadius: 16,
     padding: 20,
-    marginHorizontal: 16,
     marginBottom: 16,
     borderWidth: 1,
     borderColor: Colors.border,

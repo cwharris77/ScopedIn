@@ -112,6 +112,8 @@ export function useViewTask(id: string | undefined) {
     project,
     siblingTasks,
     sessions,
+    startTask,
+    pauseTask,
     // Only block on loading if we have no task at all — supplementary data (tags, sessions,
     // project) loads in the background and renders when ready. When navigating from the task
     // list, taskFromContext is available immediately so loading is never true.

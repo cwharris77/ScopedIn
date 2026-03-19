@@ -40,6 +40,10 @@ jest.mock('@shared/hooks/useSubtasks', () => ({
   useSubtasks: jest.fn(() => ({ subtasks: [], loading: false, addSubtask: jest.fn(), toggleSubtask: jest.fn(), deleteSubtask: jest.fn() })),
 }));
 
+jest.mock('@shared/hooks/useProfile', () => ({
+  useProfile: () => ({ tier: 'pro', profile: null, loading: false }),
+}));
+
 const mockUseTasks = require('@/contexts/TasksContext').useTasks as jest.Mock;
 const mockUseTaskSessions = require('@shared/hooks/useTaskSessions').useTaskSessions as jest.Mock;
 const mockUseRouter = useRouter as jest.Mock;
@@ -114,37 +118,40 @@ describe('ViewTaskScreen', () => {
   describe('running timer', () => {
     it('updates elapsed time when task is running', async () => {
       jest.useFakeTimers();
-      const startedAt = new Date(Date.now() - 5000).toISOString(); // 5 seconds ago
-      mockUseTasks.mockReturnValue({
-        tasks: [
-          mockTask({
-            id: taskId,
-            name: 'Running Task',
-            status: 'running',
-            started_at: startedAt,
-            actual_seconds: 0,
-          }),
-        ],
-        loading: false,
-        startTask: mockStartTask,
-        pauseTask: mockPauseTask,
-        completeTask: mockCompleteTask,
-        ensureTaskLoaded: jest.fn(),
-      });
+      try {
+        const startedAt = new Date(Date.now() - 5000).toISOString(); // 5 seconds ago
+        mockUseTasks.mockReturnValue({
+          tasks: [
+            mockTask({
+              id: taskId,
+              name: 'Running Task',
+              status: 'running',
+              started_at: startedAt,
+              actual_seconds: 0,
+            }),
+          ],
+          loading: false,
+          startTask: mockStartTask,
+          pauseTask: mockPauseTask,
+          completeTask: mockCompleteTask,
+          ensureTaskLoaded: jest.fn(),
+        });
 
-      render(<ViewTaskScreen />);
+        render(<ViewTaskScreen />);
 
-      // Initially ~5 seconds elapsed (secondsToDisplay formats as "5s")
-      // Appears in both TimeEfficiencyBar and TaskTimerFloatingBar
-      expect(screen.getAllByText('5s').length).toBeGreaterThan(0);
+        // Initially ~5 seconds elapsed (secondsToDisplay formats as "5s")
+        // Appears in both TimeEfficiencyBar and TaskTimerFloatingBar
+        expect(screen.getAllByText('5s').length).toBeGreaterThan(0);
 
-      await act(async () => {
-        jest.advanceTimersByTime(2000);
-      });
+        await act(async () => {
+          jest.advanceTimersByTime(2000);
+        });
 
-      // After 2 more seconds, ~7 seconds elapsed
-      expect(screen.getAllByText('7s').length).toBeGreaterThan(0);
-      jest.useRealTimers();
+        // After 2 more seconds, ~7 seconds elapsed
+        expect(screen.getAllByText('7s').length).toBeGreaterThan(0);
+      } finally {
+        jest.useRealTimers();
+      }
     });
   });
 

@@ -37,7 +37,7 @@ export default function SettingsTab() {
   const { session, signOut } = useAuth();
   const router = useRouter();
   const { goals, addGoal, deactivateGoal, loading: goalsLoading } = useGoals();
-  const { tier } = useProfile();
+  const { tier, loading: profileLoading } = useProfile();
   const tierLimits = getTierLimits(tier);
   const goalsAtLimit = goals.length >= tierLimits.maxActiveGoals;
   const {
@@ -138,16 +138,18 @@ export default function SettingsTab() {
       </View>
 
       <ScrollView style={styles.content} contentContainerStyle={styles.scrollContent}>
-        <Pressable style={styles.upgradeCard} onPress={() => router.push('/(screens)/upgrade')}>
-          <View style={styles.upgradeCardLeft}>
-            <Ionicons name="star" size={20} color={Colors.primary} />
-            <View>
-              <Text style={styles.upgradeTitle}>Upgrade to Pro</Text>
-              <Text style={styles.upgradeSubtitle}>Analytics, export, themes & more</Text>
+        {!profileLoading && tier === 'free' ? (
+          <Pressable style={styles.upgradeCard} onPress={() => router.push('/(screens)/upgrade')}>
+            <View style={styles.upgradeCardLeft}>
+              <Ionicons name="star" size={20} color={Colors.primary} />
+              <View>
+                <Text style={styles.upgradeTitle}>Upgrade to Pro</Text>
+                <Text style={styles.upgradeSubtitle}>Analytics, export, themes & more</Text>
+              </View>
             </View>
-          </View>
-          <Ionicons name="chevron-forward" size={18} color={Colors.textMuted} />
-        </Pressable>
+            <Ionicons name="chevron-forward" size={18} color={Colors.textMuted} />
+          </Pressable>
+        ) : null}
 
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Notifications</Text>
