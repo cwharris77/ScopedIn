@@ -14,6 +14,12 @@ interface RawTaskJoin {
 
 const PAGE_SIZE = 1000;
 
+/**
+ * Fetch all tasks for export, paginated in 1000-row chunks.
+ * Filters on `created_at` (when the task was created, not completed).
+ * @param startDate - ISO date string `YYYY-MM-DD` (start of range, inclusive)
+ * @param endDate   - ISO date string `YYYY-MM-DD` (end of range, inclusive — full day)
+ */
 export async function fetchTasksForExport(
   supabase: SupabaseClient,
   options: { userId: string; startDate: string; endDate: string },
