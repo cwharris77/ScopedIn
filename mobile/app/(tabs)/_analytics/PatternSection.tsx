@@ -11,54 +11,66 @@ interface PatternSectionProps {
   emptyMessage: string;
 }
 
-const CONFIDENCE_LABEL: Record<RatioPattern['confidence'], string> = {
-  high: 'High',
-  medium: 'Med',
-  low: 'Low',
-};
-
-const CONFIDENCE_COLOR: Record<RatioPattern['confidence'], string> = {
-  high: Colors.success,
-  medium: Colors.warning,
-  low: Colors.textMuted,
-};
-
-function ConfidenceBadge({ confidence }: { confidence: RatioPattern['confidence'] }) {
-  const label = CONFIDENCE_LABEL[confidence];
-  const color = CONFIDENCE_COLOR[confidence];
-  return (
-    <View style={[styles.badge, { borderColor: color }]}>
-      <Text style={[styles.badgeText, { color }]}>{label}</Text>
-    </View>
-  );
-}
+const ON_TARGET_THRESHOLD = 0.1;
+// Center of track = 100% of estimate. Each half = 1.0 ratio unit.
+const HALF_WIDTH_PCT = 50;
 
 function PatternRow({ pattern }: { pattern: RatioPattern }) {
-  const pct = Math.round(Math.abs(pattern.medianRatio - 1) * 100);
+  const isOnTarget = Math.abs(pattern.medianRatio - 1) <= ON_TARGET_THRESHOLD;
   const isOver = pattern.medianRatio > 1;
-  const barColor = isOver ? Colors.danger : Colors.success;
-  const barWidth = Math.min(100, pct);
+
+  const baseRatio = Math.min(pattern.medianRatio, 1);
+  const baseWidthPct = baseRatio * HALF_WIDTH_PCT;
+
+  const overflowRatio = Math.max(0, pattern.medianRatio - 1);
+  const overflowWidthPct = Math.min(overflowRatio * HALF_WIDTH_PCT, HALF_WIDTH_PCT);
+
+  const overMultiplier = pattern.medianRatio.toFixed(1);
+  const underMultiplier = (1 / pattern.medianRatio).toFixed(1);
+
+  let label: string;
+  let labelColor: string;
+  let description: string;
+  if (isOnTarget) {
+    label = 'on target';
+    labelColor = Colors.success;
+    description = 'estimates accurate';
+  } else if (isOver) {
+    label = `${overMultiplier}× longer`;
+    labelColor = Colors.danger;
+    description = `takes ${overMultiplier}× longer than estimated`;
+  } else {
+    label = `${underMultiplier}× faster`;
+    labelColor = Colors.success;
+    description = `finishes ${underMultiplier}× faster than estimated`;
+  }
 
   return (
     <View style={styles.patternRow}>
-      <View style={styles.patternHeader}>
+      <View style={styles.nameRow}>
         <Text style={styles.patternName} numberOfLines={1}>
           {pattern.group}
         </Text>
-        <ConfidenceBadge confidence={pattern.confidence} />
+        <Text style={[styles.barLabel, { color: labelColor }]}>{label}</Text>
       </View>
+      {/* Bar: full width, overflow:visible (RN default) so tick can protrude */}
       <View style={styles.barRow}>
-        <View style={styles.barTrack}>
-          <View style={[styles.barFill, { width: `${barWidth}%`, backgroundColor: barColor }]} />
+        <View style={styles.barOuter}>
+          {/* Inner clipping container for the colored bars only */}
+          <View style={styles.barClip}>
+            {/* Green base bar */}
+            <View style={[styles.barSegment, { width: `${baseWidthPct}%`, backgroundColor: Colors.success }]} />
+            {/* Red overflow bar */}
+            {isOver && (
+              <View style={[styles.overflowBar, { width: `${overflowWidthPct}%` }]} />
+            )}
+          </View>
+          {/* Center tick — sibling of barClip, not inside it, so it can extend above/below */}
+          <View style={styles.centerTick} />
         </View>
-        <Text style={[styles.barLabel, { color: barColor }]}>
-          {isOver ? '+' : '-'}
-          {pct}%
-        </Text>
       </View>
       <Text style={styles.sampleText}>
-        {pattern.sampleN} task{pattern.sampleN !== 1 ? 's' : ''} ·{' '}
-        {isOver ? 'takes longer than estimated' : 'faster than estimated'}
+        {pattern.sampleN} task{pattern.sampleN !== 1 ? 's' : ''} · {description}
       </Text>
     </View>
   );
@@ -73,14 +85,30 @@ export function PatternSection({ title, icon, patterns, emptyMessage }: PatternS
         <Ionicons name={icon} size={20} color={Colors.primary} />
         <Text style={styles.title}>{title}</Text>
       </View>
+      <Text style={styles.subtitle}>
+        How actual time spent compares to your estimates, across completed tasks.
+      </Text>
       {top.length === 0 ? (
         <Text style={styles.empty}>{emptyMessage}</Text>
       ) : (
-        <View style={styles.list}>
-          {top.map((p, i) => (
-            <PatternRow key={`${p.groupType}-${p.group}-${i}`} pattern={p} />
-          ))}
-        </View>
+        <>
+          {/* Axis labels */}
+          <View style={styles.axisRow}>
+            <View style={{ flex: 1 }} />
+            <Text style={styles.axisLabel}>estimate</Text>
+            <Text style={[styles.axisLabel, styles.axisRight]}>over →</Text>
+          </View>
+          <View style={styles.list}>
+            {top.map((p, i) => (
+              <PatternRow key={`${p.groupType}-${p.group}-${i}`} pattern={p} />
+            ))}
+          </View>
+          <View style={styles.footnoteRow}>
+            <Text style={styles.footnote}>
+              The line marks 100% of your estimate. Red = went over.
+            </Text>
+          </View>
+        </>
       )}
     </View>
   );
@@ -100,27 +128,45 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    marginBottom: 16,
+    marginBottom: 4,
   },
   title: {
     fontSize: 16,
     fontWeight: '700',
     color: Colors.text,
   },
+  subtitle: {
+    fontSize: 12,
+    color: Colors.textMuted,
+    marginBottom: 12,
+  },
   empty: {
     fontSize: 13,
     color: Colors.textMuted,
     fontStyle: 'italic',
   },
+  axisRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 8,
+  },
+  axisLabel: {
+    fontSize: 10,
+    color: Colors.textMuted,
+  },
+  axisRight: {
+    flex: 1,
+    textAlign: 'right',
+  },
   list: {
     gap: 16,
   },
   patternRow: {
-    gap: 6,
+    gap: 4,
   },
-  patternHeader: {
+  nameRow: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'baseline',
     justifyContent: 'space-between',
     gap: 8,
   },
@@ -130,42 +176,72 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: Colors.text,
   },
-  badge: {
-    borderWidth: 1,
-    borderRadius: 6,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-  },
-  badgeText: {
-    fontSize: 9,
-    fontWeight: '700',
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
-  },
   barRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
+    // full width — no inline label
   },
-  barTrack: {
+  // Outer wrapper: overflow visible (RN default) so tick can protrude above/below
+  barOuter: {
     flex: 1,
     height: 8,
-    borderRadius: 4,
+    justifyContent: 'center',
+    position: 'relative',
+  },
+  // Inner clipping container — clips the colored bars, sits on top of the bg
+  barClip: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    top: 0,
+    bottom: 0,
     backgroundColor: Colors.border,
+    borderRadius: 4,
     overflow: 'hidden',
   },
-  barFill: {
-    height: '100%',
+  // Colored bar segment — left-anchored inside the clip
+  barSegment: {
+    position: 'absolute',
+    left: 0,
+    top: 0,
+    bottom: 0,
     borderRadius: 4,
-    minWidth: 4,
+  },
+  // Red overflow bar — starts at 50% (left: '50%')
+  overflowBar: {
+    position: 'absolute',
+    left: '50%',
+    top: 0,
+    bottom: 0,
+    backgroundColor: Colors.danger,
+    borderRadius: 4,
+  },
+  // Center tick — sibling of barClip so it protrudes above/below barOuter bounds
+  centerTick: {
+    position: 'absolute',
+    left: '50%',
+    top: -4,
+    bottom: -4,
+    width: 2,
+    marginLeft: -1,
+    backgroundColor: 'rgba(255,255,255,0.7)',
+    borderRadius: 1,
   },
   barLabel: {
     fontSize: 12,
     fontWeight: '700',
-    width: 40,
+    textAlign: 'right',
   },
   sampleText: {
     fontSize: 11,
+    color: Colors.textMuted,
+  },
+  footnoteRow: {
+    marginTop: 12,
+    paddingTop: 10,
+    borderTopWidth: 1,
+    borderTopColor: Colors.border,
+  },
+  footnote: {
+    fontSize: 10,
     color: Colors.textMuted,
   },
 });
