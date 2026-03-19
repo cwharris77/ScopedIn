@@ -27,7 +27,7 @@ Incremental memory from transcript mining. Plain bullets only.
 - iOS Simulator uses localhost for Supabase; Android emulator uses 10.0.2.2
 - Supabase env: later entries override earlier ones; local dev needs local URL at top or prod vars commented
 - Supabase: supabase start for local; functions serve → local, deploy → remote; Inbucket at :54324 for auth emails
-- Use shared logger instead of console for logging in mobile
+- Use shared logger instead of console for logging (web and mobile)
 - EAS: project root is mobile; shared code via Metro watchFolders; appVersion policy with appVersionSource remote + autoIncrement for updates; nativeVersion not supported
 - Mobile uses @logtail/browser (not @logtail/js) to avoid Node deps in React Native bundle
-- RevenueCat web: Web Billing products power getOfferings/purchase; Stripe Billing integration syncs purchases but does not power Web SDK
+- RevenueCat: Web Billing powers Web SDK; mobile uses EXPO_PUBLIC_REVENUECAT_IOS_KEY and EXPO_PUBLIC_REVENUECAT_ANDROID_KEY (not EXPO_PUBLIC_REVENUECAT_API_KEY); Stripe Billing syncs purchases but does not power Web SDK

@@ -138,9 +138,7 @@ export default function SettingsTab() {
       </View>
 
       <ScrollView style={styles.content} contentContainerStyle={styles.scrollContent}>
-        <Pressable
-          style={styles.upgradeCard}
-          onPress={() => router.push('/(screens)/upgrade')}>
+        <Pressable style={styles.upgradeCard} onPress={() => router.push('/(screens)/upgrade')}>
           <View style={styles.upgradeCardLeft}>
             <Ionicons name="star" size={20} color={Colors.primary} />
             <View>

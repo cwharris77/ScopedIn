@@ -9,9 +9,15 @@ interface Props {
   onSelect: (pkg: Package) => void;
 }
 
-function getPackageLabel(identifier: string): { label: string; sublabel: string; badge: string | null } {
-  if (identifier.includes('lifetime')) return { label: 'Lifetime', sublabel: 'one-time', badge: 'Limited offer' };
-  if (identifier.includes('annual')) return { label: 'Annual', sublabel: 'per year', badge: 'Best value' };
+function getPackageLabel(identifier: string): {
+  label: string;
+  sublabel: string;
+  badge: string | null;
+} {
+  if (identifier.includes('lifetime'))
+    return { label: 'Lifetime', sublabel: 'one-time', badge: 'Limited offer' };
+  if (identifier.includes('annual'))
+    return { label: 'Annual', sublabel: 'per year', badge: 'Best value' };
   return { label: 'Monthly', sublabel: 'per month', badge: null };
 }
 

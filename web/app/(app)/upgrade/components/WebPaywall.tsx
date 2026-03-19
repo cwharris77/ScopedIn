@@ -26,7 +26,8 @@ export function WebPaywall() {
 
   if (success) return <PaywallSuccessView />;
   if (userIsLifetime) return <PaywallLifetimeView />;
-  if (userIsRecurringPro) return <PaywallManageView managementUrl={managementUrl} expiresAt={expiresAt} />;
+  if (userIsRecurringPro)
+    return <PaywallManageView managementUrl={managementUrl} expiresAt={expiresAt} />;
 
   return (
     <PaywallPurchaseView

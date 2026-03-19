@@ -72,7 +72,7 @@ export function useWebPaywall(): WebPaywallState {
     const rc = configureRevenueCatWeb(userId);
     if (!rc) {
       setError(
-        'RevenueCat is not configured. Set NEXT_PUBLIC_REVENUECAT_API_KEY to your Web Billing Public API key.',
+        'RevenueCat is not configured. Set NEXT_PUBLIC_REVENUECAT_API_KEY to your Web Billing Public API key.'
       );
       setLoading(false);
       return;
@@ -82,7 +82,7 @@ export function useWebPaywall(): WebPaywallState {
         setOfferings(o);
         if (!o.current?.availablePackages?.length) {
           setError(
-            'No offerings configured. In RevenueCat: add Web Billing products to entitlements and offerings.',
+            'No offerings configured. In RevenueCat: add Web Billing products to entitlements and offerings.'
           );
         }
         const annual = o.current?.availablePackages.find((p) => p.identifier.includes('annual'));

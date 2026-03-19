@@ -24,8 +24,10 @@ function PackageList({
   selectedPkg,
   onSelect,
 }: Pick<Props, 'loading' | 'error' | 'packages' | 'selectedPkg' | 'onSelect'>) {
-  if (loading) return <div className="text-center text-text-muted text-sm py-8">Loading pricing…</div>;
-  if (error && packages.length === 0) return <div className="text-center text-danger text-sm py-4">{error}</div>;
+  if (loading)
+    return <div className="text-center text-text-muted text-sm py-8">Loading pricing…</div>;
+  if (error && packages.length === 0)
+    return <div className="text-center text-danger text-sm py-4">{error}</div>;
   return (
     <div className="space-y-3">
       {packages.map((pkg) => (
@@ -115,9 +117,7 @@ export function PaywallPurchaseView({
         onSelect={onSelect}
       />
 
-      {error && packages.length > 0 && (
-        <p className="text-danger text-sm text-center">{error}</p>
-      )}
+      {error && packages.length > 0 && <p className="text-danger text-sm text-center">{error}</p>}
 
       <SubscribeButton
         userId={userId}

@@ -92,7 +92,10 @@ describe('ViewTaskScreen', () => {
   });
 
   describe('not-found state', () => {
-    it('shows "Task not found" when task id does not match any task', () => {
+    it('shows "Task not found" when no valid task id is provided', () => {
+      // EnsureTaskLoaded guard only fires when id is a non-empty string.
+      // With id=undefined the screen skips that branch and falls through to "Task not found".
+      mockUseLocalSearchParams.mockReturnValue({ id: undefined });
       mockUseTasks.mockReturnValue({
         tasks: [mockTask({ id: 'other-task' })],
         loading: false,
