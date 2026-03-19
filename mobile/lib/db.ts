@@ -24,6 +24,7 @@ export async function getDb(): Promise<SQLite.SQLiteDatabase> {
           project_id TEXT,
           completion_notes TEXT,
           recurrence_interval TEXT,
+          recurrence_pattern TEXT,
           subtask_count INTEGER DEFAULT 0,
           subtask_completed_count INTEGER DEFAULT 0,
           created_at TEXT NOT NULL,
@@ -39,6 +40,13 @@ export async function getDb(): Promise<SQLite.SQLiteDatabase> {
       );
       if (col?.count) {
         await db.execAsync(`ALTER TABLE tasks DROP COLUMN category`);
+      }
+      // Migration: add recurrence_pattern column for advanced recurrence (Pro)
+      const patternCol = await db.getFirstAsync<{ count: number }>(
+        `SELECT COUNT(*) as count FROM pragma_table_info('tasks') WHERE name = 'recurrence_pattern'`
+      );
+      if (!patternCol?.count) {
+        await db.execAsync(`ALTER TABLE tasks ADD COLUMN recurrence_pattern TEXT`);
       }
       _db = db;
       return db;

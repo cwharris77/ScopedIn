@@ -21,10 +21,12 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { POSTHOG_EVENTS } from '@shared/constants/posthog';
 import { useSuggestTask } from '@shared/hooks/useSuggestTask';
 import type { SuggestTaskResponse } from '@shared/services/llm/service';
+import { useProfile } from '@shared/hooks/useProfile';
 import {
   addTaskFormSchema,
   formStringsToEstimatedMinutes,
-  RecurrenceInterval,
+  type RecurrenceInterval,
+  type RecurrencePattern,
 } from '@shared/validation/taskForm';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
@@ -49,6 +51,7 @@ export default function AddTaskScreen() {
   const router = useRouter();
   const { due_date } = useLocalSearchParams<{ due_date?: string }>();
   const { addTask } = useTasks();
+  const { tier } = useProfile();
   const { setTaskTags } = useTaskTags();
   const { projects } = useProjects();
   const { tags } = useTags();
@@ -69,6 +72,7 @@ export default function AddTaskScreen() {
       dueDate: due_date ?? '',
       selectedTagIds: [],
       recurrence_interval: null,
+      recurrence_pattern: null,
     },
   });
 
@@ -77,6 +81,7 @@ export default function AddTaskScreen() {
   const minutesStr = watch('minutesStr') ?? '0';
   const secondsStr = watch('secondsStr') ?? '0';
   const recurrenceInterval = watch('recurrence_interval');
+  const recurrencePattern = watch('recurrence_pattern') as RecurrencePattern | null | undefined;
 
   const handleSuggestion = useCallback(
     (s: SuggestTaskResponse) => {
@@ -128,6 +133,7 @@ export default function AddTaskScreen() {
       project_id: data.projectId ?? null,
       due_date: data.dueDate || null,
       recurrence_interval: data.recurrence_interval ?? null,
+      recurrence_pattern: (data.recurrence_pattern as RecurrencePattern | null | undefined) ?? null,
     });
 
     if (error) {
@@ -372,17 +378,15 @@ export default function AddTaskScreen() {
           {/* Recurrence */}
           <View style={styles.inputGroup}>
             <Text style={styles.label}>REPEATS</Text>
-            <Controller
-              control={control}
-              name="recurrence_interval"
-              render={({ field }) => (
-                <RecurrencePicker
-                  value={field.value as RecurrenceInterval | null}
-                  onChange={field.onChange}
-                />
-              )}
+            <RecurrencePicker
+              value={recurrenceInterval as RecurrenceInterval | null}
+              onChange={(v) => setValue('recurrence_interval', v)}
+              pattern={recurrencePattern ?? null}
+              onPatternChange={(p) => setValue('recurrence_pattern', p as RecurrencePattern | null)}
+              tier={tier}
+              onUpgradePress={() => router.push('/(screens)/upgrade')}
             />
-            {recurrenceInterval && (
+            {recurrenceInterval && !recurrencePattern && (
               <Text style={styles.helperText}>
                 Completing this task will create a new one with the same details and next due date.
               </Text>

@@ -3,9 +3,12 @@
 import {
   addTaskFormSchema,
   formStringsToEstimatedMinutes,
+  formatRecurrencePattern,
   RECURRENCE_INTERVALS,
   type RecurrenceInterval,
+  type RecurrencePattern,
 } from '@shared/validation/taskForm';
+import { useProfile } from '@shared/hooks/useProfile';
 import { useRef } from 'react';
 import { useForm, Controller, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -16,6 +19,7 @@ import { Project, Tag, TaskInsert } from '@shared/types';
 import { ChevronDown, X } from 'lucide-react';
 import { ProjectPicker } from './ProjectPicker';
 import { TaskFormFields } from './TaskFormFields';
+import { WebRecurrencePatternPicker } from './WebRecurrencePatternPicker';
 import { useSuggestTask } from '@shared/hooks/useSuggestTask';
 import type { SuggestTaskResponse, MinimalSupabaseClient } from '@shared/services/llm/service';
 import { useState, useCallback } from 'react';
@@ -64,8 +68,11 @@ export function AddTaskModal({
         dueDate: '',
         selectedTagIds: [],
         recurrence_interval: null,
+        recurrence_pattern: null,
       },
     });
+
+  const { tier } = useProfile();
 
   const handleSuggestion = useCallback(
     (s: SuggestTaskResponse) => {
@@ -116,6 +123,7 @@ export function AddTaskModal({
         project_id: data.projectId ?? null,
         due_date: data.dueDate || null,
         recurrence_interval: data.recurrence_interval ?? null,
+        recurrence_pattern: (data.recurrence_pattern as RecurrencePattern | null | undefined) ?? null,
       },
       data.selectedTagIds ?? []
     );
@@ -128,6 +136,7 @@ export function AddTaskModal({
     minutesStr,
     secondsStrRaw,
     recurrenceInterval,
+    recurrencePatternRaw,
     selectedTagIdsRaw,
     priorityValue,
   ] = useWatch({
@@ -138,10 +147,12 @@ export function AddTaskModal({
       'minutesStr',
       'secondsStr',
       'recurrence_interval',
+      'recurrence_pattern',
       'selectedTagIds',
       'priority',
     ],
   });
+  const recurrencePattern = recurrencePatternRaw as RecurrencePattern | null | undefined;
   const secondsStr = secondsStrRaw ?? '0';
   const selectedTagIds = selectedTagIdsRaw ?? [];
 
@@ -293,10 +304,11 @@ export function AddTaskModal({
                 render={({ field }) => (
                   <select
                     id="recurrence"
-                    value={field.value ?? ''}
-                    onChange={(e) =>
-                      field.onChange((e.target.value || null) as RecurrenceInterval | null)
-                    }
+                    value={recurrencePattern ? '' : (field.value ?? '')}
+                    onChange={(e) => {
+                      field.onChange((e.target.value || null) as RecurrenceInterval | null);
+                      setValue('recurrence_pattern', null);
+                    }}
                     className="border-border placeholder-text-muted w-full appearance-none rounded-lg border bg-background px-3 py-2 pr-8 text-sm text-white outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/50">
                     <option value="">Does not repeat</option>
                     {RECURRENCE_INTERVALS.map((interval) => (
@@ -312,7 +324,16 @@ export function AddTaskModal({
                 className="text-text-muted pointer-events-none absolute right-3 top-1/2 -translate-y-1/2"
               />
             </div>
-            {recurrenceInterval && (
+            {/* Pro advanced patterns */}
+            <WebRecurrencePatternPicker
+              tier={tier}
+              pattern={recurrencePattern ?? null}
+              onPatternChange={(p) => {
+                setValue('recurrence_pattern', p as RecurrencePattern | null);
+                if (p) setValue('recurrence_interval', null);
+              }}
+            />
+            {(recurrenceInterval || recurrencePattern) && (
               <p className="text-text-muted mt-1.5 text-xs">
                 Completing this task will create a new one with the same details and next due date.
               </p>

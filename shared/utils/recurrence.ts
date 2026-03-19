@@ -1,4 +1,4 @@
-import type { RecurrenceInterval } from '@shared/validation/taskForm';
+import type { RecurrenceInterval, RecurrencePattern } from '@shared/validation/taskForm';
 
 /**
  * Compute the next due date for a recurring task.
@@ -26,4 +26,46 @@ export function calculateNextDueDate(
   }
 
   return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
+}
+
+function toYmd(d: Date): string {
+  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
+}
+
+/**
+ * Compute the next due date for an advanced recurrence pattern.
+ * ISO weekdays: 1=Mon … 7=Sun (matches pattern.days for weekdays type).
+ *
+ * @param currentDueDate - Current due date as YYYY-MM-DD (T suffix stripped)
+ * @param pattern - Advanced recurrence pattern
+ */
+export function calculateNextDueDateFromPattern(
+  currentDueDate: string,
+  pattern: RecurrencePattern
+): string {
+  const [y, m, day] = currentDueDate.split('T')[0].split('-').map(Number);
+  const start = new Date(Date.UTC(y, m - 1, day));
+
+  if (pattern.type === 'every_n_days') {
+    const next = new Date(start);
+    next.setUTCDate(next.getUTCDate() + pattern.n);
+    return toYmd(next);
+  }
+
+  if (pattern.type === 'weekdays') {
+    const allowed = new Set(pattern.days);
+    const next = new Date(start);
+    // Advance at least 1 day, then keep going until we land on an allowed day
+    next.setUTCDate(next.getUTCDate() + 1);
+    // getUTCDay(): 0=Sun,1=Mon,...,6=Sat → convert to ISO 1=Mon…7=Sun
+    const toIso = (d: Date) => d.getUTCDay() === 0 ? 7 : d.getUTCDay();
+    for (let i = 0; i < 7; i++) {
+      if (allowed.has(toIso(next))) return toYmd(next);
+      next.setUTCDate(next.getUTCDate() + 1);
+    }
+    return toYmd(next); // fallback (shouldn't happen with valid days)
+  }
+
+  // Unreachable with current pattern types, but keeps TS happy
+  return currentDueDate;
 }

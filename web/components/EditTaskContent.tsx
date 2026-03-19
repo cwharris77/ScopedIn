@@ -13,8 +13,11 @@ import {
   editTaskFormSchema,
   formStringsToEstimatedMinutes,
   parseRecurrenceInterval,
+  parseRecurrencePattern,
   RECURRENCE_INTERVALS,
+  type RecurrencePattern,
 } from '@shared/validation/taskForm';
+import { useProfile } from '@shared/hooks/useProfile';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft } from 'lucide-react';
 import { useParams, useRouter } from 'next/navigation';
@@ -24,6 +27,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import type { z } from 'zod';
 import { ProjectPicker } from './ProjectPicker';
 import { TaskFormFields } from './TaskFormFields';
+import { WebRecurrencePatternPicker } from './WebRecurrencePatternPicker';
 
 type EditTaskFormValues = z.infer<typeof editTaskFormSchema>;
 
@@ -43,6 +47,8 @@ function EditTaskForm({ task, tagIds, projects, hookTags }: EditTaskFormProps) {
   const elapsed = getElapsedSeconds(task);
   const { hours: ah, minutes: am, seconds: as_ } = secondsToHoursMinsSecs(elapsed);
 
+  const { tier } = useProfile();
+
   const { register, control, handleSubmit, formState, setValue } = useForm<EditTaskFormValues>({
     resolver: zodResolver(editTaskFormSchema),
     defaultValues: {
@@ -59,6 +65,7 @@ function EditTaskForm({ task, tagIds, projects, hookTags }: EditTaskFormProps) {
       dueDate: task.due_date ? String(task.due_date).slice(0, 10) : '',
       selectedTagIds: tagIds,
       recurrence_interval: parseRecurrenceInterval(task.recurrence_interval),
+      recurrence_pattern: parseRecurrencePattern(task.recurrence_pattern),
     },
   });
 
@@ -75,6 +82,7 @@ function EditTaskForm({ task, tagIds, projects, hookTags }: EditTaskFormProps) {
     minutesStr,
     secondsStrRaw,
     recurrenceInterval,
+    recurrencePatternRaw,
     dueDate,
     selectedTagIdsRaw,
     priorityValue,
@@ -89,6 +97,7 @@ function EditTaskForm({ task, tagIds, projects, hookTags }: EditTaskFormProps) {
       'minutesStr',
       'secondsStr',
       'recurrence_interval',
+      'recurrence_pattern',
       'dueDate',
       'selectedTagIds',
       'priority',
@@ -98,6 +107,7 @@ function EditTaskForm({ task, tagIds, projects, hookTags }: EditTaskFormProps) {
       'title',
     ],
   });
+  const recurrencePattern = recurrencePatternRaw as RecurrencePattern | null | undefined;
   const secondsStr = secondsStrRaw ?? '0';
   const selectedTagIds = selectedTagIdsRaw ?? [];
 
@@ -127,6 +137,7 @@ function EditTaskForm({ task, tagIds, projects, hookTags }: EditTaskFormProps) {
       project_id: data.projectId ?? null,
       due_date: data.dueDate ? `${data.dueDate}T12:00:00.000Z` : null,
       recurrence_interval: data.recurrence_interval ?? null,
+      recurrence_pattern: (data.recurrence_pattern as RecurrencePattern | null | undefined) ?? null,
     };
     if (task.status === 'running' && task.started_at) {
       // eslint-disable-next-line react-hooks/purity
@@ -243,8 +254,11 @@ function EditTaskForm({ task, tagIds, projects, hookTags }: EditTaskFormProps) {
             render={({ field }) => (
               <select
                 id="recurrence"
-                value={field.value ?? ''}
-                onChange={(e) => field.onChange(parseRecurrenceInterval(e.target.value || null))}
+                value={recurrencePattern ? '' : (field.value ?? '')}
+                onChange={(e) => {
+                  field.onChange(parseRecurrenceInterval(e.target.value || null));
+                  setValue('recurrence_pattern', null);
+                }}
                 className="border-border w-full rounded-lg border bg-background p-3 text-white outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/50">
                 <option value="">Does not repeat</option>
                 {RECURRENCE_INTERVALS.map((interval) => (
@@ -255,7 +269,15 @@ function EditTaskForm({ task, tagIds, projects, hookTags }: EditTaskFormProps) {
               </select>
             )}
           />
-          {recurrenceInterval && (
+          <WebRecurrencePatternPicker
+            tier={tier}
+            pattern={recurrencePattern ?? null}
+            onPatternChange={(p) => {
+              setValue('recurrence_pattern', p as RecurrencePattern | null);
+              if (p) setValue('recurrence_interval', null);
+            }}
+          />
+          {(recurrenceInterval || recurrencePattern) && (
             <p className="text-text-muted mt-1.5 text-xs">
               Completing this task will create a new one with the same details and next due date.
             </p>

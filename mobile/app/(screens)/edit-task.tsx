@@ -16,10 +16,13 @@ import {
   TaskPriorityValueName,
   TaskURLParams,
 } from '@/constants/tasks';
+import { useProfile } from '@shared/hooks/useProfile';
 import {
   editTaskFormSchema,
   formStringsToEstimatedMinutes,
-  RecurrenceInterval,
+  type RecurrenceInterval,
+  type RecurrencePattern,
+  parseRecurrencePattern,
 } from '@shared/validation/taskForm';
 import {
   getElapsedSeconds,
@@ -114,7 +117,9 @@ function EditTaskForm({
     (TaskPriorityValueName[task.priority as TaskPriorityValue] || 'medium') as TaskPriorityName
   );
 
-  const { control, handleSubmit, formState, watch } = useForm<EditTaskFormValues>({
+  const { tier } = useProfile();
+
+  const { control, handleSubmit, formState, watch, setValue } = useForm<EditTaskFormValues>({
     resolver: zodResolver(editTaskFormSchema),
     defaultValues: {
       title: task.name || '',
@@ -129,6 +134,7 @@ function EditTaskForm({
       dueDate: task.due_date ? String(task.due_date).slice(0, 10) : '',
       selectedTagIds: getTagsForTask(task.id).map((t) => t.id),
       recurrence_interval: (task.recurrence_interval as RecurrenceInterval) ?? null,
+      recurrence_pattern: parseRecurrencePattern(task.recurrence_pattern),
     },
   });
 
@@ -136,6 +142,7 @@ function EditTaskForm({
   const minutesStr = watch('minutesStr') ?? '0';
   const secondsStr = watch('secondsStr') ?? '0';
   const recurrenceInterval = watch('recurrence_interval');
+  const recurrencePattern = watch('recurrence_pattern') as RecurrencePattern | null | undefined;
 
   const h = parseInt(hoursStr) || 0;
   const m = parseInt(minutesStr) || 0;
@@ -169,6 +176,7 @@ function EditTaskForm({
       project_id: data.projectId ?? null,
       due_date: data.dueDate ? `${data.dueDate}T12:00:00.000Z` : null,
       recurrence_interval: data.recurrence_interval ?? null,
+      recurrence_pattern: (data.recurrence_pattern as RecurrencePattern | null | undefined) ?? null,
     };
     if (task?.status === 'running' && task.started_at) {
       updates.started_at = new Date().toISOString();
@@ -308,17 +316,17 @@ function EditTaskForm({
             {/* Recurrence */}
             <View style={styles.inputGroup}>
               <Text style={styles.label}>REPEATS</Text>
-              <Controller
-                control={control}
-                name="recurrence_interval"
-                render={({ field }) => (
-                  <RecurrencePicker
-                    value={field.value as RecurrenceInterval | null}
-                    onChange={field.onChange}
-                  />
-                )}
+              <RecurrencePicker
+                value={recurrenceInterval as RecurrenceInterval | null}
+                onChange={(v) => setValue('recurrence_interval', v)}
+                pattern={recurrencePattern ?? null}
+                onPatternChange={(p) =>
+                  setValue('recurrence_pattern', p as RecurrencePattern | null)
+                }
+                tier={tier}
+                onUpgradePress={() => router.push('/(screens)/upgrade')}
               />
-              {recurrenceInterval && (
+              {recurrenceInterval && !recurrencePattern && (
                 <Text style={styles.helperText}>
                   Completing this task will create a new one with the same details and next due
                   date.

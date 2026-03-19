@@ -15,6 +15,58 @@ export function parseRecurrenceInterval(
     : null;
 }
 
+// ---------------------------------------------------------------------------
+// Advanced recurrence patterns (Pro)
+// ---------------------------------------------------------------------------
+
+export const recurrencePatternSchema = z.discriminatedUnion('type', [
+  z.object({
+    type: z.literal('every_n_days'),
+    /** Must be ≥ 2 (1 day = use 'daily' interval) */
+    n: z.number().int().min(2).max(365),
+  }),
+  z.object({
+    type: z.literal('weekdays'),
+    /** ISO weekday numbers 1=Mon … 5=Fri (Mon–Fri only) */
+    days: z.array(z.number().int().min(1).max(5)).min(1).max(5),
+  }),
+]);
+
+export type RecurrencePattern = z.infer<typeof recurrencePatternSchema>;
+
+/** Parse a raw DB jsonb value into a RecurrencePattern (or null). */
+export function parseRecurrencePattern(value: unknown): RecurrencePattern | null {
+  if (value == null) return null;
+  const result = recurrencePatternSchema.safeParse(value);
+  return result.success ? result.data : null;
+}
+
+const DAY_LABELS: Record<number, string> = {
+  1: 'Mon',
+  2: 'Tue',
+  3: 'Wed',
+  4: 'Thu',
+  5: 'Fri',
+  6: 'Sat',
+  7: 'Sun',
+};
+
+/** Human-readable label for a RecurrencePattern. */
+export function formatRecurrencePattern(pattern: RecurrencePattern): string {
+  if (pattern.type === 'every_n_days') return `Every ${pattern.n} days`;
+  if (pattern.type === 'weekdays') {
+    const sorted = [...pattern.days].sort((a, b) => a - b);
+    if (
+      sorted.length === 5 &&
+      sorted.every((d, i) => d === i + 1)
+    ) {
+      return 'Weekdays (Mon–Fri)';
+    }
+    return sorted.map((d) => DAY_LABELS[d]).join(', ');
+  }
+  return 'Custom';
+}
+
 /** Parse string to number, treating empty as fallback */
 function toNum(s: string, defaultVal: number) {
   const n = parseInt(s, 10);
@@ -47,6 +99,7 @@ export const addTaskFormSchema = z
     minutesStr: z.string(),
     secondsStr: z.string().optional(),
     recurrence_interval: z.enum(RECURRENCE_INTERVALS).nullable().optional(),
+    recurrence_pattern: recurrencePatternSchema.nullable().optional(),
     priority: z.number().int().optional(),
     projectId: z.string().nullable().optional(),
     dueDate: z.string().optional(),
@@ -77,6 +130,7 @@ export const editTaskFormSchema = z
     actualMinutesStr: z.string(),
     actualSecondsStr: z.string().optional(),
     recurrence_interval: z.enum(RECURRENCE_INTERVALS).nullable().optional(),
+    recurrence_pattern: recurrencePatternSchema.nullable().optional(),
     priority: z.number().int().optional(),
     projectId: z.string().nullable().optional(),
     dueDate: z.string().optional(),
