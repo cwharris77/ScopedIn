@@ -1,4 +1,5 @@
 import { AccuracyTrendChart } from '@/components/AccuracyTrendChart';
+import { ExportTasksPanel } from '@/components/ExportTasksPanel';
 import { CollapsibleAllTimeStats } from '@/components/CollapsibleAllTimeStats';
 import { GoalCards } from '@/components/GoalCards';
 import { MilestoneCallouts } from '@/components/MilestoneCallouts';
@@ -382,6 +383,7 @@ export default function AnalyticsScreen() {
           </View>
         ) : null}
 
+        <ExportTasksPanel />
         <CollapsibleAllTimeStats />
       </ScrollView>
     </SafeAreaView>

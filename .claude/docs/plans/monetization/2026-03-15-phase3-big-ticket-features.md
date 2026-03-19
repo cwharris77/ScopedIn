@@ -1,4 +1,4 @@
-# Phase 3: Big-Ticket Pro Features — Calendar Sync, AI Planning, Focus Timer
+# Phase 3: Big-Ticket Pro Features — Focus Timer, Calendar Sync, AI Planning
 
 > **For Claude:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task.
 
@@ -9,6 +9,12 @@
 **Tech Stack:** Google Calendar API, Supabase Edge Functions, Groq/Gemini API, Expo notifications (focus timer), React Native Animated API.
 
 **Depends on:** Phase 1 (payment integration), Phase 2 (pro features).
+
+**Status as of 2026-03-19 (per PM review — see `2026-03-19-monetization-strategy.md`):**
+- Task 1 (Google Calendar Sync): MOVED — now Priority #2, after Focus Timer
+- Task 2 (AI Daily Planner): MOVED — now Priority #3
+- Task 3 (Focus Timer): MOVED — **Priority #1**, ship first
+- Task 4 (GitHub Integration): **DEFERRED indefinitely** — niche developer audience; validate demand first
 
 ---
 
@@ -182,7 +188,9 @@ git commit -m "feat(mobile): add focus/Pomodoro timer for pro users"
 
 ---
 
-## Task 4: GitHub Integration (Pro-only, Developer Audience)
+## Task 4: GitHub Integration (Pro-only, Developer Audience) — DEFERRED
+
+> **PM Decision (2026-03-19):** Niche developer audience — validates poorly before knowing user demographics. Deprioritized indefinitely; revisit once analytics show meaningful developer adoption.
 
 **Files:**
 - Create: `supabase/functions/github-import/index.ts`
@@ -227,9 +235,9 @@ git commit -m "feat: add GitHub issue import for pro users"
 
 ---
 
-## Priority Order
+## Priority Order (updated 2026-03-19)
 
 1. **Focus/Pomodoro Timer** — Medium effort, high perceived value, no external API dependency. Ship first.
 2. **Google Calendar Sync** — High effort, very high value. The single feature most likely to drive upgrades. Ship second.
 3. **AI Daily Planner** — High effort, high value. Natural paywall (LLM cost). Ship third.
-4. **GitHub Integration** — High effort, niche audience. Ship last (or skip if analytics show low developer adoption).
+4. **GitHub Integration** — **DEFERRED.** Niche developer audience; validate demand before investing.

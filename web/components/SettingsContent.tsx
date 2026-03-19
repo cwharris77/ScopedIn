@@ -9,6 +9,7 @@ import { useState } from 'react';
 import { useGoals } from '@shared/hooks/useGoals';
 import { useProfile } from '@shared/hooks/useProfile';
 import { getTierLimits } from '@shared/utils/tierGating';
+import { ExportTasksPanel } from '@/components/ExportTasksPanel';
 
 export default function SettingsContent() {
   const supabase = createClient();
@@ -171,6 +172,8 @@ export default function SettingsContent() {
           </div>
         )}
       </div>
+
+      <ExportTasksPanel />
 
       <div className="rounded-xl bg-background-secondary p-6">
         <h2 className="text-lg font-semibold text-white mb-4">Account</h2>
