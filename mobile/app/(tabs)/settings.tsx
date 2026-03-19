@@ -68,7 +68,7 @@ export default function SettingsTab() {
   }, [setMorningTime]);
 
   const handleNotificationToggle = useCallback(
-    (setter: (v: boolean) => void) => (value: boolean) => {
+    (setter: (v: boolean) => Promise<void> | void) => (value: boolean) => {
       if (value && permissionDenied) {
         Alert.alert(
           'Notifications blocked',

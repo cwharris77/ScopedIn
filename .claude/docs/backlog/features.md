@@ -15,8 +15,9 @@
 - [ ] **[mobile] Core flow: short tasks tedious to start/stop** — `mobile/`
       Queue tasks so next one auto-starts when previous completes. Est: 2h.
 
-- [ ] **[mobile] Core problem: users forget to start task in ScopedIn** — `mobile/`
-      Paused. Explore AI or UX-based solution for prompting users to log their work. Est: 90m+.
+- [x] **[mobile] Core problem: users forget to start task in ScopedIn** — shipped PR #129
+      Morning kickoff notification (DAILY trigger, opt-in, 8:30 AM default). Complements idle nudge.
+      Follow-up UX: replace Alert time picker with a proper wheel/spinner picker — low priority.
 
 - [ ] **[mobile/web] Document ingestion → task creation** — `supabase/functions/`
       Accept a list of documents, analyze them with AI, generate tasks. Est: 2.5h+.

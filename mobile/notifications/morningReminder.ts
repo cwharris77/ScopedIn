@@ -11,7 +11,7 @@ import { logger } from '@shared/utils';
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 
-const MORNING_CHANNEL_ID = 'morning-reminders';
+export const MORNING_CHANNEL_ID = 'morning-reminders';
 /** Fixed identifier so we can cancel by ID without scanning all scheduled notifications. */
 export const MORNING_REMINDER_ID = 'morning-reminder-daily';
 

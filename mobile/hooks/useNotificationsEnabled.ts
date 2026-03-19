@@ -97,10 +97,16 @@ export function getNotificationsIdleEnabled(): boolean {
   return readBool(LEGACY_KEY);
 }
 
-/** Read morning reminder preference. */
+/** Read morning reminder preference. Defaults to false (opt-in, unlike other notifications). */
 export function getNotificationsMorningEnabled(): boolean {
   if (Platform.OS === 'web') return false;
-  return readBool(KEY_MORNING);
+  try {
+    const value = mmkv.getString(KEY_MORNING);
+    if (value === null || value === undefined) return false;
+    return value === 'true';
+  } catch {
+    return false;
+  }
 }
 
 /** Read morning reminder hour (0–23). Defaults to DEFAULT_MORNING_HOUR. */
@@ -259,21 +265,22 @@ export function useNotificationsEnabled() {
     [load]
   );
 
-  const setMorningTime = useCallback(
-    async (hour: number, minute: number) => {
-      try {
-        mmkv.set(KEY_MORNING_HOUR, String(hour));
-        mmkv.set(KEY_MORNING_MINUTE, String(minute));
-      } catch (e) {
-        logger.warn('Failed to save morning reminder time', {
-          errorSnapshot: e instanceof Error ? e : String(e),
-        });
-      }
+  const setMorningTime = useCallback(async (hour: number, minute: number) => {
+    try {
+      mmkv.set(KEY_MORNING_HOUR, String(hour));
+      mmkv.set(KEY_MORNING_MINUTE, String(minute));
+    } catch (e) {
+      logger.warn('Failed to save morning reminder time', {
+        errorSnapshot: e instanceof Error ? e : String(e),
+      });
+    }
+    // Only reschedule if morning notifications are actually enabled.
+    // Read from MMKV (not closure state) since this callback has empty deps.
+    if (getNotificationsMorningEnabled()) {
       await scheduleMorningReminder(hour, minute);
-      setPrefs((p) => ({ ...p, morningHour: hour, morningMinute: minute }));
-    },
-    []
-  );
+    }
+    setPrefs((p) => ({ ...p, morningHour: hour, morningMinute: minute }));
+  }, []);
 
   return {
     overrun: prefs.overrun,

@@ -4,11 +4,10 @@
  */
 
 import { scheduleOverrunNotification } from '@/hooks/useTaskNotifications';
+import { MORNING_CHANNEL_ID } from '@/notifications/morningReminder';
 import { logger } from '@shared/utils';
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
-
-const MORNING_TEST_CHANNEL_ID = 'morning-reminders';
 
 export const TEST_DELAY_SECONDS = 3;
 
@@ -53,7 +52,7 @@ export async function triggerMorningTest(): Promise<void> {
   if (Platform.OS === 'web') return;
   try {
     if (Platform.OS === 'android') {
-      await Notifications.setNotificationChannelAsync(MORNING_TEST_CHANNEL_ID, {
+      await Notifications.setNotificationChannelAsync(MORNING_CHANNEL_ID, {
         name: 'Daily reminders',
         importance: Notifications.AndroidImportance.DEFAULT,
       });
@@ -67,7 +66,7 @@ export async function triggerMorningTest(): Promise<void> {
       trigger: {
         type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
         seconds: TEST_DELAY_SECONDS,
-        channelId: MORNING_TEST_CHANNEL_ID,
+        channelId: MORNING_CHANNEL_ID,
       },
     });
   } catch (e) {
