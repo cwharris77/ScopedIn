@@ -1,0 +1,39 @@
+import type { Project, Tag, Task } from '@shared/types';
+import type { SlimTask } from './aiPatterns';
+
+export interface ProjectTimeEntry {
+  projectName: string;
+  actualMinutes: number;
+}
+
+export function buildSlimTasks(
+  tasks: Task[],
+  projects: Project[],
+  tagsByTaskId: Map<string, Tag[]>
+): SlimTask[] {
+  const projectMap = new Map(projects.map((p) => [p.id, p.name]));
+  return tasks.map((t) => ({
+    id: t.id,
+    name: t.name,
+    estimated_minutes: t.estimated_minutes ?? 0,
+    actual_seconds: t.actual_seconds ?? null,
+    projectName: t.project_id ? (projectMap.get(t.project_id) ?? null) : null,
+    tagNames: (tagsByTaskId.get(t.id) ?? []).map((tag) => tag.name),
+  }));
+}
+
+export function buildTimeEntries(tasks: Task[], projects: Project[]): ProjectTimeEntry[] {
+  const projectMap = new Map(projects.map((p) => [p.id, p.name]));
+  const secondsByProject = new Map<string, number>();
+
+  for (const t of tasks) {
+    if (!t.actual_seconds || t.actual_seconds <= 0) continue;
+    const name = t.project_id ? (projectMap.get(t.project_id) ?? 'No project') : 'No project';
+    secondsByProject.set(name, (secondsByProject.get(name) ?? 0) + t.actual_seconds);
+  }
+
+  return Array.from(secondsByProject.entries()).map(([projectName, totalSeconds]) => ({
+    projectName,
+    actualMinutes: Math.round(totalSeconds / 60),
+  }));
+}

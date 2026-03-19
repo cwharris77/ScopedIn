@@ -11,6 +11,19 @@ import { GoalCards } from './GoalCards';
 import { MilestoneCallouts } from './MilestoneCallouts';
 import { WeeklyDigestCard } from './WeeklyDigestCard';
 
+const AdvancedAnalyticsDashboard = dynamic(
+  () =>
+    import('@/app/(app)/analytics/components/AdvancedAnalyticsDashboard').then(
+      (m) => ({ default: m.AdvancedAnalyticsDashboard })
+    ),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="h-48 animate-pulse rounded-xl bg-background-secondary" />
+    ),
+  }
+);
+
 const AccuracyTrend = dynamic(
   () => import('./AccuracyTrend').then((m) => ({ default: m.AccuracyTrend })),
   {
@@ -67,6 +80,7 @@ export default function AnalyticsContent() {
       <MilestoneCallouts />
       <AccuracyTrend tasks={completedTasks} />
       <PerformanceChart tasks={recentCompletedTasks} />
+      <AdvancedAnalyticsDashboard tasks={completedTasks} />
       <AiInsights />
       <CollapsibleAllTimeStats />
       <ExportTasksPanel />
