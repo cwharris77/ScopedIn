@@ -1,5 +1,6 @@
 import { Colors } from '@/constants/colors';
 import { Ionicons } from '@expo/vector-icons';
+import { PRO_FEATURES } from '@/constants/proFeatures';
 import { useMountEffect } from '@shared/hooks/useMountEffect';
 import { logger } from '@shared/utils';
 import { useQueryClient } from '@tanstack/react-query';
@@ -22,16 +23,6 @@ type Plan = {
   subLabel: string;
   badge?: string;
 };
-
-const PRO_FEATURES = [
-  'Advanced analytics by project & tag',
-  'CSV / JSON data export',
-  'Custom accent colors',
-  'Shareable stat cards',
-  'Advanced recurring patterns',
-  'Focus / Pomodoro timer (coming soon)',
-  'Google Calendar sync (coming soon)',
-];
 
 type Props = {
   onClose: () => void;

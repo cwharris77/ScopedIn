@@ -3,7 +3,7 @@
 
 import Link from 'next/link';
 import type { Package } from '@revenuecat/purchases-js';
-import { PRO_FEATURES } from '../constants';
+import { PRO_FEATURES } from '../proFeatures';
 import { PaywallPackageCard } from './PaywallPackageCard';
 
 interface Props {

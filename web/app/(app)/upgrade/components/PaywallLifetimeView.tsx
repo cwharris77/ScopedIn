@@ -1,7 +1,7 @@
 // web/app/(app)/upgrade/components/PaywallLifetimeView.tsx
 
 import Link from 'next/link';
-import { PRO_FEATURES } from '../constants';
+import { PRO_FEATURES } from '../proFeatures';
 
 export function PaywallLifetimeView() {
   return (

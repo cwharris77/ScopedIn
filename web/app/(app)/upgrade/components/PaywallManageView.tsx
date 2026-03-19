@@ -1,7 +1,7 @@
 // web/app/(app)/upgrade/components/PaywallManageView.tsx
 
 import type { ReactNode } from 'react';
-import { PRO_FEATURES } from '../constants';
+import { PRO_FEATURES } from '../proFeatures';
 
 interface Props {
   managementUrl: string | null;
