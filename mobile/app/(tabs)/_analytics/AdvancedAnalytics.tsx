@@ -1,0 +1,46 @@
+import { useProjects } from '@shared/hooks/useProjects';
+import { useTaskTags } from '@shared/hooks/useTaskTags';
+import { computeRatioPatterns, detectOutliers } from '@shared/utils/aiPatterns';
+import type { Task } from '@shared/types';
+import React, { useMemo } from 'react';
+import { PatternSection } from './PatternSection';
+import { TimeDistributionSection } from './TimeDistributionSection';
+import { buildSlimTasks, buildTimeEntries } from './analyticsUtils';
+
+interface AdvancedAnalyticsProps {
+  tasks: Task[];
+}
+
+export function AdvancedAnalytics({ tasks }: AdvancedAnalyticsProps) {
+  const { projects } = useProjects();
+  const { tagsByTaskId } = useTaskTags();
+
+  const { projectPatterns, tagPatterns, timeEntries } = useMemo(() => {
+    const slim = buildSlimTasks(tasks, projects, tagsByTaskId);
+    const { cleanTasks } = detectOutliers(slim);
+    const patterns = computeRatioPatterns(cleanTasks);
+    return {
+      projectPatterns: patterns.filter((p) => p.groupType === 'project'),
+      tagPatterns: patterns.filter((p) => p.groupType === 'tag'),
+      timeEntries: buildTimeEntries(tasks, projects),
+    };
+  }, [tasks, projects, tagsByTaskId]);
+
+  return (
+    <>
+      <PatternSection
+        title="Project Accuracy"
+        icon="folder-open"
+        patterns={projectPatterns}
+        emptyMessage="Complete tasks in 2+ projects to see patterns"
+      />
+      <PatternSection
+        title="Tag Accuracy"
+        icon="pricetag"
+        patterns={tagPatterns}
+        emptyMessage="Add tags to tasks to see patterns"
+      />
+      <TimeDistributionSection entries={timeEntries} />
+    </>
+  );
+}

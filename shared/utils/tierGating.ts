@@ -4,12 +4,14 @@ export const TIER_LIMITS = {
     aiCreditsPerWeek: 7,
     canExport: false,
     advancedRecurrence: false,
+    canAdvancedAnalytics: false,
   },
   pro: {
     maxActiveGoals: Infinity,
     aiCreditsPerWeek: 30,
     canExport: true,
     advancedRecurrence: true,
+    canAdvancedAnalytics: true,
   },
 } as const;
 
