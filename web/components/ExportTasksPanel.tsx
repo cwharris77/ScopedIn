@@ -74,7 +74,9 @@ export function ExportTasksPanel() {
       <h2 className="text-lg font-semibold text-white mb-4">Export Your Data</h2>
       <div className="flex flex-col sm:flex-row gap-3 mb-4">
         <div className="flex flex-col gap-1">
-          <label htmlFor="export-start-date" className="text-xs text-text-muted">From</label>
+          <label htmlFor="export-start-date" className="text-xs text-text-muted">
+            From
+          </label>
           <input
             id="export-start-date"
             type="date"
@@ -84,7 +86,9 @@ export function ExportTasksPanel() {
           />
         </div>
         <div className="flex flex-col gap-1">
-          <label htmlFor="export-end-date" className="text-xs text-text-muted">To</label>
+          <label htmlFor="export-end-date" className="text-xs text-text-muted">
+            To
+          </label>
           <input
             id="export-end-date"
             type="date"

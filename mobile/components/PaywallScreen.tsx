@@ -1,9 +1,9 @@
 import { Colors } from '@/constants/colors';
-import { logger } from '@shared/utils';
-import Purchases, { type PurchasesPackage } from 'react-native-purchases';
 import { Ionicons } from '@expo/vector-icons';
-import { useCallback, useState } from 'react';
+import { useMountEffect } from '@shared/hooks/useMountEffect';
+import { logger } from '@shared/utils';
 import { useQueryClient } from '@tanstack/react-query';
+import { useCallback, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -13,7 +13,7 @@ import {
   Text,
   View,
 } from 'react-native';
-import { useMountEffect } from '@shared/hooks/useMountEffect';
+import Purchases, { type PurchasesPackage } from 'react-native-purchases';
 
 type Plan = {
   pkg: PurchasesPackage;
@@ -97,7 +97,7 @@ export function PaywallScreen({ onClose }: Props) {
     } finally {
       setPurchasing(false);
     }
-  }, [plans, selectedIndex, onClose]);
+  }, [plans, selectedIndex, queryClient, onClose]);
 
   const handleRestore = useCallback(async () => {
     setRestoring(true);
@@ -111,7 +111,9 @@ export function PaywallScreen({ onClose }: Props) {
         Alert.alert('Nothing to restore', 'No active Pro subscription found for this account.');
       }
     } catch (e) {
-      logger.warn('Restore purchases failed', { errorSnapshot: e instanceof Error ? e : String(e) });
+      logger.warn('Restore purchases failed', {
+        errorSnapshot: e instanceof Error ? e : String(e),
+      });
       Alert.alert('Restore failed', 'Could not restore purchases. Please try again.');
     } finally {
       setRestoring(false);
@@ -196,9 +198,7 @@ export function PaywallScreen({ onClose }: Props) {
             <ActivityIndicator color={Colors.white} />
           ) : (
             <Text style={styles.ctaText}>
-              {plans[selectedIndex]
-                ? `Subscribe · ${plans[selectedIndex].price}`
-                : 'Subscribe'}
+              {plans[selectedIndex] ? `Subscribe · ${plans[selectedIndex].price}` : 'Subscribe'}
             </Text>
           )}
         </Pressable>
@@ -212,8 +212,8 @@ export function PaywallScreen({ onClose }: Props) {
         </Pressable>
 
         <Text style={styles.legalText}>
-          Subscriptions renew automatically. Cancel anytime in your Google Play or App Store
-          account settings. By subscribing you agree to our Terms of Service and Privacy Policy.
+          Subscriptions renew automatically. Cancel anytime in your Google Play or App Store account
+          settings. By subscribing you agree to our Terms of Service and Privacy Policy.
         </Text>
       </ScrollView>
     </View>

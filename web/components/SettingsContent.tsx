@@ -27,6 +27,10 @@ export default function SettingsContent() {
   const [newGoalValue, setNewGoalValue] = useState('85');
   const [addingGoal, setAddingGoal] = useState(false);
 
+  let addGoalLabel = 'Add goal';
+  if (goalsAtLimit) addGoalLabel = '⭐ Upgrade';
+  else if (addingGoal) addGoalLabel = 'Adding…';
+
   const handleDeleteAccount = async () => {
     setDeleteError(null);
     setDeleting(true);
@@ -147,7 +151,7 @@ export default function SettingsContent() {
                 }}
                 disabled={addingGoal || goals.some((g) => g.type === newGoalType)}
                 className="rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white hover:bg-primary/90 disabled:opacity-50">
-                {goalsAtLimit ? '⭐ Upgrade' : addingGoal ? 'Adding…' : 'Add goal'}
+                {addGoalLabel}
               </button>
             </div>
             {goals.map((g) => (

@@ -32,3 +32,5 @@ Past architectural and design decisions made in this project. Reference for cons
 | 2026-03-08 | `useSyncStatus` reconnect guard uses `!== true` not `=== false` | On cold start with WiFi on, `isConnected` goes `null → true` (never passes through `false`); `=== false` guard misses this transition |
 | 2026-03-08 | Sentry `debug: false` in mobile `_layout.tsx` (never `__DEV__`) | `debug: __DEV__` causes Sentry to log every captured event to Metro console — very noisy in development |
 | 2026-03-08 | Offline-first mobile: SQLite writes first (`synced=0`), sync on reconnect/foreground/30s interval | `useSyncStatus` owns sync orchestration; `syncTasks` handles push+pull+merge; `bootstrapLocalDb` runs once on first launch |
+| 2026-03-19 | Any component using `useSearchParams()` must be wrapped in `<Suspense>` at the page level | Next.js App Router requires it — build fails with "missing-suspense-with-csr-bailout" otherwise |
+| 2026-03-19 | Never nest ternary expressions in JSX or logic | ESLint enforced (`no-nested-ternaries`); extract to helper functions, early returns, or `if`/`else` blocks instead |
