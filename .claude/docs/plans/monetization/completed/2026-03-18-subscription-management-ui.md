@@ -1,24 +1,30 @@
 # Subscription Management UI Plan
 
+> **Status: SHIPPED** (verified in repo, 2026-03-19). Checkbox tasks below are **archival** — preserve for implementation history; do not treat unchecked boxes as backlog.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Always show "Manage subscription" in settings; show purchase flow for free users and a management view (with cancel for recurring, without cancel for lifetime) for pro users on the `/upgrade` page.
 
-**Architecture:** Lifetime is detected by `tier === 'pro'` AND `subscription_expires_at === null` (the webhook sets `null` for lifetime purchases since there's no `expiration_at_ms`). `useProfile` needs to expose `subscription_expires_at`. `WebPaywall` gains two new states (lifetime / recurring-pro management) before the existing purchase form; free users see no change. `SettingsContent` removes the `tier === 'pro'` guard so "Manage subscription" is always visible.
+**Architecture:** Lifetime is detected by `tier === 'pro'` AND `subscription_expires_at === null` (the webhook sets `null` for lifetime purchases when there is no `expiration_at_ms`). `useProfile` exposes `subscription_expires_at`. Upgrade flow composes `WebPaywall`, `useWebPaywall`, and manage/purchase subviews. `SettingsContent` shows "Manage subscription" for all tiers.
 
 **Tech Stack:** Next.js 16 App Router, React 19, `@tanstack/react-query`, `@revenuecat/purchases-js`, Tailwind v4, Vitest
 
 ---
 
-## File Map
+## File map (as implemented)
 
-| File | Change |
-|------|--------|
-| `shared/hooks/useProfile.tsx` | Add `subscription_expires_at` to SELECT and return value |
-| `shared/utils/tierGating.ts` | Add `isLifetime(tier, expiresAt)` helper |
-| `web/components/WebPaywall.tsx` | Add pro-management and lifetime-member render paths |
-| `web/components/SettingsContent.tsx` | Remove `tier === 'pro'` guard on "Manage subscription" |
-| `tests/unit/shared/utils/tierGating.test.ts` | New — tests for `isLifetime` (and existing `isPro`) |
+| File | Role |
+|------|------|
+| `shared/hooks/useProfile.tsx` | Selects `id, tier, subscription_expires_at, subscription_provider` |
+| `shared/utils/tierGating.ts` | `isLifetime(tier, expiresAt)` |
+| `web/app/(app)/upgrade/components/WebPaywall.tsx` | Compose paywall / management / purchase states |
+| `web/app/(app)/upgrade/components/PaywallManageView.tsx` | Manage subscription copy + cancel / portal link |
+| `web/app/(app)/upgrade/hooks/useWebPaywall.ts` | Offerings, purchases, lifetime detection, customer info |
+| `web/components/SettingsContent.tsx` | "Manage subscription" link for all users |
+| `web/lib/revenuecat.ts` | Web SDK configure + `getWebCustomerInfo` |
+| `tests/unit/shared/utils/tierGating.test.ts` | `isLifetime` / `isPro` / limits |
+| `tests/unit/web/hooks/useWebPaywall.test.ts` | Paywall hook behavior |
 
 ---
 
@@ -33,7 +39,7 @@
 
 The `UserProfile` interface already has the field as optional — we just need to start fetching it.
 
-- [ ] **Step 1: Update the SELECT query**
+- [x] **Step 1: Update the SELECT query**
 
 In `shared/hooks/useProfile.tsx`, change line 18:
 
@@ -45,11 +51,11 @@ In `shared/hooks/useProfile.tsx`, change line 18:
 .select('id, tier, subscription_expires_at')
 ```
 
-- [ ] **Step 2: Return the field from the hook**
+- [x] **Step 2: Return the field from the hook**
 
 The hook already returns `{ profile, tier, loading }`. `profile` includes the full `UserProfile` object which will now carry `subscription_expires_at`. No additional change needed to the return shape — callers access it via `profile?.subscription_expires_at`.
 
-- [ ] **Step 3: Verify TypeScript is happy**
+- [x] **Step 3: Verify TypeScript is happy**
 
 ```bash
 npm run web:typecheck
@@ -57,7 +63,7 @@ npm run web:typecheck
 
 Expected: no new errors.
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add shared/hooks/useProfile.tsx
@@ -79,7 +85,7 @@ This is reliable because the RevenueCat webhook only sets `null` when there's no
 
 Note: lifetime is a limited-time offer (first N purchases only). This helper will stay correct even if no new lifetime users are added — existing ones still need the no-cancel path.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 Create `tests/unit/shared/utils/tierGating.test.ts`:
 
@@ -127,7 +133,7 @@ describe('getTierLimits', () => {
 });
 ```
 
-- [ ] **Step 2: Run to confirm it fails**
+- [x] **Step 2: Run to confirm it fails**
 
 ```bash
 npm run test:shared
@@ -135,7 +141,7 @@ npm run test:shared
 
 Expected: FAIL — `isLifetime is not a function`
 
-- [ ] **Step 3: Add `isLifetime` to `tierGating.ts`**
+- [x] **Step 3: Add `isLifetime` to `tierGating.ts`**
 
 Append to `shared/utils/tierGating.ts`:
 
@@ -150,7 +156,7 @@ export function isLifetime(tier: string, subscriptionExpiresAt: string | null | 
 }
 ```
 
-- [ ] **Step 4: Run tests to confirm they pass**
+- [x] **Step 4: Run tests to confirm they pass**
 
 ```bash
 npm run test:shared
@@ -158,7 +164,7 @@ npm run test:shared
 
 Expected: all tests PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add shared/utils/tierGating.ts tests/unit/shared/utils/tierGating.test.ts
@@ -187,7 +193,7 @@ For the cancel link: RevenueCat Billing's `CustomerInfo` has a `managementURL` p
 
 The top "Pro" badge in settings is in `SettingsContent.tsx` (not this component), so no change needed for that requirement here.
 
-- [ ] **Step 1: Add `useProfile` import and tier/expiresAt derivation**
+- [x] **Step 1: Add `useProfile` import and tier/expiresAt derivation**
 
 At the top of `WebPaywall.tsx`, add the imports:
 
@@ -207,7 +213,7 @@ const userIsLifetime = checkIsLifetime(tier, expiresAt);
 const userIsRecurringPro = tier === 'pro' && !userIsLifetime;
 ```
 
-- [ ] **Step 2: Add a query for `managementURL` (recurring pro only)**
+- [x] **Step 2: Add a query for `managementURL` (recurring pro only)**
 
 Below the existing `offerings` query, add:
 
@@ -226,7 +232,7 @@ Also add `getWebCustomerInfo` to the import from `@/lib/revenuecat` (it's alread
 
 > `CustomerInfo.managementURL: string | null` is confirmed correct in `@revenuecat/purchases-js`.
 
-- [ ] **Step 3: Add the lifetime member render path**
+- [x] **Step 3: Add the lifetime member render path**
 
 After the `if (success)` block and before the `const loadError` declaration, insert:
 
@@ -261,7 +267,7 @@ if (userIsLifetime) {
 }
 ```
 
-- [ ] **Step 4: Add the recurring pro management render path**
+- [x] **Step 4: Add the recurring pro management render path**
 
 Directly after the lifetime block, insert:
 
@@ -312,7 +318,7 @@ if (userIsRecurringPro) {
 }
 ```
 
-- [ ] **Step 5: Typecheck**
+- [x] **Step 5: Typecheck**
 
 ```bash
 npm run web:typecheck
@@ -320,7 +326,7 @@ npm run web:typecheck
 
 Fix any type errors (likely around `customerInfo?.managementURL` if the property name doesn't match — check `CustomerInfo` type in the RC SDK).
 
-- [ ] **Step 6: Typecheck**
+- [x] **Step 6: Typecheck**
 
 ```bash
 npm run web:typecheck
@@ -328,7 +334,7 @@ npm run web:typecheck
 
 Fix any type errors before committing.
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add web/components/WebPaywall.tsx
@@ -348,7 +354,7 @@ git commit -m "feat: add lifetime and subscription management views to WebPaywal
 
 Currently at line 186, "Manage subscription" is wrapped in `{tier === 'pro' && (...)}`. The new behavior: always show it. The label and destination (`/upgrade`) are the same for all tiers — the `/upgrade` page now handles rendering the right thing for each tier.
 
-- [ ] **Step 1: Remove the `tier === 'pro'` guard**
+- [x] **Step 1: Remove the `tier === 'pro'` guard**
 
 In `web/components/SettingsContent.tsx`, replace lines 186–200:
 
@@ -388,7 +394,7 @@ In `web/components/SettingsContent.tsx`, replace lines 186–200:
 </a>
 ```
 
-- [ ] **Step 2: Typecheck**
+- [x] **Step 2: Typecheck**
 
 ```bash
 npm run web:typecheck
@@ -396,7 +402,7 @@ npm run web:typecheck
 
 Expected: no errors.
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 
 ```bash
 git add web/components/SettingsContent.tsx
@@ -407,7 +413,7 @@ git commit -m "feat: show Manage subscription link for all users in settings"
 
 ## Task 5: Run full test suite + PR
 
-- [ ] **Step 1: Run all tests**
+- [x] **Step 1: Run all tests**
 
 ```bash
 npm test
@@ -415,17 +421,17 @@ npm test
 
 Expected: all pass.
 
-- [ ] **Step 2: Run web typecheck**
+- [x] **Step 2: Run web typecheck**
 
 ```bash
 npm run web:typecheck
 ```
 
-- [ ] **Step 3: Code review**
+- [x] **Step 3: Code review**
 
 Invoke `superpowers:code-reviewer` agent before creating the PR.
 
-- [ ] **Step 4: Create PR**
+- [x] **Step 4: Create PR**
 
 Branch: `feat/subscription-management-ui`
 Title: `feat: subscription management UI — always show manage link, add cancel/lifetime views`

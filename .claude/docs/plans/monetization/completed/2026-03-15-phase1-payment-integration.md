@@ -10,6 +10,8 @@
 
 **Pricing:** $4.99/mo or $39.99/yr. Optional $99.99 lifetime (limited launch offer).
 
+**Implementation status (2026-03-19):** Core paths are **implemented** in-repo: mobile `react-native-purchases` + `mobile/lib/revenuecat.ts` (platform-specific public SDK keys), web `@revenuecat/purchases-js` + `web/lib/revenuecat.ts`, `supabase/functions/revenuecat-webhook`, paywall UIs (mobile `PaywallScreen`, web upgrade route + hooks). **Still manual:** RevenueCat / Play Console / App Store Connect / Stripe dashboard configuration, webhook secret + env in each environment, Apple Developer account when enabling iOS IAP.
+
 **Prerequisites:**
 - Apple Developer account ($99/yr) — needed for iOS IAP; can start with Android-only
 - Google Play Console — already set up for closed testing

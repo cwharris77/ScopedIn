@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { GoalCards } from '@/components/GoalCards';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
@@ -28,8 +28,20 @@ const mockCheckpoint: GoalCheckpoint = {
 };
 
 const mockUseGoals = vi.hoisted(() => vi.fn());
+const mockUseProfile = vi.hoisted(() => vi.fn());
 vi.mock('@shared/hooks/useGoals', () => ({
   useGoals: mockUseGoals,
+}));
+vi.mock('@shared/hooks/useProfile', () => ({
+  useProfile: mockUseProfile,
+}));
+
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
+}));
+
+vi.mock('posthog-js', () => ({
+  default: { capture: vi.fn() },
 }));
 
 describe('GoalCards', () => {
@@ -39,6 +51,7 @@ describe('GoalCards', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    mockUseProfile.mockReturnValue({ tier: 'pro', profile: null, loading: false });
     mockGetLatestCheckpoint.mockReturnValue(mockCheckpoint);
     mockGetStreakForGoal.mockReturnValue(0);
     mockUseGoals.mockReturnValue({
@@ -88,15 +101,15 @@ describe('GoalCards', () => {
     });
 
     render(<GoalCards />);
-    expect(screen.getByText('Goals')).toBeInTheDocument();
-    expect(screen.getByText(/Add goals in Settings/)).toBeInTheDocument();
+    expect(screen.getByText('Your goals')).toBeInTheDocument();
+    expect(screen.getByText(/Add a goal below/)).toBeInTheDocument();
   });
 
   it('renders goals with checkpoint status', () => {
     render(<GoalCards />);
 
     expect(screen.getByText('85% accuracy')).toBeInTheDocument();
-    expect(screen.getByText(/Last week: 87% — Met/)).toBeInTheDocument();
+    expect(screen.getByText(/Last wk: 87% · Met/)).toBeInTheDocument();
   });
 
   it('calls deactivateGoal when Remove is clicked', async () => {
@@ -112,6 +125,6 @@ describe('GoalCards', () => {
     mockGetStreakForGoal.mockReturnValue(3);
     render(<GoalCards />);
 
-    expect(screen.getByText(/3 week streak/)).toBeInTheDocument();
+    expect(screen.getByText(/3wk streak/)).toBeInTheDocument();
   });
 });
