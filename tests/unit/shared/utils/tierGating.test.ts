@@ -23,6 +23,9 @@ describe('isLifetime', () => {
   it('returns false when pro with a future expires_at (recurring)', () => {
     expect(isLifetime('pro', '2027-01-01T00:00:00Z')).toBe(false);
   });
+  it('returns false when pro with a past expires_at (lapsed)', () => {
+    expect(isLifetime('pro', '2020-01-01T00:00:00Z')).toBe(false);
+  });
   it('returns false when free with null expires_at', () => {
     expect(isLifetime('free', null)).toBe(false);
   });
