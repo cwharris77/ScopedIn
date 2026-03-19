@@ -22,3 +22,12 @@ export function getTierLimits(tier: string) {
 export function isPro(tier: string): boolean {
   return tier === 'pro';
 }
+
+/**
+ * Returns true if the user has a lifetime (one-time) purchase.
+ * Lifetime users are pro with no expiry date (null / undefined = no renewal).
+ * Recurring pro subscribers have a non-null subscription_expires_at.
+ */
+export function isLifetime(tier: string, subscriptionExpiresAt: string | null | undefined): boolean {
+  return tier === 'pro' && (subscriptionExpiresAt === null || subscriptionExpiresAt === undefined);
+}
