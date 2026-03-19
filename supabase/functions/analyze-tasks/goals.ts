@@ -88,6 +88,12 @@ function weeklyAccuracyForLastWeek(tasks: TaskForAnalysis[]): { accuracy: number
   return { accuracy, taskCount: inWindow.length };
 }
 
+/** Sum tracked hours (actual_seconds) for tasks in the list (caller filters to last week + scope). */
+function trackedHoursFromTasks(tasks: TaskForAnalysis[]): number {
+  const sec = tasks.reduce((sum, t) => sum + (t.actual_seconds ?? 0), 0);
+  return Math.round((sec / 3600) * 100) / 100;
+}
+
 /** Compute tasks completed in the most recent week. */
 function tasksCompletedLastWeek(tasks: TaskForAnalysis[]): number {
   const now = new Date();
@@ -217,6 +223,10 @@ export async function computeCheckpoints(
       taskCount = tasksCompletedLastWeek(scoped);
       actualValue = taskCount;
       achieved = taskCount >= goal.target_value;
+    } else if (goal.type === 'hours' && goal.target_value != null) {
+      taskCount = scoped.length;
+      actualValue = trackedHoursFromTasks(scoped);
+      achieved = actualValue >= goal.target_value;
     }
 
     goalsSnapshot.push({
@@ -285,6 +295,27 @@ export async function computeCheckpoints(
         });
       }
     }
+
+    if (achieved && goal.type === 'hours' && goal.target_value != null) {
+      const hoursKey = String(goal.target_value).replace('.', 'p');
+      const milestoneType = `first_${hoursKey}h_week`;
+      const { data: existingMilestone } = await supabase
+        .from('user_milestones')
+        .select('id')
+        .eq('user_id', userId)
+        .eq('milestone_type', milestoneType)
+        .maybeSingle();
+
+      if (!existingMilestone) {
+        milestonesHit.push(milestoneType);
+        pendingMilestones.push({
+          user_id: userId,
+          milestone_type: milestoneType,
+          achieved_at: new Date().toISOString(),
+          metadata: { hours: actualValue, task_count: taskCount },
+        });
+      }
+    }
   }
 
   return {
@@ -303,6 +334,31 @@ export async function computeCheckpoints(
 }
 
 /** Writes computed checkpoint and milestone records after a successful credit transaction. */
+/**
+ * Last week's tracked hours + task count for a goal, from an in-memory task list.
+ * Uses the same calendar window as computeCheckpoints (may under-count if the list is capped elsewhere).
+ */
+export function estimateHoursGoalProgress(
+  tasks: TaskForAnalysis[],
+  goal: UserGoal
+): { hours: number; taskCount: number } {
+  const now = new Date();
+  const { start: weekStart } = getWeekWindow(now);
+  const lastWeekEnd = new Date(weekStart);
+  lastWeekEnd.setDate(lastWeekEnd.getDate() - 1);
+  const lastWeekStart = new Date(lastWeekEnd);
+  lastWeekStart.setDate(lastWeekStart.getDate() - 6);
+  lastWeekStart.setHours(0, 0, 0, 0);
+  lastWeekEnd.setHours(23, 59, 59, 999);
+
+  const inWeek = tasksInWindow(tasks, lastWeekStart, lastWeekEnd);
+  const scoped = filterByScope(inWeek, goal);
+  return {
+    hours: trackedHoursFromTasks(scoped),
+    taskCount: scoped.length,
+  };
+}
+
 export async function saveCheckpointResults(
   supabase: SupabaseClient,
   pending: Pick<ComputedCheckpoints, 'pendingCheckpoints' | 'pendingMilestones'>

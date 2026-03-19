@@ -29,11 +29,19 @@ const mockCheckpoint: GoalCheckpoint = {
 
 const mockUseGoals = vi.hoisted(() => vi.fn());
 const mockUseProfile = vi.hoisted(() => vi.fn());
+const mockUseProjects = vi.hoisted(() => vi.fn());
+const mockUseTags = vi.hoisted(() => vi.fn());
 vi.mock('@shared/hooks/useGoals', () => ({
   useGoals: mockUseGoals,
 }));
 vi.mock('@shared/hooks/useProfile', () => ({
   useProfile: mockUseProfile,
+}));
+vi.mock('@shared/hooks/useProjects', () => ({
+  useProjects: mockUseProjects,
+}));
+vi.mock('@shared/hooks/useTags', () => ({
+  useTags: mockUseTags,
 }));
 
 vi.mock('next/navigation', () => ({
@@ -52,6 +60,8 @@ describe('GoalCards', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockUseProfile.mockReturnValue({ tier: 'pro', profile: null, loading: false });
+    mockUseProjects.mockReturnValue({ projects: [], loading: false, error: null });
+    mockUseTags.mockReturnValue({ tags: [], loading: false, error: null });
     mockGetLatestCheckpoint.mockReturnValue(mockCheckpoint);
     mockGetStreakForGoal.mockReturnValue(0);
     mockUseGoals.mockReturnValue({

@@ -7,9 +7,8 @@ import { POSTHOG_EVENTS } from '@shared/constants/posthog';
 import posthog from 'posthog-js';
 import { useState } from 'react';
 import { useProfile } from '@shared/hooks/useProfile';
-import { GOALS_UI_COPY } from '@shared/constants/goalsUi';
 import { ExportTasksPanel } from '@/components/ExportTasksPanel';
-import Link from 'next/link';
+import { LogOut } from 'lucide-react';
 
 export default function SettingsContent() {
   const supabase = createClient();
@@ -20,6 +19,12 @@ export default function SettingsContent() {
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [showConfirm, setShowConfirm] = useState(false);
+  const handleSignOut = async () => {
+    await supabase.auth.signOut();
+    router.push('/login');
+    router.refresh();
+  };
+
   const handleDeleteAccount = async () => {
     setDeleteError(null);
     setDeleting(true);
@@ -76,23 +81,6 @@ export default function SettingsContent() {
         </a>
       )}
 
-      <div className="rounded-xl bg-background-secondary p-4 mb-8">
-        <h2 className="text-[13px] font-semibold text-text-muted uppercase tracking-wider mb-2">
-          Goals
-        </h2>
-        <p className="text-sm text-text-secondary mb-3 leading-relaxed">
-          {GOALS_UI_COPY.settingsPointer}
-        </p>
-        <Link
-          href="/analytics"
-          className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline">
-          {GOALS_UI_COPY.settingsLinkWeb}
-          <span aria-hidden>→</span>
-        </Link>
-      </div>
-
-      <ExportTasksPanel />
-
       <div className="rounded-xl bg-background-secondary p-6">
         <h2 className="text-lg font-semibold text-white mb-4">Account</h2>
         <div className="flex items-center gap-3 text-text-secondary">
@@ -145,6 +133,24 @@ export default function SettingsContent() {
               />
             </svg>
           </a>
+        </div>
+      </div>
+
+      <div className="space-y-3">
+        <h2 className="text-[13px] font-semibold text-text-muted uppercase tracking-wider">
+          Actions
+        </h2>
+        <div className="rounded-xl bg-background-secondary overflow-hidden">
+          <button
+            type="button"
+            onClick={() => void handleSignOut()}
+            className="flex w-full items-center gap-3 px-6 py-4 text-left text-sm text-text-secondary transition hover:bg-background/50 hover:text-white">
+            <LogOut size={18} className="shrink-0 text-text-muted" aria-hidden />
+            Log out
+          </button>
+        </div>
+        <div className="mt-3">
+          <ExportTasksPanel />
         </div>
       </div>
 

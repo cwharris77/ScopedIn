@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { extractBearerToken, isAnonKeyToken } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { runRecipe } from "../_shared/llm.ts";
 import { fetchRicherTaskData } from "./data.ts";
@@ -56,9 +57,10 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const authHeader = req.headers.get("Authorization");
-    if (!authHeader) {
-      console.error("[analyze-tasks] Missing authorization header");
+    const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
+    const token = extractBearerToken(req.headers.get("Authorization"));
+    if (!token) {
+      console.error("[analyze-tasks] Missing or invalid Authorization (expected Bearer JWT)");
       return new Response(
         JSON.stringify({ error: "Missing authorization header" }),
         {
@@ -67,14 +69,28 @@ Deno.serve(async (req) => {
         },
       );
     }
+    if (isAnonKeyToken(token, anonKey)) {
+      console.error(
+        "[analyze-tasks] No user session — client sent anon key as Bearer (sign in required)",
+      );
+      return new Response(
+        JSON.stringify({
+          error: "Unauthorized",
+          detail: "Sign in required. The app must call this function with a logged-in session.",
+        }),
+        {
+          status: 401,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        },
+      );
+    }
 
+    const bearerHeader = `Bearer ${token}`;
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_ANON_KEY")!,
-      { global: { headers: { Authorization: authHeader } } },
+      anonKey,
+      { global: { headers: { Authorization: bearerHeader } } },
     );
-
-    const token = authHeader.replace("Bearer ", "");
     const {
       data: { user },
       error: userError,

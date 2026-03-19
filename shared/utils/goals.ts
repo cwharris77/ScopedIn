@@ -4,7 +4,54 @@ import type { UserGoal, GoalCheckpoint } from '../hooks/useGoals';
 export function formatGoalLabel(goal: UserGoal): string {
   if (goal.type === 'accuracy') return `${goal.target_value}% accuracy`;
   if (goal.type === 'cadence') return `${goal.target_value} tasks/week`;
+  if (goal.type === 'hours') return `${goal.target_value}h tracked/wk`;
   return `${goal.target_value} ${goal.target_unit ?? ''}`;
+}
+
+/** Scope suffix when project or tag is set (callers pass resolved names). */
+export function formatGoalScopeSuffix(
+  goal: UserGoal,
+  projectName?: string | null,
+  tagName?: string | null
+): string {
+  if (goal.project_id && projectName) return ` · ${projectName}`;
+  if (goal.tag_id && tagName) return ` · #${tagName}`;
+  return '';
+}
+
+export function formatGoalHeading(
+  goal: UserGoal,
+  opts?: { projectName?: string | null; tagName?: string | null }
+): string {
+  return `${formatGoalLabel(goal)}${formatGoalScopeSuffix(goal, opts?.projectName, opts?.tagName)}`;
+}
+
+export function isDuplicateActiveGoal(
+  goals: UserGoal[],
+  type: UserGoal['type'],
+  projectId: string | null,
+  tagId: string | null
+): boolean {
+  return goals.some(
+    (g) =>
+      g.type === type &&
+      (g.project_id ?? null) === (projectId ?? null) &&
+      (g.tag_id ?? null) === (tagId ?? null)
+  );
+}
+
+/** Display for "Last wk: …" lines in goal cards. */
+export function formatCheckpointActualSuffix(
+  goal: UserGoal,
+  actualValue: number | null | undefined
+): string {
+  if (actualValue == null || Number.isNaN(Number(actualValue))) return '-';
+  if (goal.type === 'accuracy') return `${Math.round(Number(actualValue))}%`;
+  if (goal.type === 'hours') {
+    const h = Math.round(Number(actualValue) * 10) / 10;
+    return `${h}h`;
+  }
+  return String(Math.round(Number(actualValue)));
 }
 
 /**

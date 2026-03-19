@@ -6,7 +6,7 @@ import { useCallback, useMemo } from 'react';
 
 export interface UserGoal {
   id: string;
-  type: 'accuracy' | 'consistency' | 'cadence' | 'custom';
+  type: 'accuracy' | 'consistency' | 'cadence' | 'custom' | 'hours';
   target_value: number | null;
   target_unit: string | null;
   window_days: number;
@@ -104,6 +104,8 @@ export function useGoals() {
       target_value: number;
       target_unit?: string;
       window_days?: number;
+      project_id?: string | null;
+      tag_id?: string | null;
     }) => {
       const { data, error } = await supabase
         .from('user_goals')
@@ -113,6 +115,8 @@ export function useGoals() {
           target_value: goal.target_value,
           target_unit: goal.target_unit ?? 'percent',
           window_days: goal.window_days ?? 7,
+          project_id: goal.project_id ?? null,
+          tag_id: goal.tag_id ?? null,
         })
         .select()
         .single();
@@ -132,6 +136,8 @@ export function useGoals() {
       target_value: number;
       target_unit?: string;
       window_days?: number;
+      project_id?: string | null;
+      tag_id?: string | null;
     }) => {
       if (!userId) return { error: 'Not authenticated' };
       try {

@@ -56,5 +56,13 @@ jest.mock("@shared/hooks/useGoals", () => ({
   })),
 }));
 
+jest.mock("@/contexts/ProjectsContext", () => ({
+  useProjects: jest.fn(() => ({ projects: [] })),
+}));
+
+jest.mock("@/contexts/TagsContext", () => ({
+  useTags: jest.fn(() => ({ tags: [] })),
+}));
+
 // Suppress NativeAnimatedHelper warning (handled by jest-expo or not needed in this version)
 // jest.mock("react-native/Libraries/Animated/NativeAnimatedHelper");

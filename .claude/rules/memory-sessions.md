@@ -10,8 +10,21 @@ Split by platform. Read the relevant file for context.
 ## Current branch
 No active branch.
 
+## 2026-03-20 — Goals removed from Settings
+- Web `SettingsContent.tsx` and mobile `settings.tsx`: no Goals section or Insights pointer; removed `settingsPointer` / `settingsLink*` from `GOALS_UI_COPY`.
+
+## 2026-03-20 — Goals plan doc
+- Draft **goals UI & types** plan + open questions: `.claude/docs/plans/tasks/2026-03-20-goals-ui-and-types-plan.md`; indexed in `plans/INDEX.md`.
+
+## 2026-03-19 — Goals: hours + scope
+- New goal type **`hours`** (weekly sum of `actual_seconds`); checkpoints + milestones (`first_Xh_week`, decimals as `XpY`); **`estimateHoursGoalProgress`** for insights copy; migration `20260319181500_user_goals_type_hours.sql`.
+- **Project/tag scope** on add-goal (web selects, mobile scope modal); duplicate goals allowed per (type, project_id, tag_id). Shared helpers in `shared/utils/goals.ts`; `useGoals.addGoal` persists `project_id` / `tag_id`.
+
 ## 2026-03-20 — Goals on Insights + docs hub
 - Goals management merged into **`GoalCards`** (web + mobile) on Insights — one card with progress + compact add row; Settings → pointer only. `GOALS_UI_COPY` in `shared/constants/goalsUi.ts`. `.claude/docs/README.md` + `plans/INDEX.md`.
+
+## 2026-03-19 — Edge functions: anon Bearer vs session
+- **AuthSessionMissingError** on `analyze-tasks` (local): supabase-js sends `Authorization: Bearer <anon_key>` when there is no user session (`_getAccessToken` fallback). Calling `auth.getUser(anonKey)` throws — fixed by **`_shared/auth.ts`** (`extractBearerToken`, `isAnonKeyToken`) and early 401 with “sign in required” in `analyze-tasks`, `suggest-task`, `delete-account`.
 
 ## 2026-03-19 — Monetization docs + strategy refocus
 - Updated `.claude/docs/plans/monetization/*.md` to match shipped code; **shipped** plans live under `monetization/completed/` (phase 1, CSV export, subscription UI, focus). Active: strategy, phase 2, phase 3.

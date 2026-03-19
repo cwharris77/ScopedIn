@@ -13,7 +13,6 @@ import {
 import { posthog } from '@/lib/posthog';
 import { POSTHOG_EVENTS } from '@shared/constants/posthog';
 import { getSupabaseUrl, supabase } from '@/lib/supabase-client';
-import { GOALS_UI_COPY } from '@shared/constants/goalsUi';
 import { useProfile } from '@shared/hooks/useProfile';
 import { Ionicons } from '@expo/vector-icons';
 import * as Linking from 'expo-linking';
@@ -234,23 +233,6 @@ export default function SettingsTab() {
         </View>
 
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Goals</Text>
-          <View style={styles.goalsPointerCard}>
-            <Text style={styles.goalsPointerText}>{GOALS_UI_COPY.settingsPointer}</Text>
-            <Pressable
-              style={styles.goalsPointerBtn}
-              onPress={() => router.push('/(tabs)/analytics')}
-              accessibilityRole="button"
-              accessibilityLabel={GOALS_UI_COPY.settingsLinkMobile}>
-              <Text style={styles.goalsPointerBtnText}>{GOALS_UI_COPY.settingsLinkMobile}</Text>
-              <Ionicons name="chevron-forward" size={18} color={Colors.primary} />
-            </Pressable>
-          </View>
-        </View>
-
-        <ExportTasksPanel />
-
-        <View style={styles.section}>
           <Text style={styles.sectionTitle}>Account</Text>
           <View style={styles.card}>
             <View style={styles.row}>
@@ -298,6 +280,9 @@ export default function SettingsTab() {
               <Ionicons name="log-out-outline" size={20} color={Colors.textSecondary} />
               <Text style={styles.rowText}>Log Out</Text>
             </Pressable>
+          </View>
+          <View style={styles.exportBelowActions}>
+            <ExportTasksPanel />
           </View>
         </View>
 
@@ -407,27 +392,6 @@ const styles = StyleSheet.create({
   dangerText: {
     color: Colors.danger,
   },
-  goalsPointerCard: {
-    backgroundColor: Colors.backgroundSecondary,
-    borderRadius: 12,
-    padding: 16,
-    gap: 12,
-  },
-  goalsPointerText: {
-    fontSize: 14,
-    color: Colors.textSecondary,
-    lineHeight: 20,
-  },
-  goalsPointerBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  goalsPointerBtnText: {
-    fontSize: 15,
-    fontWeight: '600',
-    color: Colors.primary,
-  },
   notificationRowContent: {
     flex: 1,
     marginRight: 12,
@@ -464,5 +428,8 @@ const styles = StyleSheet.create({
     height: 1,
     backgroundColor: Colors.border,
     marginLeft: 48,
+  },
+  exportBelowActions: {
+    marginTop: 12,
   },
 });
