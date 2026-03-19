@@ -8,8 +8,13 @@ import {
   TEST_DELAY_SECONDS,
   triggerDueDateTest,
   triggerIdleTest,
+  triggerMorningTest,
   triggerOverrunTest,
 } from '@/notifications/testNotifications';
+import {
+  formatMorningTime,
+  MORNING_REMINDER_TIMES,
+} from '@/notifications/morningReminder';
 import { posthog } from '@/lib/posthog';
 import { POSTHOG_EVENTS } from '@shared/constants/posthog';
 import { getSupabaseUrl, supabase } from '@/lib/supabase-client';
@@ -38,13 +43,29 @@ export default function SettingsTab() {
     overrun: overrunEnabled,
     dueDate: dueDateEnabled,
     idle: idleEnabled,
+    morning: morningEnabled,
+    morningHour,
+    morningMinute,
     setOverrun,
     setDueDate,
     setIdle,
+    setMorning,
+    setMorningTime,
     loading: notificationsLoading,
     permissionDenied,
   } = useNotificationsEnabled();
   const [deleting, setDeleting] = useState(false);
+
+  const handleMorningTimePicker = useCallback(() => {
+    const buttons = MORNING_REMINDER_TIMES.map(({ label, hour, minute }) => ({
+      text: label,
+      onPress: () => setMorningTime(hour, minute),
+    }));
+    Alert.alert('Reminder time', 'When should we remind you to start your day?', [
+      ...buttons,
+      { text: 'Cancel', style: 'cancel' as const },
+    ]);
+  }, [setMorningTime]);
 
   const handleNotificationToggle = useCallback(
     (setter: (v: boolean) => void) => (value: boolean) => {
@@ -199,6 +220,40 @@ export default function SettingsTab() {
                 />
               )}
             </View>
+            <View style={styles.divider} />
+            <View style={styles.row}>
+              <Ionicons name="sunny-outline" size={20} color={Colors.textSecondary} />
+              <View style={styles.notificationRowContent}>
+                <Text style={styles.rowText}>Morning kickoff</Text>
+                <Text style={styles.notificationHint}>Daily prompt to start your first task</Text>
+              </View>
+              {!notificationsLoading && (
+                <Switch
+                  value={morningEnabled}
+                  onValueChange={handleNotificationToggle(setMorning)}
+                  trackColor={{ false: Colors.border, true: Colors.primary + '80' }}
+                  thumbColor={morningEnabled ? Colors.primary : Colors.textMuted}
+                  accessibilityLabel="Morning kickoff reminder"
+                  accessibilityState={{ checked: morningEnabled }}
+                />
+              )}
+            </View>
+            {morningEnabled && (
+              <>
+                <View style={styles.divider} />
+                <Pressable
+                  style={styles.row}
+                  onPress={handleMorningTimePicker}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Reminder time: ${formatMorningTime(morningHour, morningMinute)}. Tap to change.`}>
+                  <Ionicons name="time-outline" size={20} color={Colors.textMuted} />
+                  <Text style={[styles.rowText, styles.timePickerLabel]}>
+                    {formatMorningTime(morningHour, morningMinute)}
+                  </Text>
+                  <Ionicons name="chevron-forward" size={16} color={Colors.textMuted} />
+                </Pressable>
+              </>
+            )}
           </View>
           {__DEV__ && (
             <>
@@ -226,6 +281,13 @@ export default function SettingsTab() {
                   accessibilityRole="button"
                   accessibilityLabel="Test idle nudge">
                   <Text style={styles.testBtnText}>Test idle</Text>
+                </Pressable>
+                <Pressable
+                  style={styles.testBtn}
+                  onPress={triggerMorningTest}
+                  accessibilityRole="button"
+                  accessibilityLabel="Test morning kickoff reminder">
+                  <Text style={styles.testBtnText}>Test morning</Text>
                 </Pressable>
               </View>
             </>
@@ -400,6 +462,10 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: Colors.textMuted,
     marginTop: 2,
+  },
+  timePickerLabel: {
+    color: Colors.textSecondary,
+    fontSize: 14,
   },
   testSectionHint: {
     fontSize: 12,

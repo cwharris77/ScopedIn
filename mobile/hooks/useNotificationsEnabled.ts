@@ -6,6 +6,12 @@
 import { mmkv } from '@/lib/storage';
 import { logger } from '@shared/utils/logger';
 import { requestNotificationPermission } from '@/notifications/requestPermission';
+import {
+  cancelMorningReminder,
+  DEFAULT_MORNING_HOUR,
+  DEFAULT_MORNING_MINUTE,
+  scheduleMorningReminder,
+} from '@/notifications/morningReminder';
 import * as Notifications from 'expo-notifications';
 import { useCallback, useState } from 'react';
 import { useMountEffect } from '@shared/hooks/useMountEffect';
@@ -14,6 +20,9 @@ import { AppState, Platform } from 'react-native';
 const KEY_OVERRUN = '@scopedin/notifications_overrun';
 const KEY_DUE_DATE = '@scopedin/notifications_due_date';
 const KEY_IDLE = '@scopedin/notifications_idle';
+const KEY_MORNING = '@scopedin/notifications_morning';
+const KEY_MORNING_HOUR = '@scopedin/notifications_morning_hour';
+const KEY_MORNING_MINUTE = '@scopedin/notifications_morning_minute';
 
 /** Default: enabled for all. User can opt out per type via Settings. */
 const DEFAULT_ENABLED = true;
@@ -88,17 +97,50 @@ export function getNotificationsIdleEnabled(): boolean {
   return readBool(LEGACY_KEY);
 }
 
+/** Read morning reminder preference. */
+export function getNotificationsMorningEnabled(): boolean {
+  if (Platform.OS === 'web') return false;
+  return readBool(KEY_MORNING);
+}
+
+/** Read morning reminder hour (0–23). Defaults to DEFAULT_MORNING_HOUR. */
+export function getMorningReminderHour(): number {
+  try {
+    const value = mmkv.getString(KEY_MORNING_HOUR);
+    if (value === null || value === undefined) return DEFAULT_MORNING_HOUR;
+    const parsed = parseInt(value, 10);
+    return isNaN(parsed) ? DEFAULT_MORNING_HOUR : parsed;
+  } catch {
+    return DEFAULT_MORNING_HOUR;
+  }
+}
+
+/** Read morning reminder minute (0–59). Defaults to DEFAULT_MORNING_MINUTE. */
+export function getMorningReminderMinute(): number {
+  try {
+    const value = mmkv.getString(KEY_MORNING_MINUTE);
+    if (value === null || value === undefined) return DEFAULT_MORNING_MINUTE;
+    const parsed = parseInt(value, 10);
+    return isNaN(parsed) ? DEFAULT_MORNING_MINUTE : parsed;
+  } catch {
+    return DEFAULT_MORNING_MINUTE;
+  }
+}
+
 /** Legacy: true if any type enabled. Kept for rescheduleOverrunForKeepGoing which used getNotificationsEnabled. */
 export function getNotificationsEnabled(): boolean {
   return getNotificationsOverrunEnabled();
 }
 
-export type NotificationType = 'overrun' | 'dueDate' | 'idle';
+export type NotificationType = 'overrun' | 'dueDate' | 'idle' | 'morning';
 
 export interface NotificationPreferences {
   overrun: boolean;
   dueDate: boolean;
   idle: boolean;
+  morning: boolean;
+  morningHour: number;
+  morningMinute: number;
 }
 
 export function useNotificationsEnabled() {
@@ -106,6 +148,9 @@ export function useNotificationsEnabled() {
     overrun: DEFAULT_ENABLED,
     dueDate: DEFAULT_ENABLED,
     idle: DEFAULT_ENABLED,
+    morning: false,
+    morningHour: DEFAULT_MORNING_HOUR,
+    morningMinute: DEFAULT_MORNING_MINUTE,
   });
   const [loading, setLoading] = useState(true);
   const [permissionDenied, setPermissionDenied] = useState(false);
@@ -118,14 +163,23 @@ export function useNotificationsEnabled() {
     const { status } = await Notifications.getPermissionsAsync();
     const denied = status === 'denied';
     setPermissionDenied(denied);
-    // If OS permission is denied, show all toggles as OFF regardless of stored prefs
     setPrefs(
       denied
-        ? { overrun: false, dueDate: false, idle: false }
+        ? {
+            overrun: false,
+            dueDate: false,
+            idle: false,
+            morning: false,
+            morningHour: DEFAULT_MORNING_HOUR,
+            morningMinute: DEFAULT_MORNING_MINUTE,
+          }
         : {
             overrun: getNotificationsOverrunEnabled(),
             dueDate: getNotificationsDueDateEnabled(),
             idle: getNotificationsIdleEnabled(),
+            morning: getNotificationsMorningEnabled(),
+            morningHour: getMorningReminderHour(),
+            morningMinute: getMorningReminderMinute(),
           }
     );
     setLoading(false);
@@ -185,13 +239,54 @@ export function useNotificationsEnabled() {
     [load]
   );
 
+  const setMorning = useCallback(
+    async (enabled: boolean) => {
+      if (enabled && !(await requestNotificationPermission())) {
+        setPermissionDenied(true);
+        load();
+        return;
+      }
+      writeBool(KEY_MORNING, enabled);
+      if (enabled) {
+        const hour = getMorningReminderHour();
+        const minute = getMorningReminderMinute();
+        await scheduleMorningReminder(hour, minute);
+      } else {
+        await cancelMorningReminder();
+      }
+      setPrefs((p) => ({ ...p, morning: enabled }));
+    },
+    [load]
+  );
+
+  const setMorningTime = useCallback(
+    async (hour: number, minute: number) => {
+      try {
+        mmkv.set(KEY_MORNING_HOUR, String(hour));
+        mmkv.set(KEY_MORNING_MINUTE, String(minute));
+      } catch (e) {
+        logger.warn('Failed to save morning reminder time', {
+          errorSnapshot: e instanceof Error ? e : String(e),
+        });
+      }
+      await scheduleMorningReminder(hour, minute);
+      setPrefs((p) => ({ ...p, morningHour: hour, morningMinute: minute }));
+    },
+    []
+  );
+
   return {
     overrun: prefs.overrun,
     dueDate: prefs.dueDate,
     idle: prefs.idle,
+    morning: prefs.morning,
+    morningHour: prefs.morningHour,
+    morningMinute: prefs.morningMinute,
     setOverrun,
     setDueDate,
     setIdle,
+    setMorning,
+    setMorningTime,
     loading,
     permissionDenied,
   };

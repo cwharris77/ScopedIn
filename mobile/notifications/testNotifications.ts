@@ -8,6 +8,8 @@ import { logger } from '@shared/utils';
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 
+const MORNING_TEST_CHANNEL_ID = 'morning-reminders';
+
 export const TEST_DELAY_SECONDS = 3;
 
 /** Fire long-running task alert in TEST_DELAY_SECONDS. Uses real overrun content + Pause/Keep Going. */
@@ -41,6 +43,35 @@ export async function triggerDueDateTest(): Promise<void> {
     });
   } catch (e) {
     logger.warn('Failed to trigger due-date test', {
+      errorSnapshot: e instanceof Error ? e : String(e),
+    });
+  }
+}
+
+/** Fire morning kickoff reminder in TEST_DELAY_SECONDS. */
+export async function triggerMorningTest(): Promise<void> {
+  if (Platform.OS === 'web') return;
+  try {
+    if (Platform.OS === 'android') {
+      await Notifications.setNotificationChannelAsync(MORNING_TEST_CHANNEL_ID, {
+        name: 'Daily reminders',
+        importance: Notifications.AndroidImportance.DEFAULT,
+      });
+    }
+    await Notifications.scheduleNotificationAsync({
+      content: {
+        title: 'Time to scope your day',
+        body: 'Tap to see your tasks and get started.',
+        data: { type: 'morning-reminder' },
+      },
+      trigger: {
+        type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
+        seconds: TEST_DELAY_SECONDS,
+        channelId: MORNING_TEST_CHANNEL_ID,
+      },
+    });
+  } catch (e) {
+    logger.warn('Failed to trigger morning test', {
       errorSnapshot: e instanceof Error ? e : String(e),
     });
   }

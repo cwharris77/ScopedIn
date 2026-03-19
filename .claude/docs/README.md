@@ -4,7 +4,7 @@
 
 ## Now (engineering focus)
 
-- Monetization follow-ups: [Phase 2 active plan](plans/monetization/2026-03-15-phase2-pro-features.md) (advanced recurrence), [Phase 3](plans/monetization/2026-03-15-phase3-big-ticket-features.md) (calendar, AI planner). Strategy: [monetization-strategy](plans/monetization/2026-03-19-monetization-strategy.md).
+- Monetization: **[Next steps plan](plans/monetization/2026-03-19-next-steps-plan.md)** (advanced recurrence → smart reminders → document ingestion → calendar → AI planner). Strategy: [monetization-strategy](plans/monetization/2026-03-19-monetization-strategy.md). Phase refs: [Phase 2](plans/monetization/2026-03-15-phase2-pro-features.md), [Phase 3](plans/monetization/2026-03-15-phase3-big-ticket-features.md).
 - Active task UX plans: see [Plans index → tasks](plans/INDEX.md#tasks).
 
 ## Next (backlog candidates)
