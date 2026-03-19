@@ -9,28 +9,26 @@ import { ProjectPicker } from '@/components/ProjectPicker';
 import { RecurrencePicker } from '@/components/RecurrencePicker';
 import { TagChipPicker } from '@/components/TagChipPicker';
 import { Colors } from '@/constants/colors';
-import { TaskPriority, TaskPriorityName, TASK_STATUS } from '@/constants/tasks';
+import { TASK_STATUS, TaskPriority, TaskPriorityName } from '@/constants/tasks';
+import { useProjects } from '@/contexts/ProjectsContext';
+import { useTags } from '@/contexts/TagsContext';
+import { useTaskTags } from '@/contexts/TaskTagsContext';
+import { useTasks } from '@/contexts/TasksContext';
+import { posthog } from '@/lib/posthog';
+import { supabase } from '@/lib/supabase';
+import { Ionicons } from '@expo/vector-icons';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { POSTHOG_EVENTS } from '@shared/constants/posthog';
+import { useSuggestTask } from '@shared/hooks/useSuggestTask';
+import type { SuggestTaskResponse } from '@shared/services/llm/service';
 import {
   addTaskFormSchema,
   formStringsToEstimatedMinutes,
   RecurrenceInterval,
 } from '@shared/validation/taskForm';
-import { useProjects } from '@/contexts/ProjectsContext';
-import { useTags } from '@/contexts/TagsContext';
-import { useTaskTags } from '@/contexts/TaskTagsContext';
-import { useTasks } from '@/contexts/TasksContext';
-import { supabase } from '@/lib/supabase';
-import { posthog } from '@/lib/posthog';
-import { useSuggestTask } from '@shared/hooks/useSuggestTask';
-import type { SuggestTaskResponse } from '@shared/services/llm/service';
-import { POSTHOG_EVENTS } from '@shared/constants/posthog';
-import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { useForm, Controller } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import type { z } from 'zod';
-import Popover, { PopoverPlacement } from 'react-native-popover-view';
+import { Controller, useForm } from 'react-hook-form';
 import {
   ActivityIndicator,
   Alert,
@@ -41,7 +39,9 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import Popover, { PopoverPlacement } from 'react-native-popover-view';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import type { z } from 'zod';
 
 type AddTaskFormValues = z.infer<typeof addTaskFormSchema>;
 
