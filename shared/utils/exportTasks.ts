@@ -21,7 +21,7 @@ const CSV_HEADERS = [
 function escapeCsvValue(value: string | number | null | undefined): string {
   if (value === null || value === undefined) return '';
   const str = String(value);
-  if (str.includes(',') || str.includes('"') || str.includes('\n')) {
+  if (/[\r\n,"]/.test(str)) {
     return `"${str.replace(/"/g, '""')}"`;
   }
   return str;
@@ -53,7 +53,7 @@ export function formatTasksAsCsv(tasks: EnrichedTask[]): string {
       .join(','),
   );
 
-  return [header, ...rows].join('\n');
+  return [header, ...rows].join('\r\n');
 }
 
 export function formatTasksAsJson(tasks: EnrichedTask[]): string {

@@ -18,7 +18,7 @@ function makeTask(overrides: Partial<EnrichedTask> = {}): EnrichedTask {
 describe('formatTasksAsCsv', () => {
   it('returns header row only for empty array', () => {
     const result = formatTasksAsCsv([]);
-    const lines = result.split('\n');
+    const lines = result.split('\r\n');
     expect(lines).toHaveLength(1);
     expect(lines[0]).toContain('id');
     expect(lines[0]).toContain('name');
@@ -28,7 +28,7 @@ describe('formatTasksAsCsv', () => {
 
   it('writes one data row per task', () => {
     const result = formatTasksAsCsv([makeTask(), makeTask({ id: 'task-2', name: 'Second' })]);
-    const lines = result.split('\n');
+    const lines = result.split('\r\n');
     expect(lines).toHaveLength(3); // header + 2 rows
   });
 
@@ -39,8 +39,10 @@ describe('formatTasksAsCsv', () => {
 
   it('handles empty tags array without quoting', () => {
     const result = formatTasksAsCsv([makeTask({ tags: [] })]);
-    const lines = result.split('\n');
+    const lines = result.split('\r\n');
     expect(lines).toHaveLength(2); // header + 1 row, no crash
+    const cols = lines[1].split(',');
+    expect(cols[12]).toBe(''); // tags column is empty
   });
 
   it('wraps values containing commas in double quotes', () => {
@@ -53,14 +55,19 @@ describe('formatTasksAsCsv', () => {
     expect(result).toContain('"Task ""quoted"""');
   });
 
+  it('wraps values containing carriage returns in double quotes', () => {
+    const result = formatTasksAsCsv([makeTask({ description: 'line1\r\nline2' })]);
+    expect(result).toContain('"line1\r\nline2"');
+  });
+
   it('renders null fields as empty string without crashing', () => {
     const result = formatTasksAsCsv([makeTask({ description: null, project: null, due_date: null })]);
-    const lines = result.split('\n');
+    const lines = result.split('\r\n');
     expect(lines).toHaveLength(2);
   });
 
   it('columns are in the expected order (id first, created_at last)', () => {
-    const header = formatTasksAsCsv([]).split('\n')[0];
+    const header = formatTasksAsCsv([]).split('\r\n')[0];
     const cols = header.split(',');
     expect(cols[0]).toBe('id');
     expect(cols[cols.length - 1]).toBe('created_at');
