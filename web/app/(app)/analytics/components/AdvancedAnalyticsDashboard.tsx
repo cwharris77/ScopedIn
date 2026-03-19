@@ -2,8 +2,8 @@
 
 import { useProjects } from '@shared/hooks/useProjects';
 import { useTaskTags } from '@shared/hooks/useTaskTags';
-import { computeRatioPatterns, detectOutliers } from '@shared/utils/aiPatterns';
-import { buildSlimTasks, buildTimeEntries } from '@shared/utils/advancedAnalytics';
+import { detectOutliers } from '@shared/utils/aiPatterns';
+import { buildSlimTasks, buildTimeEntries, computeAllGroupStats } from '@shared/utils/advancedAnalytics';
 import { getTierLimits } from '@shared/utils/tierGating';
 import { useProfile } from '@shared/hooks/useProfile';
 import type { Task } from '@shared/types';
@@ -27,7 +27,7 @@ export function AdvancedAnalyticsDashboard({ tasks }: Props) {
     if (!canAdvancedAnalytics) return { projectPatterns: [], tagPatterns: [], timeEntries: [] };
     const slim = buildSlimTasks(tasks, projects, tagsByTaskId);
     const { cleanTasks } = detectOutliers(slim);
-    const patterns = computeRatioPatterns(cleanTasks);
+    const patterns = computeAllGroupStats(cleanTasks);
     return {
       projectPatterns: patterns.filter((p) => p.groupType === 'project'),
       tagPatterns: patterns.filter((p) => p.groupType === 'tag'),
@@ -66,12 +66,12 @@ export function AdvancedAnalyticsDashboard({ tasks }: Props) {
         <PatternChart
           title="Project Accuracy"
           patterns={projectPatterns}
-          emptyMessage="Complete tasks in 2+ projects to see patterns"
+          emptyMessage="Complete 2+ tasks with time tracked in the same project to see accuracy patterns."
         />
         <PatternChart
           title="Tag Accuracy"
           patterns={tagPatterns}
-          emptyMessage="Add tags to tasks to see patterns"
+          emptyMessage="Complete 2+ tasks with time tracked sharing a tag to see accuracy patterns."
         />
         <TimeByProjectChart entries={timeEntries} />
       </div>

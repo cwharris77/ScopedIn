@@ -20,12 +20,23 @@ interface PatternChartProps {
   emptyMessage: string;
 }
 
+const ON_TARGET_THRESHOLD = 0.1; // within ±10%
+
 function PatternRow({ pattern }: { pattern: RatioPattern }) {
   const pct = Math.round(Math.abs(pattern.medianRatio - 1) * 100);
+  const isOnTarget = Math.abs(pattern.medianRatio - 1) <= ON_TARGET_THRESHOLD;
   const isOver = pattern.medianRatio > 1;
-  const barColor = isOver ? 'bg-danger' : 'bg-success';
-  const labelColor = isOver ? 'text-danger' : 'text-success';
-  const barWidth = Math.min(100, pct);
+
+  const barColor = isOnTarget ? 'bg-success' : isOver ? 'bg-danger' : 'bg-success';
+  const labelColor = isOnTarget ? 'text-success' : isOver ? 'text-danger' : 'text-success';
+  const barWidth = isOnTarget ? Math.max(4, pct) : Math.min(100, pct);
+
+  const label = isOnTarget ? 'on target' : isOver ? `+${pct}%` : `-${pct}%`;
+  const description = isOnTarget
+    ? 'estimates accurate'
+    : isOver
+      ? 'takes longer than estimated'
+      : 'faster than estimated';
 
   return (
     <div className="flex flex-col gap-1.5">
@@ -43,14 +54,10 @@ function PatternRow({ pattern }: { pattern: RatioPattern }) {
             style={{ width: `${barWidth}%` }}
           />
         </div>
-        <span className={`w-10 text-xs font-bold ${labelColor}`}>
-          {isOver ? '+' : '-'}
-          {pct}%
-        </span>
+        <span className={`w-16 text-xs font-bold ${labelColor}`}>{label}</span>
       </div>
       <p className="text-[11px] text-text-muted">
-        {pattern.sampleN} task{pattern.sampleN !== 1 ? 's' : ''} ·{' '}
-        {isOver ? 'takes longer than estimated' : 'faster than estimated'}
+        {pattern.sampleN} task{pattern.sampleN !== 1 ? 's' : ''} · {description}
       </p>
     </div>
   );
@@ -63,7 +70,7 @@ export function PatternChart({ title, patterns, emptyMessage }: PatternChartProp
     <div className="rounded-xl bg-background-secondary p-6">
       <h3 className="text-base font-semibold text-white mb-4">{title}</h3>
       {top.length === 0 ? (
-        <p className="text-sm text-text-muted italic">{emptyMessage}</p>
+        <p className="text-sm text-text-muted">{emptyMessage}</p>
       ) : (
         <div className="flex flex-col gap-4">
           {top.map((p) => (
