@@ -1,5 +1,3 @@
-'use client';
-
 import { FOCUS_PRESETS, type FocusPresetId } from '@shared/constants/focusTimer';
 import { POSTHOG_EVENTS } from '@shared/constants/posthog';
 import type { FocusTimerState } from '@shared/utils/focusTimer';

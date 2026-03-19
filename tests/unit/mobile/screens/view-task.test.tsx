@@ -74,6 +74,7 @@ describe('ViewTaskScreen', () => {
       pauseTask: mockPauseTask,
       completeTask: mockCompleteTask,
       ensureTaskLoaded: mockEnsureTaskLoaded,
+      refetch: jest.fn(),
     });
     mockUseTaskSessions.mockReturnValue({ sessions: [], loading: false, refetch: jest.fn(), error: null });
   });
@@ -87,6 +88,7 @@ describe('ViewTaskScreen', () => {
         pauseTask: mockPauseTask,
         completeTask: mockCompleteTask,
         ensureTaskLoaded: jest.fn(),
+      refetch: jest.fn(),
       });
 
       const { UNSAFE_getByType } = render(<ViewTaskScreen />);
@@ -107,6 +109,7 @@ describe('ViewTaskScreen', () => {
         pauseTask: mockPauseTask,
         completeTask: mockCompleteTask,
         ensureTaskLoaded: jest.fn(),
+      refetch: jest.fn(),
       });
 
       render(<ViewTaskScreen />);
@@ -135,6 +138,7 @@ describe('ViewTaskScreen', () => {
           pauseTask: mockPauseTask,
           completeTask: mockCompleteTask,
           ensureTaskLoaded: jest.fn(),
+          refetch: jest.fn(),
         });
 
         render(<ViewTaskScreen />);
@@ -190,6 +194,7 @@ describe('ViewTaskScreen', () => {
         pauseTask: mockPauseTask,
         completeTask: mockCompleteTask,
         ensureTaskLoaded: jest.fn(),
+      refetch: jest.fn(),
       });
       mockPauseTask.mockResolvedValue({ data: mockTask({ id: taskId }) });
 
@@ -217,6 +222,7 @@ describe('ViewTaskScreen', () => {
         pauseTask: mockPauseTask,
         completeTask: mockCompleteTask,
         ensureTaskLoaded: mockEnsureTaskLoaded,
+      refetch: jest.fn(),
       });
 
       render(<ViewTaskScreen />);
@@ -327,6 +333,7 @@ describe('ViewTaskScreen', () => {
         pauseTask: mockPauseTask,
         completeTask: mockCompleteTask,
         ensureTaskLoaded: jest.fn(),
+      refetch: jest.fn(),
       });
 
       render(<ViewTaskScreen />);
@@ -352,6 +359,7 @@ describe('ViewTaskScreen', () => {
         pauseTask: mockPauseTask,
         completeTask: mockCompleteTask,
         ensureTaskLoaded: jest.fn(),
+      refetch: jest.fn(),
       });
 
       render(<ViewTaskScreen />);
@@ -374,6 +382,7 @@ describe('ViewTaskScreen', () => {
         pauseTask: mockPauseTask,
         completeTask: mockCompleteTask,
         ensureTaskLoaded: jest.fn(),
+      refetch: jest.fn(),
       });
 
       render(<ViewTaskScreen />);
@@ -391,6 +400,7 @@ describe('ViewTaskScreen', () => {
         pauseTask: mockPauseTask,
         completeTask: mockCompleteTask,
         ensureTaskLoaded: jest.fn(),
+      refetch: jest.fn(),
       });
 
       render(<ViewTaskScreen />);
@@ -408,6 +418,7 @@ describe('ViewTaskScreen', () => {
         pauseTask: mockPauseTask,
         completeTask: mockCompleteTask,
         ensureTaskLoaded: jest.fn(),
+      refetch: jest.fn(),
       });
 
       render(<ViewTaskScreen />);

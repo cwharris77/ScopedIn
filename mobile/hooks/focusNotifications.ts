@@ -107,7 +107,7 @@ export async function playFocusPhaseBoundaryAlert(): Promise<void> {
         Platform.OS === 'android'
           ? {
               type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
-              seconds: 0,
+              seconds: 1,
               channelId: FOCUS_CHANNEL_ID,
             }
           : null,
