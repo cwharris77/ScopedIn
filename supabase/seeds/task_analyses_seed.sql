@@ -42,3 +42,19 @@ INSERT INTO public.task_analyses (id, user_id, completed_count, analysis, create
     ]
   }', NOW() - INTERVAL '3 days')
 ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO public.task_analyses (id, user_id, completed_count, analysis, created_at) VALUES
+  ('cc003001-0000-4000-8000-000000000001', '55555555-5555-4555-8555-555555555555', 22, '{
+    "summary": "You have completed 22 tasks over six weeks, logging just over 29 hours of tracked work. Your overall accuracy is 74% — coding tasks consistently run 40-60% over estimate, while writing and ops tasks come in within 10% almost every time.",
+    "insights": [
+      "Coding tasks average 1.5x your estimate. This is not random — it is consistent across every week and every project. Your implementation intuition is optimistic by a predictable margin.",
+      "Writing and ops tasks (specs, changelogs, reviews, planning) average 98% accuracy. You have excellent intuition for scope on these — trust those estimates.",
+      "Bug fixes are your biggest wildcard: your last five bug tasks averaged 1.9x your estimate, ranging from 1.4x to 2.3x. The gap is widest when the root cause is unfamiliar."
+    ],
+    "recommendations": [
+      "Apply a 1.5x multiplier to all coding estimates. This single adjustment would bring your average accuracy from 74% to over 95%.",
+      "Before estimating a bug fix, ask: have I seen this failure mode before? If not, at least double your estimate.",
+      "Your writing accuracy is a strength. When scheduling your week, anchor around writing tasks and treat coding tasks as the variable — they will almost always take longer."
+    ]
+  }', NOW() - INTERVAL '1 day')
+ON CONFLICT (id) DO NOTHING;

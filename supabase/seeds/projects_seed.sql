@@ -13,3 +13,10 @@ INSERT INTO public.projects (id, name, color, user_id, created_at) VALUES
   ('cccc0001-0000-4000-8000-000000000002', 'Onboarding Redesign',  '#ec4899', '33333333-3333-4333-8333-333333333333', NOW() - INTERVAL '18 days'),
   ('cccc0001-0000-4000-8000-000000000003', 'Mobile App',           '#14b8a6', '33333333-3333-4333-8333-333333333333', NOW() - INTERVAL '12 days')
 ON CONFLICT (id) DO NOTHING;
+
+-- Cooper's projects
+INSERT INTO public.projects (id, name, color, user_id, created_at) VALUES
+  ('cc000001-0000-4000-8000-000000000001', 'ScopedIn',  '#087f8c', '55555555-5555-4555-8555-555555555555', NOW() - INTERVAL '40 days'),
+  ('cc000001-0000-4000-8000-000000000002', 'Day Job',   '#3b82f6', '55555555-5555-4555-8555-555555555555', NOW() - INTERVAL '40 days'),
+  ('cc000001-0000-4000-8000-000000000003', 'Personal',  '#f59e0b', '55555555-5555-4555-8555-555555555555', NOW() - INTERVAL '40 days')
+ON CONFLICT (id) DO NOTHING;

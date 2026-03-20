@@ -19,9 +19,9 @@ export function StatsCards({ completedCount, totalTime, accuracy }: Props) {
   ];
 
   return (
-    <div className=" gap-4 flex justify-between">
+    <div className="grid grid-cols-3 gap-4 w-full">
       {cards.map((card) => (
-        <div key={card.label} className="rounded-xl bg-background-secondary p-6">
+        <div key={card.label} className="rounded-xl bg-background-secondary p-6 min-w-0">
           <div className="flex items-center gap-3 mb-2">
             <card.icon size={20} className={card.color} />
             <span className="text-sm text-text-secondary">{card.label}</span>
