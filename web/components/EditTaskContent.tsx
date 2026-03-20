@@ -1,6 +1,7 @@
 'use client';
 
 import { createClient } from '@/lib/supabase/client';
+import { TASK_FORM_WEB } from '@shared/constants';
 import { useProjects } from '@shared/hooks/useProjects';
 import { useTags } from '@shared/hooks/useTags';
 import { Tag, Task } from '@shared/types';
@@ -13,8 +14,11 @@ import {
   editTaskFormSchema,
   formStringsToEstimatedMinutes,
   parseRecurrenceInterval,
-  RECURRENCE_INTERVALS,
+  parseRecurrencePattern,
+  type RecurrencePattern,
 } from '@shared/validation/taskForm';
+import { useMountEffect } from '@shared/hooks/useMountEffect';
+import { useProfile } from '@shared/hooks/useProfile';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft } from 'lucide-react';
 import { useParams, useRouter } from 'next/navigation';
@@ -23,6 +27,7 @@ import { useForm, Controller, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import type { z } from 'zod';
 import { ProjectPicker } from './ProjectPicker';
+import { RecurrenceChipGroup } from './RecurrenceChipGroup';
 import { TaskFormFields } from './TaskFormFields';
 
 type EditTaskFormValues = z.infer<typeof editTaskFormSchema>;
@@ -43,24 +48,28 @@ function EditTaskForm({ task, tagIds, projects, hookTags }: EditTaskFormProps) {
   const elapsed = getElapsedSeconds(task);
   const { hours: ah, minutes: am, seconds: as_ } = secondsToHoursMinsSecs(elapsed);
 
-  const { register, control, handleSubmit, formState, setValue } = useForm<EditTaskFormValues>({
-    resolver: zodResolver(editTaskFormSchema),
-    defaultValues: {
-      title: task.name,
-      description: task.description || '',
-      hoursStr: String(Math.floor((task.estimated_minutes ?? 0) / 60)),
-      minutesStr: String((task.estimated_minutes ?? 0) % 60),
-      secondsStr: '0',
-      actualHoursStr: String(ah),
-      actualMinutesStr: String(am),
-      actualSecondsStr: String(as_),
-      priority: task.priority ?? 1,
-      projectId: task.project_id || null,
-      dueDate: task.due_date ? String(task.due_date).slice(0, 10) : '',
-      selectedTagIds: tagIds,
-      recurrence_interval: parseRecurrenceInterval(task.recurrence_interval),
-    },
-  });
+  const { tier } = useProfile();
+
+  const { register, control, handleSubmit, formState, setValue, getValues } =
+    useForm<EditTaskFormValues>({
+      resolver: zodResolver(editTaskFormSchema),
+      defaultValues: {
+        title: task.name,
+        description: task.description || '',
+        hoursStr: String(Math.floor((task.estimated_minutes ?? 0) / 60)),
+        minutesStr: String((task.estimated_minutes ?? 0) % 60),
+        secondsStr: '0',
+        actualHoursStr: String(ah),
+        actualMinutesStr: String(am),
+        actualSecondsStr: String(as_),
+        priority: task.priority ?? 1,
+        projectId: task.project_id || null,
+        dueDate: task.due_date ? String(task.due_date).slice(0, 10) : '',
+        selectedTagIds: tagIds,
+        recurrence_interval: parseRecurrenceInterval(task.recurrence_interval),
+        recurrence_pattern: parseRecurrencePattern(task.recurrence_pattern),
+      },
+    });
 
   const [localTags, setLocalTags] = useState<Tag[]>([]);
   const [saving, setSaving] = useState(false);
@@ -75,6 +84,7 @@ function EditTaskForm({ task, tagIds, projects, hookTags }: EditTaskFormProps) {
     minutesStr,
     secondsStrRaw,
     recurrenceInterval,
+    recurrencePatternRaw,
     dueDate,
     selectedTagIdsRaw,
     priorityValue,
@@ -89,6 +99,7 @@ function EditTaskForm({ task, tagIds, projects, hookTags }: EditTaskFormProps) {
       'minutesStr',
       'secondsStr',
       'recurrence_interval',
+      'recurrence_pattern',
       'dueDate',
       'selectedTagIds',
       'priority',
@@ -98,8 +109,18 @@ function EditTaskForm({ task, tagIds, projects, hookTags }: EditTaskFormProps) {
       'title',
     ],
   });
+  const recurrencePattern = recurrencePatternRaw as RecurrencePattern | null | undefined;
   const secondsStr = secondsStrRaw ?? '0';
   const selectedTagIds = selectedTagIdsRaw ?? [];
+
+  const dueDateReady = Boolean((dueDate ?? '').trim());
+
+  useMountEffect(() => {
+    if (!(getValues('dueDate') ?? '').trim()) {
+      setValue('recurrence_interval', null);
+      setValue('recurrence_pattern', null);
+    }
+  });
 
   const estimated_minutes = formStringsToEstimatedMinutes(hoursStr, minutesStr, secondsStr, 0);
   const isDurationInvalid = estimated_minutes / 60 > 10;
@@ -127,6 +148,7 @@ function EditTaskForm({ task, tagIds, projects, hookTags }: EditTaskFormProps) {
       project_id: data.projectId ?? null,
       due_date: data.dueDate ? `${data.dueDate}T12:00:00.000Z` : null,
       recurrence_interval: data.recurrence_interval ?? null,
+      recurrence_pattern: (data.recurrence_pattern as RecurrencePattern | null | undefined) ?? null,
     };
     if (task.status === 'running' && task.started_at) {
       // eslint-disable-next-line react-hooks/purity
@@ -175,30 +197,47 @@ function EditTaskForm({ task, tagIds, projects, hookTags }: EditTaskFormProps) {
         Back to task
       </button>
 
-      <form onSubmit={onSubmit} className="bg-background-secondary space-y-8 rounded-xl p-6">
+      <form
+        onSubmit={onSubmit}
+        className="bg-background-secondary space-y-8 rounded-xl p-6"
+        noValidate>
         <h1 className="pageheader">Edit Task</h1>
+        <p className="mb-8 text-xs leading-normal">
+          <span className="text-danger font-semibold">{TASK_FORM_WEB.titleRequiredSuffix}</span>
+          <span className="text-text-muted"> {TASK_FORM_WEB.requiredLegendRest}</span>
+        </p>
 
         <div>
           <label htmlFor="edit-task-title" className="text-text-secondary mb-1 block text-sm">
-            Title
+            {TASK_FORM_WEB.title}
+            <span className="text-danger ml-0.5" aria-hidden="true">
+              {TASK_FORM_WEB.titleRequiredSuffix}
+            </span>
           </label>
           <input
             {...register('title')}
             id="edit-task-title"
+            autoComplete="off"
+            aria-required="true"
+            aria-invalid={formState.errors.title ? 'true' : 'false'}
+            aria-describedby={formState.errors.title ? 'edit-task-title-error' : undefined}
             className="border-border w-full rounded-lg border bg-background p-3 text-white outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/50"
           />
           {formState.errors.title && (
-            <p className="text-danger mt-1 text-sm">{formState.errors.title.message}</p>
+            <p id="edit-task-title-error" className="text-danger mt-1 text-sm" role="alert">
+              {formState.errors.title.message}
+            </p>
           )}
         </div>
 
         <div>
           <label htmlFor="edit-task-description" className="text-text-secondary mb-1 block text-sm">
-            Description
+            {TASK_FORM_WEB.description}
           </label>
           <textarea
             {...register('description')}
             id="edit-task-description"
+            placeholder={TASK_FORM_WEB.descriptionPlaceholder}
             rows={3}
             className="border-border w-full resize-none rounded-lg border bg-background p-3 text-white outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/50"
           />
@@ -217,49 +256,69 @@ function EditTaskForm({ task, tagIds, projects, hookTags }: EditTaskFormProps) {
         />
 
         <div>
-          <label className="text-text-secondary mb-1 block text-sm">Due Date (optional)</label>
-          <input
-            {...register('dueDate')}
-            type="date"
-            className="border-border w-full rounded-lg border bg-background p-3 text-white outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/50"
+          <label htmlFor="edit-task-due-date" className="text-text-secondary mb-1 block text-sm">
+            {recurrenceInterval || recurrencePattern
+              ? TASK_FORM_WEB.dueDate
+              : TASK_FORM_WEB.dueDateOptional}
+          </label>
+          <Controller
+            control={control}
+            name="dueDate"
+            render={({ field }) => (
+              <input
+                {...field}
+                id="edit-task-due-date"
+                type="date"
+                aria-required={recurrenceInterval || recurrencePattern ? true : undefined}
+                aria-invalid={formState.errors.dueDate ? 'true' : 'false'}
+                aria-describedby={formState.errors.dueDate ? 'edit-task-due-date-error' : undefined}
+                onChange={(e) => {
+                  const v = e.target.value;
+                  field.onChange(v);
+                  if (!v.trim()) {
+                    setValue('recurrence_interval', null);
+                    setValue('recurrence_pattern', null);
+                  }
+                }}
+                className="date-input-on-dark border-border w-full rounded-lg border bg-background p-3 text-white outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/50"
+              />
+            )}
           />
           {dueDate && (
             <button
               type="button"
-              onClick={() => setValue('dueDate', '')}
+              onClick={() => {
+                setValue('dueDate', '');
+                setValue('recurrence_interval', null);
+                setValue('recurrence_pattern', null);
+              }}
               className="text-text-muted mt-1 text-xs hover:text-white">
               Clear due date
             </button>
           )}
+          {formState.errors.dueDate && (
+            <p id="edit-task-due-date-error" className="text-danger mt-1 text-sm" role="alert">
+              {formState.errors.dueDate.message}
+            </p>
+          )}
         </div>
 
         <div>
-          <label htmlFor="recurrence" className="text-text-secondary mb-1 block text-sm">
-            Repeats
-          </label>
-          <Controller
-            control={control}
-            name="recurrence_interval"
-            render={({ field }) => (
-              <select
-                id="recurrence"
-                value={field.value ?? ''}
-                onChange={(e) => field.onChange(parseRecurrenceInterval(e.target.value || null))}
-                className="border-border w-full rounded-lg border bg-background p-3 text-white outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/50">
-                <option value="">Does not repeat</option>
-                {RECURRENCE_INTERVALS.map((interval) => (
-                  <option key={interval} value={interval}>
-                    {interval.charAt(0).toUpperCase() + interval.slice(1)}
-                  </option>
-                ))}
-              </select>
-            )}
+          <RecurrenceChipGroup
+            tier={tier}
+            interval={recurrenceInterval ?? null}
+            pattern={recurrencePattern ?? null}
+            dueDateReady={dueDateReady}
+            onIntervalChange={(v) => {
+              setValue('recurrence_interval', v);
+              setValue('recurrence_pattern', null);
+            }}
+            onPatternChange={(p) => {
+              setValue('recurrence_pattern', p as RecurrencePattern | null);
+              if (p) setValue('recurrence_interval', null);
+            }}
+            labelClassName="text-text-secondary text-sm"
           />
-          {recurrenceInterval && (
-            <p className="text-text-muted mt-1.5 text-xs">
-              Completing this task will create a new one with the same details and next due date.
-            </p>
-          )}
         </div>
 
         <TaskFormFields

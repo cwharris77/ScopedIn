@@ -1,24 +1,24 @@
 'use client';
 
+import { zodResolver } from '@hookform/resolvers/zod';
+import { TaskPriority, TASK_FORM_WEB } from '@shared/constants';
+import { useMountEffect } from '@shared/hooks/useMountEffect';
+import { useProfile } from '@shared/hooks/useProfile';
+import { useSuggestTask } from '@shared/hooks/useSuggestTask';
+import type { MinimalSupabaseClient, SuggestTaskResponse } from '@shared/services/llm/service';
+import { Project, Tag, TaskInsert } from '@shared/types';
 import {
   addTaskFormSchema,
   formStringsToEstimatedMinutes,
-  RECURRENCE_INTERVALS,
-  type RecurrenceInterval,
+  type RecurrencePattern,
 } from '@shared/validation/taskForm';
-import { useRef } from 'react';
-import { useForm, Controller, useWatch } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
+import { X } from 'lucide-react';
+import { useCallback, useRef, useState } from 'react';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import type { z } from 'zod';
-import { useMountEffect } from '@shared/hooks/useMountEffect';
-import { TaskPriority } from '@shared/constants';
-import { Project, Tag, TaskInsert } from '@shared/types';
-import { ChevronDown, X } from 'lucide-react';
 import { ProjectPicker } from './ProjectPicker';
+import { RecurrenceChipGroup } from './RecurrenceChipGroup';
 import { TaskFormFields } from './TaskFormFields';
-import { useSuggestTask } from '@shared/hooks/useSuggestTask';
-import type { SuggestTaskResponse, MinimalSupabaseClient } from '@shared/services/llm/service';
-import { useState, useCallback } from 'react';
 
 type AddTaskFormValues = z.infer<typeof addTaskFormSchema>;
 
@@ -64,8 +64,11 @@ export function AddTaskModal({
         dueDate: '',
         selectedTagIds: [],
         recurrence_interval: null,
+        recurrence_pattern: null,
       },
     });
+
+  const { tier } = useProfile();
 
   const handleSuggestion = useCallback(
     (s: SuggestTaskResponse) => {
@@ -116,6 +119,8 @@ export function AddTaskModal({
         project_id: data.projectId ?? null,
         due_date: data.dueDate || null,
         recurrence_interval: data.recurrence_interval ?? null,
+        recurrence_pattern:
+          (data.recurrence_pattern as RecurrencePattern | null | undefined) ?? null,
       },
       data.selectedTagIds ?? []
     );
@@ -128,6 +133,8 @@ export function AddTaskModal({
     minutesStr,
     secondsStrRaw,
     recurrenceInterval,
+    recurrencePatternRaw,
+    dueDate,
     selectedTagIdsRaw,
     priorityValue,
   ] = useWatch({
@@ -138,12 +145,17 @@ export function AddTaskModal({
       'minutesStr',
       'secondsStr',
       'recurrence_interval',
+      'recurrence_pattern',
+      'dueDate',
       'selectedTagIds',
       'priority',
     ],
   });
+  const recurrencePattern = recurrencePatternRaw as RecurrencePattern | null | undefined;
   const secondsStr = secondsStrRaw ?? '0';
   const selectedTagIds = selectedTagIdsRaw ?? [];
+
+  const dueDateReady = Boolean((dueDate ?? '').trim());
 
   if (!isOpen) return null;
 
@@ -182,22 +194,40 @@ export function AddTaskModal({
           </button>
         </div>
 
-        <form onSubmit={onSubmit} className="space-y-5">
+        <form onSubmit={onSubmit} className="space-y-5" noValidate>
+          <p className="mb-8 text-xs leading-normal">
+            <span className="text-danger font-semibold">{TASK_FORM_WEB.titleRequiredSuffix}</span>
+            <span className="text-text-muted"> {TASK_FORM_WEB.requiredLegendRest}</span>
+          </p>
           {/* Title */}
           <div>
-            <label className="text-text-secondary mb-1.5 block text-sm font-medium">Title</label>
+            <label
+              htmlFor="add-task-title"
+              className="text-text-secondary mb-1.5 block text-sm font-medium">
+              {TASK_FORM_WEB.title}
+              <span className="text-danger ml-0.5" aria-hidden="true">
+                {TASK_FORM_WEB.titleRequiredSuffix}
+              </span>
+            </label>
             <input
               {...register('title')}
+              id="add-task-title"
               ref={(el) => {
                 register('title').ref(el);
                 (nameRef as React.MutableRefObject<HTMLInputElement | null>).current = el;
               }}
               type="text"
+              autoComplete="off"
               placeholder="What needs to be done?"
+              aria-required="true"
+              aria-invalid={formState.errors.title ? 'true' : 'false'}
+              aria-describedby={formState.errors.title ? 'add-task-title-error' : undefined}
               className="border-border placeholder-text-muted w-full rounded-lg border bg-background px-3 py-2 text-sm text-white outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/50"
             />
             {formState.errors.title && (
-              <p className="text-danger mt-1 text-sm">{formState.errors.title.message}</p>
+              <p id="add-task-title-error" className="text-danger mt-1 text-sm" role="alert">
+                {formState.errors.title.message}
+              </p>
             )}
             <div className="mt-2.5 flex items-center gap-2">
               <button
@@ -243,12 +273,15 @@ export function AddTaskModal({
 
           {/* Description */}
           <div>
-            <label className="text-text-secondary mb-1.5 block text-sm font-medium">
-              Description
+            <label
+              htmlFor="add-task-description"
+              className="text-text-secondary mb-1.5 block text-sm font-medium">
+              {TASK_FORM_WEB.description}
             </label>
             <textarea
               {...register('description')}
-              placeholder="Add details (optional)"
+              id="add-task-description"
+              placeholder={TASK_FORM_WEB.descriptionPlaceholder}
               rows={2}
               className="border-border placeholder-text-muted w-full resize-none rounded-lg border bg-background px-3 py-2 text-sm text-white outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/50"
             />
@@ -269,54 +302,61 @@ export function AddTaskModal({
 
           {/* Due Date */}
           <div>
-            <label className="text-text-secondary mb-1.5 block text-sm font-medium">
-              Due Date (optional)
+            <label
+              htmlFor="add-task-due-date"
+              className="text-text-secondary mb-1.5 block text-sm font-medium">
+              {recurrenceInterval || recurrencePattern
+                ? TASK_FORM_WEB.dueDate
+                : TASK_FORM_WEB.dueDateOptional}
             </label>
-            <input
-              {...register('dueDate')}
-              type="date"
-              className="border-border placeholder-text-muted w-full rounded-lg border bg-background px-3 py-2 text-sm text-white outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/50"
+            <Controller
+              control={control}
+              name="dueDate"
+              render={({ field }) => (
+                <input
+                  {...field}
+                  id="add-task-due-date"
+                  type="date"
+                  aria-required={recurrenceInterval || recurrencePattern ? true : undefined}
+                  aria-invalid={formState.errors.dueDate ? 'true' : 'false'}
+                  aria-describedby={
+                    formState.errors.dueDate ? 'add-task-due-date-error' : undefined
+                  }
+                  onChange={(e) => {
+                    const v = e.target.value;
+                    field.onChange(v);
+                    if (!v.trim()) {
+                      setValue('recurrence_interval', null);
+                      setValue('recurrence_pattern', null);
+                    }
+                  }}
+                  className="date-input-on-dark border-border placeholder-text-muted w-full rounded-lg border bg-background px-3 py-2 text-sm text-white outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/50"
+                />
+              )}
             />
+            {formState.errors.dueDate && (
+              <p id="add-task-due-date-error" className="text-danger mt-1 text-sm" role="alert">
+                {formState.errors.dueDate.message}
+              </p>
+            )}
           </div>
 
           {/* Repeats */}
           <div>
-            <label
-              htmlFor="recurrence"
-              className="text-text-secondary mb-1.5 block text-sm font-medium">
-              Repeats
-            </label>
-            <div className="relative">
-              <Controller
-                control={control}
-                name="recurrence_interval"
-                render={({ field }) => (
-                  <select
-                    id="recurrence"
-                    value={field.value ?? ''}
-                    onChange={(e) =>
-                      field.onChange((e.target.value || null) as RecurrenceInterval | null)
-                    }
-                    className="border-border placeholder-text-muted w-full appearance-none rounded-lg border bg-background px-3 py-2 pr-8 text-sm text-white outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/50">
-                    <option value="">Does not repeat</option>
-                    {RECURRENCE_INTERVALS.map((interval) => (
-                      <option key={interval} value={interval}>
-                        {interval.charAt(0).toUpperCase() + interval.slice(1)}
-                      </option>
-                    ))}
-                  </select>
-                )}
-              />
-              <ChevronDown
-                size={16}
-                className="text-text-muted pointer-events-none absolute right-3 top-1/2 -translate-y-1/2"
-              />
-            </div>
-            {recurrenceInterval && (
-              <p className="text-text-muted mt-1.5 text-xs">
-                Completing this task will create a new one with the same details and next due date.
-              </p>
-            )}
+            <RecurrenceChipGroup
+              tier={tier}
+              interval={recurrenceInterval ?? null}
+              pattern={recurrencePattern ?? null}
+              dueDateReady={dueDateReady}
+              onIntervalChange={(v) => {
+                setValue('recurrence_interval', v);
+                setValue('recurrence_pattern', null);
+              }}
+              onPatternChange={(p) => {
+                setValue('recurrence_pattern', p as RecurrencePattern | null);
+                if (p) setValue('recurrence_interval', null);
+              }}
+            />
           </div>
 
           <TaskFormFields

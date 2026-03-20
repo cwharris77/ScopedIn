@@ -2,8 +2,12 @@ import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/lib/supabase';
 import { type Task, type TaskInsert, type MinimalPostgrestError, normalizePostgrestError } from '@shared/types';
 import { TASK_STATUS } from '@shared/constants/tasks';
-import { calculateNextDueDate } from '@shared/utils/recurrence';
-import type { RecurrenceInterval } from '@shared/validation/taskForm';
+import { calculateNextDueDate, calculateNextDueDateFromPattern } from '@shared/utils/recurrence';
+import {
+  type RecurrenceInterval,
+  type RecurrencePattern,
+  parseRecurrencePattern,
+} from '@shared/validation/taskForm';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
 
@@ -326,11 +330,14 @@ export function useTasks() {
         );
       }
 
+      const pattern = parseRecurrencePattern(task.recurrence_pattern);
       const recurrence = task.recurrence_interval as RecurrenceInterval | null;
-      if (!error && recurrence) {
-        const nextDueDate = task.due_date
-          ? calculateNextDueDate(task.due_date, recurrence)
-          : null;
+      if (!error && (pattern || recurrence)) {
+        const nextDueDate = pattern
+          ? (task.due_date ? calculateNextDueDateFromPattern(task.due_date, pattern) : null)
+          : recurrence && task.due_date
+            ? calculateNextDueDate(task.due_date, recurrence)
+            : null;
         try {
           const { error: addError } = await addTask({
             name: task.name,
@@ -339,7 +346,8 @@ export function useTasks() {
             estimated_minutes: task.estimated_minutes,
             project_id: task.project_id,
             status: TASK_STATUS.PENDING,
-            recurrence_interval: recurrence,
+            recurrence_interval: pattern ? null : recurrence,
+            recurrence_pattern: pattern as RecurrencePattern | null,
             due_date: nextDueDate,
           });
           if (addError) {

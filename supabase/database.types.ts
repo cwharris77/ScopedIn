@@ -332,6 +332,7 @@ export type Database = {
           priority: number
           project_id: string | null
           recurrence_interval: string | null
+          recurrence_pattern: Json | null
           started_at: string | null
           status: string | null
           subtask_completed_count: number
@@ -352,6 +353,7 @@ export type Database = {
           priority?: number
           project_id?: string | null
           recurrence_interval?: string | null
+          recurrence_pattern?: Json | null
           started_at?: string | null
           status?: string | null
           subtask_completed_count?: number
@@ -372,6 +374,7 @@ export type Database = {
           priority?: number
           project_id?: string | null
           recurrence_interval?: string | null
+          recurrence_pattern?: Json | null
           started_at?: string | null
           status?: string | null
           subtask_completed_count?: number
@@ -574,6 +577,7 @@ export type Database = {
           priority: number
           project_id: string | null
           recurrence_interval: string | null
+          recurrence_pattern: Json | null
           started_at: string | null
           status: string | null
           subtask_completed_count: number
@@ -616,6 +620,7 @@ export type Database = {
           priority: number
           project_id: string | null
           recurrence_interval: string | null
+          recurrence_pattern: Json | null
           started_at: string | null
           status: string | null
           subtask_completed_count: number
@@ -653,6 +658,7 @@ export type Database = {
           priority: number
           project_id: string | null
           recurrence_interval: string | null
+          recurrence_pattern: Json | null
           started_at: string | null
           status: string | null
           subtask_completed_count: number

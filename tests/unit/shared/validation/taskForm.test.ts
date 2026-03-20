@@ -17,15 +17,32 @@ describe('recurrence validation', () => {
       expect(result.success).toBe(true);
     });
 
-    it('accepts valid intervals', () => {
+    it('accepts valid intervals with due date', () => {
       for (const interval of ['daily', 'weekly', 'monthly']) {
         const result = addTaskFormSchema.safeParse({
           title: 'Test',
           hoursStr: '0',
           minutesStr: '30',
           recurrence_interval: interval,
+          dueDate: '2026-06-15',
         });
         expect(result.success).toBe(true);
+      }
+    });
+
+    it('rejects recurrence without due date', () => {
+      const result = addTaskFormSchema.safeParse({
+        title: 'Test',
+        hoursStr: '0',
+        minutesStr: '30',
+        recurrence_interval: 'daily',
+        dueDate: '',
+      });
+      expect(result.success).toBe(false);
+      if (!result.success) {
+        expect(result.error.flatten().fieldErrors.dueDate?.[0]).toBe(
+          'Set a due date when using repeats.'
+        );
       }
     });
 
@@ -59,14 +76,24 @@ describe('recurrence validation', () => {
       expect(result.success).toBe(true);
     });
 
-    it('accepts valid intervals', () => {
+    it('accepts valid intervals with due date', () => {
       for (const interval of ['daily', 'weekly', 'monthly']) {
         const result = editTaskFormSchema.safeParse({
           ...baseEditPayload,
           recurrence_interval: interval,
+          dueDate: '2026-06-15',
         });
         expect(result.success).toBe(true);
       }
+    });
+
+    it('rejects recurrence without due date', () => {
+      const result = editTaskFormSchema.safeParse({
+        ...baseEditPayload,
+        recurrence_interval: 'weekly',
+        dueDate: '',
+      });
+      expect(result.success).toBe(false);
     });
 
     it('rejects invalid interval', () => {

@@ -2,15 +2,15 @@ import { useAuth } from '@/contexts/AuthContext';
 import { getDb } from '@/lib/db';
 import { supabase } from '@/lib/supabase-client';
 import { calcElapsedSeconds } from '@/utils/timerMath';
-import type { Task, TaskInsert } from '@shared/types';
-import * as Crypto from 'expo-crypto';
-import { TASK_STATUS } from '@shared/constants/tasks';
-import { calculateNextDueDate } from '@shared/utils/recurrence';
-import type { RecurrenceInterval } from '@shared/validation/taskForm';
 import NetInfo from '@react-native-community/netinfo';
-import Toast from 'react-native-toast-message';
-import { useCallback, useState } from 'react';
+import { TASK_STATUS } from '@shared/constants/tasks';
 import { useMountEffect } from '@shared/hooks/useMountEffect';
+import type { Task, TaskInsert } from '@shared/types';
+import { calculateNextDueDate, calculateNextDueDateFromPattern } from '@shared/utils/recurrence';
+import { type RecurrenceInterval, parseRecurrencePattern } from '@shared/validation/taskForm';
+import * as Crypto from 'expo-crypto';
+import { useCallback, useState } from 'react';
+import Toast from 'react-native-toast-message';
 
 export type UseTasksOptions = {
   onTasksChange?: (tasks: Task[]) => void;
@@ -59,7 +59,22 @@ export function useTasks(options?: UseTasksOptions) {
        ORDER BY created_at DESC`,
           [session.user.id, cutoff]
         );
-        setTasksWithNotify(rows);
+        const parsed = rows.map((r) => {
+          let pattern = null;
+          if (r.recurrence_pattern) {
+            try {
+              const raw =
+                typeof r.recurrence_pattern === 'string'
+                  ? JSON.parse(r.recurrence_pattern)
+                  : r.recurrence_pattern;
+              pattern = parseRecurrencePattern(raw);
+            } catch {
+              pattern = null;
+            }
+          }
+          return { ...r, recurrence_pattern: pattern };
+        });
+        setTasksWithNotify(parsed as Task[]);
       } finally {
         if (!silent) {
           setLoading(false);
@@ -90,6 +105,7 @@ export function useTasks(options?: UseTasksOptions) {
         due_date: null,
         priority: null,
         recurrence_interval: null,
+        recurrence_pattern: null,
         subtask_count: 0,
         subtask_completed_count: 0,
         ...taskData,
@@ -97,7 +113,7 @@ export function useTasks(options?: UseTasksOptions) {
         updated_at: ts,
       } as Task;
 
-      await db.runAsync(`INSERT INTO tasks VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,0)`, [
+      await db.runAsync(`INSERT INTO tasks VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,0)`, [
         task.id,
         task.user_id,
         task.name,
@@ -112,6 +128,7 @@ export function useTasks(options?: UseTasksOptions) {
         task.project_id,
         task.completion_notes,
         task.recurrence_interval,
+        task.recurrence_pattern != null ? JSON.stringify(task.recurrence_pattern) : null,
         task.subtask_count,
         task.subtask_completed_count,
         task.created_at,
@@ -130,7 +147,17 @@ export function useTasks(options?: UseTasksOptions) {
       const fields = { ...updates, updated_at: ts };
       const keys = Object.keys(fields);
       const setClauses = keys.map((k) => `${k} = ?`).join(', ');
-      const values = [...Object.values(fields), 0, id]; // synced = 0
+      const values: (string | number | boolean | null)[] = [
+        ...Object.values(fields).map((v, i) => {
+          // Serialize recurrence_pattern (jsonb) to TEXT for SQLite
+          const key = keys[i];
+          return key === 'recurrence_pattern' && v !== null
+            ? JSON.stringify(v)
+            : (v as string | number | boolean | null);
+        }),
+        0,
+        id,
+      ]; // synced = 0
       await db.runAsync(`UPDATE tasks SET ${setClauses}, synced = ? WHERE id = ?`, values);
       let updated: Task | null = null;
       setTasksWithNotify((prev) =>
@@ -230,9 +257,25 @@ export function useTasks(options?: UseTasksOptions) {
       };
       setTasksWithNotify((prev) => prev.map((t) => (t.id === id ? updated : t)));
 
-      // Spawn recurrence
+      // Spawn recurrence — pattern takes priority over simple interval
+      const pattern = parseRecurrencePattern(task.recurrence_pattern);
       const recurrence = task.recurrence_interval as RecurrenceInterval | null;
-      if (recurrence) {
+      if (pattern) {
+        const nextDueDate = task.due_date
+          ? calculateNextDueDateFromPattern(task.due_date, pattern)
+          : null;
+        await addTask({
+          name: task.name,
+          description: task.description,
+          priority: task.priority,
+          estimated_minutes: task.estimated_minutes,
+          project_id: task.project_id,
+          status: TASK_STATUS.PENDING,
+          recurrence_interval: null,
+          recurrence_pattern: pattern,
+          due_date: nextDueDate,
+        });
+      } else if (recurrence) {
         const nextDueDate = task.due_date ? calculateNextDueDate(task.due_date, recurrence) : null;
         await addTask({
           name: task.name,
@@ -242,6 +285,7 @@ export function useTasks(options?: UseTasksOptions) {
           project_id: task.project_id,
           status: TASK_STATUS.PENDING,
           recurrence_interval: recurrence,
+          recurrence_pattern: null,
           due_date: nextDueDate,
         });
       }

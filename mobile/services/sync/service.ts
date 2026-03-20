@@ -45,7 +45,14 @@ export async function syncTasks(userId: string): Promise<void> {
 
   if (unsynced.length > 0) {
     logger.info('[sync] pushing', { count: unsynced.length });
-    const rows = unsynced.map(({ synced: _synced, ...task }) => task);
+    const rows = unsynced.map(({ synced: _synced, ...task }) => ({
+      ...task,
+      // SQLite stores recurrence_pattern as a JSON string; Supabase jsonb column needs an object
+      recurrence_pattern:
+        task.recurrence_pattern != null && typeof task.recurrence_pattern === 'string'
+          ? (JSON.parse(task.recurrence_pattern) as unknown as typeof task.recurrence_pattern)
+          : (task.recurrence_pattern ?? null),
+    }));
     try {
       await withJwtRetry(
         async () => await supabase.from('tasks').upsert(rows, { onConflict: 'id' }),
@@ -92,7 +99,9 @@ export async function syncTasks(userId: string): Promise<void> {
     await db.runAsync(
       `INSERT INTO tasks (${keys.join(', ')}, synced) VALUES (${keys.map(() => '?').join(', ')}, 1)
        ON CONFLICT(id) DO UPDATE SET ${setClauses}, synced = 1`,
-      Object.values(fields)
+      Object.values(fields).map((v) =>
+        v !== null && typeof v === 'object' ? JSON.stringify(v) : v
+      )
     );
   }
 
@@ -122,7 +131,7 @@ export async function bootstrapLocalDb(userId: string): Promise<void> {
     const keys = Object.keys(task);
     await db.runAsync(
       `INSERT OR REPLACE INTO tasks (${keys.join(', ')}, synced) VALUES (${keys.map(() => '?').join(', ')}, 1)`,
-      Object.values(task)
+      Object.values(task).map((v) => (v !== null && typeof v === 'object' ? JSON.stringify(v) : v))
     );
   }
 

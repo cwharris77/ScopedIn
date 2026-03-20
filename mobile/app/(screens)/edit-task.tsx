@@ -16,10 +16,15 @@ import {
   TaskPriorityValueName,
   TaskURLParams,
 } from '@/constants/tasks';
+import { TASK_FORM_MOBILE, TASK_FORM_WEB } from '@shared/constants';
+import { useMountEffect } from '@shared/hooks/useMountEffect';
+import { useProfile } from '@shared/hooks/useProfile';
 import {
   editTaskFormSchema,
   formStringsToEstimatedMinutes,
-  RecurrenceInterval,
+  type RecurrenceInterval,
+  type RecurrencePattern,
+  parseRecurrencePattern,
 } from '@shared/validation/taskForm';
 import {
   getElapsedSeconds,
@@ -114,28 +119,42 @@ function EditTaskForm({
     (TaskPriorityValueName[task.priority as TaskPriorityValue] || 'medium') as TaskPriorityName
   );
 
-  const { control, handleSubmit, formState, watch } = useForm<EditTaskFormValues>({
-    resolver: zodResolver(editTaskFormSchema),
-    defaultValues: {
-      title: task.name || '',
-      description: task.description || '',
-      hoursStr: Math.floor(totalMins / 60).toString(),
-      minutesStr: (totalMins % 60).toString(),
-      secondsStr: '0',
-      actualHoursStr: String(ah),
-      actualMinutesStr: String(am),
-      actualSecondsStr: String(as_),
-      projectId: task.project_id || null,
-      dueDate: task.due_date ? String(task.due_date).slice(0, 10) : '',
-      selectedTagIds: getTagsForTask(task.id).map((t) => t.id),
-      recurrence_interval: (task.recurrence_interval as RecurrenceInterval) ?? null,
-    },
-  });
+  const { tier } = useProfile();
+
+  const { control, handleSubmit, formState, watch, setValue, getValues } =
+    useForm<EditTaskFormValues>({
+      resolver: zodResolver(editTaskFormSchema),
+      defaultValues: {
+        title: task.name || '',
+        description: task.description || '',
+        hoursStr: Math.floor(totalMins / 60).toString(),
+        minutesStr: (totalMins % 60).toString(),
+        secondsStr: '0',
+        actualHoursStr: String(ah),
+        actualMinutesStr: String(am),
+        actualSecondsStr: String(as_),
+        projectId: task.project_id || null,
+        dueDate: task.due_date ? String(task.due_date).slice(0, 10) : '',
+        selectedTagIds: getTagsForTask(task.id).map((t) => t.id),
+        recurrence_interval: (task.recurrence_interval as RecurrenceInterval) ?? null,
+        recurrence_pattern: parseRecurrencePattern(task.recurrence_pattern),
+      },
+    });
 
   const hoursStr = watch('hoursStr') ?? '0';
   const minutesStr = watch('minutesStr') ?? '0';
   const secondsStr = watch('secondsStr') ?? '0';
   const recurrenceInterval = watch('recurrence_interval');
+  const recurrencePattern = watch('recurrence_pattern') as RecurrencePattern | null | undefined;
+  const dueDate = watch('dueDate') ?? '';
+  const dueDateReady = Boolean(dueDate.trim());
+
+  useMountEffect(() => {
+    if (!(getValues('dueDate') ?? '').trim()) {
+      setValue('recurrence_interval', null);
+      setValue('recurrence_pattern', null);
+    }
+  });
 
   const h = parseInt(hoursStr) || 0;
   const m = parseInt(minutesStr) || 0;
@@ -169,6 +188,7 @@ function EditTaskForm({
       project_id: data.projectId ?? null,
       due_date: data.dueDate ? `${data.dueDate}T12:00:00.000Z` : null,
       recurrence_interval: data.recurrence_interval ?? null,
+      recurrence_pattern: (data.recurrence_pattern as RecurrencePattern | null | undefined) ?? null,
     };
     if (task?.status === 'running' && task.started_at) {
       updates.started_at = new Date().toISOString();
@@ -218,9 +238,16 @@ function EditTaskForm({
             showsVerticalScrollIndicator={false}
             style={styles.scrollView}
             contentContainerStyle={styles.scrollContent}>
+            <Text style={styles.requiredLegend}>
+              <Text style={styles.requiredLegendMark}>{TASK_FORM_WEB.titleRequiredSuffix}</Text>
+              <Text style={styles.requiredLegendRest}> {TASK_FORM_MOBILE.requiredLegendRest}</Text>
+            </Text>
             {/* Title Input */}
             <View style={styles.inputGroup}>
-              <Text style={styles.label}>TITLE</Text>
+              <Text style={styles.label}>
+                {TASK_FORM_MOBILE.title}{' '}
+                <Text style={styles.labelRequiredMark}>{TASK_FORM_WEB.titleRequiredSuffix}</Text>
+              </Text>
               <Controller
                 control={control}
                 name="title"
@@ -231,7 +258,7 @@ function EditTaskForm({
                     placeholder="e.g. Design System Sync"
                     placeholderTextColor={Colors.textMuted}
                     style={styles.textInput}
-                    accessibilityLabel="Task title"
+                    accessibilityLabel="Task title, required"
                   />
                 )}
               />
@@ -244,7 +271,7 @@ function EditTaskForm({
 
             {/* Description Input */}
             <View style={styles.inputGroup}>
-              <Text style={styles.label}>DESCRIPTION</Text>
+              <Text style={styles.label}>{TASK_FORM_MOBILE.description}</Text>
               <Controller
                 control={control}
                 name="description"
@@ -252,13 +279,13 @@ function EditTaskForm({
                   <TextInput
                     value={field.value ?? ''}
                     onChangeText={field.onChange}
-                    placeholder="Add details about your task…"
+                    placeholder={TASK_FORM_MOBILE.descriptionPlaceholder}
                     placeholderTextColor={Colors.textMuted}
                     style={[styles.textInput, styles.textArea]}
                     multiline
                     numberOfLines={4}
                     textAlignVertical="top"
-                    accessibilityLabel="Task description"
+                    accessibilityLabel="Task description, optional"
                   />
                 )}
               />
@@ -295,35 +322,47 @@ function EditTaskForm({
 
             {/* Due Date */}
             <View style={styles.inputGroup}>
-              <Text style={styles.label}>DUE DATE (OPTIONAL)</Text>
+              <Text style={styles.label}>
+                {recurrenceInterval || recurrencePattern
+                  ? TASK_FORM_MOBILE.dueDate
+                  : TASK_FORM_MOBILE.dueDateOptional}
+              </Text>
               <Controller
                 control={control}
                 name="dueDate"
                 render={({ field }) => (
-                  <DatePicker value={field.value ?? ''} onChange={field.onChange} />
+                  <DatePicker
+                    value={field.value ?? ''}
+                    onChange={(v) => {
+                      field.onChange(v);
+                      if (!String(v ?? '').trim()) {
+                        setValue('recurrence_interval', null);
+                        setValue('recurrence_pattern', null);
+                      }
+                    }}
+                  />
                 )}
               />
+              {formState.errors.dueDate && (
+                <Text style={{ color: Colors.danger, fontSize: 12, marginTop: 8, marginLeft: 4 }}>
+                  {formState.errors.dueDate.message}
+                </Text>
+              )}
             </View>
 
             {/* Recurrence */}
             <View style={styles.inputGroup}>
-              <Text style={styles.label}>REPEATS</Text>
-              <Controller
-                control={control}
-                name="recurrence_interval"
-                render={({ field }) => (
-                  <RecurrencePicker
-                    value={field.value as RecurrenceInterval | null}
-                    onChange={field.onChange}
-                  />
-                )}
+              <RecurrencePicker
+                value={recurrenceInterval as RecurrenceInterval | null}
+                onChange={(v) => setValue('recurrence_interval', v)}
+                pattern={recurrencePattern ?? null}
+                onPatternChange={(p) =>
+                  setValue('recurrence_pattern', p as RecurrencePattern | null)
+                }
+                tier={tier}
+                dueDateReady={dueDateReady}
+                onUpgradePress={() => router.push('/(screens)/upgrade')}
               />
-              {recurrenceInterval && (
-                <Text style={styles.helperText}>
-                  Completing this task will create a new one with the same details and next due
-                  date.
-                </Text>
-              )}
             </View>
 
             {/* Duration Input */}
@@ -594,6 +633,21 @@ const styles = StyleSheet.create({
     padding: 24,
     paddingBottom: 40,
   },
+  requiredLegend: {
+    marginLeft: 4,
+    marginBottom: 20,
+    letterSpacing: 0.5,
+  },
+  requiredLegendMark: {
+    fontSize: 11,
+    fontWeight: '800',
+    color: Colors.danger,
+  },
+  requiredLegendRest: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: Colors.textMuted,
+  },
   inputGroup: {
     marginBottom: 24,
   },
@@ -604,6 +658,12 @@ const styles = StyleSheet.create({
     letterSpacing: 2,
     marginBottom: 12,
     marginLeft: 4,
+  },
+  labelRequiredMark: {
+    fontSize: 10,
+    fontWeight: '900',
+    color: Colors.danger,
+    letterSpacing: 2,
   },
   textInput: {
     backgroundColor: Colors.backgroundTertiary,
