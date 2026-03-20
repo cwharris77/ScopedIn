@@ -23,10 +23,16 @@ interface Props {
   onPatternChange: (v: RecurrencePattern | null) => void;
 }
 
-export function RecurrenceChipGroup({ tier, interval, pattern, onIntervalChange, onPatternChange }: Props) {
+export function RecurrenceChipGroup({
+  tier,
+  interval,
+  pattern,
+  onIntervalChange,
+  onPatternChange,
+}: Props) {
   const isPro = tier === 'pro';
-  const [everyNInput, setEveryNInput] = useState(
-    () => (pattern?.type === 'every_n_days' ? String(pattern.n) : '3')
+  const [everyNInput, setEveryNInput] = useState(() =>
+    pattern?.type === 'every_n_days' ? String(pattern.n) : '3'
   );
 
   const everyNActive = pattern?.type === 'every_n_days';
@@ -66,15 +72,26 @@ export function RecurrenceChipGroup({ tier, interval, pattern, onIntervalChange,
 
   const base =
     'inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-xs font-medium transition';
-  const inactive = `${base} border-border bg-background-secondary text-text-muted hover:border-text-muted hover:text-white cursor-pointer`;
+  const inactive =
+    `${base} border-border bg-background-secondary text-text-muted` +
+    ` hover:border-text-muted hover:text-white cursor-pointer`;
   const active = `${base} border-primary bg-primary/15 text-primary cursor-pointer`;
-  const locked = `${base} border-border bg-background-secondary text-text-muted opacity-50 cursor-default`;
+  const locked =
+    `${base} border-border bg-background-secondary text-text-muted opacity-50 cursor-default`;
+
+  function proChipClass(isActive: boolean) {
+    if (!isPro) return locked;
+    return isActive ? active : inactive;
+  }
 
   return (
     <div className="space-y-2">
       {/* All options in one wrapping row */}
       <div className="flex flex-wrap gap-2">
-        <button type="button" onClick={() => selectInterval(null)} className={noneActive ? active : inactive}>
+        <button
+          type="button"
+          onClick={() => selectInterval(null)}
+          className={noneActive ? active : inactive}>
           None
         </button>
 
@@ -92,7 +109,7 @@ export function RecurrenceChipGroup({ tier, interval, pattern, onIntervalChange,
           type="button"
           onClick={isPro ? handleEveryNClick : undefined}
           title={isPro ? undefined : 'Upgrade to Pro'}
-          className={isPro ? (everyNActive ? active : inactive) : locked}>
+          className={proChipClass(everyNActive)}>
           {!isPro && <span className="text-[10px] text-primary">✦</span>}
           Every N days
         </button>
@@ -101,7 +118,7 @@ export function RecurrenceChipGroup({ tier, interval, pattern, onIntervalChange,
           type="button"
           onClick={isPro ? handleWeekdaysClick : undefined}
           title={isPro ? undefined : 'Upgrade to Pro'}
-          className={isPro ? (weekdaysActive ? active : inactive) : locked}>
+          className={proChipClass(weekdaysActive)}>
           {!isPro && <span className="text-[10px] text-primary">✦</span>}
           Weekdays
         </button>
@@ -130,7 +147,9 @@ export function RecurrenceChipGroup({ tier, interval, pattern, onIntervalChange,
       {/* Hint */}
       {(interval || pattern) && (
         <p className="text-text-muted pl-1 text-xs">
-          Completing this task will create a new one with the same details and next due date.
+          When you mark this task done, we add a new pending task with the same details and repeat
+          settings. The next due date is computed from this task’s current due date (not when you
+          complete it). If no due date is set, the new task won’t have one either.
         </p>
       )}
     </div>
