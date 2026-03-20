@@ -3,8 +3,6 @@
 import {
   addTaskFormSchema,
   formStringsToEstimatedMinutes,
-  formatRecurrencePattern,
-  RECURRENCE_INTERVALS,
   type RecurrenceInterval,
   type RecurrencePattern,
 } from '@shared/validation/taskForm';
@@ -16,10 +14,10 @@ import type { z } from 'zod';
 import { useMountEffect } from '@shared/hooks/useMountEffect';
 import { TaskPriority } from '@shared/constants';
 import { Project, Tag, TaskInsert } from '@shared/types';
-import { ChevronDown, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { ProjectPicker } from './ProjectPicker';
+import { RecurrenceChipGroup } from './RecurrenceChipGroup';
 import { TaskFormFields } from './TaskFormFields';
-import { WebRecurrencePatternPicker } from './WebRecurrencePatternPicker';
 import { useSuggestTask } from '@shared/hooks/useSuggestTask';
 import type { SuggestTaskResponse, MinimalSupabaseClient } from '@shared/services/llm/service';
 import { useState, useCallback } from 'react';
@@ -292,52 +290,20 @@ export function AddTaskModal({
 
           {/* Repeats */}
           <div>
-            <label
-              htmlFor="recurrence"
-              className="text-text-secondary mb-1.5 block text-sm font-medium">
-              Repeats
-            </label>
-            <div className="relative">
-              <Controller
-                control={control}
-                name="recurrence_interval"
-                render={({ field }) => (
-                  <select
-                    id="recurrence"
-                    value={recurrencePattern ? '' : (field.value ?? '')}
-                    onChange={(e) => {
-                      field.onChange((e.target.value || null) as RecurrenceInterval | null);
-                      setValue('recurrence_pattern', null);
-                    }}
-                    className="border-border placeholder-text-muted w-full appearance-none rounded-lg border bg-background px-3 py-2 pr-8 text-sm text-white outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/50">
-                    <option value="">Does not repeat</option>
-                    {RECURRENCE_INTERVALS.map((interval) => (
-                      <option key={interval} value={interval}>
-                        {interval.charAt(0).toUpperCase() + interval.slice(1)}
-                      </option>
-                    ))}
-                  </select>
-                )}
-              />
-              <ChevronDown
-                size={16}
-                className="text-text-muted pointer-events-none absolute right-3 top-1/2 -translate-y-1/2"
-              />
-            </div>
-            {/* Pro advanced patterns */}
-            <WebRecurrencePatternPicker
+            <label className="text-text-secondary mb-1.5 block text-sm font-medium">Repeats</label>
+            <RecurrenceChipGroup
               tier={tier}
+              interval={recurrenceInterval ?? null}
               pattern={recurrencePattern ?? null}
+              onIntervalChange={(v) => {
+                setValue('recurrence_interval', v);
+                setValue('recurrence_pattern', null);
+              }}
               onPatternChange={(p) => {
                 setValue('recurrence_pattern', p as RecurrencePattern | null);
                 if (p) setValue('recurrence_interval', null);
               }}
             />
-            {(recurrenceInterval || recurrencePattern) && (
-              <p className="text-text-muted mt-1.5 text-xs">
-                Completing this task will create a new one with the same details and next due date.
-              </p>
-            )}
           </div>
 
           <TaskFormFields

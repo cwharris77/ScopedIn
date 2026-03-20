@@ -14,7 +14,6 @@ import {
   formStringsToEstimatedMinutes,
   parseRecurrenceInterval,
   parseRecurrencePattern,
-  RECURRENCE_INTERVALS,
   type RecurrencePattern,
 } from '@shared/validation/taskForm';
 import { useProfile } from '@shared/hooks/useProfile';
@@ -26,8 +25,8 @@ import { useForm, Controller, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import type { z } from 'zod';
 import { ProjectPicker } from './ProjectPicker';
+import { RecurrenceChipGroup } from './RecurrenceChipGroup';
 import { TaskFormFields } from './TaskFormFields';
-import { WebRecurrencePatternPicker } from './WebRecurrencePatternPicker';
 
 type EditTaskFormValues = z.infer<typeof editTaskFormSchema>;
 
@@ -245,43 +244,20 @@ function EditTaskForm({ task, tagIds, projects, hookTags }: EditTaskFormProps) {
         </div>
 
         <div>
-          <label htmlFor="recurrence" className="text-text-secondary mb-1 block text-sm">
-            Repeats
-          </label>
-          <Controller
-            control={control}
-            name="recurrence_interval"
-            render={({ field }) => (
-              <select
-                id="recurrence"
-                value={recurrencePattern ? '' : (field.value ?? '')}
-                onChange={(e) => {
-                  field.onChange(parseRecurrenceInterval(e.target.value || null));
-                  setValue('recurrence_pattern', null);
-                }}
-                className="border-border w-full rounded-lg border bg-background p-3 text-white outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/50">
-                <option value="">Does not repeat</option>
-                {RECURRENCE_INTERVALS.map((interval) => (
-                  <option key={interval} value={interval}>
-                    {interval.charAt(0).toUpperCase() + interval.slice(1)}
-                  </option>
-                ))}
-              </select>
-            )}
-          />
-          <WebRecurrencePatternPicker
+          <label className="text-text-secondary mb-1 block text-sm">Repeats</label>
+          <RecurrenceChipGroup
             tier={tier}
+            interval={recurrenceInterval ?? null}
             pattern={recurrencePattern ?? null}
+            onIntervalChange={(v) => {
+              setValue('recurrence_interval', v);
+              setValue('recurrence_pattern', null);
+            }}
             onPatternChange={(p) => {
               setValue('recurrence_pattern', p as RecurrencePattern | null);
               if (p) setValue('recurrence_interval', null);
             }}
           />
-          {(recurrenceInterval || recurrencePattern) && (
-            <p className="text-text-muted mt-1.5 text-xs">
-              Completing this task will create a new one with the same details and next due date.
-            </p>
-          )}
         </div>
 
         <TaskFormFields

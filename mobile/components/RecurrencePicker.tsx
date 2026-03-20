@@ -75,12 +75,11 @@ export function RecurrencePicker({
     }
   }
 
-  const nValue =
-    pattern?.type === 'every_n_days' ? String(pattern.n) : '3';
+  const nValue = pattern?.type === 'every_n_days' ? String(pattern.n) : '3';
 
   return (
     <View style={styles.container}>
-      {/* Row 1: simple intervals (all tiers) */}
+      {/* All options in one wrapping row */}
       <View style={styles.row}>
         <Pressable
           style={[styles.chip, value === null && !pattern && styles.chipActive]}
@@ -95,33 +94,35 @@ export function RecurrencePicker({
             style={[styles.chip, value === interval && !pattern && styles.chipActive]}
             onPress={() => selectInterval(interval)}>
             <Text
-              style={[
-                styles.chipText,
-                value === interval && !pattern && styles.chipTextActive,
-              ]}>
+              style={[styles.chipText, value === interval && !pattern && styles.chipTextActive]}>
               {INTERVAL_LABELS[interval]}
             </Text>
           </Pressable>
         ))}
-      </View>
-
-      {/* Row 2: advanced options */}
-      <View style={styles.row}>
         {/* Every N Days */}
         <Pressable
           style={[styles.chip, everyNActive && styles.chipActive, !isPro && styles.chipLocked]}
           onPress={selectEveryN}>
-          <Text style={[styles.chipText, everyNActive && styles.chipTextActive, !isPro && styles.chipTextLocked]}>
+          <Text
+            style={[
+              styles.chipText,
+              everyNActive && styles.chipTextActive,
+              !isPro && styles.chipTextLocked,
+            ]}>
             Every N days
           </Text>
           {!isPro && <Text style={styles.proBadge}> ✦</Text>}
         </Pressable>
-
         {/* Weekdays (Mon–Fri) */}
         <Pressable
           style={[styles.chip, weekdaysActive && styles.chipActive, !isPro && styles.chipLocked]}
           onPress={selectWeekdays}>
-          <Text style={[styles.chipText, weekdaysActive && styles.chipTextActive, !isPro && styles.chipTextLocked]}>
+          <Text
+            style={[
+              styles.chipText,
+              weekdaysActive && styles.chipTextActive,
+              !isPro && styles.chipTextLocked,
+            ]}>
             Weekdays
           </Text>
           {!isPro && <Text style={styles.proBadge}> ✦</Text>}
@@ -148,7 +149,7 @@ export function RecurrencePicker({
       {/* Hint when a pattern is active */}
       {pattern && (
         <Text style={styles.hint}>
-          Completing this task creates a new one — {formatRecurrencePattern(pattern).toLowerCase()}.
+          Completing this task creates a new one {formatRecurrencePattern(pattern).toLowerCase()}.
         </Text>
       )}
     </View>
