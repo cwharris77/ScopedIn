@@ -10,6 +10,11 @@ Split by platform. Read the relevant file for context.
 ## Current branch
 No active branch.
 
+## 2026-03-19 — Task form validation: submit-area error summary
+- **Pattern** (ui-ux-pro-max / WCAG-style): error summary near primary submit on long scrolled forms — `TASK_FORM_WEB.errorSummaryHeading`, shared `listTaskFormErrors` + labels in `shared/utils/taskFormErrors.ts`.
+- **Web:** `TaskFormErrorSummary` above Create/Save; tappable rows scroll + focus field; `estimatedDurationSectionId` on `TaskFormFields` for duration anchor.
+- **Mobile:** `TaskFormErrorSummary` component + `ScrollView` scroll + focus title/hours; `accessibilityLiveRegion` + `accessibilityRole="alert"`.
+
 ## 2026-03-20 — Goals removed from Settings
 - Web `SettingsContent.tsx` and mobile `settings.tsx`: no Goals section or Insights pointer; removed `settingsPointer` / `settingsLink*` from `GOALS_UI_COPY`.
 

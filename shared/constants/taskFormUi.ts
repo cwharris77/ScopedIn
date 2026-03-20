@@ -12,6 +12,10 @@ export const TASK_FORM_WEB = {
   descriptionPlaceholder: "Add context, links, or next steps",
   dueDate: "Due date",
   dueDateOptional: "Due date",
+  /** Shown above the submit button when validation fails (esp. long / scrolled forms) */
+  errorSummaryHeading: "Fix these issues to continue:",
+  /** Label for duration-related Zod errors in the submit-area summary */
+  errorSummaryEstimatedDuration: "Estimated duration",
 } as const;
 
 /** Mobile labels match existing uppercase section headers */

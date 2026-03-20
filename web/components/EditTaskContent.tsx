@@ -28,6 +28,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import type { z } from 'zod';
 import { ProjectPicker } from './ProjectPicker';
 import { RecurrenceChipGroup } from './RecurrenceChipGroup';
+import { TaskFormErrorSummary } from './TaskFormErrorSummary';
 import { TaskFormFields } from './TaskFormFields';
 
 type EditTaskFormValues = z.infer<typeof editTaskFormSchema>;
@@ -344,6 +345,18 @@ function EditTaskForm({ task, tagIds, projects, hookTags }: EditTaskFormProps) {
           onActualMinutesChange={(v) => setValue('actualMinutesStr', v)}
           onActualSecondsChange={(v) => setValue('actualSecondsStr', v)}
           durationError={formState.errors.hoursStr?.message}
+          estimatedDurationSectionId="edit-task-estimated-duration"
+        />
+
+        <TaskFormErrorSummary
+          errors={formState.errors}
+          isSubmitted={formState.isSubmitted}
+          summaryRegionId="edit-task-form-error-summary"
+          anchors={{
+            title: 'edit-task-title',
+            dueDate: 'edit-task-due-date',
+            hoursStr: 'edit-task-estimated-duration',
+          }}
         />
 
         <div className="flex gap-3 pt-2 justify-center">

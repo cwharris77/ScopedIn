@@ -22,6 +22,8 @@ interface TaskFormFieldsProps {
   defaultMinutesPlaceholder?: string;
   /** Validation error for the duration fields */
   durationError?: string;
+  /** Scroll/focus target for submit-area error summary (web) */
+  estimatedDurationSectionId?: string;
   /** Elapsed time (edit only) - set showElapsedTime true to display */
   showElapsedTime?: boolean;
   actualHoursStr?: string;
@@ -53,6 +55,7 @@ export function TaskFormFields({
   onSecondsChange = () => {},
   defaultMinutesPlaceholder,
   durationError,
+  estimatedDurationSectionId,
   showElapsedTime = false,
   actualHoursStr = '0',
   actualMinutesStr = '0',
@@ -138,7 +141,7 @@ export function TaskFormFields({
       </div>
 
       {/* Duration */}
-      <div>
+      <div id={estimatedDurationSectionId}>
         <label className="text-text-secondary mb-2 block text-sm">Estimated Duration</label>
         <div className="flex gap-3">
           <div

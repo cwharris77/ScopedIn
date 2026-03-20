@@ -4,6 +4,7 @@
  */
 
 import { DatePicker } from '@/components/DatePicker';
+import { TaskFormErrorSummary } from '@/components/TaskFormErrorSummary';
 import { PriorityPicker } from '@/components/PriorityPicker';
 import { ProjectPicker } from '@/components/ProjectPicker';
 import { RecurrencePicker } from '@/components/RecurrencePicker';
@@ -31,19 +32,21 @@ import {
   hoursMinsSecondsToSeconds,
   secondsToHoursMinsSecs,
 } from '@shared/utils/time';
+import type { TaskFormErrorKey } from '@shared/utils/taskFormErrors';
 import { useTaskTags } from '@/contexts/TaskTagsContext';
 import { useTasks } from '@/contexts/TasksContext';
 import { posthog } from '@/lib/posthog';
 import { POSTHOG_EVENTS } from '@shared/constants/posthog';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import type { z } from 'zod';
 import {
   ActivityIndicator,
   Alert,
+  InteractionManager,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -149,6 +152,25 @@ function EditTaskForm({
   const dueDate = watch('dueDate') ?? '';
   const dueDateReady = Boolean(dueDate.trim());
 
+  const scrollRef = useRef<ScrollView>(null);
+  const sectionYs = useRef({ title: 0, dueDate: 0, duration: 0 });
+  const titleInputRef = useRef<TextInput>(null);
+  const hoursInputRef = useRef<TextInput>(null);
+
+  const scrollToTaskFormField = useCallback((key: TaskFormErrorKey) => {
+    const y =
+      key === 'hoursStr'
+        ? sectionYs.current.duration
+        : key === 'dueDate'
+          ? sectionYs.current.dueDate
+          : sectionYs.current.title;
+    scrollRef.current?.scrollTo({ y: Math.max(0, y - 24), animated: true });
+    InteractionManager.runAfterInteractions(() => {
+      if (key === 'title') titleInputRef.current?.focus();
+      if (key === 'hoursStr') hoursInputRef.current?.focus();
+    });
+  }, []);
+
   useMountEffect(() => {
     if (!(getValues('dueDate') ?? '').trim()) {
       setValue('recurrence_interval', null);
@@ -235,6 +257,7 @@ function EditTaskForm({
         {/* Content */}
         <View style={styles.container}>
           <ScrollView
+            ref={scrollRef}
             showsVerticalScrollIndicator={false}
             style={styles.scrollView}
             contentContainerStyle={styles.scrollContent}>
@@ -243,7 +266,12 @@ function EditTaskForm({
               <Text style={styles.requiredLegendRest}> {TASK_FORM_MOBILE.requiredLegendRest}</Text>
             </Text>
             {/* Title Input */}
-            <View style={styles.inputGroup}>
+            <View
+              style={styles.inputGroup}
+              collapsable={false}
+              onLayout={(e) => {
+                sectionYs.current.title = e.nativeEvent.layout.y;
+              }}>
               <Text style={styles.label}>
                 {TASK_FORM_MOBILE.title}{' '}
                 <Text style={styles.labelRequiredMark}>{TASK_FORM_WEB.titleRequiredSuffix}</Text>
@@ -253,6 +281,10 @@ function EditTaskForm({
                 name="title"
                 render={({ field }) => (
                   <TextInput
+                    ref={(el) => {
+                      field.ref(el);
+                      titleInputRef.current = el;
+                    }}
                     value={field.value}
                     onChangeText={field.onChange}
                     placeholder="e.g. Design System Sync"
@@ -321,7 +353,12 @@ function EditTaskForm({
             </View>
 
             {/* Due Date */}
-            <View style={styles.inputGroup}>
+            <View
+              style={styles.inputGroup}
+              collapsable={false}
+              onLayout={(e) => {
+                sectionYs.current.dueDate = e.nativeEvent.layout.y;
+              }}>
               <Text style={styles.label}>
                 {recurrenceInterval || recurrencePattern
                   ? TASK_FORM_MOBILE.dueDate
@@ -366,7 +403,12 @@ function EditTaskForm({
             </View>
 
             {/* Duration Input */}
-            <View style={styles.inputGroup}>
+            <View
+              style={styles.inputGroup}
+              collapsable={false}
+              onLayout={(e) => {
+                sectionYs.current.duration = e.nativeEvent.layout.y;
+              }}>
               <Text style={styles.label}>ESTIMATION</Text>
               <View style={styles.durationContainer}>
                 <View style={styles.durationColumn}>
@@ -375,6 +417,10 @@ function EditTaskForm({
                     name="hoursStr"
                     render={({ field }) => (
                       <TextInput
+                        ref={(el) => {
+                          field.ref(el);
+                          hoursInputRef.current = el;
+                        }}
                         value={field.value === '0' ? '' : field.value}
                         placeholder="0"
                         placeholderTextColor={Colors.textMuted}
@@ -533,6 +579,12 @@ function EditTaskForm({
                 </View>
               </View>
             </View>
+
+            <TaskFormErrorSummary
+              errors={formState.errors}
+              isSubmitted={formState.isSubmitted}
+              onGoToField={scrollToTaskFormField}
+            />
 
             {/* Save Button */}
             <Pressable

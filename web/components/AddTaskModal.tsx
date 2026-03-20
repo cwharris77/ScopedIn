@@ -18,6 +18,7 @@ import { Controller, useForm, useWatch } from 'react-hook-form';
 import type { z } from 'zod';
 import { ProjectPicker } from './ProjectPicker';
 import { RecurrenceChipGroup } from './RecurrenceChipGroup';
+import { TaskFormErrorSummary } from './TaskFormErrorSummary';
 import { TaskFormFields } from './TaskFormFields';
 
 type AddTaskFormValues = z.infer<typeof addTaskFormSchema>;
@@ -374,6 +375,18 @@ export function AddTaskModal({
             onSecondsChange={(v) => setValue('secondsStr', v)}
             defaultMinutesPlaceholder="30"
             durationError={formState.errors.hoursStr?.message}
+            estimatedDurationSectionId="add-task-estimated-duration"
+          />
+
+          <TaskFormErrorSummary
+            errors={formState.errors}
+            isSubmitted={formState.isSubmitted}
+            summaryRegionId="add-task-form-error-summary"
+            anchors={{
+              title: 'add-task-title',
+              dueDate: 'add-task-due-date',
+              hoursStr: 'add-task-estimated-duration',
+            }}
           />
 
           {/* Submit */}
