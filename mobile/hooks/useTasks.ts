@@ -63,16 +63,21 @@ export function useTasks(options?: UseTasksOptions) {
        ORDER BY created_at DESC`,
           [session.user.id, cutoff]
         );
-        const parsed = rows.map((r) => ({
-          ...r,
-          recurrence_pattern: r.recurrence_pattern
-            ? parseRecurrencePattern(
+        const parsed = rows.map((r) => {
+          let pattern = null;
+          if (r.recurrence_pattern) {
+            try {
+              const raw =
                 typeof r.recurrence_pattern === 'string'
                   ? JSON.parse(r.recurrence_pattern)
-                  : r.recurrence_pattern
-              )
-            : null,
-        }));
+                  : r.recurrence_pattern;
+              pattern = parseRecurrencePattern(raw);
+            } catch {
+              pattern = null;
+            }
+          }
+          return { ...r, recurrence_pattern: pattern };
+        });
         setTasksWithNotify(parsed as Task[]);
       } finally {
         if (!silent) {
@@ -146,8 +151,14 @@ export function useTasks(options?: UseTasksOptions) {
       const fields = { ...updates, updated_at: ts };
       const keys = Object.keys(fields);
       const setClauses = keys.map((k) => `${k} = ?`).join(', ');
-      const values = [
-        ...Object.values(fields).map((v) => (v !== null && typeof v === 'object' ? JSON.stringify(v) : v)),
+      const values: (string | number | boolean | null)[] = [
+        ...Object.values(fields).map((v, i) => {
+          // Serialize recurrence_pattern (jsonb) to TEXT for SQLite
+          const key = keys[i];
+          return key === 'recurrence_pattern' && v !== null
+            ? JSON.stringify(v)
+            : (v as string | number | boolean | null);
+        }),
         0,
         id,
       ]; // synced = 0

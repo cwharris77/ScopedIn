@@ -45,7 +45,15 @@ export async function syncTasks(userId: string): Promise<void> {
 
   if (unsynced.length > 0) {
     logger.info('[sync] pushing', { count: unsynced.length });
-    const rows = unsynced.map(({ synced: _synced, ...task }) => task);
+    const rows = unsynced.map(({ synced: _synced, ...task }) => ({
+      ...task,
+      // SQLite stores recurrence_pattern as a JSON string; Supabase jsonb column needs an object
+      recurrence_pattern:
+        task.recurrence_pattern != null && typeof task.recurrence_pattern === 'string'
+          // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+          ? (JSON.parse(task.recurrence_pattern) as unknown as typeof task.recurrence_pattern)
+          : (task.recurrence_pattern ?? null),
+    }));
     try {
       await withJwtRetry(
         async () => await supabase.from('tasks').upsert(rows, { onConflict: 'id' }),

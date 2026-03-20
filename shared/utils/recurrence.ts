@@ -34,7 +34,7 @@ function toYmd(d: Date): string {
 
 /**
  * Compute the next due date for an advanced recurrence pattern.
- * ISO weekdays: 1=Mon … 7=Sun (matches pattern.days for weekdays type).
+ * pattern.days uses ISO weekday numbers 1=Mon … 5=Fri (weekdays only; 6/7 not allowed by schema).
  *
  * @param currentDueDate - Current due date as YYYY-MM-DD (T suffix stripped)
  * @param pattern - Advanced recurrence pattern
