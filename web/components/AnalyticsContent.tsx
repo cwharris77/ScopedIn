@@ -68,9 +68,12 @@ export default function AnalyticsContent() {
 
   if (completedTasks.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center h-64 text-text-muted">
-        <p className="text-lg">No completed tasks yet</p>
-        <p className="text-sm">Complete some tasks to see your analytics</p>
+      <div className="flex flex-col items-center justify-center h-64 gap-3 text-center px-6">
+        <p className="text-lg font-semibold text-text">Your insights are waiting</p>
+        <p className="text-sm text-text-muted max-w-sm">
+          Complete your first task to start tracking accuracy. You&apos;ll see your estimation
+          trend, time by project, accuracy by tag, and AI-generated insights.
+        </p>
       </div>
     );
   }
