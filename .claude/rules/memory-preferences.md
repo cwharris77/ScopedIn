@@ -17,3 +17,5 @@ How Cooper likes things done. Follow these without being asked.
 - Check for existing hooks/utils/components before creating new ones
 - Always read a file before editing it
 - Run verification before claiming something is fixed or complete
+- Use gstack skills for all web browsing and QA — `/browse` for navigation, `/qa` for testing, `/design-review` for visual review, etc. Never use browser MCP tools directly.
+- Write all gstack design docs and plans into the repo they relate to (e.g., `.claude/docs/plans/`) — not to `~/.gstack/projects/`.

@@ -8,11 +8,11 @@ Captures the full PM assessment and decisions from the March 2026 strategy revie
 
 ## Pricing (confirmed)
 
-| Plan | Price | Notes |
-|------|-------|-------|
-| Monthly | $4.99/mo | Standard |
-| Annual | $39.99/yr | ~$3.33/mo, ~33% savings |
-| Lifetime | $99.99 | One-time |
+| Plan     | Price     | Notes                   |
+| -------- | --------- | ----------------------- |
+| Monthly  | $4.99/mo  | Standard                |
+| Annual   | $39.99/yr | ~$3.33/mo, ~33% savings |
+| Lifetime | $99.99    | One-time                |
 
 **Founding member discount (under consideration):** $2.99/mo or $24.99/yr for the first 100–200 users while the feature set is thin. Accept fewer dollars now to lock in early adopters and gather usage data before a harder paywall push.
 
@@ -26,15 +26,15 @@ This is the **product strategist lens**: optimize for **features that create rep
 
 ### North-star outcomes (monetization-adjacent)
 
-| Outcome | Why it matters |
-|--------|----------------|
-| **Weekly active subscribers** who use **depth features** | Revenue follows habit; one-time upgrades without habit churn |
-| **Clear “reason to pay” in-session** | Conversion spikes when the paywall blocks something the user already started |
-| **Retention after month 1** | Single-player productivity apps win on routine + integrations |
+| Outcome                                                  | Why it matters                                                               |
+| -------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| **Weekly active subscribers** who use **depth features** | Revenue follows habit; one-time upgrades without habit churn                 |
+| **Clear “reason to pay” in-session**                     | Conversion spikes when the paywall blocks something the user already started |
+| **Retention after month 1**                              | Single-player productivity apps win on routine + integrations                |
 
 ### Three value layers (current vs next)
 
-1. **Habit & session value (shipped)** — Focus / Pomodoro: high frequency, emotionally salient (“don’t interrupt my block”). Best lever for *individual* contributors who pay for flow.
+1. **Habit & session value (shipped)** — Focus / Pomodoro: high frequency, emotionally salient (“don’t interrupt my block”). Best lever for _individual_ contributors who pay for flow.
 2. **Insight & ownership (shipped)** — Advanced analytics + CSV/JSON export: answers “where did my time go?” and reduces fear of lock-in. Strong for analytical buyers and dual web/mobile users.
 3. **Ecosystem lock-in (next)** — Google Calendar sync: strongest **retention** bet once daily use is proven; turns ScopedIn into a hub rather than a silo.
 
@@ -44,37 +44,40 @@ This is the **product strategist lens**: optimize for **features that create rep
 
 ## Pro value gap — updated
 
-The original gap (“AI credits + export + goals alone aren’t worth $4.99”) is **narrowed**: **focus mode**, **advanced analytics**, and **export** are now in market. Residual risk: free tier still feels generous if users never hit **focus** or **analytics** depth — instrumentation (focus starts, analytics section views, export attempts) should validate whether free users *feel* the limit.
+The original gap (“AI credits + export + goals alone aren’t worth $4.99”) is **narrowed**: **focus mode**, **advanced analytics**, and **export** are now in market. Residual risk: free tier still feels generous if users never hit **focus** or **analytics** depth — instrumentation (focus starts, analytics section views, export attempts) should validate whether free users _feel_ the limit.
 
 ---
 
 ## Build sequence (updated 2026-03-19)
 
-| # | Item | Status |
-|---|------|--------|
-| 1 | CSV / JSON export | **Shipped** |
-| 2 | Payment infra (RevenueCat + webhook → `user_profiles`) | **Shipped** |
-| 3 | Focus / Pomodoro (Pro) | **Shipped** |
-| 4 | Advanced analytics (mobile + web) | **Shipped** |
-| 5 | Advanced recurrence patterns (Pro) | **Next** — `advancedRecurrence` exists in `tierGating`; not wired through UI/persistence yet |
-| 6 | "Forget to start" smart reminders | **Next** — core UX; increases DAU before Phase 3 |
-| 7 | Document ingestion → task creation (AI Pro) | **Planned** — LLM credits paywall; natural Pro gate |
-| 8 | Google Calendar sync | **Planned** — highest retention follow-on |
-| 9 | AI Daily Planner | **Planned** — natural variable-cost / credit paywall; best after calendar |
-| — | GitHub integration | **Deferred indefinitely** |
-| — | Granola / Glean integrations | **Research only** — see `2026-03-19-next-steps-plan.md` |
+| #   | Item                                                   | Status                                                                    |
+| --- | ------------------------------------------------------ | ------------------------------------------------------------------------- |
+| 1   | CSV / JSON export                                      | **Shipped**                                                               |
+| 2   | Payment infra (RevenueCat + webhook → `user_profiles`) | **Shipped**                                                               |
+| 3   | Focus / Pomodoro (Pro)                                 | **Shipped**                                                               |
+| 4   | Advanced analytics (mobile + web)                      | **Shipped**                                                               |
+| 5   | Advanced recurrence patterns (Pro)                     | **Shipped**                                                               |
+| 6   | "Forget to start" smart reminders                      | **Next** — core UX; increases DAU before Phase 3                          |
+| 7   | Document ingestion → task creation (AI Pro)            | **Planned** — LLM credits paywall; natural Pro gate                       |
+| 8   | Google Calendar sync                                   | **Planned** — highest retention follow-on                                 |
+| 9   | AI Daily Planner                                       | **Planned** — natural variable-cost / credit paywall; best after calendar |
+| —   | GitHub integration                                     | **Deferred indefinitely**                                                 |
+| —   | Granola / Glean integrations                           | **Research only** — see `2026-03-19-next-steps-plan.md`                   |
 
 ---
 
 ## Deprioritized Features
 
 ### Custom Themes / Accent Colors
+
 Low conversion impact. Cosmetic features don't move free→pro at this stage. Remove from near-term roadmap; revisit after analytics show demand.
 
 ### Shareable Stat Cards
+
 Won't drive conversions. Users sharing with friends ≠ users upgrading. Good for virality but not for revenue. Revisit if we lean into viral growth.
 
 ### GitHub Integration
+
 Niche developer audience. Building it before understanding user demographics is speculative. Validate demand first — if developer users appear in analytics, revisit.
 
 ---
