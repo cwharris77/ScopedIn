@@ -1,6 +1,7 @@
 'use client';
 
 import { createClient } from '@/lib/supabase/client';
+import { TASK_FORM_WEB } from '@shared/constants';
 import { useProjects } from '@shared/hooks/useProjects';
 import { useTags } from '@shared/hooks/useTags';
 import { Tag, Task } from '@shared/types';
@@ -196,30 +197,47 @@ function EditTaskForm({ task, tagIds, projects, hookTags }: EditTaskFormProps) {
         Back to task
       </button>
 
-      <form onSubmit={onSubmit} className="bg-background-secondary space-y-8 rounded-xl p-6">
+      <form
+        onSubmit={onSubmit}
+        className="bg-background-secondary space-y-8 rounded-xl p-6"
+        noValidate>
         <h1 className="pageheader">Edit Task</h1>
+        <p className="mb-8 text-xs leading-normal">
+          <span className="text-danger font-semibold">{TASK_FORM_WEB.titleRequiredSuffix}</span>
+          <span className="text-text-muted"> {TASK_FORM_WEB.requiredLegendRest}</span>
+        </p>
 
         <div>
           <label htmlFor="edit-task-title" className="text-text-secondary mb-1 block text-sm">
-            Title
+            {TASK_FORM_WEB.title}
+            <span className="text-danger ml-0.5" aria-hidden="true">
+              {TASK_FORM_WEB.titleRequiredSuffix}
+            </span>
           </label>
           <input
             {...register('title')}
             id="edit-task-title"
+            autoComplete="off"
+            aria-required="true"
+            aria-invalid={formState.errors.title ? 'true' : 'false'}
+            aria-describedby={formState.errors.title ? 'edit-task-title-error' : undefined}
             className="border-border w-full rounded-lg border bg-background p-3 text-white outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/50"
           />
           {formState.errors.title && (
-            <p className="text-danger mt-1 text-sm">{formState.errors.title.message}</p>
+            <p id="edit-task-title-error" className="text-danger mt-1 text-sm" role="alert">
+              {formState.errors.title.message}
+            </p>
           )}
         </div>
 
         <div>
           <label htmlFor="edit-task-description" className="text-text-secondary mb-1 block text-sm">
-            Description
+            {TASK_FORM_WEB.description}
           </label>
           <textarea
             {...register('description')}
             id="edit-task-description"
+            placeholder={TASK_FORM_WEB.descriptionPlaceholder}
             rows={3}
             className="border-border w-full resize-none rounded-lg border bg-background p-3 text-white outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/50"
           />
@@ -238,8 +256,10 @@ function EditTaskForm({ task, tagIds, projects, hookTags }: EditTaskFormProps) {
         />
 
         <div>
-          <label className="text-text-secondary mb-1 block text-sm">
-            {recurrenceInterval || recurrencePattern ? 'Due date' : 'Due date (optional)'}
+          <label htmlFor="edit-task-due-date" className="text-text-secondary mb-1 block text-sm">
+            {recurrenceInterval || recurrencePattern
+              ? TASK_FORM_WEB.dueDate
+              : TASK_FORM_WEB.dueDateOptional}
           </label>
           <Controller
             control={control}
@@ -247,7 +267,11 @@ function EditTaskForm({ task, tagIds, projects, hookTags }: EditTaskFormProps) {
             render={({ field }) => (
               <input
                 {...field}
+                id="edit-task-due-date"
                 type="date"
+                aria-required={recurrenceInterval || recurrencePattern ? true : undefined}
+                aria-invalid={formState.errors.dueDate ? 'true' : 'false'}
+                aria-describedby={formState.errors.dueDate ? 'edit-task-due-date-error' : undefined}
                 onChange={(e) => {
                   const v = e.target.value;
                   field.onChange(v);
@@ -273,7 +297,9 @@ function EditTaskForm({ task, tagIds, projects, hookTags }: EditTaskFormProps) {
             </button>
           )}
           {formState.errors.dueDate && (
-            <p className="text-danger mt-1 text-sm">{formState.errors.dueDate.message}</p>
+            <p id="edit-task-due-date-error" className="text-danger mt-1 text-sm" role="alert">
+              {formState.errors.dueDate.message}
+            </p>
           )}
         </div>
 

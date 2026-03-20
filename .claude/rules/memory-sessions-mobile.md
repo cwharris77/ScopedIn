@@ -4,6 +4,10 @@ Rolling summary of mobile (Expo/React Native) and Supabase/edge function work. M
 
 ---
 
+## 2026-03-19 — Task form required/optional labeling (mobile)
+
+- **`TASK_FORM_MOBILE`** from `shared/constants/taskFormUi.ts`; `add-task` / `edit-task`: legend, `TITLE *`, `DESCRIPTION (OPTIONAL)`, shared description placeholder; due date labels unchanged behavior, now from constants; a11y labels note required/optional on title/description.
+
 ## 2026-03-19 — Repeats gated on due date
 
 - `RecurrencePicker`: `dueDateReady` disables chips + hint; `add-task` / `edit-task` pass `Boolean(dueDate.trim())`; `DatePicker` `onChange` clears recurrence when due date cleared; edit screen `useMountEffect` clears repeats if no due date on load (legacy data).

@@ -18,6 +18,7 @@ import { posthog } from '@/lib/posthog';
 import { supabase } from '@/lib/supabase';
 import { Ionicons } from '@expo/vector-icons';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { TASK_FORM_MOBILE, TASK_FORM_WEB } from '@shared/constants';
 import { POSTHOG_EVENTS } from '@shared/constants/posthog';
 import { useSuggestTask } from '@shared/hooks/useSuggestTask';
 import type { SuggestTaskResponse } from '@shared/services/llm/service';
@@ -190,9 +191,16 @@ export default function AddTaskScreen() {
           contentInsetAdjustmentBehavior="automatic"
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag">
+          <Text style={styles.requiredLegend}>
+            <Text style={styles.requiredLegendMark}>{TASK_FORM_WEB.titleRequiredSuffix}</Text>
+            <Text style={styles.requiredLegendRest}> {TASK_FORM_MOBILE.requiredLegendRest}</Text>
+          </Text>
           {/* Title Input */}
           <View style={styles.inputGroup}>
-            <Text style={styles.label}>TITLE</Text>
+            <Text style={styles.label}>
+              {TASK_FORM_MOBILE.title}{' '}
+              <Text style={styles.labelRequiredMark}>{TASK_FORM_WEB.titleRequiredSuffix}</Text>
+            </Text>
             <Controller
               control={control}
               name="title"
@@ -203,7 +211,7 @@ export default function AddTaskScreen() {
                   placeholder="e.g. Design System Sync"
                   placeholderTextColor={Colors.textMuted}
                   style={styles.textInput}
-                  accessibilityLabel="Task title"
+                  accessibilityLabel="Task title, required"
                 />
               )}
             />
@@ -316,7 +324,7 @@ export default function AddTaskScreen() {
 
           {/* Description Input */}
           <View style={styles.inputGroup}>
-            <Text style={styles.label}>DESCRIPTION</Text>
+            <Text style={styles.label}>{TASK_FORM_MOBILE.description}</Text>
             <Controller
               control={control}
               name="description"
@@ -324,13 +332,13 @@ export default function AddTaskScreen() {
                 <TextInput
                   value={field.value ?? ''}
                   onChangeText={field.onChange}
-                  placeholder="Add details about your task…"
+                  placeholder={TASK_FORM_MOBILE.descriptionPlaceholder}
                   placeholderTextColor={Colors.textMuted}
                   style={[styles.textInput, styles.textArea]}
                   multiline
                   numberOfLines={4}
                   textAlignVertical="top"
-                  accessibilityLabel="Task description"
+                  accessibilityLabel="Task description, optional"
                 />
               )}
             />
@@ -368,7 +376,9 @@ export default function AddTaskScreen() {
           {/* Due Date */}
           <View style={styles.inputGroup}>
             <Text style={styles.label}>
-              {recurrenceInterval || recurrencePattern ? 'DUE DATE' : 'DUE DATE (OPTIONAL)'}
+              {recurrenceInterval || recurrencePattern
+                ? TASK_FORM_MOBILE.dueDate
+                : TASK_FORM_MOBILE.dueDateOptional}
             </Text>
             <Controller
               control={control}
@@ -560,6 +570,21 @@ const styles = StyleSheet.create({
     padding: 24,
     paddingBottom: 40,
   },
+  requiredLegend: {
+    marginLeft: 4,
+    marginBottom: 20,
+    letterSpacing: 0.5,
+  },
+  requiredLegendMark: {
+    fontSize: 11,
+    fontWeight: '800',
+    color: Colors.danger,
+  },
+  requiredLegendRest: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: Colors.textMuted,
+  },
   warningText: {
     fontSize: 12,
     marginTop: 8,
@@ -575,6 +600,12 @@ const styles = StyleSheet.create({
     letterSpacing: 2,
     marginBottom: 12,
     marginLeft: 4,
+  },
+  labelRequiredMark: {
+    fontSize: 10,
+    fontWeight: '900',
+    color: Colors.danger,
+    letterSpacing: 2,
   },
   textInput: {
     backgroundColor: Colors.backgroundTertiary,

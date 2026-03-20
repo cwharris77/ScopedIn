@@ -16,6 +16,7 @@ import {
   TaskPriorityValueName,
   TaskURLParams,
 } from '@/constants/tasks';
+import { TASK_FORM_MOBILE, TASK_FORM_WEB } from '@shared/constants';
 import { useMountEffect } from '@shared/hooks/useMountEffect';
 import { useProfile } from '@shared/hooks/useProfile';
 import {
@@ -237,9 +238,16 @@ function EditTaskForm({
             showsVerticalScrollIndicator={false}
             style={styles.scrollView}
             contentContainerStyle={styles.scrollContent}>
+            <Text style={styles.requiredLegend}>
+              <Text style={styles.requiredLegendMark}>{TASK_FORM_WEB.titleRequiredSuffix}</Text>
+              <Text style={styles.requiredLegendRest}> {TASK_FORM_MOBILE.requiredLegendRest}</Text>
+            </Text>
             {/* Title Input */}
             <View style={styles.inputGroup}>
-              <Text style={styles.label}>TITLE</Text>
+              <Text style={styles.label}>
+                {TASK_FORM_MOBILE.title}{' '}
+                <Text style={styles.labelRequiredMark}>{TASK_FORM_WEB.titleRequiredSuffix}</Text>
+              </Text>
               <Controller
                 control={control}
                 name="title"
@@ -250,7 +258,7 @@ function EditTaskForm({
                     placeholder="e.g. Design System Sync"
                     placeholderTextColor={Colors.textMuted}
                     style={styles.textInput}
-                    accessibilityLabel="Task title"
+                    accessibilityLabel="Task title, required"
                   />
                 )}
               />
@@ -263,7 +271,7 @@ function EditTaskForm({
 
             {/* Description Input */}
             <View style={styles.inputGroup}>
-              <Text style={styles.label}>DESCRIPTION</Text>
+              <Text style={styles.label}>{TASK_FORM_MOBILE.description}</Text>
               <Controller
                 control={control}
                 name="description"
@@ -271,13 +279,13 @@ function EditTaskForm({
                   <TextInput
                     value={field.value ?? ''}
                     onChangeText={field.onChange}
-                    placeholder="Add details about your task…"
+                    placeholder={TASK_FORM_MOBILE.descriptionPlaceholder}
                     placeholderTextColor={Colors.textMuted}
                     style={[styles.textInput, styles.textArea]}
                     multiline
                     numberOfLines={4}
                     textAlignVertical="top"
-                    accessibilityLabel="Task description"
+                    accessibilityLabel="Task description, optional"
                   />
                 )}
               />
@@ -315,7 +323,9 @@ function EditTaskForm({
             {/* Due Date */}
             <View style={styles.inputGroup}>
               <Text style={styles.label}>
-                {recurrenceInterval || recurrencePattern ? 'DUE DATE' : 'DUE DATE (OPTIONAL)'}
+                {recurrenceInterval || recurrencePattern
+                  ? TASK_FORM_MOBILE.dueDate
+                  : TASK_FORM_MOBILE.dueDateOptional}
               </Text>
               <Controller
                 control={control}
@@ -623,6 +633,21 @@ const styles = StyleSheet.create({
     padding: 24,
     paddingBottom: 40,
   },
+  requiredLegend: {
+    marginLeft: 4,
+    marginBottom: 20,
+    letterSpacing: 0.5,
+  },
+  requiredLegendMark: {
+    fontSize: 11,
+    fontWeight: '800',
+    color: Colors.danger,
+  },
+  requiredLegendRest: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: Colors.textMuted,
+  },
   inputGroup: {
     marginBottom: 24,
   },
@@ -633,6 +658,12 @@ const styles = StyleSheet.create({
     letterSpacing: 2,
     marginBottom: 12,
     marginLeft: 4,
+  },
+  labelRequiredMark: {
+    fontSize: 10,
+    fontWeight: '900',
+    color: Colors.danger,
+    letterSpacing: 2,
   },
   textInput: {
     backgroundColor: Colors.backgroundTertiary,

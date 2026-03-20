@@ -4,6 +4,11 @@ Rolling summary of web (Next.js) work. Most recent first.
 
 ---
 
+## 2026-03-19 — Task form required/optional labeling (web)
+
+- **`shared/constants/taskFormUi.ts`:** `TASK_FORM_WEB` copy aligned with Zod (`title` required; `dueDate` optional unless repeats).
+- **`AddTaskModal` / `EditTaskContent`:** legend “* Required”; title label with visible `*` + `aria-required` / error `aria-describedby`; description “(optional)” on label + shared placeholder; due date uses shared strings + `aria-required` when repeats on; `noValidate` to rely on Zod.
+
 ## 2026-03-19 — Repeats gated on due date (web + mobile)
 
 - `RecurrenceChipGroup` / `RecurrencePicker`: optional `dueDateReady`; when false, chips disabled + short hint; clearing due date clears recurrence via form handlers (no `useEffect` on web).
