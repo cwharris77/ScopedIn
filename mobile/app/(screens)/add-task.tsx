@@ -4,11 +4,11 @@
  */
 
 import { DatePicker } from '@/components/DatePicker';
-import { TaskFormErrorSummary } from '@/components/TaskFormErrorSummary';
 import { PriorityPicker } from '@/components/PriorityPicker';
 import { ProjectPicker } from '@/components/ProjectPicker';
 import { RecurrencePicker } from '@/components/RecurrencePicker';
 import { TagChipPicker } from '@/components/TagChipPicker';
+import { TaskFormErrorSummary } from '@/components/TaskFormErrorSummary';
 import { Colors } from '@/constants/colors';
 import { TASK_STATUS, TaskPriority, TaskPriorityName } from '@/constants/tasks';
 import { useProjects } from '@/contexts/ProjectsContext';
@@ -21,16 +21,16 @@ import { Ionicons } from '@expo/vector-icons';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { TASK_FORM_MOBILE, TASK_FORM_WEB } from '@shared/constants';
 import { POSTHOG_EVENTS } from '@shared/constants/posthog';
+import { useProfile } from '@shared/hooks/useProfile';
 import { useSuggestTask } from '@shared/hooks/useSuggestTask';
 import type { SuggestTaskResponse } from '@shared/services/llm/service';
-import { useProfile } from '@shared/hooks/useProfile';
+import type { TaskFormErrorKey } from '@shared/utils/taskFormErrors';
 import {
   addTaskFormSchema,
   formStringsToEstimatedMinutes,
   type RecurrenceInterval,
   type RecurrencePattern,
 } from '@shared/validation/taskForm';
-import type { TaskFormErrorKey } from '@shared/utils/taskFormErrors';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
@@ -564,13 +564,13 @@ export default function AddTaskScreen() {
               (isSubmitting || isDurationInvalid) && styles.submitButtonDisabled,
             ]}
             accessibilityRole="button"
-            accessibilityLabel={isSubmitting ? 'Creating task…' : 'Initialize Task'}
+            accessibilityLabel={isSubmitting ? 'Creating task…' : 'Create Task'}
             accessibilityState={{
               disabled: isSubmitting || isDurationInvalid,
             }}>
             <Ionicons name="checkmark-circle" size={24} color={Colors.white} />
             <Text style={styles.submitButtonText}>
-              {isSubmitting ? 'Creating…' : 'Initialize Task'}
+              {isSubmitting ? 'Creating…' : 'Create Task'}
             </Text>
           </Pressable>
         </ScrollView>

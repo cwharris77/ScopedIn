@@ -1,7 +1,7 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { TaskPriority, TASK_FORM_WEB } from '@shared/constants';
+import { TASK_FORM_WEB, TaskPriority } from '@shared/constants';
 import { useMountEffect } from '@shared/hooks/useMountEffect';
 import { useProfile } from '@shared/hooks/useProfile';
 import { useSuggestTask } from '@shared/hooks/useSuggestTask';
@@ -393,7 +393,7 @@ export function AddTaskModal({
           <button
             type="submit"
             disabled={isDurationInvalid}
-            className="hover:bg-primary-light w-full rounded-lg bg-primary py-2.5 text-sm font-semibold text-white transition disabled:cursor-not-allowed disabled:opacity-50">
+            className="hover:bg-primary-light w-full rounded-lg bg-primary py-2.5 text-lg font-semibold text-white transition disabled:cursor-not-allowed disabled:opacity-50">
             Create Task
           </button>
         </form>
