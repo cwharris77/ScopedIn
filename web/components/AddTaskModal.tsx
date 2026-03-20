@@ -1,26 +1,24 @@
 'use client';
 
+import { zodResolver } from '@hookform/resolvers/zod';
+import { TaskPriority } from '@shared/constants';
+import { useMountEffect } from '@shared/hooks/useMountEffect';
+import { useProfile } from '@shared/hooks/useProfile';
+import { useSuggestTask } from '@shared/hooks/useSuggestTask';
+import type { MinimalSupabaseClient, SuggestTaskResponse } from '@shared/services/llm/service';
+import { Project, Tag, TaskInsert } from '@shared/types';
 import {
   addTaskFormSchema,
   formStringsToEstimatedMinutes,
-  type RecurrenceInterval,
   type RecurrencePattern,
 } from '@shared/validation/taskForm';
-import { useProfile } from '@shared/hooks/useProfile';
-import { useRef } from 'react';
-import { useForm, Controller, useWatch } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import type { z } from 'zod';
-import { useMountEffect } from '@shared/hooks/useMountEffect';
-import { TaskPriority } from '@shared/constants';
-import { Project, Tag, TaskInsert } from '@shared/types';
 import { X } from 'lucide-react';
+import { useCallback, useRef, useState } from 'react';
+import { Controller, useForm, useWatch } from 'react-hook-form';
+import type { z } from 'zod';
 import { ProjectPicker } from './ProjectPicker';
 import { RecurrenceChipGroup } from './RecurrenceChipGroup';
 import { TaskFormFields } from './TaskFormFields';
-import { useSuggestTask } from '@shared/hooks/useSuggestTask';
-import type { SuggestTaskResponse, MinimalSupabaseClient } from '@shared/services/llm/service';
-import { useState, useCallback } from 'react';
 
 type AddTaskFormValues = z.infer<typeof addTaskFormSchema>;
 
@@ -121,7 +119,8 @@ export function AddTaskModal({
         project_id: data.projectId ?? null,
         due_date: data.dueDate || null,
         recurrence_interval: data.recurrence_interval ?? null,
-        recurrence_pattern: (data.recurrence_pattern as RecurrencePattern | null | undefined) ?? null,
+        recurrence_pattern:
+          (data.recurrence_pattern as RecurrencePattern | null | undefined) ?? null,
       },
       data.selectedTagIds ?? []
     );
@@ -135,6 +134,7 @@ export function AddTaskModal({
     secondsStrRaw,
     recurrenceInterval,
     recurrencePatternRaw,
+    dueDate,
     selectedTagIdsRaw,
     priorityValue,
   ] = useWatch({
@@ -146,6 +146,7 @@ export function AddTaskModal({
       'secondsStr',
       'recurrence_interval',
       'recurrence_pattern',
+      'dueDate',
       'selectedTagIds',
       'priority',
     ],
@@ -153,6 +154,8 @@ export function AddTaskModal({
   const recurrencePattern = recurrencePatternRaw as RecurrencePattern | null | undefined;
   const secondsStr = secondsStrRaw ?? '0';
   const selectedTagIds = selectedTagIdsRaw ?? [];
+
+  const dueDateReady = Boolean((dueDate ?? '').trim());
 
   if (!isOpen) return null;
 
@@ -279,22 +282,39 @@ export function AddTaskModal({
           {/* Due Date */}
           <div>
             <label className="text-text-secondary mb-1.5 block text-sm font-medium">
-              Due Date (optional)
+              {recurrenceInterval || recurrencePattern ? 'Due date' : 'Due date (optional)'}
             </label>
-            <input
-              {...register('dueDate')}
-              type="date"
-              className="border-border placeholder-text-muted w-full rounded-lg border bg-background px-3 py-2 text-sm text-white outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/50"
+            <Controller
+              control={control}
+              name="dueDate"
+              render={({ field }) => (
+                <input
+                  {...field}
+                  type="date"
+                  onChange={(e) => {
+                    const v = e.target.value;
+                    field.onChange(v);
+                    if (!v.trim()) {
+                      setValue('recurrence_interval', null);
+                      setValue('recurrence_pattern', null);
+                    }
+                  }}
+                  className="date-input-on-dark border-border placeholder-text-muted w-full rounded-lg border bg-background px-3 py-2 text-sm text-white outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/50"
+                />
+              )}
             />
+            {formState.errors.dueDate && (
+              <p className="text-danger mt-1 text-sm">{formState.errors.dueDate.message}</p>
+            )}
           </div>
 
           {/* Repeats */}
           <div>
-            <label className="text-text-secondary mb-1.5 block text-sm font-medium">Repeats</label>
             <RecurrenceChipGroup
               tier={tier}
               interval={recurrenceInterval ?? null}
               pattern={recurrencePattern ?? null}
+              dueDateReady={dueDateReady}
               onIntervalChange={(v) => {
                 setValue('recurrence_interval', v);
                 setValue('recurrence_pattern', null);

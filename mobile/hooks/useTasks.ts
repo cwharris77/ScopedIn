@@ -2,19 +2,15 @@ import { useAuth } from '@/contexts/AuthContext';
 import { getDb } from '@/lib/db';
 import { supabase } from '@/lib/supabase-client';
 import { calcElapsedSeconds } from '@/utils/timerMath';
-import type { Task, TaskInsert } from '@shared/types';
-import * as Crypto from 'expo-crypto';
-import { TASK_STATUS } from '@shared/constants/tasks';
-import { calculateNextDueDate, calculateNextDueDateFromPattern } from '@shared/utils/recurrence';
-import {
-  type RecurrenceInterval,
-  type RecurrencePattern,
-  parseRecurrencePattern,
-} from '@shared/validation/taskForm';
 import NetInfo from '@react-native-community/netinfo';
-import Toast from 'react-native-toast-message';
-import { useCallback, useState } from 'react';
+import { TASK_STATUS } from '@shared/constants/tasks';
 import { useMountEffect } from '@shared/hooks/useMountEffect';
+import type { Task, TaskInsert } from '@shared/types';
+import { calculateNextDueDate, calculateNextDueDateFromPattern } from '@shared/utils/recurrence';
+import { type RecurrenceInterval, parseRecurrencePattern } from '@shared/validation/taskForm';
+import * as Crypto from 'expo-crypto';
+import { useCallback, useState } from 'react';
+import Toast from 'react-native-toast-message';
 
 export type UseTasksOptions = {
   onTasksChange?: (tasks: Task[]) => void;

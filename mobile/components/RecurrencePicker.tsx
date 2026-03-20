@@ -1,11 +1,12 @@
 import { Colors } from '@/constants/colors';
+import { RECURRENCE_TOOLTIP } from '@shared/constants/recurrenceUi';
 import {
-  formatRecurrencePattern,
   RECURRENCE_INTERVALS,
   type RecurrenceInterval,
   type RecurrencePattern,
 } from '@shared/validation/taskForm';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { Alert, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 const INTERVAL_LABELS: Record<RecurrenceInterval, string> = {
   daily: 'Daily',
@@ -29,6 +30,8 @@ type Props = {
   tier?: string;
   /** Called when a free user taps a Pro option — navigate to upgrade. */
   onUpgradePress?: () => void;
+  /** When false, repeat options are disabled until a due date is set */
+  dueDateReady?: boolean;
 };
 
 export function RecurrencePicker({
@@ -38,19 +41,23 @@ export function RecurrencePicker({
   onPatternChange,
   tier,
   onUpgradePress,
+  dueDateReady = true,
 }: Props) {
   const isPro = tier === 'pro';
+  const blocked = !dueDateReady;
 
   // Which advanced chip is active?
   const everyNActive = pattern?.type === 'every_n_days';
   const weekdaysActive = pattern?.type === 'weekdays';
 
   function selectInterval(interval: RecurrenceInterval | null) {
+    if (blocked) return;
     onChange(interval);
     onPatternChange(null);
   }
 
   function selectEveryN() {
+    if (blocked) return;
     if (!isPro) {
       onUpgradePress?.();
       return;
@@ -60,6 +67,7 @@ export function RecurrencePicker({
   }
 
   function selectWeekdays() {
+    if (blocked) return;
     if (!isPro) {
       onUpgradePress?.();
       return;
@@ -69,6 +77,7 @@ export function RecurrencePicker({
   }
 
   function handleEveryNInput(text: string) {
+    if (blocked) return;
     const n = parseInt(text, 10);
     if (!isNaN(n) && n >= 2 && n <= 365) {
       onPatternChange({ type: 'every_n_days', n });
@@ -79,11 +88,29 @@ export function RecurrencePicker({
 
   return (
     <View style={styles.container}>
-      {/* All options in one wrapping row */}
+      <View style={styles.labelRow}>
+        <Text style={styles.sectionLabel}>REPEATS</Text>
+        <Pressable
+          onPress={() => Alert.alert('Repeating tasks', RECURRENCE_TOOLTIP, [{ text: 'OK' }])}
+          accessibilityLabel="How repeating tasks work"
+          accessibilityRole="button"
+          hitSlop={8}>
+          <Ionicons name="information-circle-outline" size={18} color={Colors.textMuted} />
+        </Pressable>
+      </View>
+      {blocked && (
+        <Text style={styles.gateHint}>Set a due date above to choose how this task repeats.</Text>
+      )}
       <View style={styles.row}>
         <Pressable
-          style={[styles.chip, value === null && !pattern && styles.chipActive]}
-          onPress={() => selectInterval(null)}>
+          style={[
+            styles.chip,
+            value === null && !pattern && styles.chipActive,
+            blocked && styles.chipBlocked,
+          ]}
+          onPress={() => selectInterval(null)}
+          disabled={blocked}
+          accessibilityState={{ disabled: blocked }}>
           <Text style={[styles.chipText, value === null && !pattern && styles.chipTextActive]}>
             None
           </Text>
@@ -91,8 +118,14 @@ export function RecurrencePicker({
         {RECURRENCE_INTERVALS.map((interval) => (
           <Pressable
             key={interval}
-            style={[styles.chip, value === interval && !pattern && styles.chipActive]}
-            onPress={() => selectInterval(interval)}>
+            style={[
+              styles.chip,
+              value === interval && !pattern && styles.chipActive,
+              blocked && styles.chipBlocked,
+            ]}
+            onPress={() => selectInterval(interval)}
+            disabled={blocked}
+            accessibilityState={{ disabled: blocked }}>
             <Text
               style={[styles.chipText, value === interval && !pattern && styles.chipTextActive]}>
               {INTERVAL_LABELS[interval]}
@@ -101,8 +134,15 @@ export function RecurrencePicker({
         ))}
         {/* Every N Days */}
         <Pressable
-          style={[styles.chip, everyNActive && styles.chipActive, !isPro && styles.chipLocked]}
-          onPress={selectEveryN}>
+          style={[
+            styles.chip,
+            everyNActive && styles.chipActive,
+            !isPro && styles.chipLocked,
+            blocked && styles.chipBlocked,
+          ]}
+          onPress={selectEveryN}
+          disabled={blocked}
+          accessibilityState={{ disabled: blocked }}>
           <Text
             style={[
               styles.chipText,
@@ -115,8 +155,15 @@ export function RecurrencePicker({
         </Pressable>
         {/* Weekdays (Mon–Fri) */}
         <Pressable
-          style={[styles.chip, weekdaysActive && styles.chipActive, !isPro && styles.chipLocked]}
-          onPress={selectWeekdays}>
+          style={[
+            styles.chip,
+            weekdaysActive && styles.chipActive,
+            !isPro && styles.chipLocked,
+            blocked && styles.chipBlocked,
+          ]}
+          onPress={selectWeekdays}
+          disabled={blocked}
+          accessibilityState={{ disabled: blocked }}>
           <Text
             style={[
               styles.chipText,
@@ -130,7 +177,7 @@ export function RecurrencePicker({
       </View>
 
       {/* N input — shown when "Every N days" is selected */}
-      {everyNActive && (
+      {everyNActive && !blocked && (
         <View style={styles.nInputRow}>
           <Text style={styles.nLabel}>Repeat every</Text>
           <TextInput
@@ -140,17 +187,11 @@ export function RecurrencePicker({
             keyboardType="number-pad"
             maxLength={3}
             selectTextOnFocus
+            editable={!blocked}
             accessibilityLabel="Number of days between repetitions"
           />
           <Text style={styles.nLabel}>days</Text>
         </View>
-      )}
-
-      {/* Hint when a pattern is active */}
-      {pattern && (
-        <Text style={styles.hint}>
-          Completing this task creates a new one {formatRecurrencePattern(pattern).toLowerCase()}.
-        </Text>
       )}
     </View>
   );
@@ -158,6 +199,25 @@ export function RecurrencePicker({
 
 const styles = StyleSheet.create({
   container: { gap: 8 },
+  labelRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginLeft: 4,
+    marginBottom: 4,
+  },
+  sectionLabel: {
+    fontSize: 10,
+    fontWeight: '900',
+    color: Colors.textMuted,
+    letterSpacing: 2,
+  },
+  gateHint: {
+    fontSize: 12,
+    color: Colors.textMuted,
+    marginLeft: 4,
+    marginBottom: 2,
+  },
   row: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
   chip: {
     flexDirection: 'row',
@@ -171,6 +231,7 @@ const styles = StyleSheet.create({
   },
   chipActive: { borderColor: Colors.primary, backgroundColor: Colors.primary + '22' },
   chipLocked: { opacity: 0.55 },
+  chipBlocked: { opacity: 0.45 },
   chipText: { fontSize: 13, color: Colors.textMuted },
   chipTextActive: { color: Colors.primary, fontWeight: '600' },
   chipTextLocked: { color: Colors.textMuted },
@@ -195,5 +256,4 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     textAlign: 'center',
   },
-  hint: { fontSize: 12, color: Colors.textMuted, marginTop: 2 },
 });

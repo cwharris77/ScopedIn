@@ -82,6 +82,8 @@ export default function AddTaskScreen() {
   const secondsStr = watch('secondsStr') ?? '0';
   const recurrenceInterval = watch('recurrence_interval');
   const recurrencePattern = watch('recurrence_pattern') as RecurrencePattern | null | undefined;
+  const dueDate = watch('dueDate') ?? '';
+  const dueDateReady = Boolean(dueDate.trim());
 
   const handleSuggestion = useCallback(
     (s: SuggestTaskResponse) => {
@@ -365,32 +367,43 @@ export default function AddTaskScreen() {
 
           {/* Due Date */}
           <View style={styles.inputGroup}>
-            <Text style={styles.label}>DUE DATE (OPTIONAL)</Text>
+            <Text style={styles.label}>
+              {recurrenceInterval || recurrencePattern ? 'DUE DATE' : 'DUE DATE (OPTIONAL)'}
+            </Text>
             <Controller
               control={control}
               name="dueDate"
               render={({ field }) => (
-                <DatePicker value={field.value ?? ''} onChange={field.onChange} />
+                <DatePicker
+                  value={field.value ?? ''}
+                  onChange={(v) => {
+                    field.onChange(v);
+                    if (!String(v ?? '').trim()) {
+                      setValue('recurrence_interval', null);
+                      setValue('recurrence_pattern', null);
+                    }
+                  }}
+                />
               )}
             />
+            {formState.errors.dueDate && (
+              <Text style={{ color: Colors.danger, fontSize: 12, marginTop: 8, marginLeft: 4 }}>
+                {formState.errors.dueDate.message}
+              </Text>
+            )}
           </View>
 
           {/* Recurrence */}
           <View style={styles.inputGroup}>
-            <Text style={styles.label}>REPEATS</Text>
             <RecurrencePicker
               value={recurrenceInterval as RecurrenceInterval | null}
               onChange={(v) => setValue('recurrence_interval', v)}
               pattern={recurrencePattern ?? null}
               onPatternChange={(p) => setValue('recurrence_pattern', p as RecurrencePattern | null)}
               tier={tier}
+              dueDateReady={dueDateReady}
               onUpgradePress={() => router.push('/(screens)/upgrade')}
             />
-            {recurrenceInterval && !recurrencePattern && (
-              <Text style={styles.helperText}>
-                Completing this task will create a new one with the same details and next due date.
-              </Text>
-            )}
           </View>
 
           {/* Duration Input */}

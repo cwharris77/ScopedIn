@@ -1,11 +1,14 @@
 'use client';
 
-import { useState } from 'react';
+import { RECURRENCE_TOOLTIP } from '@shared/constants/recurrenceUi';
 import {
   RECURRENCE_INTERVALS,
   type RecurrenceInterval,
   type RecurrencePattern,
 } from '@shared/validation/taskForm';
+import { Info } from 'lucide-react';
+import { useState } from 'react';
+import { InfoTooltip } from '@/components/ui/Tooltip';
 
 const WEEKDAYS: RecurrencePattern = { type: 'weekdays', days: [1, 2, 3, 4, 5] };
 
@@ -21,6 +24,10 @@ interface Props {
   pattern: RecurrencePattern | null;
   onIntervalChange: (v: RecurrenceInterval | null) => void;
   onPatternChange: (v: RecurrencePattern | null) => void;
+  /** Classes for the "Repeats" label (default matches Add Task modal) */
+  labelClassName?: string;
+  /** When false, repeat options are disabled until a due date is set */
+  dueDateReady?: boolean;
 }
 
 export function RecurrenceChipGroup({
@@ -29,8 +36,11 @@ export function RecurrenceChipGroup({
   pattern,
   onIntervalChange,
   onPatternChange,
+  labelClassName = 'text-text-secondary text-sm font-medium',
+  dueDateReady = true,
 }: Props) {
   const isPro = tier === 'pro';
+  const blocked = !dueDateReady;
   const [everyNInput, setEveryNInput] = useState(() =>
     pattern?.type === 'every_n_days' ? String(pattern.n) : '3'
   );
@@ -40,12 +50,13 @@ export function RecurrenceChipGroup({
   const noneActive = !interval && !pattern;
 
   function selectInterval(v: RecurrenceInterval | null) {
+    if (blocked) return;
     onIntervalChange(v);
     onPatternChange(null);
   }
 
   function handleEveryNClick() {
-    if (!isPro) return;
+    if (blocked || !isPro) return;
     if (everyNActive) {
       onIntervalChange(null);
       onPatternChange(null);
@@ -57,12 +68,13 @@ export function RecurrenceChipGroup({
   }
 
   function handleWeekdaysClick() {
-    if (!isPro) return;
+    if (blocked || !isPro) return;
     onIntervalChange(null);
     onPatternChange(weekdaysActive ? null : WEEKDAYS);
   }
 
   function handleEveryNInputChange(val: string) {
+    if (blocked) return;
     setEveryNInput(val);
     const n = parseInt(val, 10);
     if (!isNaN(n) && n >= 2 && n <= 365) {
@@ -71,13 +83,14 @@ export function RecurrenceChipGroup({
   }
 
   const base =
-    'inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-xs font-medium transition';
+    'inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-xs font-medium transition' +
+    ' disabled:cursor-not-allowed disabled:opacity-45';
   const inactive =
     `${base} border-border bg-background-secondary text-text-muted` +
-    ` hover:border-text-muted hover:text-white cursor-pointer`;
+    ` hover:border-text-muted hover:text-white cursor-pointer` +
+    ` disabled:hover:border-border disabled:hover:text-text-muted`;
   const active = `${base} border-primary bg-primary/15 text-primary cursor-pointer`;
-  const locked =
-    `${base} border-border bg-background-secondary text-text-muted opacity-50 cursor-default`;
+  const locked = `${base} border-border bg-background-secondary text-text-muted opacity-50 cursor-default`;
 
   function proChipClass(isActive: boolean) {
     if (!isPro) return locked;
@@ -86,10 +99,28 @@ export function RecurrenceChipGroup({
 
   return (
     <div className="space-y-2">
-      {/* All options in one wrapping row */}
+      <div className="mb-1.5 flex items-center gap-1.5">
+        <span className={labelClassName}>Repeats</span>
+        <InfoTooltip
+          content={<p className="text-left leading-snug">{RECURRENCE_TOOLTIP}</p>}
+          side="top">
+          <button
+            type="button"
+            className="text-text-muted hover:text-white rounded-full p-0.5 outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+            aria-label="How repeating tasks work">
+            <Info className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden />
+          </button>
+        </InfoTooltip>
+      </div>
+      {blocked && (
+        <p className="text-text-muted text-xs">
+          Set a due date above to choose how this task repeats.
+        </p>
+      )}
       <div className="flex flex-wrap gap-2">
         <button
           type="button"
+          disabled={blocked}
           onClick={() => selectInterval(null)}
           className={noneActive ? active : inactive}>
           None
@@ -99,6 +130,7 @@ export function RecurrenceChipGroup({
           <button
             key={iv}
             type="button"
+            disabled={blocked}
             onClick={() => selectInterval(iv)}
             className={interval === iv && !pattern ? active : inactive}>
             {INTERVAL_LABELS[iv]}
@@ -107,6 +139,7 @@ export function RecurrenceChipGroup({
 
         <button
           type="button"
+          disabled={blocked}
           onClick={isPro ? handleEveryNClick : undefined}
           title={isPro ? undefined : 'Upgrade to Pro'}
           className={proChipClass(everyNActive)}>
@@ -116,6 +149,7 @@ export function RecurrenceChipGroup({
 
         <button
           type="button"
+          disabled={blocked}
           onClick={isPro ? handleWeekdaysClick : undefined}
           title={isPro ? undefined : 'Upgrade to Pro'}
           className={proChipClass(weekdaysActive)}>
@@ -125,15 +159,17 @@ export function RecurrenceChipGroup({
       </div>
 
       {/* N input — shown inline below when Every N days is active */}
-      {everyNActive && (
+      {everyNActive && !blocked && (
         <div className="flex items-center gap-2 pl-1">
           <span className="text-text-muted text-xs">Repeat every</span>
           <input
             type="text"
             inputMode="numeric"
+            disabled={blocked}
             value={pattern?.type === 'every_n_days' ? String(pattern.n) : everyNInput}
             onChange={(e) => handleEveryNInputChange(e.target.value.replace(/\D/g, ''))}
             onBlur={() => {
+              if (blocked) return;
               const n = Math.max(2, Math.min(365, parseInt(everyNInput, 10) || 3));
               setEveryNInput(String(n));
               onPatternChange({ type: 'every_n_days', n });
@@ -142,15 +178,6 @@ export function RecurrenceChipGroup({
           />
           <span className="text-text-muted text-xs">days</span>
         </div>
-      )}
-
-      {/* Hint */}
-      {(interval || pattern) && (
-        <p className="text-text-muted pl-1 text-xs">
-          When you mark this task done, we add a new pending task with the same details and repeat
-          settings. The next due date is computed from this task’s current due date (not when you
-          complete it). If no due date is set, the new task won’t have one either.
-        </p>
       )}
     </div>
   );

@@ -82,7 +82,7 @@ export function ExportTasksPanel() {
             type="date"
             value={startDate}
             onChange={(e) => setStartDate(e.target.value)}
-            className="rounded-lg bg-background border border-border px-3 py-2 text-sm text-white focus:outline-none focus:border-primary"
+            className="date-input-on-dark rounded-lg bg-background border border-border px-3 py-2 text-sm text-white focus:outline-none focus:border-primary"
           />
         </div>
         <div className="flex flex-col gap-1">
@@ -94,7 +94,7 @@ export function ExportTasksPanel() {
             type="date"
             value={endDate}
             onChange={(e) => setEndDate(e.target.value)}
-            className="rounded-lg bg-background border border-border px-3 py-2 text-sm text-white focus:outline-none focus:border-primary"
+            className="date-input-on-dark rounded-lg bg-background border border-border px-3 py-2 text-sm text-white focus:outline-none focus:border-primary"
           />
         </div>
       </div>

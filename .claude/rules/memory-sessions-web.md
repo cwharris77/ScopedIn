@@ -4,6 +4,15 @@ Rolling summary of web (Next.js) work. Most recent first.
 
 ---
 
+## 2026-03-19 — Repeats gated on due date (web + mobile)
+
+- `RecurrenceChipGroup` / `RecurrencePicker`: optional `dueDateReady`; when false, chips disabled + short hint; clearing due date clears recurrence via form handlers (no `useEffect` on web).
+- `AddTaskModal` / `EditTaskContent`: `dueDate` via `useWatch`; `Controller` for due date `onChange` clears recurrence when emptied; edit screen `useMountEffect` sanitizes legacy “repeats without due date”; Clear due date button also clears recurrence.
+
+## 2026-03-19 — Recurrence helper copy (`RecurrenceChipGroup`)
+
+- Replaced vague “create a new one… next due date” text with explanation matching app behavior: new pending task on complete; next due date from **current** due date; no due date → new task has none.
+
 ## 2026-03-19 — Focus / Pomodoro on task detail (Pro)
 
 - `web/components/FocusModePanel.tsx` — modal panel using shared `useFocusTimer`; `ViewTaskContent` Focus CTA + upgrade link for free; `useViewTask` exposes `startTask` / `pauseTask` for the panel.

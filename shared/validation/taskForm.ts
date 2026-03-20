@@ -88,6 +88,27 @@ export function formStringsToEstimatedMinutes(
   return h * 60 + mins + Math.round(s / 60);
 }
 
+/** Cross-field rule: repeats require a due date (used only by form schemas below). */
+function issueIfRepeatingWithoutDueDate(
+  data: {
+    recurrence_interval?: RecurrenceInterval | null;
+    recurrence_pattern?: RecurrencePattern | null;
+    dueDate?: string | undefined;
+  },
+  ctx: z.RefinementCtx
+) {
+  const repeating = data.recurrence_interval != null || data.recurrence_pattern != null;
+  if (!repeating) return;
+  const d = data.dueDate;
+  if (typeof d !== 'string' || d.trim() === '') {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: 'Set a due date when using repeats.',
+      path: ['dueDate'],
+    });
+  }
+}
+
 /** Schema for add-task form. Uses 30 as default minutes when empty. */
 export const addTaskFormSchema = z
   .object({
@@ -114,7 +135,8 @@ export const addTaskFormSchema = z
       message: `${MAX_ESTIMATED_HOURS} is the max value. Consider breaking this into smaller tasks.`,
       path: ['hoursStr'],
     }
-  );
+  )
+  .superRefine(issueIfRepeatingWithoutDueDate);
 
 /** Schema for edit-task form (estimated + elapsed). */
 export const editTaskFormSchema = z
@@ -145,7 +167,8 @@ export const editTaskFormSchema = z
       message: `${MAX_ESTIMATED_HOURS} is the max value. Consider breaking this into smaller tasks.`,
       path: ['hoursStr'],
     }
-  );
+  )
+  .superRefine(issueIfRepeatingWithoutDueDate);
 
 export type AddTaskFormValues = z.infer<typeof addTaskFormSchema>;
 export type EditTaskFormValues = z.infer<typeof editTaskFormSchema>;

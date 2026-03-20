@@ -11,10 +11,7 @@ import {
   triggerMorningTest,
   triggerOverrunTest,
 } from '@/notifications/testNotifications';
-import {
-  formatMorningTime,
-  MORNING_REMINDER_TIMES,
-} from '@/notifications/morningReminder';
+import { formatMorningTime, MORNING_REMINDER_TIMES } from '@/notifications/morningReminder';
 import { posthog } from '@/lib/posthog';
 import { POSTHOG_EVENTS } from '@shared/constants/posthog';
 import { getSupabaseUrl, supabase } from '@/lib/supabase-client';

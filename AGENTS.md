@@ -14,7 +14,7 @@ Incremental memory from transcript mining. Plain bullets only.
 - Never merge without explicit approval — ask "Ready to merge?" at merge time
 - Run `npm run fix-all` and `npm test` before creating PRs
 - Short and direct responses; reference code by `file:line_number`
-- No over-engineering; no unsolicited refactors beyond what's asked; verify findings against current code before applying fixes; prefer .gitignore over git history rewrite for excluding files
+- No over-engineering; no unsolicited refactors beyond what's asked; verify findings, fixes, and user-facing copy against current code before shipping; prefer .gitignore over git history rewrite for excluding files
 - Avoid nested ternaries when ESLint flags `no-nested-ternary`; use if/else blocks or small helpers instead
 
 ## Learned Workspace Facts
@@ -27,7 +27,7 @@ Incremental memory from transcript mining. Plain bullets only.
 - iOS Simulator uses localhost for Supabase; Android emulator uses 10.0.2.2
 - Supabase env: later entries override earlier ones; local dev needs local URL at top or prod vars commented
 - Supabase: supabase start for local; functions serve → local, deploy → remote; Inbucket at :54324 for auth emails
-- Use shared logger instead of console for logging (web and mobile); avoid raw `console` for app debugging in favor of the logger
+- Logging: use shared logger instead of raw `console`; mobile uses `@logtail/browser` (not `@logtail/js`) so the RN bundle avoids Node-only deps
 - EAS: project root is mobile; shared code via Metro watchFolders; appVersion policy with appVersionSource remote + autoIncrement for updates; nativeVersion not supported
-- Mobile uses @logtail/browser (not @logtail/js) to avoid Node deps in React Native bundle
+- Supabase edge: unauthenticated clients may send `Authorization: Bearer <anon>`; use `_shared/auth` (or equivalent) so session checks do not call `getUser` in a way that throws AuthSessionMissingError
 - RevenueCat: Web Billing powers Web SDK; mobile uses EXPO_PUBLIC_REVENUECAT_IOS_KEY and EXPO_PUBLIC_REVENUECAT_ANDROID_KEY (not EXPO_PUBLIC_REVENUECAT_API_KEY); Stripe Billing syncs purchases but does not power Web SDK; do not add `react-native-purchases` as an Expo config plugin — configure Purchases at runtime (no `app.plugin.js`)

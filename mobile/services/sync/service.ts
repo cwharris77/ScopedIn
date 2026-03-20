@@ -50,7 +50,6 @@ export async function syncTasks(userId: string): Promise<void> {
       // SQLite stores recurrence_pattern as a JSON string; Supabase jsonb column needs an object
       recurrence_pattern:
         task.recurrence_pattern != null && typeof task.recurrence_pattern === 'string'
-          // eslint-disable-next-line @typescript-eslint/no-unsafe-return
           ? (JSON.parse(task.recurrence_pattern) as unknown as typeof task.recurrence_pattern)
           : (task.recurrence_pattern ?? null),
     }));
@@ -100,7 +99,9 @@ export async function syncTasks(userId: string): Promise<void> {
     await db.runAsync(
       `INSERT INTO tasks (${keys.join(', ')}, synced) VALUES (${keys.map(() => '?').join(', ')}, 1)
        ON CONFLICT(id) DO UPDATE SET ${setClauses}, synced = 1`,
-      Object.values(fields).map((v) => (v !== null && typeof v === 'object' ? JSON.stringify(v) : v))
+      Object.values(fields).map((v) =>
+        v !== null && typeof v === 'object' ? JSON.stringify(v) : v
+      )
     );
   }
 
