@@ -16,7 +16,7 @@ const features = [
   {
     title: 'AI-Powered Insights',
     description:
-      'Get personalized analysis of your estimation patterns powered by Google Gemini. Discover blind spots you never knew you had.',
+      'Automatically surface patterns in your estimation habits. See which project types, tags, or times of day trip you up — and which ones you nail.',
   },
   {
     title: 'Analytics & Accuracy Trends',
