@@ -12,7 +12,7 @@ export function calculateNextDueDate(
   interval: RecurrenceInterval
 ): string {
   const [y, m, day] = currentDueDate.split('T')[0].split('-').map(Number);
-  const d = new Date(Date.UTC(y, m - 1, day));
+  let d = new Date(Date.UTC(y, m - 1, day));
 
   if (interval === 'daily') {
     d.setUTCDate(d.getUTCDate() + 1);
@@ -20,9 +20,11 @@ export function calculateNextDueDate(
     d.setUTCDate(d.getUTCDate() + 7);
   } else if (interval === 'monthly') {
     const origDay = d.getUTCDate();
-    d.setUTCMonth(d.getUTCMonth() + 1);
-    const lastDay = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate();
-    d.setUTCDate(Math.min(origDay, lastDay));
+    const targetMonth = d.getUTCMonth() + 1;
+    const targetYear = targetMonth > 11 ? d.getUTCFullYear() + 1 : d.getUTCFullYear();
+    const normalizedMonth = targetMonth > 11 ? 0 : targetMonth;
+    const lastDay = new Date(Date.UTC(targetYear, normalizedMonth + 1, 0)).getUTCDate();
+    d = new Date(Date.UTC(targetYear, normalizedMonth, Math.min(origDay, lastDay)));
   }
 
   return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;

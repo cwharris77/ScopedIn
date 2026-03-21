@@ -4,6 +4,7 @@ import {
   computePhaseEndMs,
   formatFocusCountdown,
   getBreakDurationMsAfterWork,
+  getFocusRemainingMs,
   getWorkDurationMs,
 } from '@shared/utils/focusTimer';
 
@@ -59,5 +60,39 @@ describe('formatFocusCountdown', () => {
 
   it('ceil partial seconds', () => {
     expect(formatFocusCountdown(100)).toBe('00:01');
+  });
+});
+
+describe('getFocusRemainingMs', () => {
+  it('returns remainingMs when phase is paused and paused context exists', () => {
+    expect(getFocusRemainingMs('paused', null, { basePhase: 'work', remainingMs: 45_000 }, 1000)).toBe(45_000);
+  });
+
+  it('clamps to 0 when paused remainingMs is negative', () => {
+    expect(getFocusRemainingMs('paused', null, { basePhase: 'work', remainingMs: -500 }, 1000)).toBe(0);
+  });
+
+  it('returns phaseEndsAt - now when phase is work', () => {
+    expect(getFocusRemainingMs('work', 6000, null, 1000)).toBe(5000);
+  });
+
+  it('returns phaseEndsAt - now when phase is break', () => {
+    expect(getFocusRemainingMs('break', 4500, null, 1000)).toBe(3500);
+  });
+
+  it('clamps to 0 when now > phaseEndsAt', () => {
+    expect(getFocusRemainingMs('work', 500, null, 1000)).toBe(0);
+  });
+
+  it('returns 0 when phase is idle', () => {
+    expect(getFocusRemainingMs('idle', null, null, 1000)).toBe(0);
+  });
+
+  it('returns 0 when phase is break_ended', () => {
+    expect(getFocusRemainingMs('break_ended', null, null, 1000)).toBe(0);
+  });
+
+  it('returns 0 when phaseEndsAt is null during work phase', () => {
+    expect(getFocusRemainingMs('work', null, null, 1000)).toBe(0);
   });
 });
