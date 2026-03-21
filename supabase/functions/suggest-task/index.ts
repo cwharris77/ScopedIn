@@ -1,7 +1,7 @@
 // supabase/functions/suggest-task/index.ts
 
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { extractBearerToken, isAnonKeyToken } from '../_shared/auth.ts';
+import { extractBearerToken, isAnonKeyToken, isAnonymousUser } from '../_shared/auth.ts';
 import { getCorsHeaders } from '../_shared/cors.ts';
 import { runRecipe } from '../_shared/llm.ts';
 import { suggestTaskRecipe, type TaskHistoryItem } from './recipes.ts';
@@ -46,6 +46,13 @@ Deno.serve(async (req) => {
       return new Response(
         JSON.stringify({ error: 'Unauthorized' }),
         { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+      );
+    }
+
+    if (isAnonymousUser(user)) {
+      return new Response(
+        JSON.stringify({ error: 'Unauthorized', detail: 'Sign in to use task suggestions.' }),
+        { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
       );
     }
 

@@ -48,6 +48,11 @@ export async function updateSession(request: NextRequest) {
     }
   }
 
+  // On the demo subdomain, unauthenticated visitors are auto-signed in anonymously
+  // via /demo-start rather than being sent to the marketing page.
+  const host = request.headers.get('host') ?? '';
+  const isDemoDomain = host.startsWith('demo.');
+
   const publicPaths = [
     '/login',
     '/signup',
@@ -60,13 +65,14 @@ export async function updateSession(request: NextRequest) {
     '/terms',
     '/delete-account',
     '/manage-subscription',
+    '/demo-start',
     '/.well-known', // assetlinks.json, apple-app-site-association (required for app link verification)
   ];
   const isPublic = publicPaths.some((p) => request.nextUrl.pathname.startsWith(p));
 
   if (!user && !isPublic) {
     const url = request.nextUrl.clone();
-    url.pathname = '/about';
+    url.pathname = isDemoDomain ? '/demo-start' : '/about';
     return NextResponse.redirect(url);
   }
 

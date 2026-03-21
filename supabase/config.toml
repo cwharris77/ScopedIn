@@ -32,6 +32,7 @@ sql_paths = [
 [auth]
 site_url = "http://localhost:3000"
 additional_redirect_urls = ["https://scopedin.app/auth/callback", "scopedin://auth/callback", "http://localhost:3000/**"]
+enable_anonymous_sign_ins = true
 
 # --- Auth: disable email confirmation for local dev/testing ---
 # WARNING: enable_confirmations = false is for LOCAL/CI only. Do NOT copy this
