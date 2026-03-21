@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { isPro, isLifetime, getTierLimits } from '@shared/utils/tierGating';
+import { isPro, isLifetime, getTierLimits, TIER_LIMITS } from '@shared/utils/tierGating';
 
 describe('isPro', () => {
   it('returns true for pro tier', () => {
@@ -35,15 +35,138 @@ describe('isLifetime', () => {
 });
 
 describe('getTierLimits', () => {
-  it('returns pro limits for pro tier', () => {
-    expect(getTierLimits('pro').canExport).toBe(true);
-    expect(getTierLimits('pro').canFocusMode).toBe(true);
+  describe('free tier', () => {
+    it('maxActiveGoals is 1', () => {
+      expect(getTierLimits('free').maxActiveGoals).toBe(1);
+    });
+    it('aiCreditsPerWeek is 7', () => {
+      expect(getTierLimits('free').aiCreditsPerWeek).toBe(7);
+    });
+    it('canExport is false', () => {
+      expect(getTierLimits('free').canExport).toBe(false);
+    });
+    it('advancedRecurrence is false', () => {
+      expect(getTierLimits('free').advancedRecurrence).toBe(false);
+    });
+    it('canAdvancedAnalytics is false', () => {
+      expect(getTierLimits('free').canAdvancedAnalytics).toBe(false);
+    });
+    it('canFocusMode is false', () => {
+      expect(getTierLimits('free').canFocusMode).toBe(false);
+    });
   });
-  it('falls back to free limits for unknown tier', () => {
-    expect(getTierLimits('unknown').canExport).toBe(false);
-    expect(getTierLimits('unknown').canFocusMode).toBe(false);
+
+  describe('pro tier', () => {
+    it('maxActiveGoals is Infinity', () => {
+      expect(getTierLimits('pro').maxActiveGoals).toBe(Infinity);
+    });
+    it('aiCreditsPerWeek is 30', () => {
+      expect(getTierLimits('pro').aiCreditsPerWeek).toBe(30);
+    });
+    it('canExport is true', () => {
+      expect(getTierLimits('pro').canExport).toBe(true);
+    });
+    it('advancedRecurrence is true', () => {
+      expect(getTierLimits('pro').advancedRecurrence).toBe(true);
+    });
+    it('canAdvancedAnalytics is true', () => {
+      expect(getTierLimits('pro').canAdvancedAnalytics).toBe(true);
+    });
+    it('canFocusMode is true', () => {
+      expect(getTierLimits('pro').canFocusMode).toBe(true);
+    });
   });
-  it('disables focus mode for free tier', () => {
-    expect(getTierLimits('free').canFocusMode).toBe(false);
+
+  describe('unknown tier falls back to free', () => {
+    it('canExport is false', () => {
+      expect(getTierLimits('unknown').canExport).toBe(false);
+    });
+    it('canFocusMode is false', () => {
+      expect(getTierLimits('unknown').canFocusMode).toBe(false);
+    });
+    it('advancedRecurrence is false', () => {
+      expect(getTierLimits('unknown').advancedRecurrence).toBe(false);
+    });
+    it('canAdvancedAnalytics is false', () => {
+      expect(getTierLimits('unknown').canAdvancedAnalytics).toBe(false);
+    });
+    it('maxActiveGoals is 1', () => {
+      expect(getTierLimits('unknown').maxActiveGoals).toBe(1);
+    });
+    it('aiCreditsPerWeek is 7', () => {
+      expect(getTierLimits('unknown').aiCreditsPerWeek).toBe(7);
+    });
+  });
+});
+
+describe('TIER_LIMITS constant', () => {
+  it('free object has all expected keys', () => {
+    const keys = Object.keys(TIER_LIMITS.free);
+    expect(keys).toEqual(
+      expect.arrayContaining([
+        'maxActiveGoals',
+        'aiCreditsPerWeek',
+        'canExport',
+        'advancedRecurrence',
+        'canAdvancedAnalytics',
+        'canFocusMode',
+      ]),
+    );
+    expect(keys).toHaveLength(6);
+  });
+
+  it('pro object has all expected keys', () => {
+    const keys = Object.keys(TIER_LIMITS.pro);
+    expect(keys).toEqual(
+      expect.arrayContaining([
+        'maxActiveGoals',
+        'aiCreditsPerWeek',
+        'canExport',
+        'advancedRecurrence',
+        'canAdvancedAnalytics',
+        'canFocusMode',
+      ]),
+    );
+    expect(keys).toHaveLength(6);
+  });
+
+  it('free tier has all boolean gates set to false', () => {
+    expect(TIER_LIMITS.free).toMatchObject({
+      canExport: false,
+      advancedRecurrence: false,
+      canAdvancedAnalytics: false,
+      canFocusMode: false,
+    });
+  });
+
+  it('pro tier has all boolean gates set to true', () => {
+    expect(TIER_LIMITS.pro).toMatchObject({
+      canExport: true,
+      advancedRecurrence: true,
+      canAdvancedAnalytics: true,
+      canFocusMode: true,
+    });
+  });
+
+  it('free tier matches expected snapshot', () => {
+    expect(TIER_LIMITS.free).toEqual({
+      maxActiveGoals: 1,
+      aiCreditsPerWeek: 7,
+      canExport: false,
+      advancedRecurrence: false,
+      canAdvancedAnalytics: false,
+      canFocusMode: false,
+    });
+  });
+
+  it('pro tier matches expected snapshot', () => {
+    expect(TIER_LIMITS.pro).toEqual({
+      maxActiveGoals: Infinity,
+      aiCreditsPerWeek: 30,
+      canExport: true,
+      advancedRecurrence: true,
+      canAdvancedAnalytics: true,
+      canFocusMode: true,
+    });
   });
 });
