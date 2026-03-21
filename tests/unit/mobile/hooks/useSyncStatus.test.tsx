@@ -1,4 +1,4 @@
-import { render, act } from '@testing-library/react-native';
+import { render, act, waitFor } from '@testing-library/react-native';
 import { AppState } from 'react-native';
 
 // Mocks must be declared before imports that use them
@@ -26,6 +26,9 @@ const mockSyncTasks = syncTasks as jest.Mock;
 const mockBootstrapLocalDb = bootstrapLocalDb as jest.Mock;
 
 const SESSION = { user: { id: 'user-1' } };
+
+// Drains all pending promises/microtasks so async state updates land before assertions
+const flushPromises = () => new Promise<void>(process.nextTick);
 
 const resultRef: { current: ReturnType<typeof useSyncStatus> | null } = { current: null };
 
@@ -89,7 +92,9 @@ describe('useSyncStatus — first-load bootstrap', () => {
   it('sets syncError when bootstrapLocalDb rejects', async () => {
     mockBootstrapLocalDb.mockRejectedValue(new Error('Bootstrap fetch failed: network error'));
     renderSyncStatus();
-    await act(async () => {});
+    await act(async () => {
+      await flushPromises();
+    });
     expect(resultRef.current?.syncError).toBe('Bootstrap fetch failed: network error');
     expect(mockSyncTasks).not.toHaveBeenCalled();
   });
@@ -97,7 +102,9 @@ describe('useSyncStatus — first-load bootstrap', () => {
   it('sets syncError when syncTasks rejects', async () => {
     mockSyncTasks.mockRejectedValue(new Error('Push failed: constraint violation'));
     renderSyncStatus();
-    await act(async () => {});
+    await act(async () => {
+      await flushPromises();
+    });
     expect(resultRef.current?.syncError).toBe('Push failed: constraint violation');
   });
 });
