@@ -1,4 +1,4 @@
--- Scheduled cleanup of anonymous users older than 30 days.
+-- Scheduled cleanup of anonymous users older than 2 days.
 -- Runs daily at 03:00 UTC via pg_cron.
 --
 -- All public tables with user_id have ON DELETE CASCADE → auth.users, so a
@@ -14,7 +14,7 @@ RETURNS void AS $$
 BEGIN
   DELETE FROM auth.users
   WHERE is_anonymous = true
-    AND created_at < NOW() - INTERVAL '30 days';
+    AND created_at < NOW() - INTERVAL '2 days';
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = '';
 -- search_path = '' requires all references to be fully schema-qualified
