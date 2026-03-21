@@ -17,3 +17,8 @@ export function extractBearerToken(authHeader: string | null): string | null {
 export function isAnonKeyToken(token: string, anonKey: string): boolean {
   return token === anonKey;
 }
+
+/** True if the user signed in anonymously (no email, temporary account). */
+export function isAnonymousUser(user: { is_anonymous?: boolean }): boolean {
+  return user.is_anonymous === true;
+}
