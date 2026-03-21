@@ -9,6 +9,15 @@
             "command": "FILE=$(echo $CLAUDE_TOOL_INPUT | jq -r '.file_path // empty'); if echo \"$FILE\" | grep -qE '(\\.env$|\\.env\\.)'; then echo '{\"decision\":\"block\",\"reason\":\"Blocked: env file edits require manual confirmation\"}'; elif echo \"$FILE\" | grep -qE 'package-lock\\.json$'; then echo '{\"decision\":\"block\",\"reason\":\"Blocked: never edit package-lock.json directly - use npm install\"}'; fi"
           }
         ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "CMD=$(echo $CLAUDE_TOOL_INPUT | jq -r '.command // empty'); if echo \"$CMD\" | grep -q 'gh pr create'; then python3 -c \"import json; print(json.dumps({'systemMessage': 'PR WORKFLOW CHECK — before gh pr create: (1) npm test passing from repo root, (2) new internal code has >=85% unit test coverage — use test-writer agent to verify, (3) superpowers:code-reviewer completed with critical/important issues fixed, (4) UI feature: confirm checklist item-by-item, (5) migration: rls-reviewer run. Do not skip any step. See scopedin-pr-workflow skill for full checklist.', 'hookSpecificOutput': {'hookEventName': 'PreToolUse', 'additionalContext': 'REQUIRED: Before running gh pr create, verify the scopedin-pr-workflow checklist: npm test passing, >=85% coverage on new code (test-writer agent used), superpowers:code-reviewer done (no critical/important issues), UI checklist confirmed if UI, rls-reviewer if migration. If any item is incomplete, stop and complete it first.'}}))\" ; fi"
+          }
+        ]
       }
     ],
     "PostToolUse": [

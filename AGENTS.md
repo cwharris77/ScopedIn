@@ -21,9 +21,8 @@ Incremental memory from transcript mining. Plain bullets only.
 
 - Monorepo: web (Next.js), mobile (Expo), shared package
 - Plans in `.claude/docs/plans/`; backlog in `.claude/docs/backlog/`; shared Pro paywall bullets in `shared/constants/proFeatures.ts` with optional web- or mobile-only lines when copy diverges
-- Use `@/*` for app root and `@shared/*` for shared imports
-- Prettier: single quotes, 100 char width, trailing commas (es5)
-- Vitest for web; Jest for mobile; run from repo root
+- Use `@/*` for app root and `@shared/*` for shared imports; Prettier: single quotes, 100 char width, trailing commas (es5)
+- Vitest for web; Jest for mobile; run from repo root; task add/edit flows use React Hook Form with Zod; extend schemas and RHF wiring instead of custom validation
 - iOS Simulator uses localhost for Supabase; Android emulator uses 10.0.2.2
 - Supabase env: later entries override earlier ones; local dev needs local URL at top or prod vars commented
 - Supabase: supabase start for local; functions serve → local, deploy → remote; Inbucket at :54324 for auth emails

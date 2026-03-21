@@ -47,3 +47,4 @@ reports/
 # Superpowers plugin working state
 .superpowers/
 .gstack/
+.context
