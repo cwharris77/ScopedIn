@@ -83,21 +83,6 @@ export default function LoginForm({ redirectTo, initialError }: LoginFormProps) 
     });
   };
 
-  const [anonLoading, setAnonLoading] = useState(false);
-
-  const handleTryAnonymously = async () => {
-    setAnonLoading(true);
-    const { error } = await supabase.auth.signInAnonymously();
-    setAnonLoading(false);
-    if (error) {
-      setServerError('Something went wrong. Please try again.');
-      return;
-    }
-    posthog.capture(POSTHOG_EVENTS.USER_SIGNED_IN, { method: 'anonymous' });
-    router.push('/');
-    router.refresh();
-  };
-
   const loading = formState.isSubmitting;
 
   return (
@@ -192,20 +177,6 @@ export default function LoginForm({ redirectTo, initialError }: LoginFormProps) 
             Sign Up
           </Link>
         </p>
-
-        <div className="mt-6 flex items-center gap-4">
-          <div className="flex-1 border-t border-border" />
-          <span className="text-text-muted text-xs">or</span>
-          <div className="flex-1 border-t border-border" />
-        </div>
-
-        <button
-          type="button"
-          onClick={handleTryAnonymously}
-          disabled={anonLoading}
-          className="mt-4 w-full text-center text-text-muted text-sm underline underline-offset-2 hover:text-white transition disabled:opacity-50">
-          {anonLoading ? 'Setting up demo…' : 'Try without signing in'}
-        </button>
       </div>
     </div>
   );

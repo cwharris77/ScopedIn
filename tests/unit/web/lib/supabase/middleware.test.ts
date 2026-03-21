@@ -139,6 +139,15 @@ describe("updateSession", () => {
     expect(redirectUrl.pathname).toBe("/demo-start");
   });
 
+  it("redirects unauthenticated user on demo domain to /demo-start even for public paths like /about", async () => {
+    mockGetUser.mockResolvedValue({ data: { user: null } });
+
+    await updateSession(mockRequest("/about", "demo.scopein.app"));
+    expect(mockRedirect).toHaveBeenCalled();
+    const redirectUrl = mockRedirect.mock.calls[0][0];
+    expect(redirectUrl.pathname).toBe("/demo-start");
+  });
+
   it("passes /demo-start through on demo domain without redirect loop", async () => {
     mockGetUser.mockResolvedValue({ data: { user: null } });
 

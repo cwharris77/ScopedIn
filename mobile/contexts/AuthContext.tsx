@@ -22,7 +22,6 @@ type AuthContextType = {
   signInWithProvider: (provider: 'google' | 'apple' | 'github') => Promise<void>;
   signUpWithEmail: (email: string, password: string) => Promise<{ action: string }>;
   signInWithEmail: (email: string, password: string) => Promise<void>;
-  signInAnonymously: () => Promise<void>;
   resetPassword: (email: string) => Promise<void>;
   updatePassword: (newPassword: string) => Promise<void>;
   resendEmail: (email: string) => Promise<void>;
@@ -37,7 +36,6 @@ const AuthContext = createContext<AuthContextType>({
   signInWithProvider: async () => {},
   signUpWithEmail: async () => ({ action: 'confirm_email' }),
   signInWithEmail: async () => {},
-  signInAnonymously: async () => {},
   resetPassword: async () => {},
   updatePassword: async () => {},
   resendEmail: async () => {},
@@ -74,7 +72,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           setSession(null);
         } else {
           setSession(session);
-          if (session?.user.id && !session.user.is_anonymous) identifyRevenueCatUser(session.user.id);
+          if (session?.user.id && !session.user.is_anonymous)
+            identifyRevenueCatUser(session.user.id);
         }
         setLoading(false);
       })
@@ -251,19 +250,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
-  const signInAnonymously = async () => {
-    const { data, error } = await supabase.auth.signInAnonymously();
-
-    if (error) {
-      logger.error(error, { context: 'auth_sign_in_anonymously' });
-      throw error;
-    }
-
-    if (data.session) {
-      posthog.capture(POSTHOG_EVENTS.USER_SIGNED_IN, { method: 'anonymous' });
-    }
-  };
-
   const resendEmail = async (email: string) => {
     const { error } = await supabase.auth.signInWithOtp({
       email,
@@ -308,7 +294,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         signInWithProvider,
         signUpWithEmail,
         signInWithEmail,
-        signInAnonymously,
         resetPassword,
         updatePassword,
         resendEmail,

@@ -70,9 +70,22 @@ export async function updateSession(request: NextRequest) {
   ];
   const isPublic = publicPaths.some((p) => request.nextUrl.pathname.startsWith(p));
 
-  if (!user && !isPublic) {
+  // On the demo domain, all unauthenticated requests go to /demo-start
+  // (except the paths needed to complete the sign-in flow itself).
+  const demoDomainPassthrough = ['/demo-start', '/auth/'];
+  const isDemoDomainPassthrough = demoDomainPassthrough.some((p) =>
+    request.nextUrl.pathname.startsWith(p)
+  );
+
+  if (!user && isDemoDomain && !isDemoDomainPassthrough) {
     const url = request.nextUrl.clone();
-    url.pathname = isDemoDomain ? '/demo-start' : '/about';
+    url.pathname = '/demo-start';
+    return NextResponse.redirect(url);
+  }
+
+  if (!user && !isDemoDomain && !isPublic) {
+    const url = request.nextUrl.clone();
+    url.pathname = '/about';
     return NextResponse.redirect(url);
   }
 

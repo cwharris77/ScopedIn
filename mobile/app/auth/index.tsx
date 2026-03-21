@@ -8,8 +8,7 @@ import { friendlyAuthError } from '@/utils/authErrors';
 
 export default function AuthEmail() {
   const [email, setEmail] = useState('');
-  const [anonLoading, setAnonLoading] = useState(false);
-  const { signInWithProvider, signInAnonymously } = useAuth();
+  const { signInWithProvider } = useAuth();
   const router = useRouter();
 
   const handleOAuthSignIn = async (provider: 'google' | 'github') => {
@@ -17,17 +16,6 @@ export default function AuthEmail() {
       await signInWithProvider(provider);
     } catch (error: any) {
       Alert.alert('Sign In Failed', friendlyAuthError(error));
-    }
-  };
-
-  const handleTryAnonymously = async () => {
-    setAnonLoading(true);
-    try {
-      await signInAnonymously();
-    } catch (error: any) {
-      Alert.alert('Error', friendlyAuthError(error));
-    } finally {
-      setAnonLoading(false);
     }
   };
 
@@ -107,17 +95,6 @@ export default function AuthEmail() {
         accessibilityRole="link"
         accessibilityLabel="Privacy Policy">
         <Text style={styles.privacyLinkText}>Privacy Policy</Text>
-      </TouchableOpacity>
-
-      <TouchableOpacity
-        style={styles.anonButton}
-        onPress={handleTryAnonymously}
-        disabled={anonLoading}
-        accessibilityRole="button"
-        accessibilityLabel="Try without signing in">
-        <Text style={styles.anonButtonText}>
-          {anonLoading ? 'Loading...' : 'Try without signing in'}
-        </Text>
       </TouchableOpacity>
     </View>
   );
@@ -212,15 +189,5 @@ const styles = StyleSheet.create({
   privacyLinkText: {
     color: Colors.textSecondary,
     fontSize: 13,
-  },
-  anonButton: {
-    marginTop: 24,
-    alignItems: 'center',
-    paddingVertical: 12,
-  },
-  anonButtonText: {
-    color: Colors.textSecondary,
-    fontSize: 15,
-    textDecorationLine: 'underline',
   },
 });
