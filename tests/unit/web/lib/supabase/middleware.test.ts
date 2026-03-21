@@ -31,8 +31,8 @@ vi.mock("next/server", () => ({
 
 import { updateSession } from "@/lib/supabase/middleware";
 
-function mockRequest(pathname: string): NextRequest {
-  const url = new URL(`http://localhost:3000${pathname}`);
+function mockRequest(pathname: string, host = "localhost:3000"): NextRequest {
+  const url = new URL(`http://${host}${pathname}`);
   // NextRequest.nextUrl has a clone() method — plain URL does too
   return {
     nextUrl: Object.assign(url, {
@@ -41,6 +41,9 @@ function mockRequest(pathname: string): NextRequest {
     cookies: {
       getAll: () => [],
       set: vi.fn(),
+    },
+    headers: {
+      get: (name: string) => (name === "host" ? host : null),
     },
   } as unknown as NextRequest;
 }
@@ -123,6 +126,31 @@ describe("updateSession", () => {
 
     mockRedirect.mockClear();
     const result: any = await updateSession(mockRequest("/admin/users"));
+    expect(mockRedirect).not.toHaveBeenCalled();
+    expect(result.type).toBe("next");
+  });
+
+  it("redirects unauthenticated user on demo domain to /demo-start", async () => {
+    mockGetUser.mockResolvedValue({ data: { user: null } });
+
+    await updateSession(mockRequest("/", "demo.scopein.app"));
+    expect(mockRedirect).toHaveBeenCalled();
+    const redirectUrl = mockRedirect.mock.calls[0][0];
+    expect(redirectUrl.pathname).toBe("/demo-start");
+  });
+
+  it("passes /demo-start through on demo domain without redirect loop", async () => {
+    mockGetUser.mockResolvedValue({ data: { user: null } });
+
+    const result: any = await updateSession(mockRequest("/demo-start", "demo.scopein.app"));
+    expect(mockRedirect).not.toHaveBeenCalled();
+    expect(result.type).toBe("next");
+  });
+
+  it("passes authenticated user through on demo domain", async () => {
+    mockGetUser.mockResolvedValue({ data: { user: { id: "user-1", is_anonymous: true } } });
+
+    const result: any = await updateSession(mockRequest("/", "demo.scopein.app"));
     expect(mockRedirect).not.toHaveBeenCalled();
     expect(result.type).toBe("next");
   });
