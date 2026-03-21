@@ -27,8 +27,6 @@ const mockBootstrapLocalDb = bootstrapLocalDb as jest.Mock;
 
 const SESSION = { user: { id: 'user-1' } };
 
-// Drains all pending promises/microtasks so async state updates land before assertions
-const flushPromises = () => new Promise<void>(process.nextTick);
 
 const resultRef: { current: ReturnType<typeof useSyncStatus> | null } = { current: null };
 
@@ -92,20 +90,20 @@ describe('useSyncStatus — first-load bootstrap', () => {
   it('sets syncError when bootstrapLocalDb rejects', async () => {
     mockBootstrapLocalDb.mockRejectedValue(new Error('Bootstrap fetch failed: network error'));
     renderSyncStatus();
-    await act(async () => {
-      await flushPromises();
+    await waitFor(() => {
+      expect(resultRef.current?.syncError).toBe('Bootstrap fetch failed: network error');
+      expect(resultRef.current?.syncing).toBe(false);
     });
-    expect(resultRef.current?.syncError).toBe('Bootstrap fetch failed: network error');
     expect(mockSyncTasks).not.toHaveBeenCalled();
   });
 
   it('sets syncError when syncTasks rejects', async () => {
     mockSyncTasks.mockRejectedValue(new Error('Push failed: constraint violation'));
     renderSyncStatus();
-    await act(async () => {
-      await flushPromises();
+    await waitFor(() => {
+      expect(resultRef.current?.syncError).toBe('Push failed: constraint violation');
+      expect(resultRef.current?.syncing).toBe(false);
     });
-    expect(resultRef.current?.syncError).toBe('Push failed: constraint violation');
   });
 });
 
