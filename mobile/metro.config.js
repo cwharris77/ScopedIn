@@ -1,5 +1,4 @@
 const { getDefaultConfig } = require('expo/metro-config');
-const { withNativeWind } = require('nativewind/metro');
 const { withReactNativeGrab } = require('react-native-grab/metro');
 const path = require('path');
 
@@ -17,4 +16,4 @@ config.resolver.nodeModulesPaths = [
   path.resolve(monorepoRoot, 'node_modules'),
 ];
 
-module.exports = withReactNativeGrab(withNativeWind(config, { input: './global.css' }));
+module.exports = withReactNativeGrab(config);

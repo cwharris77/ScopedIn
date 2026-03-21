@@ -1,40 +1,39 @@
-import { Colors } from '@/constants/colors';
+import { ForceUpdateModal } from '@/components/ForceUpdateModal';
+import { OTASplashOverlay } from '@/components/OTASplashOverlay';
 import { QueryProvider } from '@/components/QueryProvider';
+import { toastConfig } from '@/components/ToastConfig';
+import { Colors } from '@/constants/colors';
 import { AuthProvider, useAuth } from '@/contexts/AuthContext';
 import { ProjectsProvider } from '@/contexts/ProjectsContext';
 import { TagsProvider } from '@/contexts/TagsContext';
 import { TaskTagsProvider } from '@/contexts/TaskTagsContext';
 import { TasksProvider, useTasks } from '@/contexts/TasksContext';
-import type { ReactNode } from 'react';
-import { posthog } from '@/lib/posthog';
-import { ForceUpdateModal } from '@/components/ForceUpdateModal';
-import { OTASplashOverlay } from '@/components/OTASplashOverlay';
-import { toastConfig } from '@/components/ToastConfig';
 import { useForceUpdate } from '@/hooks/useForceUpdate';
+import { registerIdleNudgeTask } from '@/hooks/useNudgeNotifications';
 import { useOTAUpdate } from '@/hooks/useOTAUpdate';
 import { useSyncStatus } from '@/hooks/useSyncStatus';
+import { posthog } from '@/lib/posthog';
 import {
   addNotificationResponseListener,
   setupNotificationCategories,
   setupNotificationHandler,
 } from '@/notifications/setup';
-import { registerIdleNudgeTask } from '@/hooks/useNudgeNotifications';
+import type { ReactNode } from 'react';
+import { Animated, Platform, StyleSheet } from 'react-native';
 import Toast from 'react-native-toast-message';
-import { Platform, Animated, StyleSheet } from 'react-native';
 // @logtail/browser uses fetch transport; compatible with RN (unlike Node which uses http)
-import { Logtail } from '@logtail/browser';
-import { ReactNativeGrabRoot } from 'react-native-grab';
-import * as Application from 'expo-application';
-import * as Sentry from '@sentry/react-native';
-import { logger } from '@shared/utils';
 import { initRevenueCat } from '@/lib/revenuecat';
+import { Logtail } from '@logtail/browser';
+import * as Sentry from '@sentry/react-native';
+import { useMountEffect } from '@shared/hooks/useMountEffect';
+import { logger } from '@shared/utils';
+import * as Application from 'expo-application';
 import { Stack, useGlobalSearchParams, usePathname, useRouter, useSegments } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { PostHogProvider } from 'posthog-react-native';
 import { useRef, useState } from 'react';
-import { useMountEffect } from '@shared/hooks/useMountEffect';
+import { ReactNativeGrabRoot } from 'react-native-grab';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import '../global.css';
 
 const appVersion = Application.nativeApplicationVersion ?? '0.0.0';
 const buildNumber = Application.nativeBuildVersion;
