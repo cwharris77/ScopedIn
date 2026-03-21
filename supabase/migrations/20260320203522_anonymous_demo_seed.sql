@@ -12,7 +12,7 @@ BEGIN
     (p_user_id,
      'Review project proposal',
      'Go through the Q2 proposal and leave comments for the team.',
-     45, 2, 'completed',
+     45, 5, 'completed',
      (today - INTERVAL '1 day')::timestamptz,
      2340),
 
@@ -20,7 +20,7 @@ BEGIN
     (p_user_id,
      'Write weekly update',
      'Summarise progress from this week and share with stakeholders.',
-     30, 2, 'paused',
+     30, 5, 'paused',
      today::timestamptz,
      480),
 
@@ -28,7 +28,7 @@ BEGIN
     (p_user_id,
      'Fix login bug reported by QA',
      'Users on iOS 18 can''t complete the OAuth flow — investigate and patch.',
-     60, 3, 'pending',
+     60, 10, 'pending',
      today::timestamptz,
      NULL),
 
@@ -36,7 +36,7 @@ BEGIN
     (p_user_id,
      'Update onboarding copy',
      'Marketing asked for fresher language on steps 2 and 3 of the welcome flow.',
-     20, 2, 'pending',
+     20, 5, 'pending',
      (today + INTERVAL '1 day')::timestamptz,
      NULL),
 
