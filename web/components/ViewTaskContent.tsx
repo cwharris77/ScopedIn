@@ -20,6 +20,8 @@ import { useProfile } from '@shared/hooks/useProfile';
 import { getTierLimits } from '@shared/utils/tierGating';
 import { useParams, useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { getCompletionFeedback } from '@shared/utils/completionFeedback';
+import { toast } from 'sonner';
 
 const PRIORITY_COLORS: Record<string, string> = {
   low: 'text-low-priority',
@@ -453,7 +455,18 @@ export default function ViewTaskContent() {
                   type="button"
                   onClick={async () => {
                     const result = await handleComplete();
-                    if (result && !result.error) router.push('/', { scroll: false });
+                    if (result && !result.error) {
+                      const feedback = getCompletionFeedback({
+                        estimatedMinutes: task.estimated_minutes ?? null,
+                        actualMinutes:
+                          task.actual_seconds != null
+                            ? Math.round(task.actual_seconds / 60)
+                            : null,
+                        primaryTag: tags[0]?.name ?? null,
+                      });
+                      if (feedback) toast(feedback, { duration: 4000 });
+                      router.push('/', { scroll: false });
+                    }
                   }}
                   className="flex items-center gap-2 rounded-lg bg-success/10 px-4 py-2 text-sm font-semibold text-success transition hover:bg-success/20">
                   <Check size={16} />

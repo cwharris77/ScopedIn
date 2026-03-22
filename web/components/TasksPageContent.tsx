@@ -19,6 +19,8 @@ import { POSTHOG_EVENTS } from '@shared/constants/posthog';
 import posthog from 'posthog-js';
 import { useCallback, useMemo, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
+import { getCompletionFeedback } from '@shared/utils/completionFeedback';
+import { toast } from 'sonner';
 
 const localStorageAdapter = {
   getItem: (key: string) =>
@@ -192,8 +194,17 @@ export function TasksPageContent() {
         task_id: id,
         priority: task?.priority,
       });
+      if (task) {
+        const primaryTag = tagsByTaskId.get(id)?.[0]?.name ?? null;
+        const feedback = getCompletionFeedback({
+          estimatedMinutes: task.estimated_minutes ?? null,
+          actualMinutes: task.actual_seconds != null ? Math.round(task.actual_seconds / 60) : null,
+          primaryTag,
+        });
+        if (feedback) toast(feedback, { duration: 4000 });
+      }
     },
-    [completeTask, tasks]
+    [completeTask, tasks, tagsByTaskId]
   );
 
   const handleStartTask = useCallback(
