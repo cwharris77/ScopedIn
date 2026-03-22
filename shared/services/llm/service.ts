@@ -49,7 +49,7 @@ function normalizeAnalysis(data: AIAnalysis): AIAnalysis {
 /**
  * Calls the analyze-tasks Supabase Edge Function.
  * Includes a client-side timeout to prevent hanging.
- * @param forceRegen - If true, forces a new analysis even when cache is fresh (uses 1 credit)
+ * @param forceRegen - If true, forces a new analysis even when cache is fresh (subject to 1h cooldown)
  */
 export const analyzeTaskPerformance = async (
   supabase: MinimalSupabaseClient,
