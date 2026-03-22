@@ -267,13 +267,9 @@ git commit -m "feat(ai): remove credits UI from insights card"
 
 ### Task 1.5: Open Advanced Analytics to free users on mobile
 
-**Files:**
-- Modify: `shared/utils/tierGating.ts`
-- Modify: `mobile/app/(tabs)/analytics.tsx`
+> **DECISION: SKIP.** Advanced Analytics (per-tag, per-project accuracy, time distribution) stays Pro-only. Basic analytics remains free. Do not implement this task.
 
-> **Decision point:** If you want to keep Advanced Analytics as a Pro differentiator, skip this task. The rest of Phase 1 still applies. Only do this if you want free users to see per-project accuracy, tag patterns, and time distribution on mobile.
-
-- [ ] **Step 1: Update tier limits**
+- [x] **Step 1: Update tier limits**
 
 In `shared/utils/tierGating.ts`, set `canAdvancedAnalytics: true` for free tier:
 

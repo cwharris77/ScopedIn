@@ -8,9 +8,9 @@ import {
   fetchLatestTaskAnalysis,
 } from '@shared/services/llm/service';
 import { logger } from '@shared/utils';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { toast } from 'sonner';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 export const AI_INSIGHTS_QUERY_KEY = ['aiInsights'] as const;
 
@@ -71,7 +71,7 @@ export function useAiInsights({ enabled }: UseAiInsightsOptions) {
   const canRegen = useMemo(() => {
     if (!analysis?.regen_available_at) return true;
     return new Date(analysis.regen_available_at) <= new Date();
-  }, [analysis?.regen_available_at]);
+  }, [analysis]);
 
   return {
     analysis,
