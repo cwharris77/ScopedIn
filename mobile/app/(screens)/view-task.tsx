@@ -384,7 +384,7 @@ export default function ViewTaskScreen() {
                   onPress={() =>
                     canFocusMode
                       ? router.push({ pathname: '/focus-session', params: { id: task.id } })
-                      : router.push('/upgrade')
+                      : router.push({ pathname: '/(screens)/upgrade', params: { feature: 'focus' } })
                   }
                   style={styles.focusCta}
                   accessibilityRole="button"

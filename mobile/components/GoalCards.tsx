@@ -155,7 +155,7 @@ export function GoalCards() {
       <View style={styles.addSection}>
         {goalsAtLimit ? (
           <Pressable
-            onPress={() => router.push('/(screens)/upgrade')}
+            onPress={() => router.push({ pathname: '/(screens)/upgrade', params: { feature: 'goals' } })}
             accessibilityRole="button"
             accessibilityLabel="Upgrade for more goals">
             <Text style={styles.upgradeLink}>Unlock more goals on Pro →</Text>
@@ -221,7 +221,7 @@ export function GoalCards() {
                 ]}
                 onPress={async () => {
                   if (goalsAtLimit) {
-                    router.push('/(screens)/upgrade');
+                    router.push({ pathname: '/(screens)/upgrade', params: { feature: 'goals' } });
                     return;
                   }
                   const val = parseTarget();

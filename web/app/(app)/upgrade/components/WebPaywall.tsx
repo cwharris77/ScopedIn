@@ -1,13 +1,19 @@
 // web/app/(app)/upgrade/components/WebPaywall.tsx
 'use client';
 
+import { useSearchParams } from 'next/navigation';
 import { useWebPaywall } from '../hooks/useWebPaywall';
 import { PaywallSuccessView } from './PaywallSuccessView';
 import { PaywallLifetimeView } from './PaywallLifetimeView';
 import { PaywallManageView } from './PaywallManageView';
 import { PaywallPurchaseView } from './PaywallPurchaseView';
+import { isPaywallFeature } from '@shared/constants/paywallContext';
 
 export function WebPaywall() {
+  const searchParams = useSearchParams();
+  const rawFeature = searchParams.get('feature');
+  const feature = isPaywallFeature(rawFeature) ? rawFeature : undefined;
+
   const {
     success,
     userIsLifetime,
@@ -39,6 +45,7 @@ export function WebPaywall() {
       loading={loading}
       error={error}
       userId={userId}
+      feature={feature}
     />
   );
 }

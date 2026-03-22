@@ -299,7 +299,7 @@ export default function ViewTaskContent() {
               )}
               {!isCompleted && !canFocusMode && (
                 <Link
-                  href="/upgrade"
+                  href="/upgrade?feature=focus"
                   className="border-border bg-background text-text-secondary hover:border-primary/40 mt-3 flex w-full items-center justify-center gap-2 rounded-xl border py-3 text-sm font-bold transition">
                   <Timer size={18} />
                   Focus mode · Pro

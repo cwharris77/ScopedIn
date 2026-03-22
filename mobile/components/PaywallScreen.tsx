@@ -1,6 +1,7 @@
 import { Colors } from '@/constants/colors';
 import { Ionicons } from '@expo/vector-icons';
 import { PRO_FEATURES } from '@/constants/proFeatures';
+import { PAYWALL_FEATURE_CONTEXT, type PaywallFeature } from '@shared/constants/paywallContext';
 import { useMountEffect } from '@shared/hooks/useMountEffect';
 import { logger } from '@shared/utils';
 import { useQueryClient } from '@tanstack/react-query';
@@ -26,9 +27,11 @@ type Plan = {
 
 type Props = {
   onClose: () => void;
+  feature?: PaywallFeature;
 };
 
-export function PaywallScreen({ onClose }: Props) {
+export function PaywallScreen({ onClose, feature }: Props) {
+  const ctx = feature ? PAYWALL_FEATURE_CONTEXT[feature] : null;
   const queryClient = useQueryClient();
   const [packages, setPackages] = useState<PurchasesPackage[]>([]);
   const [selectedIndex, setSelectedIndex] = useState(0);
@@ -120,9 +123,9 @@ export function PaywallScreen({ onClose }: Props) {
         <View style={styles.badge}>
           <Text style={styles.badgeText}>PRO</Text>
         </View>
-        <Text style={styles.title}>Unlock ScopedIn Pro</Text>
+        <Text style={styles.title}>{ctx?.headline ?? 'Unlock ScopedIn Pro'}</Text>
         <Text style={styles.subtitle}>
-          Deeper insights, powerful tools, and total control over your productivity.
+          {ctx?.description ?? 'Deeper insights, powerful tools, and total control over your productivity.'}
         </Text>
       </View>
 

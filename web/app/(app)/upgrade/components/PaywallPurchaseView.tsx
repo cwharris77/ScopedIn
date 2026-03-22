@@ -5,6 +5,7 @@ import Link from 'next/link';
 import type { Package } from '@revenuecat/purchases-js';
 import { PRO_FEATURES } from '../proFeatures';
 import { PaywallPackageCard } from './PaywallPackageCard';
+import { PAYWALL_FEATURE_CONTEXT, type PaywallFeature } from '@shared/constants/paywallContext';
 
 interface Props {
   packages: Package[];
@@ -15,6 +16,7 @@ interface Props {
   loading: boolean;
   error: string | null;
   userId: string | null;
+  feature?: PaywallFeature;
 }
 
 function PackageList({
@@ -87,16 +89,18 @@ export function PaywallPurchaseView({
   loading,
   error,
   userId,
+  feature,
 }: Props) {
+  const ctx = feature ? PAYWALL_FEATURE_CONTEXT[feature] : null;
   return (
     <div className="max-w-lg mx-auto py-8 md:py-12 space-y-8">
       <div className="text-center space-y-3">
         <span className="inline-block rounded-md border border-primary/40 bg-primary/15 px-3 py-1 text-xs font-bold tracking-widest text-primary uppercase">
           Pro
         </span>
-        <h1 className="text-2xl font-bold text-white">Unlock ScopedIn Pro</h1>
+        <h1 className="text-2xl font-bold text-white">{ctx?.headline ?? 'Unlock ScopedIn Pro'}</h1>
         <p className="text-text-secondary text-sm">
-          Deeper insights, powerful tools, and total control over your productivity.
+          {ctx?.description ?? 'Deeper insights, powerful tools, and total control over your productivity.'}
         </p>
       </div>
 

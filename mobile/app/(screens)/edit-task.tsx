@@ -398,7 +398,7 @@ function EditTaskForm({
                 }
                 tier={tier}
                 dueDateReady={dueDateReady}
-                onUpgradePress={() => router.push('/(screens)/upgrade')}
+                onUpgradePress={() => router.push({ pathname: '/(screens)/upgrade', params: { feature: 'recurrence' } })}
               />
             </View>
 
