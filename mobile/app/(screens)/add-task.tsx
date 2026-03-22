@@ -449,7 +449,7 @@ export default function AddTaskScreen() {
               onPatternChange={(p) => setValue('recurrence_pattern', p as RecurrencePattern | null)}
               tier={tier}
               dueDateReady={dueDateReady}
-              onUpgradePress={() => router.push('/(screens)/upgrade')}
+              onUpgradePress={() => router.push({ pathname: '/(screens)/upgrade', params: { feature: 'recurrence' } })}
             />
           </View>
 

@@ -54,7 +54,7 @@ export function AdvancedAnalyticsDashboard({ tasks }: Props) {
         <p className="text-sm text-text-secondary mb-4">
           Per-project and per-tag accuracy breakdowns are a Pro feature.
         </p>
-        <Link href="/upgrade" className="text-sm text-primary hover:underline">
+        <Link href="/upgrade?feature=analytics" className="text-sm text-primary hover:underline">
           Upgrade to Pro →
         </Link>
       </div>

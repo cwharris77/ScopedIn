@@ -78,7 +78,7 @@ export function GoalCards() {
     <div className="mt-3 pt-3 border-t border-border space-y-2">
       {goalsAtLimit ? (
         <Link
-          href="/upgrade"
+          href="/upgrade?feature=goals"
           className="inline-flex text-xs font-semibold text-primary hover:underline">
           Unlock more goals on Pro →
         </Link>
@@ -140,7 +140,7 @@ export function GoalCards() {
               type="button"
               onClick={async () => {
                 if (goalsAtLimit) {
-                  router.push('/upgrade');
+                  router.push('/upgrade?feature=goals');
                   return;
                 }
                 const val = parseTarget();

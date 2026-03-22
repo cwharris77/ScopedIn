@@ -32,7 +32,7 @@ export function ExportTasksPanel() {
       <div className="rounded-xl bg-background-secondary p-6">
         <h2 className="text-lg font-semibold text-white mb-2">Export Your Data</h2>
         <p className="text-sm text-text-secondary mb-4">Export is a Pro feature.</p>
-        <Link href="/upgrade" className="text-sm text-primary hover:underline">
+        <Link href="/upgrade?feature=export" className="text-sm text-primary hover:underline">
           Upgrade to Pro →
         </Link>
       </div>

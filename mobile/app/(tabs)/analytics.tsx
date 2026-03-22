@@ -213,7 +213,7 @@ export default function AnalyticsScreen() {
               Per-project accuracy, tag patterns, and time distribution.
             </Text>
             <Pressable
-              onPress={() => router.push('/(screens)/upgrade')}
+              onPress={() => router.push({ pathname: '/(screens)/upgrade', params: { feature: 'analytics' } })}
               accessibilityRole="button"
               accessibilityLabel="Upgrade to Pro">
               <Text style={styles.proUpsellLink}>Upgrade to Pro →</Text>
