@@ -189,7 +189,8 @@ export function TasksPageContent() {
   const handleCompleteTask = useCallback(
     async (id: string) => {
       const task = tasks.find((t) => t.id === id);
-      await completeTask(id);
+      const { data, error } = await completeTask(id);
+      if (error || !data) return;
       posthog.capture(POSTHOG_EVENTS.TASK_COMPLETED, {
         task_id: id,
         priority: task?.priority,
@@ -197,8 +198,8 @@ export function TasksPageContent() {
       if (task) {
         const primaryTag = tagsByTaskId.get(id)?.[0]?.name ?? null;
         const feedback = getCompletionFeedback({
-          estimatedMinutes: task.estimated_minutes ?? null,
-          actualMinutes: task.actual_seconds != null ? Math.round(task.actual_seconds / 60) : null,
+          estimatedMinutes: data.estimated_minutes ?? null,
+          actualMinutes: data.actual_seconds != null ? Math.round(data.actual_seconds / 60) : null,
           primaryTag,
         });
         if (feedback) toast(feedback, { duration: 4000 });

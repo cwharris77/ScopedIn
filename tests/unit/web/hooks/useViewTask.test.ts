@@ -318,7 +318,7 @@ describe('useViewTask', () => {
       expect(mockUseTasks.pauseTask).toHaveBeenCalledWith('task-123');
     });
 
-    it('handleComplete calls completeTask with notes', async () => {
+    it('handleComplete calls completeTask', async () => {
       const { result } = renderHook(() => useViewTask('task-123'), {
         wrapper: createQueryWrapper(),
       });
@@ -328,12 +328,10 @@ describe('useViewTask', () => {
       });
 
       await act(async () => {
-        await result.current.handleComplete({ completion_notes: 'Done!' });
+        await result.current.handleComplete();
       });
 
-      expect(mockUseTasks.completeTask).toHaveBeenCalledWith('task-123', {
-        completion_notes: 'Done!',
-      });
+      expect(mockUseTasks.completeTask).toHaveBeenCalledWith('task-123');
     });
 
     it('handleReopen calls markTaskInProgress', async () => {

@@ -344,30 +344,6 @@ describe('ViewTaskScreen', () => {
       expect(screen.getByText('No description')).toBeOnTheScreen();
     });
 
-    it('handles completed task with completion notes', () => {
-      mockUseTasks.mockReturnValue({
-        tasks: [
-          mockTask({
-            id: taskId,
-            status: 'completed',
-            completed_at: new Date().toISOString(),
-            completion_notes: 'Task completed successfully',
-          }),
-        ],
-        loading: false,
-        startTask: mockStartTask,
-        pauseTask: mockPauseTask,
-        completeTask: mockCompleteTask,
-        ensureTaskLoaded: jest.fn(),
-      refetch: jest.fn(),
-      });
-
-      render(<ViewTaskScreen />);
-
-      expect(screen.getByText('NOTES')).toBeOnTheScreen();
-      expect(screen.getByText('Task completed successfully')).toBeOnTheScreen();
-    });
-
     it('hides actions for completed task', () => {
       mockUseTasks.mockReturnValue({
         tasks: [
