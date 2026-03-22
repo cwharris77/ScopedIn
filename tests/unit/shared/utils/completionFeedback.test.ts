@@ -26,6 +26,13 @@ describe('getCompletionFeedback', () => {
     expect(msg).toContain('ahead');
   });
 
+  it('flags moderate underestimate (actual 1.2x–2x estimate)', () => {
+    const msg = getCompletionFeedback({ estimatedMinutes: 30, actualMinutes: 45 });
+    // ratio = 1.5, falls in "took X% longer" branch
+    expect(msg).toContain('50%');
+    expect(msg).toContain('longer');
+  });
+
   it('flags overestimate (actual < 50% of estimate)', () => {
     const msg = getCompletionFeedback({ estimatedMinutes: 60, actualMinutes: 20 });
     expect(msg).toContain('faster');
