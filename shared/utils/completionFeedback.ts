@@ -12,6 +12,8 @@ export function getCompletionFeedback(input: CompletionFeedbackInput): string | 
   const { estimatedMinutes, actualMinutes, primaryTag } = input;
 
   if (
+    estimatedMinutes == null ||
+    actualMinutes == null ||
     !Number.isFinite(estimatedMinutes) ||
     !Number.isFinite(actualMinutes) ||
     estimatedMinutes < 1 ||
