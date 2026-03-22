@@ -71,9 +71,9 @@ function EnsureTaskLoaded({
  * Displays task metadata (title, project, priority, category, tags, description), time-related
  * information (elapsed time, efficiency bar, completion story/quality), dates, work sessions,
  * and other tasks in the same project. Handles on-demand task loading when an id is provided but
- * the task is not yet available, and exposes actions to start, pause, and complete the task
- * (completion opens a notes sheet). Shows a loading indicator while tasks are loading and a
- * "Task not found" message when no matching task exists.
+ * the task is not yet available, and exposes actions to start, pause, and complete the task.
+ * Shows a loading indicator while tasks are loading and a "Task not found" message when no
+ * matching task exists.
  *
  * @returns The React element for the task detail screen.
  */

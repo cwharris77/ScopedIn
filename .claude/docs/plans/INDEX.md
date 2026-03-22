@@ -4,6 +4,7 @@ Plans are organized by domain. Use this index to find plans quickly.
 
 ## Active / Recent
 
+- [ai value improvements plan](ai/2026-03-22-ai-value-improvements-plan.md) — remove credits, staleness regen, auto-suggest, completion feedback, goal drift nudges
 - [goals ui and types plan](tasks/2026-03-20-goals-ui-and-types-plan.md)
 - [time estimation picker plan](tasks/2026-03-07-time-estimation-picker-plan.md)
 - [widget redesign plan](tasks/2026-03-06-widget-redesign-plan.md)

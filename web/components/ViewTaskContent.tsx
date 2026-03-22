@@ -62,7 +62,7 @@ const EFFICIENCY_TEXT_CLASSES: Record<string, string> = {
 };
 
 /**
- * Render the detailed view for a single task, showing its metadata, time/efficiency panel, dates, work log, related project tasks, tags, notes, and action controls.
+ * Render the detailed view for a single task, showing its metadata, time/efficiency panel, dates, work log, related project tasks, tags, and action controls.
  *
  * @returns The JSX element for the task detail view
  */
