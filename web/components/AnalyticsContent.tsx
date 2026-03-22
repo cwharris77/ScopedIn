@@ -85,11 +85,11 @@ export default function AnalyticsContent() {
         <WeeklyDigestCard />
         <GoalCards />
       </div>
+      <AiInsights />
       <MilestoneCallouts />
       <AccuracyTrend tasks={completedTasks} />
       <PerformanceChart tasks={recentCompletedTasks} />
       <AdvancedAnalyticsDashboard tasks={completedTasks} />
-      <AiInsights />
       <CollapsibleAllTimeStats />
       <ExportTasksPanel />
     </div>
