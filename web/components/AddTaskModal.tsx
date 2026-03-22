@@ -176,6 +176,15 @@ export function AddTaskModal({
     suggestBtnClass = 'border-primary/30 bg-primary/10 text-primary hover:opacity-80';
   }
 
+  let suggestButtonLabel: string;
+  if (isSuggesting) {
+    suggestButtonLabel = 'Suggesting…';
+  } else if (lastConfidence) {
+    suggestButtonLabel = 'Re-suggest';
+  } else {
+    suggestButtonLabel = 'AI Suggest';
+  }
+
   const handleBackdropClick = (e: React.MouseEvent) => {
     if (e.target === e.currentTarget) handleClose();
   };
@@ -258,11 +267,7 @@ export function AddTaskModal({
                 ) : (
                   <span>✦</span>
                 )}
-                {isSuggesting
-                  ? 'Suggesting…'
-                  : lastConfidence
-                    ? 'Re-suggest'
-                    : 'AI Suggest'}
+                {suggestButtonLabel}
               </button>
 
               {!isSuggesting && (

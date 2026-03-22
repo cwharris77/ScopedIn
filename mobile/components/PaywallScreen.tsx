@@ -125,7 +125,8 @@ export function PaywallScreen({ onClose, feature }: Props) {
         </View>
         <Text style={styles.title}>{ctx?.headline ?? 'Unlock ScopedIn Pro'}</Text>
         <Text style={styles.subtitle}>
-          {ctx?.description ?? 'Deeper insights, powerful tools, and total control over your productivity.'}
+          {ctx?.description ??
+            'Deeper insights, powerful tools, and total control over your productivity.'}
         </Text>
       </View>
 

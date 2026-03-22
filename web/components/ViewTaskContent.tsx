@@ -341,7 +341,6 @@ export default function ViewTaskContent() {
               )}
             </div>
           </div>
-
         </div>
 
         <div className="space-y-5 px-6 py-5">
@@ -459,9 +458,7 @@ export default function ViewTaskContent() {
                       const feedback = getCompletionFeedback({
                         estimatedMinutes: task.estimated_minutes ?? null,
                         actualMinutes:
-                          task.actual_seconds != null
-                            ? Math.round(task.actual_seconds / 60)
-                            : null,
+                          task.actual_seconds != null ? Math.round(task.actual_seconds / 60) : null,
                         primaryTag: tags[0]?.name ?? null,
                       });
                       if (feedback) toast(feedback, { duration: 4000 });
