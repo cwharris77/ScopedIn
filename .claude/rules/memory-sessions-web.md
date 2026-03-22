@@ -4,6 +4,14 @@ Rolling summary of web (Next.js) work. Most recent first.
 
 ---
 
+## 2026-03-22 — AI insights: staleness model + 1h regen cooldown
+
+- **Credit system removed entirely.** `formatCreditsResetDate` deleted, `consume_ai_credit_and_save` RPC calls removed, credit UI removed from `EditTaskContent`.
+- **Staleness model:** `analyze-tasks` edge function auto-regens analysis after 24h (`STALE_AFTER_MS`). `regen_available_at` ISO timestamp computed server-side and injected into every response (transport-only, not stored in DB).
+- **1h manual cooldown:** `MIN_FORCE_REGEN_MS = 3600000`. Client derives `canRegen` from `regen_available_at` via `useMemo`. Button disabled with "Available in Xm/Xh" countdown. Server backstop blocks force-regen within cooldown window.
+- **`useAiInsights`:** exposes `canRegen` and `regenAvailableAt`; `AiInsightsCard` shows disabled state with tooltip and visible cooldown text.
+- **`completion_notes` feedback toast** remnants removed from web.
+
 ## 2026-03-19 — Task form required/optional labeling (web)
 
 - **`shared/constants/taskFormUi.ts`:** `TASK_FORM_WEB` copy aligned with Zod (`title` required; `dueDate` optional unless repeats).
