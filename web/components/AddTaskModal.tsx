@@ -94,8 +94,10 @@ export function AddTaskModal({
 
   const {
     suggest,
+    suggestOnTitle,
     isLoading: isSuggesting,
     isRateLimited,
+    lastConfidence,
   } = useSuggestTask(supabase, handleSuggestion);
 
   const handleClose = () => {
@@ -210,20 +212,32 @@ export function AddTaskModal({
                 {TASK_FORM_WEB.titleRequiredSuffix}
               </span>
             </label>
-            <input
-              {...register('title')}
-              id="add-task-title"
-              ref={(el) => {
-                register('title').ref(el);
-                (nameRef as React.MutableRefObject<HTMLInputElement | null>).current = el;
-              }}
-              type="text"
-              autoComplete="off"
-              placeholder="What needs to be done?"
-              aria-required="true"
-              aria-invalid={formState.errors.title ? 'true' : 'false'}
-              aria-describedby={formState.errors.title ? 'add-task-title-error' : undefined}
-              className="border-border placeholder-text-muted w-full rounded-lg border bg-background px-3 py-2 text-sm text-white outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/50"
+            <Controller
+              control={control}
+              name="title"
+              render={({ field }) => (
+                <input
+                  id="add-task-title"
+                  ref={(el) => {
+                    field.ref(el);
+                    (nameRef as React.MutableRefObject<HTMLInputElement | null>).current = el;
+                  }}
+                  value={field.value}
+                  onChange={(e) => {
+                    field.onChange(e);
+                    suggestOnTitle(e.target.value);
+                  }}
+                  onBlur={field.onBlur}
+                  name={field.name}
+                  type="text"
+                  autoComplete="off"
+                  placeholder="What needs to be done?"
+                  aria-required="true"
+                  aria-invalid={formState.errors.title ? 'true' : 'false'}
+                  aria-describedby={formState.errors.title ? 'add-task-title-error' : undefined}
+                  className="border-border placeholder-text-muted w-full rounded-lg border bg-background px-3 py-2 text-sm text-white outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/50"
+                />
+              )}
             />
             {formState.errors.title && (
               <p id="add-task-title-error" className="text-danger mt-1 text-sm" role="alert">
@@ -244,7 +258,11 @@ export function AddTaskModal({
                 ) : (
                   <span>✦</span>
                 )}
-                {isSuggesting ? 'Suggesting…' : 'AI Suggest'}
+                {isSuggesting
+                  ? 'Suggesting…'
+                  : lastConfidence
+                    ? 'Re-suggest'
+                    : 'AI Suggest'}
               </button>
 
               {!isSuggesting && (
@@ -268,6 +286,15 @@ export function AddTaskModal({
                     <span className="absolute left-1/2 top-full -translate-x-1/2 border-4 border-transparent border-t-border" />
                   </div>
                 </div>
+              )}
+
+              {lastConfidence && !isSuggesting && (
+                <span className="text-xs text-text-muted">
+                  AI suggested · {lastConfidence} confidence
+                </span>
+              )}
+              {isSuggesting && (
+                <span className="text-xs text-text-muted animate-pulse">AI suggesting…</span>
               )}
             </div>
           </div>
