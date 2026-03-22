@@ -13,6 +13,8 @@ import { useTaskTags } from '@/contexts/TaskTagsContext';
 import { useTasks } from '@/contexts/TasksContext';
 import { posthog } from '@/lib/posthog';
 import { POSTHOG_EVENTS } from '@shared/constants/posthog';
+import { getCompletionFeedback } from '@shared/utils/completionFeedback';
+import Toast from 'react-native-toast-message';
 import { Project } from '@shared/types';
 import { useNetworkState } from '@/hooks/useNetworkState';
 import React, { useCallback, useMemo, useState } from 'react';
@@ -148,8 +150,17 @@ export default function HomeScreen() {
         priority: task?.priority ?? null,
         has_project: Boolean(task?.project_id),
       });
+      const primaryTag = getTagsForTask(id)[0]?.name ?? null;
+      const feedback = getCompletionFeedback({
+        estimatedMinutes: data.estimated_minutes ?? null,
+        actualMinutes: data.actual_seconds != null ? Math.round(data.actual_seconds / 60) : null,
+        primaryTag,
+      });
+      if (feedback) {
+        Toast.show({ type: 'info', text1: feedback, visibilityTime: 4000 });
+      }
     },
-    [completeTask, tasks]
+    [completeTask, tasks, getTagsForTask]
   );
 
   const handleReopenTask = useCallback(

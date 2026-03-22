@@ -172,7 +172,6 @@ export default function ViewTaskScreen() {
     }
   }, [pauseTask, id]);
 
-
   // When id is set but task not in list and tasks loaded, trigger load on mount (key prevents re-running)
   if (id && typeof id === 'string' && !task && !tasksLoading) {
     return <EnsureTaskLoaded key={id} id={id} ensureTaskLoaded={ensureTaskLoaded} />;
