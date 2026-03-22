@@ -9,8 +9,6 @@ Plans are organized by domain. Use this index to find plans quickly.
 - [widget redesign plan](tasks/2026-03-06-widget-redesign-plan.md)
 - [widget redesign design](tasks/2026-03-06-widget-redesign-design.md)
 
-- [free vs pro tier restructure](monetization/2026-03-21-free-vs-pro-tier-plan.md)
-
 ## By Domain
 
 ### admin/

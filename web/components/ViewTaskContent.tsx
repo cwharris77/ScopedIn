@@ -1,7 +1,6 @@
 'use client';
 
 import { SubtaskList } from '@/app/(app)/tasks/[id]/components/SubtaskList';
-import { CompletionNotesModal } from '@/components/CompletionNotesModal';
 import { FocusModePanel } from '@/components/FocusModePanel';
 import { useViewTask } from '@/hooks/useViewTask';
 import { TASK_STATUS, TaskPriorityValueName, type TaskPriorityValue } from '@shared/constants';
@@ -21,6 +20,8 @@ import { useProfile } from '@shared/hooks/useProfile';
 import { getTierLimits } from '@shared/utils/tierGating';
 import { useParams, useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { getCompletionFeedback } from '@shared/utils/completionFeedback';
+import { toast } from 'sonner';
 
 const PRIORITY_COLORS: Record<string, string> = {
   low: 'text-low-priority',
@@ -63,14 +64,13 @@ const EFFICIENCY_TEXT_CLASSES: Record<string, string> = {
 };
 
 /**
- * Render the detailed view for a single task, showing its metadata, time/efficiency panel, dates, work log, related project tasks, tags, notes, and action controls.
+ * Render the detailed view for a single task, showing its metadata, time/efficiency panel, dates, work log, related project tasks, tags, and action controls.
  *
  * @returns The JSX element for the task detail view
  */
 export default function ViewTaskContent() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
-  const [showCompletion, setShowCompletion] = useState(false);
   const [focusOpen, setFocusOpen] = useState(false);
   const { tier } = useProfile();
   const canFocusMode = getTierLimits(tier).canFocusMode;
@@ -131,14 +131,6 @@ export default function ViewTaskContent() {
   const completionStory = isRunning
     ? getTimeToCompletionStory(elapsed, task.estimated_minutes, task.started_at)
     : null;
-
-  const handleCompletionSubmit = async (notes: string | null): Promise<boolean> => {
-    const result = await handleComplete({ completion_notes: notes ?? undefined });
-    if (!result || result.error) return false;
-    setShowCompletion(false);
-    router.push('/', { scroll: false });
-    return true;
-  };
 
   const handleBack = () => router.push('/', { scroll: false });
 
@@ -350,19 +342,6 @@ export default function ViewTaskContent() {
             </div>
           </div>
 
-          {/* Completion notes */}
-          {isCompleted && task.completion_notes && (
-            <div>
-              <p className="text-text-muted mb-2.5 text-[10px] font-black uppercase tracking-[0.2em]">
-                NOTES
-              </p>
-              <div className="rounded-lg border border-border bg-background-tertiary p-4">
-                <p className="text-[15px] leading-[22px] text-text-secondary">
-                  {task.completion_notes}
-                </p>
-              </div>
-            </div>
-          )}
         </div>
 
         <div className="space-y-5 px-6 py-5">
@@ -474,7 +453,21 @@ export default function ViewTaskContent() {
                 )}
                 <button
                   type="button"
-                  onClick={() => setShowCompletion(true)}
+                  onClick={async () => {
+                    const result = await handleComplete();
+                    if (result && !result.error) {
+                      const feedback = getCompletionFeedback({
+                        estimatedMinutes: task.estimated_minutes ?? null,
+                        actualMinutes:
+                          task.actual_seconds != null
+                            ? Math.round(task.actual_seconds / 60)
+                            : null,
+                        primaryTag: tags[0]?.name ?? null,
+                      });
+                      if (feedback) toast(feedback, { duration: 4000 });
+                      router.push('/', { scroll: false });
+                    }
+                  }}
                   className="flex items-center gap-2 rounded-lg bg-success/10 px-4 py-2 text-sm font-semibold text-success transition hover:bg-success/20">
                   <Check size={16} />
                   Complete
@@ -492,13 +485,6 @@ export default function ViewTaskContent() {
           </div>
         </div>
       </div>
-
-      <CompletionNotesModal
-        task={task}
-        isOpen={showCompletion}
-        onClose={() => setShowCompletion(false)}
-        onSubmit={handleCompletionSubmit}
-      />
 
       <FocusModePanel
         taskId={task.id}

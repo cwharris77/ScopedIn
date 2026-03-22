@@ -91,13 +91,10 @@ export function useViewTask(id: string | undefined) {
     await pauseTask(id);
   }, [id, pauseTask]);
 
-  const handleComplete = useCallback(
-    async (options?: { completion_notes?: string }) => {
-      if (!id) return { data: null, error: 'No id' };
-      return completeTask(id, options);
-    },
-    [id, completeTask]
-  );
+  const handleComplete = useCallback(async () => {
+    if (!id) return { data: null, error: 'No id' };
+    return completeTask(id);
+  }, [id, completeTask]);
 
   const handleReopen = useCallback(async () => {
     if (!id) return;

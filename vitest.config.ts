@@ -22,7 +22,6 @@ export default defineConfig({
       reportsDirectory: "./coverage/vitest",
       include: [
         "shared/constants/colors.ts",
-        "shared/constants/completionReasons.ts",
         "shared/constants/tasks.ts",
         "shared/hooks/useGoals.tsx",
         "shared/services/**/*.ts",

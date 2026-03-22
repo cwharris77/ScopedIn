@@ -2,7 +2,6 @@
  * View Task Screen — read-only task detail with start/pause/complete actions
  */
 
-import { CompletionNotesSheet } from '@/components/CompletionNotesSheet';
 import { SubtaskList } from '@/components/SubtaskList';
 import { TaskTimerFloatingBar } from '@/components/TaskTimerFloatingBar';
 import { PAGE_BOTTOM_PADDING } from '@/constants/layout';
@@ -41,7 +40,6 @@ import { useCallback, useMemo, useState } from 'react';
 import { useMountEffect } from '@shared/hooks/useMountEffect';
 import {
   ActivityIndicator,
-  Alert,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -73,9 +71,9 @@ function EnsureTaskLoaded({
  * Displays task metadata (title, project, priority, category, tags, description), time-related
  * information (elapsed time, efficiency bar, completion story/quality), dates, work sessions,
  * and other tasks in the same project. Handles on-demand task loading when an id is provided but
- * the task is not yet available, and exposes actions to start, pause, and complete the task
- * (completion opens a notes sheet). Shows a loading indicator while tasks are loading and a
- * "Task not found" message when no matching task exists.
+ * the task is not yet available, and exposes actions to start, pause, and complete the task.
+ * Shows a loading indicator while tasks are loading and a "Task not found" message when no
+ * matching task exists.
  *
  * @returns The React element for the task detail screen.
  */
@@ -87,7 +85,6 @@ export default function ViewTaskScreen() {
     loading: tasksLoading,
     startTask,
     pauseTask,
-    completeTask,
     ensureTaskLoaded,
     refetch: refetchTasks,
   } = useTasks();
@@ -95,8 +92,6 @@ export default function ViewTaskScreen() {
   const { projects } = useProjects();
   const { tier } = useProfile();
   const canFocusMode = getTierLimits(tier).canFocusMode;
-
-  const [showCompletion, setShowCompletion] = useState(false);
 
   const task = tasks.find((t) => t.id === id);
   const isRunning = task?.status === TASK_STATUS.RUNNING;
@@ -176,28 +171,6 @@ export default function ViewTaskScreen() {
       posthog.capture(POSTHOG_EVENTS.TASK_PAUSED);
     }
   }, [pauseTask, id]);
-
-  const handleCompletionSubmit = useCallback(
-    async (notes: string | null): Promise<boolean> => {
-      if (!task || !id || typeof id !== 'string') return false;
-      const { data, error } = await completeTask(id, {
-        completion_notes: notes ?? undefined,
-      });
-      if (error || !data) {
-        Alert.alert('Error', 'Failed to complete task. Please try again.');
-        return false;
-      }
-      posthog.capture(POSTHOG_EVENTS.TASK_COMPLETED, {
-        priority: task.priority,
-        has_project: Boolean(task.project_id),
-        has_completion_notes: Boolean(notes),
-      });
-      setShowCompletion(false);
-      router.back();
-      return true;
-    },
-    [completeTask, id, task, router]
-  );
 
   // When id is set but task not in list and tasks loaded, trigger load on mount (key prevents re-running)
   if (id && typeof id === 'string' && !task && !tasksLoading) {
@@ -443,16 +416,6 @@ export default function ViewTaskScreen() {
             )}
           </View>
 
-          {/* Completion notes */}
-          {isCompleted && task.completion_notes ? (
-            <View style={styles.section}>
-              <Text style={styles.sectionLabel}>NOTES</Text>
-              <View style={styles.descriptionBlock}>
-                <Text style={styles.description}>{task.completion_notes}</Text>
-              </View>
-            </View>
-          ) : null}
-
           {/* Work log */}
           {sessions.length > 0 && (
             <View style={styles.section}>
@@ -557,12 +520,6 @@ export default function ViewTaskScreen() {
         />
       )}
 
-      <CompletionNotesSheet
-        task={task}
-        visible={showCompletion}
-        onClose={() => setShowCompletion(false)}
-        onSubmit={handleCompletionSubmit}
-      />
     </SafeAreaView>
   );
 }
