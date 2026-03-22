@@ -2,23 +2,17 @@ export interface AIAnalysis {
   summary: string;
   insights: string[];
   recommendations: string[];
-  /** Credits remaining for AI insights (credit-based tier) */
-  credits_remaining?: number;
-  /** ISO timestamp when credits reset */
-  credits_reset_at?: string;
   /** False when there isn't enough clean task data for pattern detection (< 5 clean tasks). */
   has_patterns?: boolean;
 }
 
 export type AIAnalysisErrorCode =
   | 'SERVICE_UNAVAILABLE'
-  | 'OUT_OF_CREDITS'
   | 'UNKNOWN';
 
 /** User-facing messages for each error code. Update here to change copy across all clients. */
 export const AI_ANALYSIS_ERROR_MESSAGES: Record<AIAnalysisErrorCode, string> = {
   SERVICE_UNAVAILABLE: 'Insights service is unavailable — try again later.',
-  OUT_OF_CREDITS: 'Out of AI credits this week.',
   UNKNOWN: 'Failed to generate insights.',
 };
 
@@ -42,7 +36,9 @@ export interface MinimalSupabaseClient {
 /** Normalizes analysis so missing has_patterns is treated as false. */
 function normalizeAnalysis(data: AIAnalysis): AIAnalysis {
   return {
-    ...data,
+    summary: data.summary,
+    insights: Array.isArray(data.insights) ? data.insights : [],
+    recommendations: Array.isArray(data.recommendations) ? data.recommendations : [],
     has_patterns: typeof data.has_patterns === 'boolean' ? data.has_patterns : false,
   };
 }
@@ -119,12 +115,12 @@ export async function fetchLatestTaskAnalysis(
   if (error || !data?.analysis) return null;
   const a = data.analysis as Record<string, unknown>;
   if (!a || typeof a.summary !== 'string') return null;
-  return {
-    summary: a.summary,
+  return normalizeAnalysis({
+    summary: a.summary as string,
     insights: Array.isArray(a.insights) ? (a.insights as string[]) : [],
     recommendations: Array.isArray(a.recommendations) ? (a.recommendations as string[]) : [],
     has_patterns: typeof a.has_patterns === 'boolean' ? a.has_patterns : false,
-  };
+  });
 }
 
 /** Response from the suggest-task edge function. */

@@ -3,7 +3,6 @@
 import { createClient } from '@/lib/supabase/client';
 import {
   AI_ANALYSIS_ERROR_MESSAGES,
-  AIAnalysis,
   AIAnalysisErrorCode,
   analyzeTaskPerformance,
   fetchLatestTaskAnalysis,
@@ -41,7 +40,7 @@ export function useAiInsights({ enabled }: UseAiInsightsOptions) {
       });
     },
     enabled,
-    staleTime: Infinity,
+    staleTime: 24 * 60 * 60 * 1000,
     retry: false,
   });
 
@@ -65,14 +64,7 @@ export function useAiInsights({ enabled }: UseAiInsightsOptions) {
       logger.error(err);
       toast.error(AI_ANALYSIS_ERROR_MESSAGES[err.errorCode ?? 'UNKNOWN']);
       const fallback = await fetchLatestTaskAnalysis(supabase).catch(() => null);
-      if (fallback) {
-        const current = queryClient.getQueryData<AIAnalysis>(AI_INSIGHTS_QUERY_KEY);
-        queryClient.setQueryData(AI_INSIGHTS_QUERY_KEY, {
-          ...fallback,
-          credits_remaining: current?.credits_remaining,
-          credits_reset_at: current?.credits_reset_at,
-        });
-      }
+      if (fallback) queryClient.setQueryData(AI_INSIGHTS_QUERY_KEY, fallback);
     },
   });
 
