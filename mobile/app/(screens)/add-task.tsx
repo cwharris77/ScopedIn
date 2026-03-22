@@ -133,8 +133,10 @@ export default function AddTaskScreen() {
 
   const {
     suggest,
+    suggestOnTitle,
     isLoading: isSuggesting,
     isRateLimited,
+    lastConfidence,
   } = useSuggestTask(supabase, handleSuggestion);
 
   const handleClose = () => {
@@ -239,7 +241,10 @@ export default function AddTaskScreen() {
                     titleInputRef.current = el;
                   }}
                   value={field.value}
-                  onChangeText={field.onChange}
+                  onChangeText={(val) => {
+                    field.onChange(val);
+                    suggestOnTitle(val);
+                  }}
                   placeholder="e.g. Design System Sync"
                   placeholderTextColor={Colors.textMuted}
                   style={styles.textInput}
@@ -289,7 +294,7 @@ export default function AddTaskScreen() {
                   )}
                   <Text
                     style={{ color: isDisabled ? Colors.textMuted : Colors.primary, fontSize: 13 }}>
-                    {isSuggesting ? 'Suggesting…' : 'AI Suggest'}
+                    {isSuggesting ? 'Suggesting…' : lastConfidence ? 'Re-suggest' : 'AI Suggest'}
                   </Text>
                 </View>
               </Pressable>
@@ -352,6 +357,14 @@ export default function AddTaskScreen() {
                 </Popover>
               )}
             </View>
+            {lastConfidence && !isSuggesting && (
+              <Text style={styles.suggestionHint}>
+                AI suggested · {lastConfidence} confidence
+              </Text>
+            )}
+            {isSuggesting && (
+              <Text style={styles.suggestionHint}>AI suggesting…</Text>
+            )}
           </View>
 
           {/* Description Input */}
@@ -636,6 +649,12 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: '600',
     color: Colors.textMuted,
+  },
+  suggestionHint: {
+    fontSize: 11,
+    color: Colors.textMuted,
+    marginTop: 6,
+    marginLeft: 4,
   },
   warningText: {
     fontSize: 12,
