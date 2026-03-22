@@ -3,15 +3,14 @@
 import { createClient } from '@/lib/supabase/client';
 import {
   AI_ANALYSIS_ERROR_MESSAGES,
-  AIAnalysis,
   AIAnalysisErrorCode,
   analyzeTaskPerformance,
   fetchLatestTaskAnalysis,
 } from '@shared/services/llm/service';
 import { logger } from '@shared/utils';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { toast } from 'sonner';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 export const AI_INSIGHTS_QUERY_KEY = ['aiInsights'] as const;
 
@@ -41,7 +40,7 @@ export function useAiInsights({ enabled }: UseAiInsightsOptions) {
       });
     },
     enabled,
-    staleTime: Infinity,
+    staleTime: 24 * 60 * 60 * 1000,
     retry: false,
   });
 
@@ -65,16 +64,23 @@ export function useAiInsights({ enabled }: UseAiInsightsOptions) {
       logger.error(err);
       toast.error(AI_ANALYSIS_ERROR_MESSAGES[err.errorCode ?? 'UNKNOWN']);
       const fallback = await fetchLatestTaskAnalysis(supabase).catch(() => null);
-      if (fallback) {
-        const current = queryClient.getQueryData<AIAnalysis>(AI_INSIGHTS_QUERY_KEY);
-        queryClient.setQueryData(AI_INSIGHTS_QUERY_KEY, {
-          ...fallback,
-          credits_remaining: current?.credits_remaining,
-          credits_reset_at: current?.credits_reset_at,
-        });
-      }
+      if (fallback) queryClient.setQueryData(AI_INSIGHTS_QUERY_KEY, fallback);
     },
   });
 
-  return { analysis, loading, isError, regenLoading, regen, refetch };
+  const canRegen = useMemo(() => {
+    if (!analysis?.regen_available_at) return true;
+    return new Date(analysis.regen_available_at) <= new Date();
+  }, [analysis]);
+
+  return {
+    analysis,
+    loading,
+    isError,
+    regenLoading,
+    regen,
+    refetch,
+    canRegen,
+    regenAvailableAt: analysis?.regen_available_at,
+  };
 }

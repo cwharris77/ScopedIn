@@ -26,6 +26,37 @@ describe("analyzeTaskPerformance", () => {
     expect(client.functions.invoke).toHaveBeenCalledWith("analyze-tasks");
   });
 
+  it("preserves regen_available_at from server response", async () => {
+    const regenAt = new Date(Date.now() + 3600000).toISOString();
+    const raw = {
+      summary: "Analysis",
+      insights: ["I1"],
+      recommendations: ["R1"],
+      regen_available_at: regenAt,
+    };
+
+    const client = mockSupabaseClient();
+    client.functions.invoke.mockResolvedValue({ data: raw, error: null });
+
+    const result = await analyzeTaskPerformance(client);
+    expect(result.data?.regen_available_at).toBe(regenAt);
+    expect(result.data?.has_patterns).toBe(false);
+  });
+
+  it("omits regen_available_at when not in server response", async () => {
+    const raw = {
+      summary: "Analysis",
+      insights: [],
+      recommendations: [],
+    };
+
+    const client = mockSupabaseClient();
+    client.functions.invoke.mockResolvedValue({ data: raw, error: null });
+
+    const result = await analyzeTaskPerformance(client);
+    expect(result.data).not.toHaveProperty("regen_available_at");
+  });
+
   it("returns UNKNOWN errorCode on generic edge function error", async () => {
     const client = mockSupabaseClient();
     client.functions.invoke.mockResolvedValue({

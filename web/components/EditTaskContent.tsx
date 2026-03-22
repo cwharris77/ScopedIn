@@ -19,7 +19,7 @@ import {
 } from '@shared/validation/taskForm';
 import { useMountEffect } from '@shared/hooks/useMountEffect';
 import { useProfile } from '@shared/hooks/useProfile';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft } from 'lucide-react';
 import { useParams, useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
@@ -45,6 +45,7 @@ interface EditTaskFormProps {
 function EditTaskForm({ task, tagIds, projects, hookTags }: EditTaskFormProps) {
   const router = useRouter();
   const supabase = useMemo(() => createClient(), []);
+  const queryClient = useQueryClient();
 
   const elapsed = getElapsedSeconds(task);
   const { hours: ah, minutes: am, seconds: as_ } = secondsToHoursMinsSecs(elapsed);
@@ -151,14 +152,9 @@ function EditTaskForm({ task, tagIds, projects, hookTags }: EditTaskFormProps) {
       recurrence_interval: data.recurrence_interval ?? null,
       recurrence_pattern: (data.recurrence_pattern as RecurrencePattern | null | undefined) ?? null,
     };
-    if (task.status === 'running' && task.started_at) {
-      // eslint-disable-next-line react-hooks/purity
-      const now = Date.now();
-      const liveElapsed =
-        (task.actual_seconds || 0) +
-        Math.max(0, Math.floor((now - new Date(task.started_at).getTime()) / 1000));
-      updates.actual_seconds = liveElapsed;
-
+    if (task.status === 'running') {
+      // Reset started_at so the live timer continues from the user's edited elapsed value.
+      // actual_seconds is already set to the user's input above.
       updates.started_at = new Date().toISOString();
     }
 
@@ -171,6 +167,10 @@ function EditTaskForm({ task, tagIds, projects, hookTags }: EditTaskFormProps) {
         .from('task_tags')
         .insert(tagIdsArr.map((tagId) => ({ task_id: task.id, tag_id: tagId })));
     }
+
+    // Invalidate both caches so the view page re-fetches fresh data (correct started_at).
+    await queryClient.invalidateQueries({ queryKey: ['tasks'] });
+    await queryClient.invalidateQueries({ queryKey: ['taskView', task.id] });
 
     if (typeof window !== 'undefined' && (window.history.state?.idx ?? 0) > 0) {
       router.back();
