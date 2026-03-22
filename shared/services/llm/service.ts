@@ -4,6 +4,8 @@ export interface AIAnalysis {
   recommendations: string[];
   /** False when there isn't enough clean task data for pattern detection (< 5 clean tasks). */
   has_patterns?: boolean;
+  /** ISO timestamp — when the next manual regen is allowed (populated by the server). */
+  regen_available_at?: string;
 }
 
 export type AIAnalysisErrorCode =
@@ -40,6 +42,7 @@ function normalizeAnalysis(data: AIAnalysis): AIAnalysis {
     insights: Array.isArray(data.insights) ? data.insights : [],
     recommendations: Array.isArray(data.recommendations) ? data.recommendations : [],
     has_patterns: typeof data.has_patterns === 'boolean' ? data.has_patterns : false,
+    ...(data.regen_available_at !== undefined ? { regen_available_at: data.regen_available_at } : {}),
   };
 }
 

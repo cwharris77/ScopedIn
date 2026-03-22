@@ -13,6 +13,7 @@ import { narrateInsightsRecipe } from "./recipes.ts";
 
 const TASK_MIN_FIRST = 5;
 const STALE_AFTER_MS = 24 * 60 * 60 * 1000;
+const MIN_FORCE_REGEN_MS = 60 * 60 * 1000; // 1 hour cooldown on manual regen
 
 Deno.serve(async (req) => {
   const corsHeaders = getCorsHeaders(req);
@@ -212,9 +213,22 @@ Deno.serve(async (req) => {
     const isStale = ageMs > STALE_AFTER_MS;
     const shouldRegen = forceRegen || !latest || isStale;
 
+    const regenAvailableAt = latest?.created_at
+      ? new Date(new Date(latest.created_at).getTime() + MIN_FORCE_REGEN_MS).toISOString()
+      : undefined;
+
     if (!shouldRegen) {
       return new Response(
-        JSON.stringify(latest!.analysis),
+        JSON.stringify({ ...latest!.analysis, regen_available_at: regenAvailableAt }),
+        { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      );
+    }
+
+    // Server backstop: block force regen within the 1h cooldown
+    if (forceRegen && latest && ageMs < MIN_FORCE_REGEN_MS) {
+      console.log("[analyze-tasks] Force regen blocked by server cooldown, ageMs=", ageMs);
+      return new Response(
+        JSON.stringify({ ...latest.analysis, regen_available_at: regenAvailableAt }),
         { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } },
       );
     }
@@ -298,11 +312,13 @@ Deno.serve(async (req) => {
         milestones_hit: milestonesHit.length > 0 ? milestonesHit : null,
       });
 
+    const newRegenAvailableAt = new Date(Date.now() + MIN_FORCE_REGEN_MS).toISOString();
+
     if (saveError) {
       console.error("[analyze-tasks] Failed to save analysis:", saveError.message);
       // Return the analysis anyway — don't fail the user because of a save error
       return new Response(
-        JSON.stringify(analysisToSave),
+        JSON.stringify({ ...analysisToSave, regen_available_at: newRegenAvailableAt }),
         { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } },
       );
     }
@@ -315,7 +331,7 @@ Deno.serve(async (req) => {
     }
 
     return new Response(
-      JSON.stringify(analysisToSave),
+      JSON.stringify({ ...analysisToSave, regen_available_at: newRegenAvailableAt }),
       {
         status: 200,
         headers: { ...corsHeaders, "Content-Type": "application/json" },

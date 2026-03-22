@@ -12,9 +12,10 @@ export function AiInsights() {
   const completedTasks = tasks.filter((t) => t.status === TASK_STATUS.COMPLETED);
   const tasksNeeded = Math.max(0, AI_INSIGHTS_TASK_MIN - completedTasks.length);
 
-  const { analysis, loading, isError, regenLoading, regen, refetch } = useAiInsights({
-    enabled: !tasksLoading && completedTasks.length >= AI_INSIGHTS_TASK_MIN,
-  });
+  const { analysis, loading, isError, regenLoading, regen, refetch, canRegen, regenAvailableAt } =
+    useAiInsights({
+      enabled: !tasksLoading && completedTasks.length >= AI_INSIGHTS_TASK_MIN,
+    });
 
   if (shouldShowAIInsightsUnlock(tasksNeeded)) {
     return (
@@ -59,5 +60,13 @@ export function AiInsights() {
 
   if (!analysis) return null;
 
-  return <AiInsightsCard analysis={analysis} regenLoading={regenLoading} onRegen={regen} />;
+  return (
+    <AiInsightsCard
+      analysis={analysis}
+      regenLoading={regenLoading}
+      onRegen={regen}
+      canRegen={canRegen}
+      regenAvailableAt={regenAvailableAt}
+    />
+  );
 }

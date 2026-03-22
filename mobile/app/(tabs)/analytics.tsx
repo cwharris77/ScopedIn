@@ -42,6 +42,14 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+function formatTimeUntil(isoDate: string): string {
+  const msLeft = new Date(isoDate).getTime() - Date.now();
+  if (msLeft <= 0) return 'now';
+  const minutesLeft = Math.ceil(msLeft / 60000);
+  if (minutesLeft < 60) return `${minutesLeft}m`;
+  return `${Math.ceil(msLeft / 3600000)}h`;
+}
+
 async function fetchAIAnalysis(
   forceRegen: boolean,
   completedCount: number,
@@ -117,6 +125,12 @@ export default function AnalyticsScreen() {
       queryClient.setQueryData(['ai-analysis', completedTasks.length], data);
     },
   });
+
+  const canRegen = useMemo(() => {
+    const regenAt = analysis?.regen_available_at;
+    if (!regenAt) return true;
+    return new Date(regenAt) <= new Date();
+  }, [analysis?.regen_available_at]);
 
   const handleRefresh = async () => {
     setRefreshing(true);
@@ -362,11 +376,14 @@ export default function AnalyticsScreen() {
 
             <View style={styles.centerAligned}>
               <Pressable
-                style={styles.regenerateButton}
+                style={[
+                  styles.regenerateButton,
+                  (!canRegen || regenerateMutation.isPending) && styles.regenerateButtonDisabled,
+                ]}
                 onPress={() => regenerateMutation.mutate()}
-                disabled={regenerateMutation.isPending}
+                disabled={!canRegen || regenerateMutation.isPending}
                 accessibilityRole="button"
-                accessibilityLabel="Regenerate insights">
+                accessibilityLabel="Refresh insights">
                 <Text style={styles.regenerateButtonText}>Refresh insights</Text>
                 <Ionicons
                   name="refresh-outline"
@@ -375,6 +392,11 @@ export default function AnalyticsScreen() {
                   style={styles.iconSpacing}
                 />
               </Pressable>
+              {!canRegen && analysis?.regen_available_at && (
+                <Text style={styles.regenCooldownText}>
+                  Available in {formatTimeUntil(analysis.regen_available_at)}
+                </Text>
+              )}
             </View>
           </View>
         ) : null}
@@ -659,6 +681,15 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '700',
     color: Colors.primary,
+  },
+  regenerateButtonDisabled: {
+    opacity: 0.5,
+  },
+  regenCooldownText: {
+    fontSize: 11,
+    color: Colors.textMuted,
+    marginTop: 6,
+    textAlign: 'center',
   },
   recText: {
     flex: 1,

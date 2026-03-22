@@ -68,5 +68,19 @@ export function useAiInsights({ enabled }: UseAiInsightsOptions) {
     },
   });
 
-  return { analysis, loading, isError, regenLoading, regen, refetch };
+  const canRegen = useMemo(() => {
+    if (!analysis?.regen_available_at) return true;
+    return new Date(analysis.regen_available_at) <= new Date();
+  }, [analysis?.regen_available_at]);
+
+  return {
+    analysis,
+    loading,
+    isError,
+    regenLoading,
+    regen,
+    refetch,
+    canRegen,
+    regenAvailableAt: analysis?.regen_available_at,
+  };
 }
