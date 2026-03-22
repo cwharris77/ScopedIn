@@ -100,7 +100,8 @@ export function PaywallPurchaseView({
         </span>
         <h1 className="text-2xl font-bold text-white">{ctx?.headline ?? 'Unlock ScopedIn Pro'}</h1>
         <p className="text-text-secondary text-sm">
-          {ctx?.description ?? 'Deeper insights, powerful tools, and total control over your productivity.'}
+          {ctx?.description ??
+            'Deeper insights, powerful tools, and total control over your productivity.'}
         </p>
       </div>
 

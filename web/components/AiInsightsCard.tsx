@@ -39,7 +39,11 @@ export function AiInsightsCard({
           <button
             onClick={onRegen}
             disabled={buttonDisabled}
-            title={!canRegen && regenAvailableAt ? `Available in ${formatTimeUntil(regenAvailableAt)}` : undefined}
+            title={
+              !canRegen && regenAvailableAt
+                ? `Available in ${formatTimeUntil(regenAvailableAt)}`
+                : undefined
+            }
             className="inline-flex items-center gap-1.5 rounded-lg border border-primary bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary hover:bg-primary/20 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
             Refresh insights
             <RefreshCw size={12} />

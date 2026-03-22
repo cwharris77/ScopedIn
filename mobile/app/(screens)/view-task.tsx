@@ -38,14 +38,7 @@ import { supabase } from '@/lib/supabase-client';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import { useMountEffect } from '@shared/hooks/useMountEffect';
-import {
-  ActivityIndicator,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 function EnsureTaskLoaded({
@@ -357,7 +350,10 @@ export default function ViewTaskScreen() {
                   onPress={() =>
                     canFocusMode
                       ? router.push({ pathname: '/focus-session', params: { id: task.id } })
-                      : router.push({ pathname: '/(screens)/upgrade', params: { feature: 'focus' } })
+                      : router.push({
+                          pathname: '/(screens)/upgrade',
+                          params: { feature: 'focus' },
+                        })
                   }
                   style={styles.focusCta}
                   accessibilityRole="button"
@@ -519,7 +515,6 @@ export default function ViewTaskScreen() {
           onPause={handlePause}
         />
       )}
-
     </SafeAreaView>
   );
 }

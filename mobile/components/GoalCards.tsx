@@ -155,7 +155,9 @@ export function GoalCards() {
       <View style={styles.addSection}>
         {goalsAtLimit ? (
           <Pressable
-            onPress={() => router.push({ pathname: '/(screens)/upgrade', params: { feature: 'goals' } })}
+            onPress={() =>
+              router.push({ pathname: '/(screens)/upgrade', params: { feature: 'goals' } })
+            }
             accessibilityRole="button"
             accessibilityLabel="Upgrade for more goals">
             <Text style={styles.upgradeLink}>Unlock more goals on Pro →</Text>

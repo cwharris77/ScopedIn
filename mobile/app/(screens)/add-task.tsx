@@ -358,13 +358,9 @@ export default function AddTaskScreen() {
               )}
             </View>
             {lastConfidence && !isSuggesting && (
-              <Text style={styles.suggestionHint}>
-                AI suggested · {lastConfidence} confidence
-              </Text>
+              <Text style={styles.suggestionHint}>AI suggested · {lastConfidence} confidence</Text>
             )}
-            {isSuggesting && (
-              <Text style={styles.suggestionHint}>AI suggesting…</Text>
-            )}
+            {isSuggesting && <Text style={styles.suggestionHint}>AI suggesting…</Text>}
           </View>
 
           {/* Description Input */}
@@ -462,7 +458,9 @@ export default function AddTaskScreen() {
               onPatternChange={(p) => setValue('recurrence_pattern', p as RecurrencePattern | null)}
               tier={tier}
               dueDateReady={dueDateReady}
-              onUpgradePress={() => router.push({ pathname: '/(screens)/upgrade', params: { feature: 'recurrence' } })}
+              onUpgradePress={() =>
+                router.push({ pathname: '/(screens)/upgrade', params: { feature: 'recurrence' } })
+              }
             />
           </View>
 

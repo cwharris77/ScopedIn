@@ -79,7 +79,11 @@ export function ExportTasksPanel() {
       <View style={styles.card}>
         <Text style={styles.heading}>Export Your Data</Text>
         <Text style={styles.subtext}>Export is a Pro feature.</Text>
-        <Pressable onPress={() => router.push({ pathname: '/(screens)/upgrade', params: { feature: 'export' } })} accessibilityRole="button">
+        <Pressable
+          onPress={() =>
+            router.push({ pathname: '/(screens)/upgrade', params: { feature: 'export' } })
+          }
+          accessibilityRole="button">
           <Text style={styles.upgradeLink}>Upgrade to Pro →</Text>
         </Pressable>
       </View>
