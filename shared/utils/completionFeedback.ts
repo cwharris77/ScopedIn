@@ -14,6 +14,8 @@ export function getCompletionFeedback(input: CompletionFeedbackInput): string | 
   if (
     !Number.isFinite(estimatedMinutes) ||
     !Number.isFinite(actualMinutes) ||
+    estimatedMinutes == null ||
+    actualMinutes == null ||
     estimatedMinutes < 1 ||
     actualMinutes < 1
   ) {

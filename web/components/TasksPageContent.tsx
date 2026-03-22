@@ -1,7 +1,6 @@
 'use client';
 
 import { AddTaskModal } from '@/components/AddTaskModal';
-import { CompletionNotesModal } from '@/components/CompletionNotesModal';
 import { TasksCalendarView } from '@/components/TasksCalendarView';
 import { TasksListView } from '@/components/TasksListView';
 import { useCalendarColorMode } from '@shared/hooks/useCalendarColorMode';
@@ -13,7 +12,7 @@ import { useProjects } from '@shared/hooks/useProjects';
 import { useTags } from '@shared/hooks/useTags';
 import { useTasks } from '@shared/hooks/useTasks';
 import { useTaskTags } from '@shared/hooks/useTaskTags';
-import { Task, TaskInsert } from '@shared/types';
+import { TaskInsert } from '@shared/types';
 import { Calendar, List, Plus } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { POSTHOG_EVENTS } from '@shared/constants/posthog';
@@ -61,7 +60,6 @@ export function TasksPageContent() {
   const [sortOption, setSortOption] = useState<SortOption>('newest');
   const [showAddModal, setShowAddModal] = useState(false);
   const [addModalKey, setAddModalKey] = useState(0);
-  const [completingTask, setCompletingTask] = useState<{ id: string; task: Task } | null>(null);
   const router = useRouter();
 
   const loading = tasksLoading || tagsLoading || taskTagsLoading;
@@ -186,12 +184,16 @@ export function TasksPageContent() {
     setSelectedPriorities(new Set());
   }, []);
 
-  const handleCompleteClick = useCallback(
-    (id: string) => {
+  const handleCompleteTask = useCallback(
+    async (id: string) => {
       const task = tasks.find((t) => t.id === id);
-      if (task) setCompletingTask({ id, task });
+      await completeTask(id);
+      posthog.capture(POSTHOG_EVENTS.TASK_COMPLETED, {
+        task_id: id,
+        priority: task?.priority,
+      });
     },
-    [tasks]
+    [completeTask, tasks]
   );
 
   const handleStartTask = useCallback(
@@ -217,20 +219,6 @@ export function TasksPageContent() {
       });
     },
     [deleteTask, tasks]
-  );
-
-  const handleCompletionSubmit = useCallback(
-    async (notes: string | null) => {
-      if (!completingTask) return;
-      await completeTask(completingTask.id, { completion_notes: notes ?? undefined });
-      posthog.capture(POSTHOG_EVENTS.TASK_COMPLETED, {
-        task_id: completingTask.id,
-        priority: completingTask.task.priority,
-        has_notes: !!notes,
-      });
-      setCompletingTask(null);
-    },
-    [completingTask, completeTask]
   );
 
   if (loading && tasks.length === 0) {
@@ -315,7 +303,7 @@ export function TasksPageContent() {
           onSortChange={setSortOption}
           onStart={handleStartTask}
           onPause={pauseTask}
-          onComplete={handleCompleteClick}
+          onComplete={handleCompleteTask}
           onReopen={markTaskInProgress}
           onDelete={handleDeleteTask}
         />
@@ -330,14 +318,6 @@ export function TasksPageContent() {
           onAdd={addTask}
           tags={tags}
           projects={projects}
-        />
-      )}
-      {completingTask && (
-        <CompletionNotesModal
-          task={completingTask.task}
-          isOpen
-          onClose={() => setCompletingTask(null)}
-          onSubmit={handleCompletionSubmit}
         />
       )}
     </div>

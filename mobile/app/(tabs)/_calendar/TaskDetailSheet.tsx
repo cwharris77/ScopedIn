@@ -101,15 +101,6 @@ export function TaskDetailSheet({
                 </Text>
               </View>
             </View>
-            {task.completion_notes && (
-              <View style={styles.row}>
-                <Text style={styles.icon}>📝</Text>
-                <View>
-                  <Text style={styles.fieldLabel}>Notes</Text>
-                  <Text style={styles.fieldVal}>{task.completion_notes}</Text>
-                </View>
-              </View>
-            )}
           </ScrollView>
           <View style={styles.footer}>
             <Pressable

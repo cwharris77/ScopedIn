@@ -1,6 +1,5 @@
 import { TasksCalendarView } from './_calendar/TasksCalendarView';
 import { TasksListView } from '@/components/TasksListView';
-import { CompletionNotesSheet } from '@/components/CompletionNotesSheet';
 import { Colors } from '@/constants/colors';
 import * as SecureStore from 'expo-secure-store';
 import { useCalendarColorMode } from '@shared/hooks/useCalendarColorMode';
@@ -16,7 +15,7 @@ import { posthog } from '@/lib/posthog';
 import { POSTHOG_EVENTS } from '@shared/constants/posthog';
 import { Project } from '@shared/types';
 import { useNetworkState } from '@/hooks/useNetworkState';
-import React, { useCallback, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -41,11 +40,6 @@ export default function HomeScreen() {
   const [sortBy, setSortBy] = useState<SortOption>('newest');
   const [filterPopoverOpen, setFilterPopoverOpen] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
-  const [completingTask, setCompletingTask] = useState<{
-    id: string;
-    task: (typeof tasks)[0];
-  } | null>(null);
-
   // All toggle handlers use functional setState — no external deps, stable references
   const handleTagToggle = useCallback((tagId: string) => {
     setSelectedTagIds((prev) => {
@@ -119,11 +113,6 @@ export default function HomeScreen() {
     [processedTasks]
   );
 
-  // Keep a ref to tasks so handleCompleteClick can read the current list
-  // without adding tasks to its dependency array
-  const tasksRef = useRef(tasks);
-  tasksRef.current = tasks;
-
   const handleRefresh = useCallback(async () => {
     setRefreshing(true);
     await refetch();
@@ -150,27 +139,17 @@ export default function HomeScreen() {
     [pauseTask]
   );
 
-  const handleCompleteClick = useCallback((id: string) => {
-    const task = tasksRef.current.find((t) => t.id === id);
-    if (task) setCompletingTask({ id, task });
-  }, []); // tasksRef is a ref — stable, not a dep
-
-  const handleCompletionSubmit = useCallback(
-    async (notes: string | null): Promise<boolean> => {
-      if (!completingTask) return false;
-      const { data, error } = await completeTask(completingTask.id, {
-        completion_notes: notes ?? undefined,
-      });
-      if (error || !data) return false;
+  const handleCompleteTask = useCallback(
+    async (id: string) => {
+      const task = tasks.find((t) => t.id === id);
+      const { data, error } = await completeTask(id);
+      if (error || !data) return;
       posthog.capture(POSTHOG_EVENTS.TASK_COMPLETED, {
-        has_completion_notes: Boolean(notes),
-        priority: completingTask.task.priority,
-        has_project: Boolean(completingTask.task.project_id),
+        priority: task?.priority ?? null,
+        has_project: Boolean(task?.project_id),
       });
-      setCompletingTask(null);
-      return true;
     },
-    [completingTask, completeTask]
+    [completeTask, tasks]
   );
 
   const handleReopenTask = useCallback(
@@ -221,7 +200,7 @@ export default function HomeScreen() {
             onViewModeChange={() => setViewMode('calendar')}
             onStart={handleStartTask}
             onPause={handlePauseTask}
-            onComplete={handleCompleteClick}
+            onComplete={handleCompleteTask}
             onReopen={handleReopenTask}
             onDelete={handleDeleteTask}
             onRefresh={isOffline ? undefined : handleRefresh}
@@ -244,14 +223,6 @@ export default function HomeScreen() {
           </View>
         )}
       </View>
-      {completingTask && (
-        <CompletionNotesSheet
-          task={completingTask.task}
-          visible
-          onClose={() => setCompletingTask(null)}
-          onSubmit={handleCompletionSubmit}
-        />
-      )}
     </SafeAreaView>
   );
 }
