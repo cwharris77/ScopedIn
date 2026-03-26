@@ -1,14 +1,9 @@
 import { Colors } from '@/constants/colors';
 import { useOnboarding } from '@/contexts/OnboardingContext';
-import { ONBOARDING_STEPS } from '@/constants/onboardingSteps';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 
-const COMPLETE_STEP_INDEX = ONBOARDING_STEPS.findIndex((s) => s.id === 'complete');
-
 export function CompletionOverlay() {
-  const { stepIndex, skip } = useOnboarding();
-
-  if (stepIndex !== COMPLETE_STEP_INDEX) return null;
+  const { skip } = useOnboarding();
 
   return (
     <Modal transparent animationType="fade" visible statusBarTranslucent>

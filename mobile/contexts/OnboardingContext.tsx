@@ -33,10 +33,17 @@ function writePersistedState(state: PersistedState): void {
 }
 
 export function OnboardingProvider({ children }: { children: React.ReactNode }) {
-  const persisted = readPersistedState();
-  const [stepIndex, setStepIndex] = useState(persisted?.completed ? 0 : (persisted?.stepIndex ?? 0));
-  const [isComplete, setIsComplete] = useState(persisted?.completed ?? false);
-  const stepIndexRef = useRef(persisted?.completed ? 0 : (persisted?.stepIndex ?? 0));
+  // Single MMKV read on mount — both state values derived from the same parse.
+  const [{ initialStepIndex, initialComplete }] = useState(() => {
+    const p = readPersistedState();
+    return {
+      initialStepIndex: p?.completed ? 0 : (p?.stepIndex ?? 0),
+      initialComplete: p?.completed ?? false,
+    };
+  });
+  const [stepIndex, setStepIndex] = useState(initialStepIndex);
+  const [isComplete, setIsComplete] = useState(initialComplete);
+  const stepIndexRef = useRef(initialStepIndex);
 
   const persist = useCallback((next: PersistedState) => {
     writePersistedState(next);
@@ -55,7 +62,7 @@ export function OnboardingProvider({ children }: { children: React.ReactNode }) 
 
   const skip = useCallback(() => {
     setIsComplete(true);
-    persist({ stepIndex: ONBOARDING_STEP_COUNT, completed: true });
+    persist({ stepIndex: ONBOARDING_STEP_COUNT - 1, completed: true });
   }, [persist]);
 
   const reset = useCallback(() => {

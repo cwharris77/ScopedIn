@@ -3,12 +3,11 @@ import { ONBOARDING_STEPS } from '@/constants/onboardingSteps';
 import { useOnboarding } from '@/contexts/OnboardingContext';
 import { useMountEffect } from '@shared/hooks/useMountEffect';
 import { useState } from 'react';
-import { Dimensions, Modal, Pressable, StyleSheet, View } from 'react-native';
+import { Modal, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { CompletionOverlay } from './CompletionOverlay';
 import { OnboardingTooltip } from './OnboardingTooltip';
 import { WelcomeOverlay } from './WelcomeOverlay';
 
-const SCREEN = Dimensions.get('screen');
 const OVERLAY_COLOR = 'rgba(0,0,0,0.75)';
 const SPOTLIGHT_PADDING = 8;
 const TOOLTIP_WIDTH = 260;
@@ -30,6 +29,7 @@ function StepSpotlight({
   advance: () => void;
   skip: () => void;
 }) {
+  const { width: screenWidth, height: screenHeight } = useWindowDimensions();
   const [targetLayout, setTargetLayout] = useState<TargetLayout>(null);
 
   useMountEffect(() => {
@@ -37,7 +37,8 @@ function StepSpotlight({
     onboardingTargetRegistry.whenReady(step.id).then((ready) => {
       if (cancelled) return;
       if (!ready) {
-        advance(); // target never mounted — skip this step
+        console.warn('[onboarding] target not ready, skipping step', step.id);
+        advance();
         return;
       }
       onboardingTargetRegistry.measure(step.id).then((layout) => {
@@ -58,23 +59,23 @@ function StepSpotlight({
   const spotH = height + (y - spotY) + SPOTLIGHT_PADDING;
 
   const rects = {
-    top: { top: 0, left: 0, width: SCREEN.width, height: spotY },
+    top: { top: 0, left: 0, width: screenWidth, height: spotY },
     bottom: {
       top: spotY + spotH,
       left: 0,
-      width: SCREEN.width,
-      height: SCREEN.height - spotY - spotH,
+      width: screenWidth,
+      height: screenHeight - spotY - spotH,
     },
     left: { top: spotY, left: 0, width: spotX, height: spotH },
     right: {
       top: spotY,
       left: spotX + spotW,
-      width: SCREEN.width - spotX - spotW,
+      width: screenWidth - spotX - spotW,
       height: spotH,
     },
   };
 
-  const tooltipLeft = Math.max(16, Math.min(x, SCREEN.width - TOOLTIP_WIDTH - 16));
+  const tooltipLeft = Math.max(16, Math.min(x, screenWidth - TOOLTIP_WIDTH - 16));
   const tooltipTop =
     step.tooltipPosition === 'above'
       ? Math.max(8, spotY - TOOLTIP_MARGIN - TOOLTIP_ESTIMATED_HEIGHT)
@@ -120,6 +121,7 @@ function StepSpotlight({
         copy={step.copy}
         cta={step.cta}
         isHardGated={step.isHardGated}
+        showCta={step.id !== 'task-title-input'}
         top={tooltipTop}
         left={tooltipLeft}
         width={TOOLTIP_WIDTH}

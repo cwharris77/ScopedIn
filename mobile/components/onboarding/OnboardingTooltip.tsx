@@ -5,6 +5,7 @@ interface OnboardingTooltipProps {
   copy: string;
   cta: string;
   isHardGated: boolean;
+  showCta?: boolean;
   top: number;
   left: number;
   width: number;
@@ -16,6 +17,7 @@ export function OnboardingTooltip({
   copy,
   cta,
   isHardGated,
+  showCta = true,
   top,
   left,
   width,
@@ -26,9 +28,15 @@ export function OnboardingTooltip({
     <View style={[styles.container, { top, left, width }]}>
       <Text style={styles.copy}>{copy}</Text>
       <View style={styles.actions}>
-        <Pressable onPress={onCta} style={styles.ctaButton}>
-          <Text style={styles.ctaText}>{cta}</Text>
-        </Pressable>
+        {showCta && (
+          <Pressable
+            onPress={onCta}
+            style={styles.ctaButton}
+            accessibilityRole="button"
+            accessibilityLabel={cta}>
+            <Text style={styles.ctaText}>{cta}</Text>
+          </Pressable>
+        )}
         {!isHardGated && (
           <Pressable onPress={onSkip} hitSlop={8}>
             <Text style={styles.skipText}>Skip tour</Text>

@@ -3,9 +3,7 @@ import { useOnboarding } from '@/contexts/OnboardingContext';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 
 export function WelcomeOverlay() {
-  const { stepIndex, advance } = useOnboarding();
-
-  if (stepIndex !== 0) return null;
+  const { advance } = useOnboarding();
 
   return (
     <Modal transparent animationType="fade" visible statusBarTranslucent>
