@@ -18,6 +18,8 @@ This plan covers the remaining monetization work plus new ideas captured from th
 | Advanced analytics (mobile + web) | Done |
 | Goals on Insights tab | Done |
 | Subscription management UI | Done |
+| Advanced recurrence patterns (Pro) | Done |
+| "Forget to start" smart reminders | Done |
 
 ---
 

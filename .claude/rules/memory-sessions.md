@@ -8,7 +8,7 @@ Split by platform. Read the relevant file for context.
 ---
 
 ## Current branch
-`feat/ai-completion-feedback` — AI insights staleness model + 1h regen cooldown (PR #135)
+`roadmap-review` — advanced recurrence shipped; next up is "forget to start" smart reminders
 
 ## 2026-03-19 — Task form validation: submit-area error summary
 - **Pattern** (ui-ux-pro-max / WCAG-style): error summary near primary submit on long scrolled forms — `TASK_FORM_WEB.errorSummaryHeading`, shared `listTaskFormErrors` + labels in `shared/utils/taskFormErrors.ts`.
