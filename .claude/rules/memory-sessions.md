@@ -10,6 +10,9 @@ Split by platform. Read the relevant file for context.
 ## Current branch
 `feat/ai-completion-feedback` — AI insights staleness model + 1h regen cooldown (PR #135)
 
+## 2026-03-25 — Onboarding walkthrough shelved
+- Marked **not pursuing**: `.claude/docs/plans/ux/2026-03-14-onboarding-design.md`, `2026-03-14-onboarding-plan.md`; index + infra plan reference + `memory-decisions.md` updated.
+
 ## 2026-03-19 — Task form validation: submit-area error summary
 - **Pattern** (ui-ux-pro-max / WCAG-style): error summary near primary submit on long scrolled forms — `TASK_FORM_WEB.errorSummaryHeading`, shared `listTaskFormErrors` + labels in `shared/utils/taskFormErrors.ts`.
 - **Web:** `TaskFormErrorSummary` above Create/Save; tappable rows scroll + focus field; `estimatedDurationSectionId` on `TaskFormFields` for duration anchor.

@@ -466,5 +466,5 @@ ScopedIn is already compatible: Expo SDK 55, `expo-dev-client` (required; Expo G
 - [Uniwind Quickstart](https://docs.uniwind.dev/quickstart)
 - [HeroUI Native Components](https://v3.heroui.com/docs/native/components)
 - [Proposed stack feasibility](.claude/docs/research/proposed-mobile-stack-feasibility.md)
-- Onboarding plan: `.claude/docs/plans/ux/2026-03-14-onboarding-plan.md`
+- Onboarding plan: `.claude/docs/plans/ux/2026-03-14-onboarding-plan.md` — **not pursuing (2026-03-25)**; MMKV/Zustand notes in this doc still apply to other features
 - Phase 2 Pro features: `.claude/docs/plans/monetization/2026-03-15-phase2-pro-features.md`

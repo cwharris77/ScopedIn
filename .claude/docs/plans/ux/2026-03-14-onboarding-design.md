@@ -1,7 +1,7 @@
 # Onboarding Walkthrough — Design Spec
 
 **Date:** 2026-03-14
-**Status:** Approved
+**Status:** **Not pursuing (2026-03-25)** — cancelled due to implementation complications (overlay/target measurement, navigation timing, and maintenance cost outweigh near-term value). Spec retained for reference if we revisit lighter-weight activation.
 **Goal:** New user activation — guide users to create and complete their first task through an in-app coached walkthrough.
 
 ---

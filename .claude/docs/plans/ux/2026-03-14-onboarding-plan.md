@@ -1,6 +1,6 @@
 # Onboarding Walkthrough Implementation Plan
 
-> **For agentic workers:** REQUIRED: Use superpowers:subagent-driven-development (if subagents available) or superpowers:executing-plans to implement this plan. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **Status (2026-03-25): Not pursuing.** This plan is cancelled due to complications (custom spotlight walkthrough complexity vs. benefit). Do not implement from this document without a new decision. See design spec for the same status.
 
 **Goal:** Build an in-app coached walkthrough that gates new users through creating their first task, teaching the core loop (create → time → complete) without any screen-level component needing to know about onboarding state.
 
