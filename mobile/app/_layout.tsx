@@ -8,6 +8,8 @@ import { ProjectsProvider } from '@/contexts/ProjectsContext';
 import { TagsProvider } from '@/contexts/TagsContext';
 import { TaskTagsProvider } from '@/contexts/TaskTagsContext';
 import { TasksProvider, useTasks } from '@/contexts/TasksContext';
+import { OnboardingProvider } from '@/contexts/OnboardingContext';
+import { OnboardingOverlay } from '@/components/onboarding/OnboardingOverlay';
 import { useForceUpdate } from '@/hooks/useForceUpdate';
 import { registerIdleNudgeTask } from '@/hooks/useNudgeNotifications';
 import { useOTAUpdate } from '@/hooks/useOTAUpdate';
@@ -255,7 +257,10 @@ function RootLayout() {
                 <ProjectsProvider>
                   <TagsProvider>
                     <TaskTagsProvider>
-                      <RootLayoutNav />
+                      <OnboardingProvider>
+                        <RootLayoutNav />
+                        <OnboardingOverlay />
+                      </OnboardingProvider>
                     </TaskTagsProvider>
                   </TagsProvider>
                 </ProjectsProvider>
