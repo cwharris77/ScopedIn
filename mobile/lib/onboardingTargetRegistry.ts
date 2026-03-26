@@ -6,6 +6,7 @@ type ReadyCallback = () => void;
 const registry = new Map<string, TargetRef>();
 const subscribers = new Map<string, Set<ReadyCallback>>();
 const actions = new Map<string, () => void>();
+let taskAddedListener: (() => void) | null = null;
 
 export const onboardingTargetRegistry = {
   register(step: string, ref: TargetRef): void {
@@ -36,6 +37,16 @@ export const onboardingTargetRegistry = {
       if (!ref) return resolve(null);
       ref.measureInWindow((x, y, width, height) => resolve({ x, y, width, height }));
     });
+  },
+
+  /** Called by TasksContext after a task is successfully added */
+  notifyTaskAdded(): void {
+    taskAddedListener?.();
+  },
+
+  /** OnboardingContext registers this on mount to drive step-2 auto-advance */
+  setTaskAddedListener(cb: (() => void) | null): void {
+    taskAddedListener = cb;
   },
 
   whenReady(step: string, timeoutMs = 3000): Promise<boolean> {

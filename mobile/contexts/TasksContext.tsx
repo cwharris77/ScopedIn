@@ -2,6 +2,7 @@ import { useTasks as useTasksHook } from '@/hooks/useTasks';
 import { useTaskNotifications } from '@/hooks/useTaskNotifications';
 import { useNudgeNotifications } from '@/hooks/useNudgeNotifications';
 import { useWidgetTaskSync } from '@/hooks/useWidgetTaskSync';
+import { onboardingTargetRegistry } from '@/lib/onboardingTargetRegistry';
 import { createContext, ReactNode, useCallback, useContext } from 'react';
 
 const TasksContext = createContext<ReturnType<typeof useTasksHook> | null>(null);
@@ -56,8 +57,11 @@ export function TasksProvider({ children }: { children: ReactNode }) {
   const addTask = useCallback(
     async (taskData: Parameters<typeof tasksValue.addTask>[0]) => {
       const result = await tasksValue.addTask(taskData);
-      if (!result.error && result.data?.due_date) {
-        await scheduleDueDate(result.data.id, result.data.name, result.data.due_date);
+      if (!result.error) {
+        onboardingTargetRegistry.notifyTaskAdded();
+        if (result.data?.due_date) {
+          await scheduleDueDate(result.data.id, result.data.name, result.data.due_date);
+        }
       }
       return result;
     },
