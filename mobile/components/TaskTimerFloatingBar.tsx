@@ -4,6 +4,7 @@
  */
 
 import { FloatingBar } from '@/components/FloatingBar';
+import { OnboardingTarget } from '@/components/onboarding/OnboardingTarget';
 import { Colors } from '@/constants/colors';
 import { FLOATING_TAB_BAR_BOTTOM, FLOATING_TAB_BAR_HEIGHT } from '@/constants/layout';
 import { Ionicons } from '@expo/vector-icons';
@@ -31,13 +32,14 @@ export function TaskTimerFloatingBar({
     estimatedMinutes && estimatedMinutes > 0 ? minutesToDisplay(estimatedMinutes) : 'No estimate';
 
   return (
-    <FloatingBar
-      height={FLOATING_TAB_BAR_HEIGHT}
-      maxWidth={400}
-      borderRadius={32}
-      containerPaddingHorizontal={20}
-      minBottomPadding={FLOATING_TAB_BAR_BOTTOM}
-      wrapperStyle={styles.wrapperExtra}>
+    <OnboardingTarget step="timer-bar">
+      <FloatingBar
+        height={FLOATING_TAB_BAR_HEIGHT}
+        maxWidth={400}
+        borderRadius={32}
+        containerPaddingHorizontal={20}
+        minBottomPadding={FLOATING_TAB_BAR_BOTTOM}
+        wrapperStyle={styles.wrapperExtra}>
       <View style={styles.side}>
         <Text style={styles.label}>Estimate</Text>
         <Text style={styles.value} numberOfLines={1}>
@@ -69,7 +71,8 @@ export function TaskTimerFloatingBar({
           {secondsToDisplay(elapsedSeconds)}
         </Text>
       </View>
-    </FloatingBar>
+      </FloatingBar>
+    </OnboardingTarget>
   );
 }
 

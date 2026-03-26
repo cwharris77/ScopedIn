@@ -10,6 +10,7 @@ import { PAGE_BOTTOM_PADDING } from '@/constants/layout';
 import { SortOption, type TaskPriorityName } from '@/constants/tasks';
 import type { Project, Tag, Task } from '@shared/types';
 import { Ionicons } from '@expo/vector-icons';
+import { OnboardingTarget } from '@/components/onboarding/OnboardingTarget';
 import React, { useCallback, useMemo } from 'react';
 import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 
@@ -205,29 +206,33 @@ export function TasksListView({
         />
       )}
 
-      <FlatList
-        data={listData}
-        contentInsetAdjustmentBehavior="automatic"
-        renderItem={renderItem}
-        keyExtractor={(item) => (item.type === 'section' ? `section-${item.title}` : item.task.id)}
-        ListHeaderComponent={listHeaderContent}
-        contentContainerStyle={styles.listContent}
-        ItemSeparatorComponent={ItemSeparator}
-        removeClippedSubviews
-        maxToRenderPerBatch={15}
-        windowSize={7}
-        refreshControl={
-          onRefresh ? (
-            <RefreshControl
-              refreshing={refreshing}
-              onRefresh={onRefresh}
-              tintColor={Colors.primary}
-            />
-          ) : undefined
-        }
-        showsVerticalScrollIndicator={false}
-        style={styles.flatList}
-      />
+      <OnboardingTarget step="task-list">
+        <FlatList
+          data={listData}
+          contentInsetAdjustmentBehavior="automatic"
+          renderItem={renderItem}
+          keyExtractor={(item) =>
+            item.type === 'section' ? `section-${item.title}` : item.task.id
+          }
+          ListHeaderComponent={listHeaderContent}
+          contentContainerStyle={styles.listContent}
+          ItemSeparatorComponent={ItemSeparator}
+          removeClippedSubviews
+          maxToRenderPerBatch={15}
+          windowSize={7}
+          refreshControl={
+            onRefresh ? (
+              <RefreshControl
+                refreshing={refreshing}
+                onRefresh={onRefresh}
+                tintColor={Colors.primary}
+              />
+            ) : undefined
+          }
+          showsVerticalScrollIndicator={false}
+          style={styles.flatList}
+        />
+      </OnboardingTarget>
     </View>
   );
 }

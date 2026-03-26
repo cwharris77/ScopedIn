@@ -45,6 +45,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { OnboardingTarget } from '@/components/onboarding/OnboardingTarget';
 import Popover, { PopoverPlacement } from 'react-native-popover-view';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { z } from 'zod';
@@ -235,21 +236,23 @@ export default function AddTaskScreen() {
               control={control}
               name="title"
               render={({ field }) => (
-                <TextInput
-                  ref={(el) => {
-                    field.ref(el);
-                    titleInputRef.current = el;
-                  }}
-                  value={field.value}
-                  onChangeText={(val) => {
-                    field.onChange(val);
-                    suggestOnTitle(val);
-                  }}
-                  placeholder="e.g. Design System Sync"
-                  placeholderTextColor={Colors.textMuted}
-                  style={styles.textInput}
-                  accessibilityLabel="Task title, required"
-                />
+                <OnboardingTarget step="task-title-input">
+                  <TextInput
+                    ref={(el) => {
+                      field.ref(el);
+                      titleInputRef.current = el;
+                    }}
+                    value={field.value}
+                    onChangeText={(val) => {
+                      field.onChange(val);
+                      suggestOnTitle(val);
+                    }}
+                    placeholder="e.g. Design System Sync"
+                    placeholderTextColor={Colors.textMuted}
+                    style={styles.textInput}
+                    accessibilityLabel="Task title, required"
+                  />
+                </OnboardingTarget>
               )}
             />
             {formState.errors.title && (
