@@ -1,5 +1,6 @@
 'use client';
 
+import { OnboardingBanner } from '@/components/OnboardingBanner';
 import { Menu } from 'lucide-react';
 import { useState } from 'react';
 import dynamic from 'next/dynamic';
@@ -25,6 +26,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             <Menu size={24} />
           </button>
         </div>
+        <OnboardingBanner />
         {children}
       </main>
     </div>
