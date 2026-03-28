@@ -3,7 +3,7 @@
 import { createClient } from '@/lib/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { useIsAdmin } from '@/hooks/useIsAdmin';
-import { BarChart3, FolderOpen, LayoutDashboard, LogOut, Settings, Shield, X } from 'lucide-react';
+import { BarChart3, FolderOpen, LayoutDashboard, LogOut, MessageSquare, Settings, Shield, X } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 
@@ -106,6 +106,14 @@ export function Sidebar({ isOpen = true, onClose }: SidebarProps) {
 
         <div className="border-border border-t p-4">
           <p className="text-text-muted mb-3 truncate text-xs">{email}</p>
+          <a
+            href="mailto:support@scopedin.app?subject=Feedback"
+            target="_blank"
+            rel="noreferrer"
+            className="text-text-secondary mb-3 flex items-center gap-2 text-sm transition hover:text-white">
+            <MessageSquare size={16} />
+            Give feedback
+          </a>
           <button
             onClick={() => {
               void handleSignOut();

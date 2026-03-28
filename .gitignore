@@ -50,3 +50,4 @@ reports/
 .superpowers/
 .gstack/
 .context
+.playwright-mcp/
