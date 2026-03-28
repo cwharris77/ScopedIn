@@ -128,7 +128,7 @@ export function DocIngestionModal({ supabase, isOpen, onClose, onAdd }: DocInges
         <div className="mb-6 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <FileText size={18} className="text-text-secondary" />
-            <h2 className="text-lg font-bold text-white">
+            <h2 className="text-lg font-bold text-text">
               {phase === 'input' ? 'Import from Text' : 'Review Extracted Tasks'}
             </h2>
           </div>
@@ -152,7 +152,7 @@ export function DocIngestionModal({ supabase, isOpen, onClose, onAdd }: DocInges
               rows={10}
               className="border-border bg-background text-text placeholder-text-muted w-full resize-none rounded-lg border p-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50"
             />
-            <p className={`mt-1 text-right text-xs ${text.length > 10000 ? 'text-red-400' : 'text-text-muted'}`}>
+            <p className={`mt-1 text-right text-xs ${text.length > 10000 ? 'text-danger' : 'text-text-muted'}`}>
               {text.length}/10,000
             </p>
             <div className="mt-4 flex justify-end gap-2">
