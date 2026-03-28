@@ -98,9 +98,7 @@ export function DocIngestionModal({ supabase, isOpen, onClose, onAdd }: DocInges
   };
 
   const toggleDraft = (idx: number) => {
-    setDrafts((prev) =>
-      prev.map((d, i) => (i === idx ? { ...d, selected: !d.selected } : d)),
-    );
+    setDrafts((prev) => prev.map((d, i) => (i === idx ? { ...d, selected: !d.selected } : d)));
   };
 
   const updateDraftName = (idx: number, name: string) => {
@@ -124,8 +122,8 @@ export function DocIngestionModal({ supabase, isOpen, onClose, onAdd }: DocInges
           due_date: null,
           recurrence_interval: null,
           recurrence_pattern: null,
-        }),
-      ),
+        })
+      )
     );
     setIsCreating(false);
 
@@ -199,7 +197,8 @@ export function DocIngestionModal({ supabase, isOpen, onClose, onAdd }: DocInges
               rows={10}
               className="border-border bg-background text-text placeholder-text-muted w-full resize-none rounded-lg border p-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50"
             />
-            <p className={`mt-1 text-right text-xs ${text.length > 10000 ? 'text-danger' : 'text-text-muted'}`}>
+            <p
+              className={`mt-1 text-right text-xs ${text.length > 10000 ? 'text-danger' : 'text-text-muted'}`}>
               {text.length}/10,000
             </p>
             <div className="mt-4 flex justify-end gap-2">
@@ -236,7 +235,9 @@ export function DocIngestionModal({ supabase, isOpen, onClose, onAdd }: DocInges
                 <div
                   key={idx}
                   className={`border rounded-lg p-3 transition ${
-                    draft.selected ? 'border-border bg-background' : 'border-border/40 bg-background opacity-50'
+                    draft.selected
+                      ? 'border-border bg-background'
+                      : 'border-border/40 bg-background opacity-50'
                   }`}>
                   <div className="flex items-start gap-3">
                     <input

@@ -300,10 +300,7 @@ export function TasksPageContent() {
               </div>
               {showAddDropdown && (
                 <>
-                  <div
-                    className="fixed inset-0 z-10"
-                    onClick={() => setShowAddDropdown(false)}
-                  />
+                  <div className="fixed inset-0 z-10" onClick={() => setShowAddDropdown(false)} />
                   <div className="absolute right-0 top-full z-20 mt-1 w-44 rounded-lg border border-border bg-background-secondary py-1 shadow-lg">
                     <button
                       onClick={() => {
