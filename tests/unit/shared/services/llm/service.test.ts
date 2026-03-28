@@ -206,7 +206,10 @@ describe("extractTasks", () => {
     expect(result.tasks).toEqual([sampleTask]);
     expect(result.isUpgradeRequired).toBe(false);
     expect(client.functions.invoke).toHaveBeenCalledWith("extract-tasks", {
-      body: { text: "Write unit tests for the service" },
+      body: expect.objectContaining({
+        text: "Write unit tests for the service",
+        today: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
+      }),
     });
   });
 

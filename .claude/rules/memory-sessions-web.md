@@ -6,6 +6,7 @@ Rolling summary of web (Next.js) work. Most recent first.
 
 ## 2026-03-27 — Document ingestion → task creation (AI Pro, web)
 
+- **PR feedback (tembo):** `extract-tasks` validates `due_date` with `isValidYyyyMmDd()` (regex + real calendar date). Optional `today` in request body when valid; else UTC. **`extractTasks()`** sends `today: formatLocalCalendarYyyyMmDd()` so the model’s “today” matches the user’s local calendar. `DocIngestionModal` lint: no nested ternary, no unescaped apostrophe in copy.
 - **`supabase/functions/extract-tasks/`** — new edge function; Pro tier check via JWT + `user_profiles`; calls Groq with `extractTasksRecipe`; returns `{ tasks: ExtractedTask[] }` or `{ error_type: 'UPGRADE_REQUIRED' }`. Registered in `supabase/config.toml` as `verify_jwt = true`.
 - **`shared/services/llm/service.ts`** — added `ExtractedTask`, `ExtractTasksResult`, and `extractTasks()` function; `isUpgradeRequired` flag plumbed through on 403.
 - **`shared/utils/tierGating.ts`** — `canDocumentIngestion: true` for Pro, `false` for free.

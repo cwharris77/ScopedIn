@@ -4,7 +4,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import { extractBearerToken, isAnonKeyToken, isAnonymousUser } from '../_shared/auth.ts';
 import { getCorsHeaders } from '../_shared/cors.ts';
 import { runRecipe } from '../_shared/llm.ts';
-import { extractTasksRecipe } from './recipes.ts';
+import { extractTasksRecipe, isValidYyyyMmDd } from './recipes.ts';
 
 Deno.serve(async (req) => {
   const corsHeaders = getCorsHeaders(req);
@@ -72,13 +72,16 @@ Deno.serve(async (req) => {
     }
 
     // Parse request body
-    let text = '';
+    let body: Record<string, unknown> = {};
     try {
-      const body = await req.json();
-      text = typeof body?.text === 'string' ? body.text.trim() : '';
+      const parsed = await req.json();
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        body = parsed as Record<string, unknown>;
+      }
     } catch {
       // ignore
     }
+    const text = typeof body.text === 'string' ? body.text.trim() : '';
 
     if (!text || text.length < 10) {
       return new Response(
@@ -103,7 +106,10 @@ Deno.serve(async (req) => {
       );
     }
 
-    const today = new Date().toISOString().split('T')[0];
+    // Prefer client-provided calendar date (user's local "today") when valid; otherwise UTC date from the server.
+    const todayFromClient =
+      typeof body.today === 'string' && isValidYyyyMmDd(body.today) ? body.today : null;
+    const today = todayFromClient ?? new Date().toISOString().split('T')[0];
 
     let result;
     try {

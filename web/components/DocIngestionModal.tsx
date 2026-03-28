@@ -184,7 +184,7 @@ export function DocIngestionModal({ supabase, isOpen, onClose, onAdd }: DocInges
                 disabled={isLoadingFile}
                 className="border-border text-text-muted hover:border-primary/60 hover:text-text flex w-full items-center justify-center gap-2 rounded-lg border border-dashed px-4 py-3 text-sm transition disabled:opacity-50">
                 <Upload size={15} />
-                {isLoadingFile ? 'Loading…' : fileName ? fileName : 'Upload file (.txt, .md, .csv)'}
+                {isLoadingFile ? 'Loading…' : fileName || 'Upload file (.txt, .md, .csv)'}
               </button>
             </div>
             {!fileName && (
@@ -228,7 +228,7 @@ export function DocIngestionModal({ supabase, isOpen, onClose, onAdd }: DocInges
           <>
             <p className="text-text-muted mb-4 text-sm">
               {drafts.length} task{drafts.length === 1 ? '' : 's'} found. Edit names, deselect any
-              you don't want, then create.
+              you do not want, then create.
             </p>
             <div className="space-y-2">
               {drafts.map((draft, idx) => (

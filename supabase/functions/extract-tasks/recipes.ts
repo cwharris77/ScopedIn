@@ -20,6 +20,11 @@ export interface ExtractTasksOutput {
   tasks: ExtractedTask[];
 }
 
+/** YYYY-MM-DD that matches format and parses to a real calendar date (rejects e.g. 2026-02-30). */
+export function isValidYyyyMmDd(value: string): boolean {
+  return /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(new Date(value).getTime());
+}
+
 const SYSTEM_PROMPT = `You are a task extraction assistant for a productivity app.
 Extract actionable tasks from the provided text — both explicit to-dos and tasks implied by the context.
 Meeting notes, status updates, and retrospectives often contain implied tasks: blockers that need fixing,
@@ -95,9 +100,7 @@ export const extractTasksRecipe: Recipe<ExtractTasksInput, ExtractTasksOutput> =
         estimated_minutes: typeof t.estimated_minutes === 'number'
           ? Math.min(480, Math.max(1, Math.round(t.estimated_minutes)))
           : 30,
-        due_date: typeof t.due_date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(t.due_date)
-          ? t.due_date
-          : null,
+        due_date: typeof t.due_date === 'string' && isValidYyyyMmDd(t.due_date) ? t.due_date : null,
       }));
 
     return { tasks };

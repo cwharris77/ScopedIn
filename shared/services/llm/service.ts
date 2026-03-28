@@ -1,3 +1,5 @@
+import { formatLocalCalendarYyyyMmDd } from '@shared/utils/time';
+
 export interface AIAnalysis {
   summary: string;
   insights: string[];
@@ -166,7 +168,7 @@ export const extractTasks = async (
   text: string,
 ): Promise<ExtractTasksResult> => {
   const { data, error } = await supabase.functions.invoke('extract-tasks', {
-    body: { text },
+    body: { text, today: formatLocalCalendarYyyyMmDd() },
   });
 
   if (error) {
