@@ -59,7 +59,12 @@ export function DocIngestionModal({ supabase, isOpen, onClose, onAdd }: DocInges
     setFileName(file.name);
     const reader = new FileReader();
     reader.onload = (ev) => {
-      setText((ev.target?.result as string) ?? '');
+      const raw = (ev.target?.result as string) ?? '';
+      const cleaned = raw
+        .split('\n')
+        .map((line) => line.replace(/^(\s*)[-*•]\s+/, '$1'))
+        .join('\n');
+      setText(cleaned);
       setIsLoadingFile(false);
     };
     reader.onerror = () => {
