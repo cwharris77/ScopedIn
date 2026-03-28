@@ -35,7 +35,7 @@ export const extractTasksRecipe: Recipe<ExtractTasksInput, ExtractTasksOutput> =
       'Extract actionable tasks from the following text.',
       '',
       'TEXT:',
-      text.slice(0, 8000),
+      text,
       '',
       'Return a JSON object with this exact shape:',
       '{',

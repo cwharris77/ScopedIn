@@ -59,12 +59,7 @@ export function DocIngestionModal({ supabase, isOpen, onClose, onAdd }: DocInges
     setFileName(file.name);
     const reader = new FileReader();
     reader.onload = (ev) => {
-      const raw = (ev.target?.result as string) ?? '';
-      const cleaned = raw
-        .split('\n')
-        .map((line) => line.replace(/^(\s*)[-*•]\s+/, '$1'))
-        .join('\n');
-      setText(cleaned);
+      setText((ev.target?.result as string) ?? '');
       setIsLoadingFile(false);
     };
     reader.onerror = () => {
@@ -85,7 +80,11 @@ export function DocIngestionModal({ supabase, isOpen, onClose, onAdd }: DocInges
         toast.error('Document ingestion is a Pro feature. Upgrade to use it.');
         return;
       }
-      if (!result.tasks || result.tasks.length === 0) {
+      if (!result.tasks) {
+        toast.error(result.errorDetail || 'Extraction failed. Please try again.');
+        return;
+      }
+      if (result.tasks.length === 0) {
         toast.error('No actionable tasks found. Try adding more detail to your text.');
         return;
       }
@@ -177,7 +176,7 @@ export function DocIngestionModal({ supabase, isOpen, onClose, onAdd }: DocInges
               <input
                 ref={fileInputRef}
                 type="file"
-                accept=".txt,.md,.csv,.html"
+                accept=".txt,.md,.csv"
                 className="hidden"
                 onChange={handleFileChange}
               />
