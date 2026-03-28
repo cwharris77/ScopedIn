@@ -57,6 +57,34 @@ export function TasksListView({
   onReopen,
   onDelete,
 }: TasksListViewProps) {
+  const noFiltersActive =
+    selectedTagIds.size === 0 &&
+    selectedProjectIds.size === 0 &&
+    selectedPriorities.size === 0 &&
+    !searchQuery;
+  const allEmpty = noFiltersActive && activeTasks.length === 0 && completedTasks.length === 0;
+
+  if (allEmpty) {
+    return (
+      <div className="mt-16 flex flex-col items-center gap-6 text-center">
+        <div>
+          <h2 className="mb-2 text-lg font-semibold text-white">Start with an estimate</h2>
+          <p className="max-w-sm text-sm leading-relaxed text-gray-400">
+            Add a task and guess how long it&apos;ll take. When you finish, log the actual time.
+            That gap is where the insight comes from.
+          </p>
+        </div>
+        <div className="flex items-center gap-3 text-xs text-gray-500">
+          <span className="rounded-md bg-background-secondary px-3 py-1.5">Estimate</span>
+          <span>&#8594;</span>
+          <span className="rounded-md bg-background-secondary px-3 py-1.5">Work</span>
+          <span>&#8594;</span>
+          <span className="rounded-md bg-background-secondary px-3 py-1.5">See the gap</span>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <>
       <FilterBar

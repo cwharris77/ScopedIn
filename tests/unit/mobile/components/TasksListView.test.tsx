@@ -52,7 +52,7 @@ function buildProps(overrides = {}) {
 describe("TasksListView", () => {
   it("shows empty state when there are no tasks", () => {
     render(<TasksListView {...buildProps()} />);
-    expect(screen.getByText("Your timeline is empty")).toBeOnTheScreen();
+    expect(screen.getByText("Start with an estimate")).toBeOnTheScreen();
   });
 
   it("shows filtered-empty state when tasks exist but none match filter", () => {

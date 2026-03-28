@@ -28,7 +28,7 @@
     "test": "vitest run --reporter=verbose && jest --verbose",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage && jest --coverage",
-    "test:web": "vitest run -c web",
+    "test:web": "vitest run tests/unit/web/",
     "test:shared": "vitest run tests/unit/shared/",
     "test:changed": "vitest run --changed && jest --onlyChanged --verbose",
     "test:changed:since": "vitest run --changed main && jest --changedSince=main --verbose",
