@@ -5,8 +5,8 @@ import { extractTasks } from '@shared/services/llm/service';
 import type { MinimalSupabaseClient } from '@shared/services/llm/service';
 import { TaskPriority, type TaskPriorityName } from '@shared/constants';
 import type { TaskInsert } from '@shared/types';
-import { FileText, Loader2, X } from 'lucide-react';
-import { useState } from 'react';
+import { FileText, Loader2, Upload, X } from 'lucide-react';
+import { useRef, useState } from 'react';
 import { toast } from 'sonner';
 
 interface DocIngestionModalProps {
@@ -40,12 +40,35 @@ export function DocIngestionModal({ supabase, isOpen, onClose, onAdd }: DocInges
   const [drafts, setDrafts] = useState<DraftTask[]>([]);
   const [isExtracting, setIsExtracting] = useState(false);
   const [isCreating, setIsCreating] = useState(false);
+  const [fileName, setFileName] = useState<string | null>(null);
+  const [isLoadingFile, setIsLoadingFile] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleClose = () => {
     setPhase('input');
     setText('');
     setDrafts([]);
+    setFileName(null);
     onClose();
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setIsLoadingFile(true);
+    setFileName(file.name);
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      setText((ev.target?.result as string) ?? '');
+      setIsLoadingFile(false);
+    };
+    reader.onerror = () => {
+      toast.error('Failed to read file.');
+      setIsLoadingFile(false);
+      setFileName(null);
+    };
+    reader.readAsText(file);
+    e.target.value = '';
   };
 
   const handleExtract = async () => {
@@ -143,8 +166,28 @@ export function DocIngestionModal({ supabase, isOpen, onClose, onAdd }: DocInges
         {phase === 'input' && (
           <>
             <p className="text-text-muted mb-4 text-sm">
-              Paste a document, meeting notes, or any text. AI will extract actionable tasks.
+              Upload a file or paste text. AI will extract actionable tasks.
             </p>
+            <div className="mb-3">
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept=".txt,.md,.csv,.html"
+                className="hidden"
+                onChange={handleFileChange}
+              />
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={isLoadingFile}
+                className="border-border text-text-muted hover:border-primary/60 hover:text-text flex w-full items-center justify-center gap-2 rounded-lg border border-dashed px-4 py-3 text-sm transition disabled:opacity-50">
+                <Upload size={15} />
+                {isLoadingFile ? 'Loading…' : fileName ? fileName : 'Upload file (.txt, .md, .csv)'}
+              </button>
+            </div>
+            {!fileName && (
+              <p className="text-text-muted mb-2 text-center text-xs">or paste below</p>
+            )}
             <textarea
               value={text}
               onChange={(e) => setText(e.target.value)}

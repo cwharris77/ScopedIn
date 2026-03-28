@@ -16,7 +16,7 @@ import { useTags } from '@shared/hooks/useTags';
 import { useTasks } from '@shared/hooks/useTasks';
 import { useTaskTags } from '@shared/hooks/useTaskTags';
 import { TaskInsert } from '@shared/types';
-import { Calendar, FileText, List, Plus } from 'lucide-react';
+import { Calendar, ChevronDown, FileText, List, Plus } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { POSTHOG_EVENTS } from '@shared/constants/posthog';
 import posthog from 'posthog-js';
@@ -66,6 +66,7 @@ export function TasksPageContent() {
   const [showAddModal, setShowAddModal] = useState(false);
   const [addModalKey, setAddModalKey] = useState(0);
   const [showImportModal, setShowImportModal] = useState(false);
+  const [showAddDropdown, setShowAddDropdown] = useState(false);
   const { tier } = useProfile();
   const limits = getTierLimits(tier);
   const router = useRouter();
@@ -278,24 +279,56 @@ export function TasksPageContent() {
               <List size={18} />
             </button>
           </div>
-          {limits.canDocumentIngestion && (
+          {limits.canDocumentIngestion ? (
+            <div className="relative">
+              <div className="flex">
+                <button
+                  onClick={() => {
+                    setAddModalKey((k) => k + 1);
+                    setShowAddModal(true);
+                  }}
+                  className="hover:bg-primary-light flex items-center gap-2 rounded-l-lg bg-primary px-4 py-2 text-sm font-semibold text-white transition">
+                  <Plus size={18} />
+                  Add Task
+                </button>
+                <button
+                  onClick={() => setShowAddDropdown((v) => !v)}
+                  aria-label="More actions"
+                  className="hover:bg-primary-light flex items-center rounded-r-lg border-l border-white/20 bg-primary px-2 py-2 text-white transition">
+                  <ChevronDown size={15} />
+                </button>
+              </div>
+              {showAddDropdown && (
+                <>
+                  <div
+                    className="fixed inset-0 z-10"
+                    onClick={() => setShowAddDropdown(false)}
+                  />
+                  <div className="absolute right-0 top-full z-20 mt-1 w-44 rounded-lg border border-border bg-background-secondary py-1 shadow-lg">
+                    <button
+                      onClick={() => {
+                        setShowImportModal(true);
+                        setShowAddDropdown(false);
+                      }}
+                      className="text-text-muted hover:text-text hover:bg-background flex w-full items-center gap-2 px-3 py-2 text-sm transition">
+                      <FileText size={14} />
+                      Import from file
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
+          ) : (
             <button
-              onClick={() => setShowImportModal(true)}
-              title="Import tasks from text"
-              className="border-border text-text-muted hover:text-text flex items-center gap-2 rounded-lg border px-3 py-2 text-sm transition">
-              <FileText size={16} />
-              Import
+              onClick={() => {
+                setAddModalKey((k) => k + 1);
+                setShowAddModal(true);
+              }}
+              className="hover:bg-primary-light flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white transition">
+              <Plus size={18} />
+              Add Task
             </button>
           )}
-          <button
-            onClick={() => {
-              setAddModalKey((k) => k + 1);
-              setShowAddModal(true);
-            }}
-            className="hover:bg-primary-light flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white transition">
-            <Plus size={18} />
-            Add Task
-          </button>
         </div>
       </div>
 
