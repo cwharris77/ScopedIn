@@ -19,9 +19,11 @@ export interface ExtractTasksOutput {
 }
 
 const SYSTEM_PROMPT = `You are a task extraction assistant for a productivity app.
-Extract discrete, actionable tasks from the provided text.
+Extract actionable tasks from the provided text — both explicit to-dos and tasks implied by the context.
+Meeting notes, status updates, and retrospectives often contain implied tasks: blockers that need fixing,
+upcoming targets that need completion, transitions in progress, and follow-ups that were agreed upon.
 Return only valid JSON. Do not include commentary outside the JSON.
-Extract at most 20 tasks. Skip vague or non-actionable sentences.`;
+Extract at most 20 tasks.`;
 
 export const extractTasksRecipe: Recipe<ExtractTasksInput, ExtractTasksOutput> = {
   model: 'llama-3.3-70b-versatile',
@@ -48,8 +50,13 @@ export const extractTasksRecipe: Recipe<ExtractTasksInput, ExtractTasksOutput> =
       '}',
       '',
       'Rules:',
-      '- Only include clear, actionable tasks.',
-      '- Omit tasks that are vague, duplicated, or not actionable.',
+      '- Include explicit to-dos AND implied tasks from context.',
+      '- Implied tasks come from: blockers/friction (something broken → task to fix it),',
+      '  upcoming targets (deadline mentioned → task to complete it),',
+      '  transitions in progress (switching tools, roles → task to complete the switch),',
+      '  and agreed follow-ups (someone approved/needs something → task to follow through).',
+      '- Omit pure status updates, observations, and facts with no implied action.',
+      '- Omit tasks that are duplicated or too vague to act on.',
       '- Extract at most 20 tasks.',
       '- estimated_minutes should reflect realistic effort (e.g. send email = 5, write report = 60).',
     ].join('\n');
