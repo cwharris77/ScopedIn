@@ -127,7 +127,7 @@ export function DocIngestionModal({ supabase, isOpen, onClose, onAdd }: DocInges
         {/* Header */}
         <div className="mb-6 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <FileText size={18} className="text-primary" />
+            <FileText size={18} className="text-text-secondary" />
             <h2 className="text-lg font-bold text-white">
               {phase === 'input' ? 'Import from Text' : 'Review Extracted Tasks'}
             </h2>
