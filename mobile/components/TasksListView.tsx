@@ -107,11 +107,24 @@ export function TasksListView({
     }
     return (
       <View style={styles.emptyState}>
-        <View style={styles.emptyIcon}>
-          <Ionicons name="time-outline" size={48} color={Colors.textMuted} />
+        <Text style={styles.emptyTitle}>Start with an estimate</Text>
+        <Text style={[styles.emptySubtitle, { textAlign: 'center', marginBottom: 20 }]}>
+          Add a task and guess how long it&apos;ll take. Log the actual time when you finish.
+          That gap is where the insight comes from.
+        </Text>
+        <View style={styles.stepPills}>
+          <View style={styles.stepPill}>
+            <Text style={styles.stepPillText}>Estimate</Text>
+          </View>
+          <Text style={styles.stepArrow}>→</Text>
+          <View style={styles.stepPill}>
+            <Text style={styles.stepPillText}>Work</Text>
+          </View>
+          <Text style={styles.stepArrow}>→</Text>
+          <View style={styles.stepPill}>
+            <Text style={styles.stepPillText}>See the gap</Text>
+          </View>
         </View>
-        <Text style={styles.emptyTitle}>Your timeline is empty</Text>
-        <Text style={styles.emptySubtitle}>Add a task to start tracking</Text>
       </View>
     );
   };
@@ -301,5 +314,24 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: Colors.primary,
     marginTop: 12,
+  },
+  stepPills: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  stepPill: {
+    backgroundColor: Colors.backgroundSecondary,
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+  },
+  stepPillText: {
+    fontSize: 12,
+    color: Colors.textMuted,
+  },
+  stepArrow: {
+    fontSize: 12,
+    color: Colors.textMuted,
   },
 });

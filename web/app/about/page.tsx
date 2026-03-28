@@ -9,9 +9,9 @@ export const metadata: Metadata = {
 
 const features = [
   {
-    title: 'Time Estimation Tracking',
+    title: 'Estimate vs. Actual — Side by Side',
     description:
-      'Log how long you think a task will take, then record the actual time. Over time, see exactly where your estimates go wrong.',
+      'Log how long you think a task will take, then record the actual time. Every task shows both numbers so the gap is never hidden.',
   },
   {
     title: 'AI-Powered Insights',
@@ -79,15 +79,39 @@ export default function AboutPage() {
         <h1 className="pageheader mb-4">
           Scoped<span className="text-primary">In</span>
         </h1>
-        <p className="text-xl text-gray-300 max-w-2xl mx-auto mb-4">
-          The task manager that helps you get better at estimating how long things actually take.
+        <p className="text-xl text-gray-300 max-w-2xl mx-auto mb-8">
+          You said 30 minutes. It took 2 hours.{' '}
+          <span className="text-white font-semibold">Track the gap — and finally close it.</span>
         </p>
+
+        {/* Visual proof: est vs actual */}
+        <div className="mx-auto mb-10 max-w-sm rounded-xl border border-border bg-background-secondary p-5 text-left shadow-lg">
+          <p className="mb-3 text-xs font-medium uppercase tracking-wide text-gray-400">
+            Example task
+          </p>
+          <p className="mb-4 text-sm font-semibold text-white">Write the project proposal</p>
+          <div className="flex items-start gap-6">
+            <div>
+              <p className="mb-1 text-xs text-gray-400">Estimated</p>
+              <p className="text-lg font-bold text-gray-300">30 min</p>
+            </div>
+            <div className="mt-3 text-gray-500">&#8594;</div>
+            <div>
+              <p className="mb-1 text-xs text-gray-400">Actual</p>
+              <p className="text-lg font-bold text-red-400">2h 15m</p>
+            </div>
+            <div className="ml-auto">
+              <p className="mb-1 text-xs text-gray-400">Off by</p>
+              <p className="text-lg font-bold text-red-400">4.5&times;</p>
+            </div>
+          </div>
+        </div>
+
         <h2 className="text-2xl font-semibold text-white mb-3">Why ScopedIn?</h2>
         <p className="text-center leading-relaxed max-w-2xl mx-auto">
-          Most people are terrible at estimating how long tasks will take — and they never get
-          better because they never track it. ScopedIn changes that. It&apos;s a task management app
-          that tracks your estimated time against actual time, giving you data-driven feedback and
-          AI-powered insights so you can finally learn to scope work accurately.
+          Most people never improve at scoping because they never track the gap. ScopedIn is a
+          task manager built around that gap — log your estimate, time the actual work, and let AI
+          surface the patterns so you can stop being surprised week after week.
         </p>
       </section>
 
