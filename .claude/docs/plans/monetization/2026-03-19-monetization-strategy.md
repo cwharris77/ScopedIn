@@ -58,7 +58,7 @@ The original gap (“AI credits + export + goals alone aren’t worth $4.99”) 
 | 4   | Advanced analytics (mobile + web)                      | **Shipped**                                                               |
 | 5   | Advanced recurrence patterns (Pro)                     | **Shipped**                                                               |
 | 6   | "Forget to start" smart reminders                      | **Next** — core UX; increases DAU before Phase 3                          |
-| 7   | Document ingestion → task creation (AI Pro)            | **Planned** — LLM credits paywall; natural Pro gate                       |
+| 7   | Document ingestion → task creation (AI Pro)            | **Shipped** — web only; `extract-tasks` edge function + `DocIngestionModal` + Import split-button |
 | 8   | Google Calendar sync                                   | **Planned** — highest retention follow-on                                 |
 | 9   | AI Daily Planner                                       | **Planned** — natural variable-cost / credit paywall; best after calendar |
 | —   | GitHub integration                                     | **Deferred indefinitely**                                                 |

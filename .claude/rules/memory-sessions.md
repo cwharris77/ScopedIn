@@ -8,7 +8,7 @@ Split by platform. Read the relevant file for context.
 ---
 
 ## Current branch
-`feat/ai-completion-feedback` — AI insights staleness model + 1h regen cooldown (PR #135)
+`doc-to-tasks` — document ingestion → task creation (AI Pro, web)
 
 ## 2026-03-25 — Onboarding walkthrough shelved
 - Marked **not pursuing**: `.claude/docs/plans/ux/2026-03-14-onboarding-design.md`, `2026-03-14-onboarding-plan.md`; index + infra plan reference + `memory-decisions.md` updated.
