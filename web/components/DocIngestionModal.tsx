@@ -1,9 +1,8 @@
 'use client';
 
-import type { ExtractedTask } from '@shared/services/llm/service';
-import { extractTasks } from '@shared/services/llm/service';
-import type { MinimalSupabaseClient } from '@shared/services/llm/service';
 import { TaskPriority, type TaskPriorityName } from '@shared/constants';
+import type { ExtractedTask, MinimalSupabaseClient } from '@shared/services/llm/service';
+import { extractTasks } from '@shared/services/llm/service';
 import type { TaskInsert } from '@shared/types';
 import { FileText, Loader2, Upload, X } from 'lucide-react';
 import { useRef, useState } from 'react';
@@ -184,7 +183,7 @@ export function DocIngestionModal({ supabase, isOpen, onClose, onAdd }: DocInges
                 disabled={isLoadingFile}
                 className="border-border text-text-muted hover:border-primary/60 hover:text-text flex w-full items-center justify-center gap-2 rounded-lg border border-dashed px-4 py-3 text-sm transition disabled:opacity-50">
                 <Upload size={15} />
-                {isLoadingFile ? 'Loading…' : fileName ? fileName : 'Upload file (.txt, .md, .csv)'}
+                {isLoadingFile ? 'Loading…' : fileName || 'Upload file (.txt, .md, .csv)'}
               </button>
             </div>
             {!fileName && (
@@ -228,7 +227,7 @@ export function DocIngestionModal({ supabase, isOpen, onClose, onAdd }: DocInges
           <>
             <p className="text-text-muted mb-4 text-sm">
               {drafts.length} task{drafts.length === 1 ? '' : 's'} found. Edit names, deselect any
-              you don't want, then create.
+              you don&apos;t want, then create.
             </p>
             <div className="space-y-2">
               {drafts.map((draft, idx) => (
