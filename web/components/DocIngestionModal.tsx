@@ -1,9 +1,8 @@
 'use client';
 
-import type { ExtractedTask } from '@shared/services/llm/service';
-import { extractTasks } from '@shared/services/llm/service';
-import type { MinimalSupabaseClient } from '@shared/services/llm/service';
 import { TaskPriority, type TaskPriorityName } from '@shared/constants';
+import type { ExtractedTask, MinimalSupabaseClient } from '@shared/services/llm/service';
+import { extractTasks } from '@shared/services/llm/service';
 import type { TaskInsert } from '@shared/types';
 import { FileText, Loader2, Upload, X } from 'lucide-react';
 import { useRef, useState } from 'react';
@@ -228,7 +227,7 @@ export function DocIngestionModal({ supabase, isOpen, onClose, onAdd }: DocInges
           <>
             <p className="text-text-muted mb-4 text-sm">
               {drafts.length} task{drafts.length === 1 ? '' : 's'} found. Edit names, deselect any
-              you do not want, then create.
+              you don&apos;t want, then create.
             </p>
             <div className="space-y-2">
               {drafts.map((draft, idx) => (

@@ -4,9 +4,9 @@
 
 import { SubtaskList } from '@/components/SubtaskList';
 import { TaskTimerFloatingBar } from '@/components/TaskTimerFloatingBar';
-import { PAGE_BOTTOM_PADDING } from '@/constants/layout';
 import { TimeEfficiencyBar } from '@/components/TimeEfficiencyBar';
 import { Colors } from '@/constants/colors';
+import { PAGE_BOTTOM_PADDING } from '@/constants/layout';
 import {
   TASK_STATUS,
   TaskPriorityValueName,
@@ -16,11 +16,18 @@ import {
 import { useProjects } from '@/contexts/ProjectsContext';
 import { useTaskTags } from '@/contexts/TaskTagsContext';
 import { useTasks } from '@/contexts/TasksContext';
+import { useNow } from '@/hooks/useNow';
 import { posthog } from '@/lib/posthog';
+import { supabase } from '@/lib/supabase-client';
 import { Ionicons } from '@expo/vector-icons';
-import { DUE_STATUS_COLORS_HEX } from '@shared/constants/colors';
 import { PRIORITY_COLORS_HEX } from '@shared/constants/calendar';
+import { DUE_STATUS_COLORS_HEX } from '@shared/constants/colors';
 import { POSTHOG_EVENTS } from '@shared/constants/posthog';
+import { useMountEffect } from '@shared/hooks/useMountEffect';
+import { useProfile } from '@shared/hooks/useProfile';
+import { useSubtasks } from '@shared/hooks/useSubtasks';
+import { useTaskSessions } from '@shared/hooks/useTaskSessions';
+import { getTierLimits } from '@shared/utils/tierGating';
 import {
   formatDateShort,
   formatDueUrgency,
@@ -29,15 +36,8 @@ import {
   getElapsedSecondsWithNow,
   getTimeToCompletionStory,
 } from '@shared/utils/time';
-import { useNow } from '@/hooks/useNow';
-import { useProfile } from '@shared/hooks/useProfile';
-import { useSubtasks } from '@shared/hooks/useSubtasks';
-import { useTaskSessions } from '@shared/hooks/useTaskSessions';
-import { getTierLimits } from '@shared/utils/tierGating';
-import { supabase } from '@/lib/supabase-client';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useCallback, useMemo, useState } from 'react';
-import { useMountEffect } from '@shared/hooks/useMountEffect';
+import { useCallback, useMemo } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
