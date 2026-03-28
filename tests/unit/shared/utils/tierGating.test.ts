@@ -110,9 +110,10 @@ describe('TIER_LIMITS constant', () => {
         'advancedRecurrence',
         'canAdvancedAnalytics',
         'canFocusMode',
+        'canDocumentIngestion',
       ]),
     );
-    expect(keys).toHaveLength(6);
+    expect(keys).toHaveLength(7);
   });
 
   it('pro object has all expected keys', () => {
@@ -125,9 +126,10 @@ describe('TIER_LIMITS constant', () => {
         'advancedRecurrence',
         'canAdvancedAnalytics',
         'canFocusMode',
+        'canDocumentIngestion',
       ]),
     );
-    expect(keys).toHaveLength(6);
+    expect(keys).toHaveLength(7);
   });
 
   it('free tier has all boolean gates set to false', () => {
@@ -136,6 +138,7 @@ describe('TIER_LIMITS constant', () => {
       advancedRecurrence: false,
       canAdvancedAnalytics: false,
       canFocusMode: false,
+      canDocumentIngestion: false,
     });
   });
 
@@ -145,6 +148,7 @@ describe('TIER_LIMITS constant', () => {
       advancedRecurrence: true,
       canAdvancedAnalytics: true,
       canFocusMode: true,
+      canDocumentIngestion: true,
     });
   });
 
@@ -156,6 +160,7 @@ describe('TIER_LIMITS constant', () => {
       advancedRecurrence: false,
       canAdvancedAnalytics: false,
       canFocusMode: false,
+      canDocumentIngestion: false,
     });
   });
 
@@ -167,6 +172,7 @@ describe('TIER_LIMITS constant', () => {
       advancedRecurrence: true,
       canAdvancedAnalytics: true,
       canFocusMode: true,
+      canDocumentIngestion: true,
     });
   });
 });

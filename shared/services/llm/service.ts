@@ -142,6 +142,53 @@ export interface SuggestTaskResult {
   errorDetail?: string;
 }
 
+/** A single task extracted from a document by the extract-tasks edge function. */
+export interface ExtractedTask {
+  name: string;
+  description: string | null;
+  priority: 'low' | 'medium' | 'high';
+  estimated_minutes: number;
+}
+
+export interface ExtractTasksResult {
+  tasks: ExtractedTask[] | null;
+  isUpgradeRequired: boolean;
+  errorDetail?: string;
+}
+
+/**
+ * Calls the extract-tasks edge function (Pro only).
+ * Parses raw text and returns a list of actionable task drafts.
+ */
+export const extractTasks = async (
+  supabase: MinimalSupabaseClient,
+  text: string,
+): Promise<ExtractTasksResult> => {
+  const { data, error } = await supabase.functions.invoke('extract-tasks', {
+    body: { text },
+  });
+
+  if (error) {
+    try {
+      if (typeof error?.context?.json === 'function') {
+        const body = await error.context.json();
+        if (body?.error_type === 'UPGRADE_REQUIRED') {
+          return { tasks: null, isUpgradeRequired: true };
+        }
+      }
+    } catch {
+      // ignore body parse failure
+    }
+    return { tasks: null, isUpgradeRequired: false, errorDetail: error.message };
+  }
+
+  if (!Array.isArray(data?.tasks)) {
+    return { tasks: null, isUpgradeRequired: false, errorDetail: 'Unexpected response shape' };
+  }
+
+  return { tasks: data.tasks as ExtractedTask[], isUpgradeRequired: false };
+};
+
 /**
  * Calls the suggest-task edge function.
  * Returns isRateLimited: true when the user has exceeded their hourly limit.

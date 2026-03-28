@@ -50,12 +50,12 @@ Tags feature, inline creation.
 Tasks, due dates, completion notes, recurrence, subtasks, milestones, digest.
 
 - 2026-02-20-weekly-digest-design.md
-- 2026-03-05-nudging-widget-notifications-design.md
-- 2026-03-06-recurrence-redesign-plan.md
 - 2026-03-06-widget-redesign-design.md
 - 2026-03-06-widget-redesign-plan.md
 - 2026-03-07-time-estimation-picker-plan.md
 - 2026-03-20-goals-ui-and-types-plan.md
+- completed/2026-03-05-nudging-widget-notifications-design.md ✓ shipped
+- completed/2026-03-06-recurrence-redesign-plan.md ✓ shipped
 
 ### ux/
 

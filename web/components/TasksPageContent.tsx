@@ -1,19 +1,22 @@
 'use client';
 
 import { AddTaskModal } from '@/components/AddTaskModal';
+import { DocIngestionModal } from '@/components/DocIngestionModal';
 import { TasksCalendarView } from '@/components/TasksCalendarView';
 import { TasksListView } from '@/components/TasksListView';
 import { useCalendarColorMode } from '@shared/hooks/useCalendarColorMode';
+import { useProfile } from '@shared/hooks/useProfile';
 import { TASK_STATUS, type SortOption, type TaskPriorityName } from '@shared/constants';
 import { filterTasksByPriority } from '@shared/utils/taskFilters';
 import { filterTasksBySearchQuery } from '@shared/utils/taskSearch';
 import { sortTasksByOption } from '@shared/utils/taskSort';
+import { getTierLimits } from '@shared/utils/tierGating';
 import { useProjects } from '@shared/hooks/useProjects';
 import { useTags } from '@shared/hooks/useTags';
 import { useTasks } from '@shared/hooks/useTasks';
 import { useTaskTags } from '@shared/hooks/useTaskTags';
 import { TaskInsert } from '@shared/types';
-import { Calendar, List, Plus } from 'lucide-react';
+import { Calendar, FileText, List, Plus } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { POSTHOG_EVENTS } from '@shared/constants/posthog';
 import posthog from 'posthog-js';
@@ -62,6 +65,9 @@ export function TasksPageContent() {
   const [sortOption, setSortOption] = useState<SortOption>('newest');
   const [showAddModal, setShowAddModal] = useState(false);
   const [addModalKey, setAddModalKey] = useState(0);
+  const [showImportModal, setShowImportModal] = useState(false);
+  const { tier } = useProfile();
+  const limits = getTierLimits(tier);
   const router = useRouter();
 
   const loading = tasksLoading || tagsLoading || taskTagsLoading;
@@ -272,6 +278,15 @@ export function TasksPageContent() {
               <List size={18} />
             </button>
           </div>
+          {limits.canDocumentIngestion && (
+            <button
+              onClick={() => setShowImportModal(true)}
+              title="Import tasks from text"
+              className="border-border text-text-muted hover:text-text flex items-center gap-2 rounded-lg border px-3 py-2 text-sm transition">
+              <FileText size={16} />
+              Import
+            </button>
+          )}
           <button
             onClick={() => {
               setAddModalKey((k) => k + 1);
@@ -330,6 +345,15 @@ export function TasksPageContent() {
           onAdd={addTask}
           tags={tags}
           projects={projects}
+        />
+      )}
+
+      {showImportModal && (
+        <DocIngestionModal
+          supabase={supabase}
+          isOpen
+          onClose={() => setShowImportModal(false)}
+          onAdd={addTask}
         />
       )}
     </div>

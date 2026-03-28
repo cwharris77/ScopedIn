@@ -89,5 +89,8 @@ verify_jwt = true
 [functions.suggest-task]
 verify_jwt = true
 
+[functions.extract-tasks]
+verify_jwt = true
+
 [functions.revenuecat-webhook]
 verify_jwt = false

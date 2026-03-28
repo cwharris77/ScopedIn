@@ -1,8 +1,10 @@
 import {
   analyzeTaskPerformance,
+  extractTasks,
   fetchLatestTaskAnalysis,
   suggestTask,
   type AIAnalysis,
+  type ExtractedTask,
   type SuggestTaskResponse,
 } from "@shared/services/llm/service";
 import { describe, expect, it, vi } from "vitest";
@@ -181,6 +183,87 @@ describe("fetchLatestTaskAnalysis", () => {
 
     const result = await fetchLatestTaskAnalysis(client);
     expect(result).toBeNull();
+  });
+});
+
+describe("extractTasks", () => {
+  const sampleTask: ExtractedTask = {
+    name: "Write unit tests",
+    description: "Cover the new extraction service",
+    priority: "medium",
+    estimated_minutes: 45,
+  };
+
+  it("returns tasks on success", async () => {
+    const client = mockSupabaseClient();
+    client.functions.invoke.mockResolvedValue({
+      data: { tasks: [sampleTask] },
+      error: null,
+    });
+
+    const result = await extractTasks(client, "Write unit tests for the service");
+    expect(result.tasks).toEqual([sampleTask]);
+    expect(result.isUpgradeRequired).toBe(false);
+    expect(client.functions.invoke).toHaveBeenCalledWith("extract-tasks", {
+      body: { text: "Write unit tests for the service" },
+    });
+  });
+
+  it("returns isUpgradeRequired true on UPGRADE_REQUIRED error_type", async () => {
+    const client = mockSupabaseClient();
+    client.functions.invoke.mockResolvedValue({
+      data: null,
+      error: {
+        message: "Forbidden",
+        context: { json: async () => ({ error_type: "UPGRADE_REQUIRED" }) },
+      },
+    });
+
+    const result = await extractTasks(client, "some text");
+    expect(result.tasks).toBeNull();
+    expect(result.isUpgradeRequired).toBe(true);
+  });
+
+  it("returns null tasks with errorDetail on generic edge function error", async () => {
+    const client = mockSupabaseClient();
+    client.functions.invoke.mockResolvedValue({
+      data: null,
+      error: { message: "Internal error" },
+    });
+
+    const result = await extractTasks(client, "some text");
+    expect(result.tasks).toBeNull();
+    expect(result.isUpgradeRequired).toBe(false);
+    expect(result.errorDetail).toBe("Internal error");
+  });
+
+  it("returns null tasks when data.tasks is not an array", async () => {
+    const client = mockSupabaseClient();
+    client.functions.invoke.mockResolvedValue({
+      data: { tasks: "not-an-array" },
+      error: null,
+    });
+
+    const result = await extractTasks(client, "some text");
+    expect(result.tasks).toBeNull();
+    expect(result.isUpgradeRequired).toBe(false);
+    expect(result.errorDetail).toBe("Unexpected response shape");
+  });
+
+  it("handles error.context.json parse failure gracefully", async () => {
+    const client = mockSupabaseClient();
+    client.functions.invoke.mockResolvedValue({
+      data: null,
+      error: {
+        message: "Service unavailable",
+        context: { json: async () => { throw new Error("parse error"); } },
+      },
+    });
+
+    const result = await extractTasks(client, "some text");
+    expect(result.tasks).toBeNull();
+    expect(result.isUpgradeRequired).toBe(false);
+    expect(result.errorDetail).toBe("Service unavailable");
   });
 });
 
