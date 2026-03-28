@@ -4,6 +4,15 @@ Rolling summary of web (Next.js) work. Most recent first.
 
 ---
 
+## 2026-03-27 — Document ingestion → task creation (AI Pro, web)
+
+- **`supabase/functions/extract-tasks/`** — new edge function; Pro tier check via JWT + `user_profiles`; calls Groq with `extractTasksRecipe`; returns `{ tasks: ExtractedTask[] }` or `{ error_type: 'UPGRADE_REQUIRED' }`. Registered in `supabase/config.toml` as `verify_jwt = true`.
+- **`shared/services/llm/service.ts`** — added `ExtractedTask`, `ExtractTasksResult`, and `extractTasks()` function; `isUpgradeRequired` flag plumbed through on 403.
+- **`shared/utils/tierGating.ts`** — `canDocumentIngestion: true` for Pro, `false` for free.
+- **`web/components/DocIngestionModal.tsx`** — two-phase modal: upload/paste → AI extract (loading state) → review checklist → bulk create. File upload strips markdown bullet markers before sending. Design tokens used for priority colors, heading, char counter.
+- **`web/components/TasksPageContent.tsx`** — Add Task button converted to split button; Import option appended (Pro only, gated by `canDocumentIngestion`); opens `DocIngestionModal`.
+- **`supabase/.env.example`** — added to repo (previously gitignored); documents `GROQ_API_KEY` and `REVENUECAT_WEBHOOK_AUTH_KEY`.
+
 ## 2026-03-22 — AI insights: staleness model + 1h regen cooldown
 
 - **Credit system removed entirely.** `formatCreditsResetDate` deleted, `consume_ai_credit_and_save` RPC calls removed, credit UI removed from `EditTaskContent`.

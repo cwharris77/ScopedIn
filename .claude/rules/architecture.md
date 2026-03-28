@@ -54,6 +54,7 @@ supabase/        # Supabase config, migrations, edge functions
 ### Shared
 - Supabase (auth, database, edge functions)
 - `analyze-tasks` edge function — deterministic `buildInsights()`, no Gemini, no network call
+- `extract-tasks` edge function — Pro-only; parses pasted/uploaded document text via Groq and returns `ExtractedTask[]`; `canDocumentIngestion` tier gate enforced both server-side and in UI
 
 ## Theme Colors
 
@@ -86,6 +87,6 @@ Never hardcode hex values inline — use theme constants.
 
 - Root `.env` — Supabase secrets (never commit)
 - `web/.env.local` — web env vars (never commit)
-- `supabase/.env` — edge function secrets (never commit)
+- `supabase/.env` — edge function secrets (never commit); see `supabase/.env.example` for required keys (`GROQ_API_KEY`, `REVENUECAT_WEBHOOK_AUTH_KEY`)
 - `shared/types/supabase.ts` — auto-generated Supabase types
 - iOS and Android native dirs are gitignored (generated via `expo prebuild`)

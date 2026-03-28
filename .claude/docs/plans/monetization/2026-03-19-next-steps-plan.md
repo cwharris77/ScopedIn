@@ -18,6 +18,7 @@ This plan covers the remaining monetization work plus new ideas captured from th
 | Advanced analytics (mobile + web) | Done |
 | Goals on Insights tab | Done |
 | Subscription management UI | Done |
+| Document ingestion → task creation (AI Pro, web) | Done |
 
 ---
 
