@@ -108,7 +108,7 @@ export function TasksListView({
     return (
       <View style={styles.emptyState}>
         <Text style={styles.emptyTitle}>Start with an estimate</Text>
-        <Text style={[styles.emptySubtitle, { textAlign: 'center', marginBottom: 20 }]}>
+        <Text style={styles.emptySubtitleCentered}>
           Add a task and guess how long it&apos;ll take. Log the actual time when you finish.
           That gap is where the insight comes from.
         </Text>
@@ -308,6 +308,12 @@ const styles = StyleSheet.create({
   emptySubtitle: {
     fontSize: 14,
     color: Colors.textMuted,
+  },
+  emptySubtitleCentered: {
+    fontSize: 14,
+    color: Colors.textMuted,
+    textAlign: 'center',
+    marginBottom: 20,
   },
   resetFilter: {
     fontSize: 14,

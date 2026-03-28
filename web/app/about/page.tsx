@@ -80,7 +80,7 @@ export default function AboutPage() {
           Scoped<span className="text-primary">In</span>
         </h1>
         <p className="text-xl text-gray-300 max-w-2xl mx-auto mb-8">
-          You said 30 minutes. It took 2 hours.{' '}
+          You said 30 minutes. It took over 2 hours.{' '}
           <span className="text-white font-semibold">Track the gap — and finally close it.</span>
         </p>
 
