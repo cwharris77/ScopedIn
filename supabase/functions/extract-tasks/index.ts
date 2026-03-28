@@ -103,9 +103,11 @@ Deno.serve(async (req) => {
       );
     }
 
+    const today = new Date().toISOString().split('T')[0];
+
     let result;
     try {
-      result = await runRecipe(extractTasksRecipe, { text }, groqApiKey);
+      result = await runRecipe(extractTasksRecipe, { text, today }, groqApiKey);
     } catch (err) {
       console.warn('[extract-tasks] Groq call failed:', err);
       return new Response(

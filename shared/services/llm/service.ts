@@ -148,6 +148,7 @@ export interface ExtractedTask {
   description: string | null;
   priority: 'low' | 'medium' | 'high';
   estimated_minutes: number;
+  due_date: string | null; // YYYY-MM-DD or null
 }
 
 export interface ExtractTasksResult {

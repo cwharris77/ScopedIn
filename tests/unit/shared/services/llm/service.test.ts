@@ -192,6 +192,7 @@ describe("extractTasks", () => {
     description: "Cover the new extraction service",
     priority: "medium",
     estimated_minutes: 45,
+    due_date: null,
   };
 
   it("returns tasks on success", async () => {
