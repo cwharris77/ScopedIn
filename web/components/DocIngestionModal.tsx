@@ -118,7 +118,7 @@ export function DocIngestionModal({ supabase, isOpen, onClose, onAdd }: DocInges
           estimated_minutes: draft.estimated_minutes,
           status: 'pending',
           project_id: null,
-          due_date: null,
+          due_date: draft.due_date || null,
           recurrence_interval: null,
           recurrence_pattern: null,
         })
@@ -258,6 +258,14 @@ export function DocIngestionModal({ supabase, isOpen, onClose, onAdd }: DocInges
                       )}
                     </div>
                     <div className="flex flex-shrink-0 items-center gap-2">
+                      {draft.due_date && (
+                        <span className="text-text-muted text-xs">
+                          {new Date(draft.due_date + 'T00:00:00').toLocaleDateString(undefined, {
+                            month: 'short',
+                            day: 'numeric',
+                          })}
+                        </span>
+                      )}
                       <span className={`text-xs font-medium ${PRIORITY_COLORS[draft.priority]}`}>
                         {PRIORITY_LABELS[draft.priority]}
                       </span>

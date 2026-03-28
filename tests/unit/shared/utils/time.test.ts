@@ -16,6 +16,7 @@ import {
   getCompletionQualityLabel,
   formatSessionForDisplay,
   getTimeToCompletionStory,
+  formatLocalCalendarYyyyMmDd,
 } from '@shared/utils/time';
 
 describe('formatTime', () => {
@@ -467,6 +468,12 @@ describe('getTimeToCompletionStory', () => {
     const startedAt = new Date('2024-01-15T14:29:45Z').toISOString(); // 15 seconds ago
     const result = getTimeToCompletionStory(15, 30, startedAt);
     expect(result).toContain('Started 15s ago');
+  });
+});
+
+describe('formatLocalCalendarYyyyMmDd', () => {
+  it('formats a fixed local calendar date', () => {
+    expect(formatLocalCalendarYyyyMmDd(new Date(2026, 2, 5))).toBe('2026-03-05');
   });
 });
 

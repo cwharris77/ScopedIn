@@ -338,3 +338,14 @@ export function formatDateShort(iso: string | null | undefined): string {
     year: 'numeric',
   });
 }
+
+/**
+ * The local calendar date as YYYY-MM-DD for a given `Date` (default: now).
+ * Use when sending "today" to APIs so references match the user's timezone (not UTC midnight from `toISOString()`).
+ */
+export function formatLocalCalendarYyyyMmDd(date: Date = new Date()): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}

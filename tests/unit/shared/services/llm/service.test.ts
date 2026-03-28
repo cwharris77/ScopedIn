@@ -192,6 +192,7 @@ describe("extractTasks", () => {
     description: "Cover the new extraction service",
     priority: "medium",
     estimated_minutes: 45,
+    due_date: null,
   };
 
   it("returns tasks on success", async () => {
@@ -205,7 +206,10 @@ describe("extractTasks", () => {
     expect(result.tasks).toEqual([sampleTask]);
     expect(result.isUpgradeRequired).toBe(false);
     expect(client.functions.invoke).toHaveBeenCalledWith("extract-tasks", {
-      body: { text: "Write unit tests for the service" },
+      body: expect.objectContaining({
+        text: "Write unit tests for the service",
+        today: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
+      }),
     });
   });
 
