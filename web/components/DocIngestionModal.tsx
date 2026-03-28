@@ -29,9 +29,9 @@ const PRIORITY_LABELS: Record<ExtractedTask['priority'], string> = {
 };
 
 const PRIORITY_COLORS: Record<ExtractedTask['priority'], string> = {
-  low: 'text-emerald-400',
-  medium: 'text-amber-400',
-  high: 'text-red-400',
+  low: 'text-low-priority',
+  medium: 'text-medium-priority',
+  high: 'text-high-priority',
 };
 
 export function DocIngestionModal({ supabase, isOpen, onClose, onAdd }: DocIngestionModalProps) {
