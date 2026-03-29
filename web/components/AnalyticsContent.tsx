@@ -80,7 +80,7 @@ export default function AnalyticsContent() {
 
   return (
     <div className="space-y-8">
-      <h1 className="pageheader">Insights</h1>
+      <h1 className="pageheader">Analytics</h1>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <WeeklyDigestCard />
         <GoalCards />

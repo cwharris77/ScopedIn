@@ -1,4 +1,5 @@
 import { ExportTasksPanel } from '@/components/ExportTasksPanel';
+import { SupportInAppModal } from '@/components/SupportInAppModal';
 import { Colors } from '@/constants/colors';
 import { PAGE_BOTTOM_PADDING } from '@/constants/layout';
 import { useAuth } from '@/contexts/AuthContext';
@@ -53,6 +54,7 @@ export default function SettingsTab() {
     permissionDenied,
   } = useNotificationsEnabled();
   const [deleting, setDeleting] = useState(false);
+  const [supportModal, setSupportModal] = useState<'support' | 'feedback' | null>(null);
 
   const handleMorningTimePicker = useCallback(() => {
     const buttons = MORNING_REMINDER_TIMES.map(({ label, hour, minute }) => ({
@@ -155,12 +157,23 @@ export default function SettingsTab() {
   }, []);
 
   const handleContactSupport = useCallback(() => {
-    void openSupportEmail('ScopedIn support', 'Contact support');
-  }, [openSupportEmail]);
+    setSupportModal('support');
+  }, []);
 
   const handleSendFeedback = useCallback(() => {
-    void openSupportEmail('Feedback', 'Send feedback');
-  }, [openSupportEmail]);
+    setSupportModal('feedback');
+  }, []);
+
+  const handleSupportEmailInstead = useCallback(
+    (variant: 'support' | 'feedback') => {
+      if (variant === 'feedback') {
+        void openSupportEmail('Feedback', 'Send feedback');
+      } else {
+        void openSupportEmail('ScopedIn support', 'Contact support');
+      }
+    },
+    [openSupportEmail]
+  );
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
@@ -334,7 +347,7 @@ export default function SettingsTab() {
               onPress={handleContactSupport}
               accessibilityRole="button"
               accessibilityLabel="Contact support"
-              accessibilityHint="Opens your email app to message support">
+              accessibilityHint="Choose form or email to message support">
               <Ionicons name="help-circle-outline" size={20} color={Colors.textSecondary} />
               <Text style={styles.rowText}>Contact support</Text>
               <Ionicons name="chevron-forward" size={16} color={Colors.textMuted} />
@@ -345,7 +358,7 @@ export default function SettingsTab() {
               onPress={handleSendFeedback}
               accessibilityRole="button"
               accessibilityLabel="Send feedback"
-              accessibilityHint="Opens your email app to send product feedback">
+              accessibilityHint="Choose form or email to send product feedback">
               <Ionicons name="chatbubble-outline" size={20} color={Colors.textSecondary} />
               <Text style={styles.rowText}>Send feedback</Text>
               <Ionicons name="chevron-forward" size={16} color={Colors.textMuted} />
@@ -415,6 +428,15 @@ export default function SettingsTab() {
           </View>
         </View>
       </ScrollView>
+
+      <SupportInAppModal
+        visible={supportModal !== null}
+        onClose={() => setSupportModal(null)}
+        variant={supportModal ?? 'support'}
+        accessToken={session?.access_token}
+        accountEmail={session?.user?.email}
+        onChooseEmailInstead={handleSupportEmailInstead}
+      />
     </SafeAreaView>
   );
 }

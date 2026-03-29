@@ -69,13 +69,13 @@ async function fetchAIAnalysis(
     }
     Toast.show({
       type: 'error',
-      text1: 'Insights',
+      text1: 'Analytics',
       text2: AI_ANALYSIS_ERROR_MESSAGES['UNKNOWN'],
     });
   } else {
     Toast.show({
       type: 'error',
-      text1: 'Insights',
+      text1: 'Analytics',
       text2: AI_ANALYSIS_ERROR_MESSAGES[errorCode ?? 'UNKNOWN'],
     });
   }
@@ -168,7 +168,7 @@ export default function AnalyticsScreen() {
     return (
       <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
         <View style={styles.header}>
-          <Text style={styles.headerTitle}>Insights</Text>
+          <Text style={styles.headerTitle}>Analytics</Text>
         </View>
         <View style={styles.emptyState}>
           <View style={styles.emptyIcon}>
@@ -198,7 +198,7 @@ export default function AnalyticsScreen() {
         showsVerticalScrollIndicator={false}>
         {/* Header */}
         <View style={styles.header}>
-          <Text style={styles.headerTitle}>Insights</Text>
+          <Text style={styles.headerTitle}>Analytics</Text>
         </View>
 
         <View style={styles.sectionRow}>
@@ -206,89 +206,6 @@ export default function AnalyticsScreen() {
         </View>
         <View style={styles.sectionRow}>
           <GoalCards />
-        </View>
-
-        <MilestoneCallouts />
-
-        {/* Accuracy Trend */}
-        <AccuracyTrendChart tasks={completedTasks} />
-
-        {/* Advanced Analytics (Pro) */}
-        {canAdvancedAnalytics ? (
-          <AdvancedAnalytics tasks={completedTasks} />
-        ) : (
-          <View style={styles.proUpsellCard}>
-            <Ionicons name="analytics" size={24} color={Colors.primary} />
-            <Text style={styles.proUpsellTitle}>Advanced Analytics</Text>
-            <Text style={styles.proUpsellText}>
-              Per-project accuracy, tag patterns, and time distribution.
-            </Text>
-            <Pressable
-              onPress={() =>
-                router.push({ pathname: '/(screens)/upgrade', params: { feature: 'analytics' } })
-              }
-              accessibilityRole="button"
-              accessibilityLabel="Upgrade to Pro">
-              <Text style={styles.proUpsellLink}>Upgrade to Pro →</Text>
-            </Pressable>
-          </View>
-        )}
-
-        {/* Recent Performance */}
-        <View style={styles.chartCard}>
-          <View style={styles.chartHeader}>
-            <Ionicons name="bar-chart" size={20} color={Colors.primary} />
-            <Text style={styles.chartTitle}>Recent Performance (minutes)</Text>
-          </View>
-          <View style={styles.chartContent}>
-            {chartData.map((item, index) => (
-              <View key={index} style={styles.chartRow}>
-                <Text style={styles.chartLabel} numberOfLines={1}>
-                  {item.name}
-                </Text>
-                <View style={styles.barsContainer}>
-                  <View style={styles.barRow}>
-                    <View style={styles.barWrapper}>
-                      <View
-                        style={[
-                          styles.bar,
-                          styles.barExpected,
-                          {
-                            width: `${Math.min(100, (item.expected / maxMinutes) * 100)}%`,
-                          },
-                        ]}
-                      />
-                    </View>
-                    <Text style={styles.barValue}>{item.expected}</Text>
-                  </View>
-                  <View style={styles.barRow}>
-                    <View style={styles.barWrapper}>
-                      <View
-                        style={[
-                          styles.bar,
-                          styles.barActual,
-                          {
-                            width: `${Math.min(100, (item.actual / maxMinutes) * 100)}%`,
-                          },
-                        ]}
-                      />
-                    </View>
-                    <Text style={styles.barValue}>{item.actual}</Text>
-                  </View>
-                </View>
-              </View>
-            ))}
-            <View style={styles.legend}>
-              <View style={styles.legendItem}>
-                <View style={[styles.legendDot, styles.barExpected]} />
-                <Text style={styles.legendText}>Expected</Text>
-              </View>
-              <View style={styles.legendItem}>
-                <View style={[styles.legendDot, styles.barActual]} />
-                <Text style={styles.legendText}>Actual</Text>
-              </View>
-            </View>
-          </View>
         </View>
 
         {/* AI Insights */}
@@ -403,10 +320,93 @@ export default function AnalyticsScreen() {
           </View>
         ) : null}
 
+        <MilestoneCallouts />
+
+        {/* Accuracy Trend */}
+        <AccuracyTrendChart tasks={completedTasks} />
+
+        {/* Recent Performance */}
+        <View style={styles.chartCard}>
+          <View style={styles.chartHeader}>
+            <Ionicons name="bar-chart" size={20} color={Colors.primary} />
+            <Text style={styles.chartTitle}>Recent Performance (minutes)</Text>
+          </View>
+          <View style={styles.chartContent}>
+            {chartData.map((item, index) => (
+              <View key={index} style={styles.chartRow}>
+                <Text style={styles.chartLabel} numberOfLines={1}>
+                  {item.name}
+                </Text>
+                <View style={styles.barsContainer}>
+                  <View style={styles.barRow}>
+                    <View style={styles.barWrapper}>
+                      <View
+                        style={[
+                          styles.bar,
+                          styles.barExpected,
+                          {
+                            width: `${Math.min(100, (item.expected / maxMinutes) * 100)}%`,
+                          },
+                        ]}
+                      />
+                    </View>
+                    <Text style={styles.barValue}>{item.expected}</Text>
+                  </View>
+                  <View style={styles.barRow}>
+                    <View style={styles.barWrapper}>
+                      <View
+                        style={[
+                          styles.bar,
+                          styles.barActual,
+                          {
+                            width: `${Math.min(100, (item.actual / maxMinutes) * 100)}%`,
+                          },
+                        ]}
+                      />
+                    </View>
+                    <Text style={styles.barValue}>{item.actual}</Text>
+                  </View>
+                </View>
+              </View>
+            ))}
+            <View style={styles.legend}>
+              <View style={styles.legendItem}>
+                <View style={[styles.legendDot, styles.barExpected]} />
+                <Text style={styles.legendText}>Expected</Text>
+              </View>
+              <View style={styles.legendItem}>
+                <View style={[styles.legendDot, styles.barActual]} />
+                <Text style={styles.legendText}>Actual</Text>
+              </View>
+            </View>
+          </View>
+        </View>
+
+        {/* Advanced Analytics (Pro) */}
+        {canAdvancedAnalytics ? (
+          <AdvancedAnalytics tasks={completedTasks} />
+        ) : (
+          <View style={styles.proUpsellCard}>
+            <Ionicons name="analytics" size={24} color={Colors.primary} />
+            <Text style={styles.proUpsellTitle}>Advanced Analytics</Text>
+            <Text style={styles.proUpsellText}>
+              Per-project accuracy, tag patterns, and time distribution.
+            </Text>
+            <Pressable
+              onPress={() =>
+                router.push({ pathname: '/(screens)/upgrade', params: { feature: 'analytics' } })
+              }
+              accessibilityRole="button"
+              accessibilityLabel="Upgrade to Pro">
+              <Text style={styles.proUpsellLink}>Upgrade to Pro →</Text>
+            </Pressable>
+          </View>
+        )}
+
+        <CollapsibleAllTimeStats />
         <View style={styles.sectionRow}>
           <ExportTasksPanel />
         </View>
-        <CollapsibleAllTimeStats />
       </ScrollView>
     </SafeAreaView>
   );

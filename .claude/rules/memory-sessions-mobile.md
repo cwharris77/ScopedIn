@@ -4,9 +4,9 @@ Rolling summary of mobile (Expo/React Native) and Supabase/edge function work. M
 
 ---
 
-## 2026-03-29 — Settings: Contact support (mobile)
+## 2026-03-29 — Support: in-app form + email (mobile)
 
-- **Help** section on **Settings** tab: **Contact support** (`subject: ScopedIn support`) and **Send feedback** (`subject: Feedback`, aligned with web sidebar); shared `openSupportEmail` helper + `getSupportMailtoUrl` / `SUPPORT_EMAIL`.
+- **Settings → Help:** **Contact support** / **Send feedback** open **`SupportInAppModal`**: in-app message + optional email (guests); **`POST`** to `getMobileSupportSubmissionUrl()` (`EXPO_PUBLIC_WEB_APP_URL` or production) with **`Authorization: Bearer`**; **Use email app instead** → mailto. Web forms unchanged at `/contact` / `/feedback`.
 
 ## 2026-03-29 — Advanced analytics: Time by Tag (mobile)
 

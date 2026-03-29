@@ -9,6 +9,7 @@ import {
   FolderOpen,
   LayoutDashboard,
   LogOut,
+  Mail,
   MessageSquare,
   Settings,
   Shield,
@@ -116,13 +117,20 @@ export function Sidebar({ isOpen = true, onClose }: SidebarProps) {
 
         <div className="border-border border-t p-4">
           <p className="text-text-muted mb-3 truncate text-xs">{email}</p>
+          <Link
+            href="/feedback"
+            onClick={handleNavClick}
+            className="text-text-secondary mb-2 flex items-center gap-2 text-sm transition hover:text-white">
+            <MessageSquare size={16} />
+            Feedback form
+          </Link>
           <a
             href={getSupportMailtoUrl({ subject: 'Feedback' })}
             target="_blank"
             rel="noreferrer"
             className="text-text-secondary mb-3 flex items-center gap-2 text-sm transition hover:text-white">
-            <MessageSquare size={16} />
-            Give feedback
+            <Mail size={16} />
+            Email us
           </a>
           <button
             onClick={() => {

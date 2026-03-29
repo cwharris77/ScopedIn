@@ -27,7 +27,7 @@ export function initRevenueCat() {
   if (Platform.OS === 'web') return;
   if (__DEV__ && !REVENUECAT_DEV_ENABLED) {
     logger.info(
-      'RevenueCat skipped in development (set EXPO_PUBLIC_REVENUECAT_DEV_ENABLED=true to enable)',
+      'RevenueCat skipped in development (set EXPO_PUBLIC_REVENUECAT_DEV_ENABLED=true to enable)'
     );
     return;
   }

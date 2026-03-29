@@ -10,6 +10,9 @@ Split by platform. Read the relevant file for context.
 ## Current branch
 `doc-to-tasks` — document ingestion → task creation (AI Pro, web)
 
+## 2026-03-29 — Support / contact / feedback plan doc
+- Shipped spec: `.claude/docs/plans/infrastructure/completed/2026-03-29-support-contact-feedback.md`; indexed in `plans/INDEX.md`.
+
 ## 2026-03-25 — Onboarding walkthrough shelved
 - Marked **not pursuing**: `.claude/docs/plans/ux/2026-03-14-onboarding-design.md`, `2026-03-14-onboarding-plan.md`; index + infra plan reference + `memory-decisions.md` updated.
 

@@ -4,10 +4,10 @@ Plans are organized by domain. Use this index to find plans quickly.
 
 ## Active / Recent
 
+- [export collapsible morning time picker plan](tasks/2026-03-29-export-collapsible-morning-time-picker-plan.md)
 - [goals ui and types plan](tasks/2026-03-20-goals-ui-and-types-plan.md)
 - [time estimation picker plan](tasks/2026-03-07-time-estimation-picker-plan.md)
 - [widget redesign plan](tasks/2026-03-06-widget-redesign-plan.md)
-- [widget redesign design](tasks/2026-03-06-widget-redesign-design.md)
 
 ## By Domain
 
@@ -54,6 +54,7 @@ Tasks, due dates, completion notes, recurrence, subtasks, milestones, digest.
 - 2026-03-06-widget-redesign-plan.md
 - 2026-03-07-time-estimation-picker-plan.md
 - 2026-03-20-goals-ui-and-types-plan.md
+- 2026-03-29-export-collapsible-morning-time-picker-plan.md
 
 ### ux/
 

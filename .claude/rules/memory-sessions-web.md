@@ -4,6 +4,12 @@ Rolling summary of web (Next.js) work. Most recent first.
 
 ---
 
+## 2026-03-29 — Support forms + API (web)
+
+- **Public pages:** `/contact`, `/feedback` with **`SupportForm`** (RHF + Zod); **`POST /api/support-submission`** inserts into **`contact_submissions`** (service role). **`SettingsContent` Help** section: form links + mailto; **`Sidebar`:** Feedback form link + Email us.
+- **`@shared/constants/support`:** `SUPPORT_SITE_ORIGIN`, `getSupportFormUrl`, `getFeedbackFormUrl`, **`getSupportSubmissionUrl`**, **`SUPPORT_SUBMISSION_API_PATH`** (plus existing mailto helpers).
+- **Mobile native** calls the same API with **`Authorization: Bearer <access_token>`**; **`getUserFromRequest`** tries cookie session first, then JWT.
+
 ## 2026-03-29 — Shared support email on web
 
 - **`@shared/constants/support`:** `SUPPORT_EMAIL` + `getSupportMailtoUrl` wired in `Sidebar`, `about`, `mobile`, `PaywallManageView`, `manage-subscription`, `DeleteAccountContent`, `account-deletion`, `privacy`, `terms` — no hardcoded `support@scopedin.app` / mailto in web TSX.

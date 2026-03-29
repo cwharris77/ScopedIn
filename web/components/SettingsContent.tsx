@@ -8,7 +8,9 @@ import posthog from 'posthog-js';
 import { useState } from 'react';
 import { useProfile } from '@shared/hooks/useProfile';
 import { ExportTasksPanel } from '@/components/ExportTasksPanel';
-import { LogOut } from 'lucide-react';
+import { getSupportMailtoUrl, SUPPORT_EMAIL } from '@shared/constants/support';
+import { LogOut, Mail, MessageSquare } from 'lucide-react';
+import Link from 'next/link';
 
 export default function SettingsContent() {
   const supabase = createClient();
@@ -100,6 +102,32 @@ export default function SettingsContent() {
             />
           </svg>
         </a>
+      </div>
+
+      <div className="rounded-xl bg-background-secondary p-6">
+        <h2 className="text-lg font-semibold text-white mb-4">Help</h2>
+        <div className="space-y-3">
+          <Link
+            href="/contact"
+            className="flex items-center gap-2 text-sm text-text-secondary hover:text-white transition">
+            <MessageSquare size={16} className="shrink-0 text-text-muted" aria-hidden />
+            Contact support (form)
+          </Link>
+          <Link
+            href="/feedback"
+            className="flex items-center gap-2 text-sm text-text-secondary hover:text-white transition">
+            <MessageSquare size={16} className="shrink-0 text-text-muted" aria-hidden />
+            Send feedback (form)
+          </Link>
+          <a
+            href={getSupportMailtoUrl()}
+            target="_blank"
+            rel="noreferrer"
+            className="flex items-center gap-2 text-sm text-text-secondary hover:text-white transition">
+            <Mail size={16} className="shrink-0 text-text-muted" aria-hidden />
+            {SUPPORT_EMAIL}
+          </a>
+        </div>
       </div>
 
       <div className="rounded-xl bg-background-secondary p-6">
