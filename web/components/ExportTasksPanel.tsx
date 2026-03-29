@@ -30,13 +30,13 @@ export function ExportTasksPanel() {
 
   const isLimited = maxExportDays !== Infinity;
   const freeMinStart = toDateInputValue(
-    new Date(Date.now() - (isLimited ? maxExportDays : 30) * 24 * 60 * 60 * 1000),
+    new Date(Date.now() - (isLimited ? maxExportDays : 30) * 24 * 60 * 60 * 1000)
   );
 
   const [startDate, setStartDate] = useState(() => freeMinStart);
   const [endDate, setEndDate] = useState(() => toDateInputValue(new Date()));
   const [selectedGroups, setSelectedGroups] = useState<Set<ExportFieldGroupKey>>(
-    new Set(DEFAULT_FIELD_GROUPS),
+    new Set(DEFAULT_FIELD_GROUPS)
   );
   const [format, setFormat] = useState<'csv' | 'json'>('csv');
   const [loading, setLoading] = useState(false);
@@ -182,11 +182,7 @@ export function ExportTasksPanel() {
                       viewBox="0 0 10 10"
                       stroke="currentColor"
                       strokeWidth={2.5}>
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="M1.5 5.5L4 8l4.5-5"
-                      />
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M1.5 5.5L4 8l4.5-5" />
                     </svg>
                   )}
                 </div>
@@ -210,9 +206,7 @@ export function ExportTasksPanel() {
 
       {/* Format */}
       <div className="mb-6">
-        <p className="text-xs font-semibold text-text-muted uppercase tracking-wide mb-2">
-          Format
-        </p>
+        <p className="text-xs font-semibold text-text-muted uppercase tracking-wide mb-2">Format</p>
         <div className="flex flex-col sm:flex-row gap-2">
           {(
             [
@@ -227,11 +221,13 @@ export function ExportTasksPanel() {
                 type="button"
                 onClick={() => setFormat(fmt)}
                 aria-pressed={isSelected}
-                className={`flex items-center gap-3 rounded-lg border px-3 py-3 text-left flex-1 transition cursor-pointer ${
+                className={[
+                  'flex items-center gap-3 rounded-lg border px-3 py-3 text-left flex-1',
+                  'transition cursor-pointer',
                   isSelected
                     ? 'border-primary bg-primary/10'
-                    : 'border-border bg-background hover:border-primary/40'
-                }`}>
+                    : 'border-border bg-background hover:border-primary/40',
+                ].join(' ')}>
                 <div
                   className={`h-4 w-4 shrink-0 rounded-full border-2 flex items-center justify-center transition ${
                     isSelected ? 'border-primary' : 'border-border'

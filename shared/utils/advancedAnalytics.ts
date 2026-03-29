@@ -1,8 +1,15 @@
 import type { Project, Tag, Task } from '@shared/types';
 import type { Confidence, RatioPattern, SlimTask } from './aiPatterns';
 
+const UNTAGGED_LABEL = 'Untagged';
+
 export interface ProjectTimeEntry {
   projectName: string;
+  actualMinutes: number;
+}
+
+export interface TagTimeEntry {
+  tagName: string;
   actualMinutes: number;
 }
 
@@ -23,9 +30,9 @@ export function buildSlimTasks(
 }
 
 /**
- * Like computeRatioPatterns but includes all groups with ≥2 eligible tasks,
+ * Like computeRatioPatterns but includes all groups with ≥1 eligible task,
  * regardless of deviation magnitude. Use this when you want to show all groups
- * including well-estimated ones.
+ * including well-estimated ones. Single-task groups are included with 'low' confidence.
  */
 export function computeAllGroupStats(tasks: SlimTask[]): RatioPattern[] {
   const patterns: RatioPattern[] = [];
@@ -63,7 +70,7 @@ export function computeAllGroupStats(tasks: SlimTask[]): RatioPattern[] {
 
   const byTag = new Map<string, SlimTask[]>();
   for (const t of tasks) {
-    const names = t.tagNames?.length ? t.tagNames : ['Untagged'];
+    const names = t.tagNames?.length ? t.tagNames : [UNTAGGED_LABEL];
     for (const name of names) {
       const arr = byTag.get(name);
       if (arr) arr.push(t);
@@ -82,6 +89,28 @@ export function computeAllGroupStats(tasks: SlimTask[]): RatioPattern[] {
   for (const [project, pts] of byProject) addPattern(pts, project, 'project');
 
   return patterns.sort((a, b) => Math.abs(b.medianRatio - 1) - Math.abs(a.medianRatio - 1));
+}
+
+export function buildTimeEntriesByTag(
+  tasks: Task[],
+  tagsByTaskId: Map<string, Tag[]>,
+): TagTimeEntry[] {
+  const secondsByTag = new Map<string, number>();
+
+  for (const t of tasks) {
+    if (!t.actual_seconds || t.actual_seconds <= 0) continue;
+    const tags = tagsByTaskId.get(t.id);
+    const names = tags?.length ? tags.map((tag) => tag.name) : [UNTAGGED_LABEL];
+    const share = t.actual_seconds / names.length;
+    for (const name of names) {
+      secondsByTag.set(name, (secondsByTag.get(name) ?? 0) + share);
+    }
+  }
+
+  return Array.from(secondsByTag.entries()).map(([tagName, totalSeconds]) => ({
+    tagName,
+    actualMinutes: Math.round(totalSeconds / 60),
+  }));
 }
 
 export function buildTimeEntries(tasks: Task[], projects: Project[]): ProjectTimeEntry[] {

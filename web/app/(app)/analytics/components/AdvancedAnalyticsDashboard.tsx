@@ -5,6 +5,7 @@ import { useTaskTags } from '@shared/hooks/useTaskTags';
 import {
   buildSlimTasks,
   buildTimeEntries,
+  buildTimeEntriesByTag,
   computeAllGroupStats,
 } from '@shared/utils/advancedAnalytics';
 import { getTierLimits } from '@shared/utils/tierGating';
@@ -14,6 +15,7 @@ import { useMemo } from 'react';
 import Link from 'next/link';
 import { PatternChart } from './PatternChart';
 import { TimeByProjectChart } from './TimeByProjectChart';
+import { TimeByTagChart } from './TimeByTagChart';
 
 interface Props {
   tasks: Task[];
@@ -26,21 +28,24 @@ export function AdvancedAnalyticsDashboard({ tasks }: Props) {
 
   const canAdvancedAnalytics = getTierLimits(tier).canAdvancedAnalytics;
 
-  const { projectPatterns, tagPatterns, timeEntries } = useMemo(() => {
-    if (!canAdvancedAnalytics) return { projectPatterns: [], tagPatterns: [], timeEntries: [] };
+  const { projectPatterns, tagPatterns, timeEntries, tagTimeEntries } = useMemo(() => {
+    if (!canAdvancedAnalytics) {
+      return { projectPatterns: [], tagPatterns: [], timeEntries: [], tagTimeEntries: [] };
+    }
     const slim = buildSlimTasks(tasks, projects, tagsByTaskId);
     const patterns = computeAllGroupStats(slim);
     return {
       projectPatterns: patterns.filter((p) => p.groupType === 'project'),
       tagPatterns: patterns.filter((p) => p.groupType === 'tag'),
       timeEntries: buildTimeEntries(tasks, projects),
+      tagTimeEntries: buildTimeEntriesByTag(tasks, tagsByTaskId),
     };
   }, [canAdvancedAnalytics, tasks, projects, tagsByTaskId]);
 
   if (profileLoading || projectsLoading || tagsLoading) {
     return (
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {[0, 1, 2].map((i) => (
+        {[0, 1, 2, 3].map((i) => (
           <div key={i} className="h-48 animate-pulse rounded-xl bg-background-secondary" />
         ))}
       </div>
@@ -76,6 +81,7 @@ export function AdvancedAnalyticsDashboard({ tasks }: Props) {
           emptyMessage="Complete a task with time tracked and a tag to see accuracy patterns."
         />
         <TimeByProjectChart entries={timeEntries} />
+        <TimeByTagChart entries={tagTimeEntries} />
       </div>
     </div>
   );

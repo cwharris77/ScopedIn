@@ -37,6 +37,10 @@ Project subagents in `.claude/agents/`. Proactive triggers:
 - Plans → `.claude/docs/plans/` (see INDEX.md for structure)
 - Research → `.claude/docs/research/`
 
+## Pre-Commit Rule
+
+**Always run `npm run fix-all` before committing.** This runs Prettier + ESLint fix across all packages. Lint failures in CI have been a recurring issue — this prevents them.
+
 ## Code Style
 
 - Prettier: single quotes, 100 char width, trailing commas (es5), bracket same line

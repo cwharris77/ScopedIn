@@ -60,7 +60,7 @@ export function ExportTasksPanel() {
   const [pickerTarget, setPickerTarget] = useState<PickerTarget>(null);
   const [tempDate, setTempDate] = useState<Date>(new Date());
   const [selectedGroups, setSelectedGroups] = useState<Set<ExportFieldGroupKey>>(
-    new Set(DEFAULT_FIELD_GROUPS),
+    new Set(DEFAULT_FIELD_GROUPS)
   );
   const [loadingFormat, setLoadingFormat] = useState<'csv' | 'json' | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -385,7 +385,7 @@ const styles = StyleSheet.create({
   },
   groupRowSelected: {
     borderColor: Colors.primary,
-    backgroundColor: 'rgba(8,127,140,0.08)',
+    backgroundColor: Colors.primaryTranslucent,
   },
   checkbox: {
     width: 20,

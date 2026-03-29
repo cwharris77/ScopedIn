@@ -8,6 +8,7 @@ export const Colors = {
   primary: '#087f8c',
   primaryLight: '#0a9dae',
   primaryDark: '#066a75',
+  primaryTranslucent: 'rgba(8,127,140,0.08)',
 
   // Status colors
   success: '#10b981',

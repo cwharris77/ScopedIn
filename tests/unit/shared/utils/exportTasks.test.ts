@@ -1,5 +1,9 @@
 import { describe, it, expect } from 'vitest';
-import { formatTasksAsCsv, formatTasksAsJson } from '@shared/utils/exportTasks';
+import {
+  formatTasksAsCsv,
+  formatTasksAsJson,
+  getFieldsFromGroups,
+} from '@shared/utils/exportTasks';
 import type { EnrichedTask } from '@shared/utils/fetchTasksForExport';
 
 function makeTask(overrides: Partial<EnrichedTask> = {}): EnrichedTask {
@@ -71,6 +75,86 @@ describe('formatTasksAsCsv', () => {
     const cols = header.split(',');
     expect(cols[0]).toBe('id');
     expect(cols[cols.length - 1]).toBe('created_at');
+  });
+});
+
+describe('getFieldsFromGroups', () => {
+  it('returns fields in CSV_HEADERS order regardless of group order', () => {
+    const fields = getFieldsFromGroups(['time', 'basics']);
+    // name/status/priority/description come before estimated_minutes/actual_seconds in CSV_HEADERS
+    expect(fields.indexOf('name')).toBeLessThan(fields.indexOf('estimated_minutes'));
+  });
+
+  it('deduplicates fields that appear in multiple groups', () => {
+    // no actual overlap between groups, but ensure no duplicates
+    const fields = getFieldsFromGroups(['basics', 'basics']);
+    expect(fields).toEqual([...new Set(fields)]);
+  });
+
+  it('returns only fields from the requested groups', () => {
+    const fields = getFieldsFromGroups(['time']);
+    expect(fields).toContain('estimated_minutes');
+    expect(fields).toContain('actual_seconds');
+    expect(fields).not.toContain('name');
+    expect(fields).not.toContain('due_date');
+  });
+
+  it('returns empty array for empty input', () => {
+    expect(getFieldsFromGroups([])).toEqual([]);
+  });
+});
+
+describe('formatTasksAsCsv (with activeFields)', () => {
+  it('exports only the requested fields as columns', () => {
+    const fields = getFieldsFromGroups(['time']);
+    const result = formatTasksAsCsv([makeTask()], fields);
+    const header = result.split('\r\n')[0]!.split(',');
+    expect(header).toContain('estimated_minutes');
+    expect(header).toContain('actual_seconds');
+    expect(header).not.toContain('name');
+    expect(header).not.toContain('due_date');
+  });
+
+  it('returns only header row when tasks is empty', () => {
+    const fields = getFieldsFromGroups(['basics']);
+    const result = formatTasksAsCsv([], fields);
+    const lines = result.split('\r\n');
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).toContain('name');
+  });
+
+  it('values align with the selected field columns', () => {
+    const task = makeTask({ name: 'Aligned task', estimated_minutes: 45 });
+    const fields = getFieldsFromGroups(['time']);
+    const result = formatTasksAsCsv([task], fields);
+    const [header, row] = result.split('\r\n');
+    const cols = header!.split(',');
+    const vals = row!.split(',');
+    const minutesIdx = cols.indexOf('estimated_minutes');
+    expect(vals[minutesIdx]).toBe('45');
+  });
+});
+
+describe('formatTasksAsJson (with activeFields)', () => {
+  it('exports only the requested fields', () => {
+    const fields = getFieldsFromGroups(['time']);
+    const parsed = JSON.parse(formatTasksAsJson([makeTask()], fields));
+    expect(Object.keys(parsed.tasks[0])).toEqual(
+      expect.arrayContaining(['estimated_minutes', 'actual_seconds']),
+    );
+    expect(parsed.tasks[0].name).toBeUndefined();
+  });
+
+  it('still strips user_id when activeFields is provided', () => {
+    const fields = getFieldsFromGroups(['metadata']);
+    const parsed = JSON.parse(formatTasksAsJson([makeTask()], fields));
+    expect(parsed.tasks[0].user_id).toBeUndefined();
+  });
+
+  it('returns empty tasks array for empty input with activeFields', () => {
+    const fields = getFieldsFromGroups(['basics']);
+    const parsed = JSON.parse(formatTasksAsJson([], fields));
+    expect(parsed).toEqual({ tasks: [] });
   });
 });
 

@@ -1,4 +1,4 @@
-import { buildSlimTasks, buildTimeEntries } from '@shared/utils/advancedAnalytics';
+import { buildSlimTasks, buildTimeEntries, buildTimeEntriesByTag } from '@shared/utils/advancedAnalytics';
 import type { Task } from '@shared/types';
 import type { Project } from '@shared/types';
 import type { Tag } from '@shared/types';
@@ -192,5 +192,84 @@ describe('buildTimeEntries', () => {
     const result = buildTimeEntries([valid, nullTask, zeroTask], [project]);
     expect(result).toHaveLength(1);
     expect(result[0].actualMinutes).toBe(1);
+  });
+});
+
+describe('buildTimeEntriesByTag', () => {
+  it('returns empty array for empty tasks input', () => {
+    expect(buildTimeEntriesByTag([], new Map())).toEqual([]);
+  });
+
+  it('excludes tasks with null or zero actual_seconds', () => {
+    const t1 = makeTask({ id: 't1', actual_seconds: null });
+    const t2 = makeTask({ id: 't2', actual_seconds: 0 });
+    expect(buildTimeEntriesByTag([t1, t2], new Map())).toEqual([]);
+  });
+
+  it('converts actual_seconds to rounded minutes per tag', () => {
+    const task = makeTask({ id: 't1', actual_seconds: 90 });
+    const tagMap = new Map([['t1', [makeTag('tag-1', 'work')]]]);
+    const result = buildTimeEntriesByTag([task], tagMap);
+    expect(result).toHaveLength(1);
+    expect(result[0].tagName).toBe('work');
+    expect(result[0].actualMinutes).toBe(2); // Math.round(90/60)
+  });
+
+  it('falls back to "Untagged" when task has no tags', () => {
+    const task = makeTask({ id: 't1', actual_seconds: 120 });
+    const result = buildTimeEntriesByTag([task], new Map());
+    expect(result).toHaveLength(1);
+    expect(result[0].tagName).toBe('Untagged');
+    expect(result[0].actualMinutes).toBe(2);
+  });
+
+  it('accumulates minutes for multiple tasks sharing a tag', () => {
+    const t1 = makeTask({ id: 't1', actual_seconds: 60 });
+    const t2 = makeTask({ id: 't2', actual_seconds: 120 });
+    const tag = makeTag('tag-1', 'work');
+    const tagMap = new Map([['t1', [tag]], ['t2', [tag]]]);
+    const result = buildTimeEntriesByTag([t1, t2], tagMap);
+    expect(result).toHaveLength(1);
+    expect(result[0].tagName).toBe('work');
+    expect(result[0].actualMinutes).toBe(3); // 1 + 2
+  });
+
+  it('splits a multi-tag task proportionally across its tags', () => {
+    const task = makeTask({ id: 't1', actual_seconds: 120 });
+    const tagMap = new Map([['t1', [makeTag('a', 'alpha'), makeTag('b', 'beta')]]]);
+    const result = buildTimeEntriesByTag([task], tagMap);
+    expect(result).toHaveLength(2);
+    const names = result.map((e) => e.tagName);
+    expect(names).toContain('alpha');
+    expect(names).toContain('beta');
+    // each tag gets half the task time (120s / 2 tags = 60s = 1min)
+    result.forEach((e) => expect(e.actualMinutes).toBe(1));
+  });
+
+  it('produces separate entries for different tags', () => {
+    const t1 = makeTask({ id: 't1', actual_seconds: 60 });
+    const t2 = makeTask({ id: 't2', actual_seconds: 180 });
+    const tagMap = new Map([
+      ['t1', [makeTag('a', 'design')]],
+      ['t2', [makeTag('b', 'dev')]],
+    ]);
+    const result = buildTimeEntriesByTag([t1, t2], tagMap);
+    expect(result).toHaveLength(2);
+    const design = result.find((e) => e.tagName === 'design');
+    const dev = result.find((e) => e.tagName === 'dev');
+    expect(design?.actualMinutes).toBe(1);
+    expect(dev?.actualMinutes).toBe(3);
+  });
+
+  it('mixes tagged and untagged tasks independently', () => {
+    const t1 = makeTask({ id: 't1', actual_seconds: 60 });
+    const t2 = makeTask({ id: 't2', actual_seconds: 120 });
+    const tagMap = new Map([['t1', [makeTag('a', 'work')]]]);
+    const result = buildTimeEntriesByTag([t1, t2], tagMap);
+    expect(result).toHaveLength(2);
+    const work = result.find((e) => e.tagName === 'work');
+    const untagged = result.find((e) => e.tagName === 'Untagged');
+    expect(work?.actualMinutes).toBe(1);
+    expect(untagged?.actualMinutes).toBe(2);
   });
 });
