@@ -7,42 +7,115 @@ export const metadata: Metadata = {
     'ScopedIn helps you track task estimates vs. actual time so you can get better at scoping work.',
 };
 
-const features = [
+const TICKER_ITEMS = [
+  { task: 'Write Q2 investor update', est: '1h', actual: '2h 20m' },
+  { task: 'Fix memory leak', est: '45m', actual: '38m' },
+  { task: 'Edit wedding video rough cut', est: '3h', actual: '5h 10m' },
+  { task: 'Grocery run + meal prep', est: '1h', actual: '55m' },
+  { task: 'Redesign client logo', est: '2h', actual: '1h 44m' },
+  { task: 'File quarterly taxes', est: '2h', actual: '4h 30m' },
+  { task: 'Draft freelance contract', est: '30m', actual: '28m' },
+  { task: 'Build landing page', est: '4h', actual: '6h 15m' },
+  { task: 'Respond to client emails', est: '20m', actual: '18m' },
+  { task: 'Set up home office desk', est: '1h', actual: '2h 40m' },
+  { task: 'Record podcast intro', est: '30m', actual: '25m' },
+  { task: 'Plan team offsite agenda', est: '1h', actual: '1h 50m' },
+  { task: 'Debug checkout flow', est: '2h', actual: '1h 48m' },
+  { task: 'Write blog post draft', est: '1h 30m', actual: '3h 05m' },
+];
+
+const FEATURES = [
   {
+    icon: (
+      <svg
+        width="18"
+        height="18"
+        viewBox="0 0 18 18"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round">
+        <circle cx="9" cy="9" r="7" />
+        <polyline points="9,5 9,9 12,11" />
+      </svg>
+    ),
     title: 'Estimate vs. Actual — Side by Side',
     description:
       'Log how long you think a task will take, then record the actual time. Every task shows both numbers so the gap is never hidden.',
   },
   {
+    icon: (
+      <svg
+        width="18"
+        height="18"
+        viewBox="0 0 18 18"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round">
+        <path d="M9 2L11 7H16L12 10.5L13.5 16L9 13L4.5 16L6 10.5L2 7H7Z" />
+      </svg>
+    ),
     title: 'AI-Powered Insights',
     description:
       'Automatically surface patterns in your estimation habits. See which project types, tags, or times of day trip you up — and which ones you nail.',
   },
   {
+    icon: (
+      <svg
+        width="18"
+        height="18"
+        viewBox="0 0 18 18"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round">
+        <rect x="2" y="10" width="3" height="6" />
+        <rect x="7.5" y="6" width="3" height="10" />
+        <rect x="13" y="2" width="3" height="14" />
+      </svg>
+    ),
     title: 'Analytics & Accuracy Trends',
     description:
       'Visual charts that track your estimation accuracy over time. Watch yourself improve week by week.',
   },
   {
+    icon: (
+      <svg
+        width="18"
+        height="18"
+        viewBox="0 0 18 18"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round">
+        <path d="M3 5h9M3 9h6M3 13h4" />
+        <polyline points="12,9 14,11 17,7" />
+      </svg>
+    ),
     title: 'Projects & Tags',
     description:
       'Organize tasks by project and tag. See which types of work you estimate well — and which ones trip you up.',
   },
 ];
 
-const steps = [
+const STEPS = [
   {
-    number: '1',
+    number: '01',
     title: 'Create Tasks',
     description: 'Add tasks with your best time estimate before you start working.',
   },
   {
-    number: '2',
+    number: '02',
     title: 'Complete & Log',
     description: 'When you finish, record how long it actually took.',
   },
   {
-    number: '3',
+    number: '03',
     title: 'Get Insights',
     description: 'Review your accuracy trends and AI-generated insights to improve over time.',
   },
@@ -50,65 +123,127 @@ const steps = [
 
 export default function AboutPage() {
   return (
-    <div className="flex min-h-screen flex-col gap-16 bg-background text-gray-300 pb-16">
-      {/* Header - Login & Sign up */}
+    <div className="flex min-h-screen flex-col bg-background text-text-secondary">
+      {/* Header */}
       <header className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
         <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-4 sm:px-6">
           <Link
             href="/about"
-            className="text-lg font-bold text-white transition-colors hover:text-primary sm:text-xl">
+            className="text-lg font-bold text-text-primary transition-colors hover:text-primary sm:text-xl">
             Scoped<span className="text-primary">In</span>
           </Link>
           <nav className="flex items-center gap-3 sm:gap-4">
             <Link
               href="/login"
-              className="rounded-lg bg-background-secondary/40 px-3 py-2 text-sm font-semibold text-white/90 transition-colors hover:bg-background-secondary hover:text-white sm:px-4 sm:py-2 sm:text-base">
+              className="min-h-11 min-w-11 inline-flex items-center justify-center rounded px-3 py-2 text-sm font-semibold text-text-secondary transition-colors hover:text-text-primary sm:px-4">
               Log in
             </Link>
             <Link
               href="/signup"
-              className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-primary-light sm:px-5 sm:py-2.5 sm:text-base">
+              className="min-h-11 inline-flex items-center rounded bg-primary px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-primary-light sm:px-5">
               Sign up
             </Link>
           </nav>
         </div>
       </header>
 
-      {/* Hero + LCP content combined for faster paint */}
-      <section className="mx-auto max-w-4xl px-6 text-center">
-        <h1 className="pageheader mb-4">
-          Scoped<span className="text-primary">In</span>
+      {/* Announcement bar */}
+      <div className="border-b border-border bg-background-secondary/50 py-2 text-center text-xs text-text-muted">
+        <span className="font-medium uppercase tracking-widest text-primary">Android</span>
+        <span className="mx-2 text-border">·</span>
+        Now available on the Play Store — free to download
+      </div>
+
+      {/* Hero */}
+      <section className="mx-auto w-full max-w-4xl px-6 pt-16 pb-12 text-center">
+        <p className="animate-fade-in mb-4 text-xs font-medium uppercase tracking-widest text-text-muted">
+          Task &amp; Time Intelligence
+        </p>
+        <h1 className="animate-fade-in-delay-1 mb-4 text-4xl font-bold leading-tight tracking-tight text-text-primary sm:text-5xl md:text-6xl">
+          You said <span className="font-mono text-text-primary">30 min.</span>
+          <br />
+          It took <span className="font-mono text-red-400">2 hours.</span>
         </h1>
-        <p className="text-xl text-gray-300 max-w-2xl mx-auto mb-8">
-          You said 30 minutes. It took over 2 hours.{' '}
-          <span className="text-white font-semibold">Track the gap — and finally close it.</span>
+        <p
+          className="animate-fade-in-delay-2 mx-auto mb-8 max-w-xl text-lg leading-relaxed text-balance"
+          style={{ textWrap: 'balance' } as React.CSSProperties}>
+          Track every estimate against reality. Let AI surface the patterns so you can stop being
+          surprised week after week.
         </p>
 
-        {/* Visual proof: est vs actual */}
-        <div className="mx-auto mb-10 max-w-sm rounded-xl border border-border bg-background-secondary p-5 text-left shadow-lg">
-          <p className="mb-3 text-xs font-medium uppercase tracking-wide text-gray-400">
+        {/* Visual proof card */}
+        <div className="animate-fade-in-delay-2 mx-auto mb-10 max-w-sm rounded border border-border bg-background-secondary p-5 text-left">
+          <p className="mb-3 text-xs font-medium uppercase tracking-widest text-text-muted">
             Example task
           </p>
-          <p className="mb-4 text-sm font-semibold text-white">Write the project proposal</p>
+          <p className="mb-4 text-sm font-semibold text-text-primary">Write the project proposal</p>
           <div className="flex items-start gap-6">
             <div>
-              <p className="mb-1 text-xs text-gray-400">Estimated</p>
-              <p className="text-lg font-bold text-gray-300">30 min</p>
+              <p className="mb-1 text-xs text-text-muted">Estimated</p>
+              <p className="font-mono text-lg font-bold text-text-secondary">30 min</p>
             </div>
-            <div className="mt-3 text-gray-500">&#8594;</div>
+            <div className="mt-3 text-text-muted">→</div>
             <div>
-              <p className="mb-1 text-xs text-gray-400">Actual</p>
-              <p className="text-lg font-bold text-red-400">2h 15m</p>
+              <p className="mb-1 text-xs text-text-muted">Actual</p>
+              <p className="font-mono text-lg font-bold text-red-400">2h 15m</p>
             </div>
             <div className="ml-auto">
-              <p className="mb-1 text-xs text-gray-400">Off by</p>
-              <p className="text-lg font-bold text-red-400">4.5&times;</p>
+              <p className="mb-1 text-xs text-text-muted">Off by</p>
+              <p className="font-mono text-lg font-bold text-red-400">4.5×</p>
             </div>
           </div>
         </div>
 
-        <h2 className="text-2xl font-semibold text-white mb-3">Why ScopedIn?</h2>
-        <p className="text-center leading-relaxed max-w-2xl mx-auto">
+        {/* CTAs */}
+        <div className="animate-fade-in-delay-2 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
+          <Link
+            href="/signup"
+            className="min-h-11 inline-flex items-center rounded bg-primary px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary-light">
+            Start Free →
+          </Link>
+          <a
+            href="https://demo.scopedin.app"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="min-h-11 inline-flex items-center rounded border border-border px-6 py-2.5 text-sm font-semibold text-text-secondary transition-colors hover:border-primary hover:text-primary">
+            Live Demo ↗
+          </a>
+        </div>
+      </section>
+
+      {/* Marquee ticker */}
+      <div className="border-y border-border bg-background-secondary/30 py-4">
+        <p className="mb-3 text-center text-xs font-medium uppercase tracking-widest text-text-muted">
+          Recently completed
+        </p>
+        <div
+          className="overflow-hidden"
+          style={{
+            maskImage: 'linear-gradient(to right, transparent, black 10%, black 90%, transparent)',
+          }}>
+          <div className="flex animate-marquee gap-3">
+            {[...TICKER_ITEMS, ...TICKER_ITEMS].map((item, i) => (
+              <div
+                key={i}
+                className="inline-flex shrink-0 items-center gap-3 rounded border border-border bg-background-secondary px-4 py-2 text-sm whitespace-nowrap">
+                <span className="text-text-secondary">{item.task}</span>
+                <span className="font-mono text-xs text-text-muted">
+                  est {item.est} · actual {item.actual}
+                </span>
+                <span className="font-semibold text-primary">✓</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+
+      {/* Why ScopedIn */}
+      <section className="mx-auto max-w-4xl px-6 pt-16 pb-8 text-center">
+        <h2 className="mb-4 text-2xl font-semibold text-text-primary">Why ScopedIn?</h2>
+        <p
+          className="mx-auto max-w-2xl leading-relaxed"
+          style={{ textWrap: 'balance' } as React.CSSProperties}>
           Most people never improve at scoping because they never track the gap. ScopedIn is a task
           manager built around that gap — log your estimate, time the actual work, and let AI
           surface the patterns so you can stop being surprised week after week.
@@ -116,45 +251,74 @@ export default function AboutPage() {
       </section>
 
       {/* Key Features */}
-      <section className="mx-auto max-w-4xl px-6">
-        <h2 className="text-2xl font-semibold text-white mb-8 text-center">Key Features</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {features.map((feature) => (
+      <section className="mx-auto max-w-4xl px-6 py-8">
+        <h2 className="mb-8 text-center text-2xl font-semibold text-text-primary">Key Features</h2>
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          {FEATURES.map((feature) => (
             <div
               key={feature.title}
-              className="rounded-xl bg-background-secondary p-6 border border-border">
-              <h3 className="text-lg font-semibold text-white mb-2">{feature.title}</h3>
-              <p className="text-sm leading-relaxed text-gray-300">{feature.description}</p>
+              className="rounded border border-border bg-background-secondary p-6 transition-colors hover:border-primary/40">
+              <div className="mb-3 text-text-muted">{feature.icon}</div>
+              <h3 className="mb-2 text-base font-semibold text-text-primary">{feature.title}</h3>
+              <p className="text-sm leading-relaxed">{feature.description}</p>
             </div>
           ))}
         </div>
       </section>
 
       {/* How It Works */}
-      <section className="mx-auto max-w-3xl px-6">
-        <h2 className="text-2xl font-semibold text-white mb-8 text-center">How It Works</h2>
-        <div className="flex flex-col md:flex-row gap-8 justify-center">
-          {steps.map((step) => (
-            <div key={step.number} className="flex-1 text-center">
-              <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary text-xl font-bold text-white">
-                {step.number}
+      <section className="mx-auto max-w-3xl px-6 py-8">
+        <h2 className="mb-8 text-center text-2xl font-semibold text-text-primary">How It Works</h2>
+        <div className="flex flex-col gap-0 md:flex-row">
+          {STEPS.map((step, i) => (
+            <div key={step.number} className="flex flex-1 flex-col md:items-center md:text-center">
+              <div className="flex items-start gap-4 md:flex-col md:items-center md:gap-3">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded border border-primary bg-primary/10 font-mono text-sm font-bold text-primary">
+                  {step.number}
+                </div>
+                {/* Connector line between steps */}
+                {i < STEPS.length - 1 && (
+                  <div className="mt-5 hidden h-px flex-1 bg-border md:block" aria-hidden />
+                )}
+                <div className="md:hidden">
+                  <h3 className="mb-1 font-semibold text-text-primary">{step.title}</h3>
+                  <p className="text-sm leading-relaxed">{step.description}</p>
+                </div>
               </div>
-              <h3 className="text-lg font-semibold text-white mb-2">{step.title}</h3>
-              <p className="text-sm leading-relaxed text-gray-300">{step.description}</p>
+              <div className="mt-3 hidden md:block">
+                <h3 className="mb-1 font-semibold text-text-primary">{step.title}</h3>
+                <p className="text-sm leading-relaxed">{step.description}</p>
+              </div>
             </div>
           ))}
         </div>
       </section>
 
       {/* CTA Footer */}
-      <section className="mx-auto max-w-3xl px-6 text-center">
-        <h2 className="text-2xl font-semibold text-white mb-4">Ready to improve your estimates?</h2>
-        <p className="mb-8">Start tracking your task accuracy today — it&apos;s free.</p>
-        <Link
-          href="/signup"
-          className="inline-block rounded-lg bg-primary px-8 py-3 text-lg font-semibold text-white hover:bg-primary-light transition-colors">
-          Sign Up Free
-        </Link>
+      <section className="mx-auto max-w-3xl px-6 py-16 text-center">
+        <p className="mb-2 text-xs font-medium uppercase tracking-widest text-text-muted">
+          Get started
+        </p>
+        <h2 className="mb-3 text-3xl font-bold text-text-primary">
+          Stop guessing. Start measuring.
+        </h2>
+        <p className="mb-8 text-balance">
+          Free to start. No credit card. Works on web and Android.
+        </p>
+        <div className="flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
+          <Link
+            href="/signup"
+            className="min-h-11 inline-flex items-center rounded bg-primary px-8 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary-light">
+            Sign Up Free →
+          </Link>
+          <a
+            href="https://demo.scopedin.app"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="min-h-11 inline-flex items-center rounded border border-border px-8 py-2.5 text-sm font-semibold text-text-secondary transition-colors hover:border-primary hover:text-primary">
+            See Demo ↗
+          </a>
+        </div>
       </section>
     </div>
   );

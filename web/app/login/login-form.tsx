@@ -11,7 +11,6 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { SiGithub, SiGoogle } from 'react-icons/si';
-import { LoginMarketingPanel } from './marketing-panel';
 
 const loginFormSchema = z.object({
   email: z.string().email('Please enter a valid email'),
@@ -87,19 +86,12 @@ export default function LoginForm({ redirectTo, initialError }: LoginFormProps) 
   const loading = formState.isSubmitting;
 
   return (
-    <div className="flex min-h-dvh bg-background">
-      {/* Left: marketing panel — hidden on mobile */}
-      <div className="hidden md:flex md:w-1/2 lg:w-3/5 flex-col border-r border-border overflow-hidden">
-        <LoginMarketingPanel />
-      </div>
+    <div className="flex min-h-screen items-center justify-center bg-background">
+      <div className="w-full max-w-md rounded-xl bg-background-secondary p-8">
+        <h1 className="pageheader mb-2">ScopedIn</h1>
+        <p className="text-text-muted mb-8">Master your estimation</p>
 
-      {/* Right: auth form */}
-      <div className="flex flex-1 items-center justify-center p-6 md:p-12">
-        <div className="w-full max-w-md">
-          <h1 className="pageheader mb-2">Welcome back</h1>
-          <p className="text-text-muted mb-8">Sign in to your ScopedIn account</p>
-
-          <form onSubmit={onSubmit} className="space-y-4">
+        <form onSubmit={onSubmit} className="space-y-4">
             <label htmlFor="login-email" className="sr-only">
               Email
             </label>
@@ -185,7 +177,6 @@ export default function LoginForm({ redirectTo, initialError }: LoginFormProps) 
               Sign Up
             </Link>
           </p>
-        </div>
       </div>
     </div>
   );
