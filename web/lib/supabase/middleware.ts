@@ -67,6 +67,8 @@ export async function updateSession(request: NextRequest) {
     '/delete-account',
     '/manage-subscription',
     '/demo-start',
+    /** Mobile app POSTs here with Bearer token (no web cookies). Route validates JWT. */
+    '/api/support-submission',
     '/.well-known', // assetlinks.json, apple-app-site-association (required for app link verification)
   ];
   const isPublic = publicPaths.some((p) => request.nextUrl.pathname.startsWith(p));

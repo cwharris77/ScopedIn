@@ -46,6 +46,11 @@ export default function AdminRootLayout({ children }: { children: React.ReactNod
         { name: 'tags', list: '/admin/tags', meta: { label: 'Tags' } },
         { name: 'templates', list: '/admin/templates', meta: { label: 'Templates' } },
         { name: 'daily_logs', list: '/admin/daily_logs', meta: { label: 'Daily Logs' } },
+        {
+          name: 'contact_submissions',
+          list: '/admin/contact_submissions',
+          meta: { label: 'Submissions' },
+        },
       ]}
       options={{ syncWithLocation: true, warnWhenUnsavedChanges: false }}>
       <AdminLayout>{children}</AdminLayout>

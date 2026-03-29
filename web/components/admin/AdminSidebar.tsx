@@ -12,6 +12,7 @@ import {
   FileText,
   CalendarDays,
   Shell,
+  MessageSquare,
 } from 'lucide-react';
 
 type NavItem = {
@@ -29,6 +30,7 @@ const NAV: NavItem[] = [
   { href: '/admin/tags', label: 'Tags', icon: Tag },
   { href: '/admin/templates', label: 'Templates', icon: FileText },
   { href: '/admin/daily_logs', label: 'Daily Logs', icon: CalendarDays },
+  { href: '/admin/contact_submissions', label: 'Submissions', icon: MessageSquare },
 ];
 
 export function AdminSidebar() {
