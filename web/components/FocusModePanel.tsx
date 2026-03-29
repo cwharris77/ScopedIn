@@ -24,12 +24,21 @@ type Props = {
   onClose: () => void;
   startTask: (id: string) => Promise<unknown>;
   pauseTask: (id: string) => Promise<unknown>;
+  allFocusPresets: boolean;
 };
 
 /**
  * In-page focus / Pomodoro panel (Pro). Same timing model as mobile; no separate route in v1.
  */
-export function FocusModePanel({ taskId, taskName, isOpen, onClose, startTask, pauseTask }: Props) {
+export function FocusModePanel({
+  taskId,
+  taskName,
+  isOpen,
+  onClose,
+  startTask,
+  pauseTask,
+  allFocusPresets,
+}: Props) {
   const onAnalytics = useCallback((event: string, props: Record<string, unknown>) => {
     posthog.capture(event, props);
   }, []);
@@ -145,19 +154,24 @@ export function FocusModePanel({ taskId, taskName, isOpen, onClose, startTask, p
           <div className="mt-5 flex w-full gap-2">
             {FOCUS_PRESET_IDS.map((pid) => {
               const on = pid === state.presetId;
+              const locked = !allFocusPresets && pid !== 'pomodoro';
               return (
                 <button
                   key={pid}
                   type="button"
-                  onClick={() => setPresetId(pid as FocusPresetId)}
+                  onClick={() => !locked && setPresetId(pid as FocusPresetId)}
+                  aria-disabled={locked}
                   className={[
                     'min-h-[2.75rem] min-w-0 flex-1 rounded-xl border px-2 py-2 text-center',
                     'text-xs font-bold leading-snug transition sm:text-sm',
-                    on
-                      ? 'border-primary bg-primary/15 text-primary'
-                      : 'border-border text-text-secondary hover:border-primary/40',
-                  ].join(' ')}>
+                    locked && 'border-border/50 text-text-muted cursor-default opacity-50',
+                    !locked && on && 'border-primary bg-primary/15 text-primary',
+                    !locked && !on && 'border-border text-text-secondary hover:border-primary/40',
+                  ]
+                    .filter(Boolean)
+                    .join(' ')}>
                   {FOCUS_PRESETS[pid].label}
+                  {locked ? ' · Pro' : ''}
                 </button>
               );
             })}

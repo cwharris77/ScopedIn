@@ -3,8 +3,8 @@ import { supabase } from '@/lib/supabase-client';
 import { useAuth } from '@/contexts/AuthContext';
 import { useProfile } from '@shared/hooks/useProfile';
 import { getTierLimits } from '@shared/utils/tierGating';
-import { fetchTasksForExport } from '@shared/utils/fetchTasksForExport';
 import { formatTasksAsCsv, formatTasksAsJson } from '@shared/utils/exportTasks';
+import type { EnrichedTask } from '@shared/utils/fetchTasksForExport';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
 import { useState } from 'react';
@@ -41,10 +41,13 @@ export function ExportTasksPanel() {
   const { tier } = useProfile();
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const canExport = getTierLimits(tier).canExport;
+  const { maxExportDays } = getTierLimits(tier);
   const userId = session?.user?.id;
 
-  const [startDate, setStartDate] = useState(() => new Date(Date.now() - 30 * 24 * 60 * 60 * 1000));
+  const isLimited = maxExportDays !== Infinity;
+  const freeMinDate = new Date(Date.now() - (isLimited ? maxExportDays : 30) * 24 * 60 * 60 * 1000);
+
+  const [startDate, setStartDate] = useState(() => freeMinDate);
   const [endDate, setEndDate] = useState(() => new Date());
   const [pickerTarget, setPickerTarget] = useState<PickerTarget>(null);
   const [tempDate, setTempDate] = useState<Date>(new Date());
@@ -74,36 +77,22 @@ export function ExportTasksPanel() {
     if (resolved) setTempDate(resolved);
   };
 
-  if (!canExport) {
-    return (
-      <View style={styles.card}>
-        <Text style={styles.heading}>Export Your Data</Text>
-        <Text style={styles.subtext}>Export is a Pro feature.</Text>
-        <Pressable
-          onPress={() =>
-            router.push({ pathname: '/(screens)/upgrade', params: { feature: 'export' } })
-          }
-          accessibilityRole="button">
-          <Text style={styles.upgradeLink}>Upgrade to Pro →</Text>
-        </Pressable>
-      </View>
-    );
-  }
-
   async function handleExport(format: 'csv' | 'json') {
     if (!userId) return;
     setError(null);
     setLoadingFormat(format);
 
-    const start = startDate <= endDate ? startDate : endDate;
+    const rawStart = startDate <= endDate ? startDate : endDate;
     const end = startDate <= endDate ? endDate : startDate;
+    // Client-side clamp — server enforces independently.
+    const start = isLimited && rawStart < freeMinDate ? freeMinDate : rawStart;
 
     try {
-      const tasks = await fetchTasksForExport(supabase, {
-        userId,
-        startDate: toDateStr(start),
-        endDate: toDateStr(end),
+      const { data, error: fnError } = await supabase.functions.invoke('export-tasks', {
+        body: { startDate: toDateStr(start), endDate: toDateStr(end) },
       });
+      if (fnError) throw fnError;
+      const tasks = (data as { tasks: EnrichedTask[] }).tasks;
       const content = format === 'csv' ? formatTasksAsCsv(tasks) : formatTasksAsJson(tasks);
       const filename = `scopedin-export-${toDateStr(new Date())}.${format}`;
       const path = (FileSystem.cacheDirectory ?? '') + filename;
@@ -130,6 +119,18 @@ export function ExportTasksPanel() {
   return (
     <View style={styles.card}>
       <Text style={styles.heading}>Export Your Data</Text>
+      {isLimited ? (
+        <View style={styles.limitedRow}>
+          <Text style={styles.limitedText}>Free plan: last 30 days only. </Text>
+          <Pressable
+            onPress={() =>
+              router.push({ pathname: '/(screens)/upgrade', params: { feature: 'export' } })
+            }
+            accessibilityRole="button">
+            <Text style={styles.upgradeLink}>Upgrade for full history →</Text>
+          </Pressable>
+        </View>
+      ) : null}
 
       <View style={styles.dateRow}>
         <View style={styles.dateGroup}>
@@ -168,6 +169,7 @@ export function ExportTasksPanel() {
               <DateTimePicker
                 mode="single"
                 date={tempDate}
+                minDate={isLimited && pickerTarget === 'start' ? freeMinDate : undefined}
                 onChange={handlePickerChange}
                 styles={pickerStyles}
               />
@@ -241,13 +243,17 @@ const styles = StyleSheet.create({
     color: Colors.text,
     marginBottom: 12,
   },
-  subtext: {
-    fontSize: 14,
-    color: Colors.textSecondary,
-    marginBottom: 8,
+  limitedRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    marginBottom: 12,
+  },
+  limitedText: {
+    fontSize: 12,
+    color: Colors.textMuted,
   },
   upgradeLink: {
-    fontSize: 14,
+    fontSize: 12,
     color: Colors.primary,
     fontWeight: '600',
   },

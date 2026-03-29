@@ -73,7 +73,7 @@ export default function ViewTaskContent() {
   const router = useRouter();
   const [focusOpen, setFocusOpen] = useState(false);
   const { tier } = useProfile();
-  const canFocusMode = getTierLimits(tier).canFocusMode;
+  const { allFocusPresets } = getTierLimits(tier);
 
   const {
     task,
@@ -280,7 +280,7 @@ export default function ViewTaskContent() {
               {completionQuality && (
                 <p className="text-text-secondary text-[13px] font-bold">{completionQuality}</p>
               )}
-              {!isCompleted && canFocusMode && (
+              {!isCompleted && (
                 <button
                   type="button"
                   onClick={() => setFocusOpen(true)}
@@ -288,14 +288,6 @@ export default function ViewTaskContent() {
                   <Timer size={18} />
                   Focus mode
                 </button>
-              )}
-              {!isCompleted && !canFocusMode && (
-                <Link
-                  href="/upgrade?feature=focus"
-                  className="border-border bg-background text-text-secondary hover:border-primary/40 mt-3 flex w-full items-center justify-center gap-2 rounded-xl border py-3 text-sm font-bold transition">
-                  <Timer size={18} />
-                  Focus mode · Pro
-                </Link>
               )}
             </div>
           </div>
@@ -490,6 +482,7 @@ export default function ViewTaskContent() {
         onClose={() => setFocusOpen(false)}
         startTask={startTask}
         pauseTask={pauseTask}
+        allFocusPresets={allFocusPresets}
       />
     </div>
   );

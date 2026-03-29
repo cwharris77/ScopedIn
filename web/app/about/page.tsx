@@ -109,8 +109,8 @@ export default function AboutPage() {
 
         <h2 className="text-2xl font-semibold text-white mb-3">Why ScopedIn?</h2>
         <p className="text-center leading-relaxed max-w-2xl mx-auto">
-          Most people never improve at scoping because they never track the gap. ScopedIn is a
-          task manager built around that gap — log your estimate, time the actual work, and let AI
+          Most people never improve at scoping because they never track the gap. ScopedIn is a task
+          manager built around that gap — log your estimate, time the actual work, and let AI
           surface the patterns so you can stop being surprised week after week.
         </p>
       </section>

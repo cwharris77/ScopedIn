@@ -1,20 +1,22 @@
 export const TIER_LIMITS = {
   free: {
     maxActiveGoals: 1,
-    aiCreditsPerWeek: 7,
-    canExport: false,
+    canExport: true,
+    maxExportDays: 30,
     advancedRecurrence: false,
     canAdvancedAnalytics: false,
-    canFocusMode: false,
+    canFocusMode: true,
+    allFocusPresets: false,
     canDocumentIngestion: false,
   },
   pro: {
     maxActiveGoals: Infinity,
-    aiCreditsPerWeek: 30,
     canExport: true,
+    maxExportDays: Infinity,
     advancedRecurrence: true,
     canAdvancedAnalytics: true,
     canFocusMode: true,
+    allFocusPresets: true,
     canDocumentIngestion: true,
   },
 } as const;
