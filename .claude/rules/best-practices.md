@@ -73,7 +73,30 @@ When a component graduates to being used by multiple pages, move it to `web/comp
 
 See `.claude/rules/react-hooks-policy.md`. Never call `useEffect` directly. Use: derived state (inline), event handlers, React Query, or `useMountEffect` from `@shared/hooks/useMountEffect` for one-time external sync on mount. ESLint enforces this.
 
-## 10. Common pitfalls
+## 10. No nested ternaries
+
+Never nest ternary expressions in JSX or logic. ESLint enforces this (`no-nested-ternaries`).
+
+```ts
+// BAD
+const label = isLoading ? 'Loading...' : hasError ? 'Error' : 'Done';
+
+// GOOD — helper function
+function getLabel(isLoading: boolean, hasError: boolean) {
+  if (isLoading) return 'Loading...';
+  if (hasError) return 'Error';
+  return 'Done';
+}
+
+// GOOD — early returns in JSX
+if (isLoading) return <Spinner />;
+if (hasError) return <ErrorState />;
+return <Content />;
+```
+
+Extract to a named function, use early returns, or use `if`/`else` blocks instead.
+
+## 11. Common pitfalls
 
 - `shared/` has NO platform-specific code — no React Native imports, no `Platform.OS`
 - Mobile lists use `FlatList` (not `.map()`); web uses standard React rendering

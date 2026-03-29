@@ -42,6 +42,7 @@ Project subagents in `.claude/agents/`. Proactive triggers:
 - Prettier: single quotes, 100 char width, trailing commas (es5), bracket same line
 - ESLint: `eslint-config-expo` (mobile), `eslint-config-next` (web)
 - Imports: `@/*` → app root, `@shared/*` → `shared/`
+- **No nested ternaries** — ESLint enforced; use helper functions, early returns, or `if`/`else` instead
 
 ## Auto-Update Memory (MANDATORY)
 
