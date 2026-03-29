@@ -1,3 +1,4 @@
+import { getSupportMailtoUrl, SUPPORT_EMAIL } from '@shared/constants/support';
 import { Metadata } from 'next';
 import Link from 'next/link';
 
@@ -36,8 +37,8 @@ export default function ManageSubscriptionPage() {
               </li>
               <li>
                 <strong>Subscribed on the web:</strong> Contact us at{' '}
-                <a href="mailto:support@scopedin.app" className="text-primary hover:underline">
-                  support@scopedin.app
+                <a href={getSupportMailtoUrl()} className="text-primary hover:underline">
+                  {SUPPORT_EMAIL}
                 </a>{' '}
                 and we&apos;ll send you a link to cancel or process it for you.
               </li>
@@ -48,8 +49,8 @@ export default function ManageSubscriptionPage() {
             <h2 className="text-xl font-semibold text-white mb-4">Need Help?</h2>
             <p>
               Contact us at{' '}
-              <a href="mailto:support@scopedin.app" className="text-primary hover:underline">
-                support@scopedin.app
+              <a href={getSupportMailtoUrl()} className="text-primary hover:underline">
+                {SUPPORT_EMAIL}
               </a>{' '}
               and we&apos;ll help you cancel or resolve any billing issues.
             </p>

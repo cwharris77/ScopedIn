@@ -4,6 +4,10 @@ Rolling summary of web (Next.js) work. Most recent first.
 
 ---
 
+## 2026-03-29 — Shared support email on web
+
+- **`@shared/constants/support`:** `SUPPORT_EMAIL` + `getSupportMailtoUrl` wired in `Sidebar`, `about`, `mobile`, `PaywallManageView`, `manage-subscription`, `DeleteAccountContent`, `account-deletion`, `privacy`, `terms` — no hardcoded `support@scopedin.app` / mailto in web TSX.
+
 ## 2026-03-27 — Document ingestion → task creation (AI Pro, web)
 
 - **PR feedback (tembo):** `extract-tasks` validates `due_date` with `isValidYyyyMmDd()` (regex + real calendar date). Optional `today` in request body when valid; else UTC. **`extractTasks()`** sends `today: formatLocalCalendarYyyyMmDd()` so the model’s “today” matches the user’s local calendar. `DocIngestionModal` lint: no nested ternary, no unescaped apostrophe in copy.

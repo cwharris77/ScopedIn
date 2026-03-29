@@ -1,3 +1,4 @@
+import { getSupportMailtoUrl, SUPPORT_EMAIL } from '@shared/constants/support';
 import { Metadata } from 'next';
 import Link from 'next/link';
 
@@ -342,7 +343,7 @@ export default function AboutPage() {
             <span className="font-medium text-text-secondary">Want to test the Android app?</span>{' '}
             We&apos;re looking for beta testers —{' '}
             <a
-              href="mailto:support@scopedin.app?subject=Android%20Beta%20Testing"
+              href={getSupportMailtoUrl({ subject: 'Android Beta Testing' })}
               target="_blank"
               rel="noopener noreferrer"
               className="text-primary underline underline-offset-2 hover:text-primary-light transition-colors">
@@ -366,7 +367,7 @@ export default function AboutPage() {
               <span>@cooper_harris77</span>
             </a>
             <a
-              href="mailto:support@scopedin.app"
+              href={getSupportMailtoUrl()}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-background px-4 py-2 text-sm font-medium text-text-secondary transition-colors hover:border-primary/50 hover:text-text-primary">
@@ -382,7 +383,7 @@ export default function AboutPage() {
                 <rect x="2" y="4" width="20" height="16" rx="2" />
                 <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
               </svg>
-              <span>support@scopedin.app</span>
+              <span>{SUPPORT_EMAIL}</span>
             </a>
           </div>
           <p className="text-center text-xs text-text-muted">

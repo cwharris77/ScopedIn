@@ -1,3 +1,4 @@
+import { getSupportMailtoUrl } from '@shared/constants/support';
 import { Metadata } from 'next';
 import Link from 'next/link';
 
@@ -62,7 +63,7 @@ export default function MobilePage() {
               in.
             </p>
             <a
-              href="mailto:support@scopedin.app?subject=Android%20Beta%20Testing"
+              href={getSupportMailtoUrl({ subject: 'Android Beta Testing' })}
               target="_blank"
               rel="noopener noreferrer"
               className="mt-4 inline-flex min-h-11 items-center rounded bg-primary px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-primary-light">
@@ -84,7 +85,7 @@ export default function MobilePage() {
               then bringing the same experience to iPhone and iPad.
             </p>
             <a
-              href="mailto:support@scopedin.app?subject=iOS%20Beta%20Interest"
+              href={getSupportMailtoUrl({ subject: 'iOS Beta Interest' })}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex min-h-11 items-center rounded border border-border px-5 py-2 text-sm font-semibold text-text-secondary transition-colors hover:border-primary hover:text-primary">

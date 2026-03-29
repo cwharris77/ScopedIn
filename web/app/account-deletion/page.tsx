@@ -1,3 +1,4 @@
+import { getSupportMailtoUrl, SUPPORT_EMAIL } from '@shared/constants/support';
 import { Metadata } from 'next';
 import Link from 'next/link';
 
@@ -39,8 +40,8 @@ export default function AccountDeletionPage() {
               </li>
               <li>
                 <strong>Need help?</strong> Contact us at{' '}
-                <a href="mailto:support@scopedin.app" className="text-primary hover:underline">
-                  support@scopedin.app
+                <a href={getSupportMailtoUrl()} className="text-primary hover:underline">
+                  {SUPPORT_EMAIL}
                 </a>{' '}
                 and we will process your deletion request.
               </li>

@@ -1,5 +1,6 @@
 'use client';
 
+import { getSupportMailtoUrl, SUPPORT_EMAIL } from '@shared/constants/support';
 import Link from 'next/link';
 
 const LOGIN_REDIRECT = '/login?redirect=/settings';
@@ -36,8 +37,8 @@ export default function DeleteAccountContent() {
               </li>
               <li>
                 <strong>Need help?</strong> Contact us at{' '}
-                <a href="mailto:support@scopedin.app" className="text-primary hover:underline">
-                  support@scopedin.app
+                <a href={getSupportMailtoUrl()} className="text-primary hover:underline">
+                  {SUPPORT_EMAIL}
                 </a>{' '}
                 and we will process your deletion request.
               </li>

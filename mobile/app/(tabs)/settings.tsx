@@ -14,6 +14,7 @@ import {
 import { formatMorningTime, MORNING_REMINDER_TIMES } from '@/notifications/morningReminder';
 import { posthog } from '@/lib/posthog';
 import { POSTHOG_EVENTS } from '@shared/constants/posthog';
+import { getSupportMailtoUrl, SUPPORT_EMAIL } from '@shared/constants/support';
 import { getSupabaseUrl, supabase } from '@/lib/supabase-client';
 import { useProfile } from '@shared/hooks/useProfile';
 import { Ionicons } from '@expo/vector-icons';
@@ -138,6 +139,20 @@ export default function SettingsTab() {
       { text: 'Log out', style: 'destructive', onPress: () => signOut() },
     ]);
   };
+
+  const handleContactSupport = useCallback(async () => {
+    const url = getSupportMailtoUrl({ subject: 'ScopedIn support' });
+    try {
+      const supported = await Linking.canOpenURL(url);
+      if (supported) {
+        await Linking.openURL(url);
+        return;
+      }
+    } catch {
+      // Fall through to alert with address
+    }
+    Alert.alert('Contact support', `Email us at ${SUPPORT_EMAIL}`);
+  }, []);
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
@@ -300,6 +315,22 @@ export default function SettingsTab() {
                 {session?.user.email ?? 'Not signed in'}
               </Text>
             </View>
+          </View>
+        </View>
+
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Help</Text>
+          <View style={styles.card}>
+            <Pressable
+              style={styles.row}
+              onPress={handleContactSupport}
+              accessibilityRole="button"
+              accessibilityLabel="Contact support"
+              accessibilityHint="Opens your email app to message support">
+              <Ionicons name="help-circle-outline" size={20} color={Colors.textSecondary} />
+              <Text style={styles.rowText}>Contact support</Text>
+              <Ionicons name="chevron-forward" size={16} color={Colors.textMuted} />
+            </Pressable>
           </View>
         </View>
 

@@ -1,3 +1,4 @@
+import { getSupportMailtoUrl, SUPPORT_EMAIL } from '@shared/constants/support';
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
@@ -131,8 +132,8 @@ export default function PrivacyPage() {
             <h2 className="text-xl font-semibold text-white mb-3">10. Contact Us</h2>
             <p>
               If you have questions about this Privacy Policy or your data, please contact us at{' '}
-              <a href="mailto:support@scopedin.app" className="text-primary hover:underline">
-                support@scopedin.app
+              <a href={getSupportMailtoUrl()} className="text-primary hover:underline">
+                {SUPPORT_EMAIL}
               </a>
               .
             </p>

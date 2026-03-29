@@ -1,5 +1,6 @@
 // web/app/(app)/upgrade/components/PaywallManageView.tsx
 
+import { getSupportMailtoUrl, SUPPORT_EMAIL } from '@shared/constants/support';
 import type { ReactNode } from 'react';
 import { PRO_FEATURES } from '../proFeatures';
 
@@ -23,8 +24,8 @@ function getCancelContent(managementUrl: string | null): ReactNode {
   return (
     <p className="text-sm text-text-muted">
       To cancel, contact us at{' '}
-      <a href="mailto:support@scopedin.app" className="text-primary hover:underline">
-        support@scopedin.app
+      <a href={getSupportMailtoUrl()} className="text-primary hover:underline">
+        {SUPPORT_EMAIL}
       </a>
     </p>
   );

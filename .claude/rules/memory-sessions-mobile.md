@@ -4,6 +4,10 @@ Rolling summary of mobile (Expo/React Native) and Supabase/edge function work. M
 
 ---
 
+## 2026-03-29 — Settings: Contact support (mobile)
+
+- **Help** section on **Settings** tab: **Contact support** opens `mailto:` to `support@scopedin.app` with subject `ScopedIn support`; fallback alert shows the address if mail cannot open. Shared `SUPPORT_EMAIL` + `getSupportMailtoUrl` in `shared/constants/support.ts`.
+
 ## 2026-03-29 — Advanced analytics: Time by Tag (mobile)
 
 - **Parity with web:** `AdvancedAnalytics` now calls `buildTimeEntriesByTag` and renders **`TimeByTagSection`** after **Time by Project** (`TimeDistributionSection`). Shared util already existed; web had `TimeByTagChart`; mobile had only project time distribution.
