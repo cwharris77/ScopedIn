@@ -237,7 +237,6 @@ export default function AboutPage() {
         </div>
       </div>
 
-
       {/* Why ScopedIn */}
       <section className="mx-auto max-w-4xl px-6 pt-16 pb-8 text-center">
         <h2 className="mb-4 text-2xl font-semibold text-text-primary">Why ScopedIn?</h2>
