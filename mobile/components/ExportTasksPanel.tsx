@@ -146,7 +146,7 @@ export function ExportTasksPanel({ showHeader = true }: { showHeader?: boolean }
   const canExport = selectedGroups.size > 0;
 
   return (
-    <View style={styles.card}>
+    <View style={showHeader ? styles.card : styles.embeddedCard}>
       {showHeader && (
         <>
           <Text style={styles.heading}>Export Your Data</Text>
@@ -308,6 +308,9 @@ const styles = StyleSheet.create({
     marginBottom: 16,
     borderWidth: 1,
     borderColor: Colors.border,
+  },
+  embeddedCard: {
+    padding: 20,
   },
   heading: {
     fontSize: 16,

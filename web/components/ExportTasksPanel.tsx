@@ -98,7 +98,7 @@ export function ExportTasksPanel({ showHeader = true }: { showHeader?: boolean }
   const canExport = groupCount > 0;
 
   return (
-    <div className="rounded-xl bg-background-secondary p-6">
+    <div className={showHeader ? 'rounded-xl bg-background-secondary p-6' : 'p-6'}>
       {showHeader && (
         <>
           <h2 className="text-lg font-semibold text-white mb-1">Export Your Data</h2>

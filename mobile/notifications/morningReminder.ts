@@ -15,18 +15,6 @@ export const MORNING_CHANNEL_ID = 'morning-reminders';
 /** Fixed identifier so we can cancel by ID without scanning all scheduled notifications. */
 export const MORNING_REMINDER_ID = 'morning-reminder-daily';
 
-export const MORNING_REMINDER_TIMES: { label: string; hour: number; minute: number }[] = [
-  { label: '6:00 AM', hour: 6, minute: 0 },
-  { label: '6:30 AM', hour: 6, minute: 30 },
-  { label: '7:00 AM', hour: 7, minute: 0 },
-  { label: '7:30 AM', hour: 7, minute: 30 },
-  { label: '8:00 AM', hour: 8, minute: 0 },
-  { label: '8:30 AM', hour: 8, minute: 30 },
-  { label: '9:00 AM', hour: 9, minute: 0 },
-  { label: '9:30 AM', hour: 9, minute: 30 },
-  { label: '10:00 AM', hour: 10, minute: 0 },
-];
-
 export const DEFAULT_MORNING_HOUR = 8;
 export const DEFAULT_MORNING_MINUTE = 30;
 
