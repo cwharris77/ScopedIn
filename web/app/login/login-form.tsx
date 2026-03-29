@@ -11,6 +11,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { SiGithub, SiGoogle } from 'react-icons/si';
+import { LoginMarketingPanel } from './marketing-panel';
 
 const loginFormSchema = z.object({
   email: z.string().email('Please enter a valid email'),
@@ -86,97 +87,105 @@ export default function LoginForm({ redirectTo, initialError }: LoginFormProps) 
   const loading = formState.isSubmitting;
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background">
-      <div className="w-full max-w-md rounded-xl bg-background-secondary p-8">
-        <h1 className="pageheader mb-2">ScopedIn</h1>
-        <p className="text-text-muted mb-8">Master your estimation</p>
+    <div className="flex min-h-dvh bg-background">
+      {/* Left: marketing panel — hidden on mobile */}
+      <div className="hidden md:flex md:w-1/2 lg:w-3/5 flex-col border-r border-border overflow-hidden">
+        <LoginMarketingPanel />
+      </div>
 
-        <form onSubmit={onSubmit} className="space-y-4">
-          <label htmlFor="login-email" className="sr-only">
-            Email
-          </label>
-          <input
-            {...register('email')}
-            id="login-email"
-            type="email"
-            autoComplete="email"
-            placeholder="Email"
-            className="w-full rounded-lg bg-background p-3 text-white border border-border outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/50"
-          />
-          {formState.errors.email && (
-            <p className="text-danger text-sm">{formState.errors.email.message}</p>
-          )}
-          <label htmlFor="login-password" className="sr-only">
-            Password
-          </label>
-          <input
-            {...register('password')}
-            id="login-password"
-            type="password"
-            autoComplete="current-password"
-            placeholder="Password"
-            className="w-full rounded-lg bg-background p-3 text-white border border-border outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/50"
-          />
-          {formState.errors.password && (
-            <p className="text-danger text-sm">{formState.errors.password.message}</p>
-          )}
-          {serverError && (
-            <p className="text-danger text-sm">
-              {serverError}
-              {(initialError === 'auth_callback_failed' || initialError === 'otp_expired') && (
-                <>
-                  {' '}
-                  <Link href="/forgot-password" className="underline hover:text-primary">
-                    Request new reset
-                  </Link>
-                </>
-              )}
-            </p>
-          )}
-          <div className="flex justify-end">
-            <Link
-              href="/forgot-password"
-              className="text-sm text-text-muted hover:text-primary transition">
-              Forgot password?
-            </Link>
+      {/* Right: auth form */}
+      <div className="flex flex-1 items-center justify-center p-6 md:p-12">
+        <div className="w-full max-w-md">
+          <h1 className="pageheader mb-2">Welcome back</h1>
+          <p className="text-text-muted mb-8">Sign in to your ScopedIn account</p>
+
+          <form onSubmit={onSubmit} className="space-y-4">
+            <label htmlFor="login-email" className="sr-only">
+              Email
+            </label>
+            <input
+              {...register('email')}
+              id="login-email"
+              type="email"
+              autoComplete="email"
+              placeholder="Email"
+              className="w-full rounded-lg bg-background p-3 text-white border border-border outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/50"
+            />
+            {formState.errors.email && (
+              <p className="text-danger text-sm">{formState.errors.email.message}</p>
+            )}
+            <label htmlFor="login-password" className="sr-only">
+              Password
+            </label>
+            <input
+              {...register('password')}
+              id="login-password"
+              type="password"
+              autoComplete="current-password"
+              placeholder="Password"
+              className="w-full rounded-lg bg-background p-3 text-white border border-border outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/50"
+            />
+            {formState.errors.password && (
+              <p className="text-danger text-sm">{formState.errors.password.message}</p>
+            )}
+            {serverError && (
+              <p className="text-danger text-sm">
+                {serverError}
+                {(initialError === 'auth_callback_failed' || initialError === 'otp_expired') && (
+                  <>
+                    {' '}
+                    <Link href="/forgot-password" className="underline hover:text-primary">
+                      Request new reset
+                    </Link>
+                  </>
+                )}
+              </p>
+            )}
+            <div className="flex justify-end">
+              <Link
+                href="/forgot-password"
+                className="text-sm text-text-muted hover:text-primary transition">
+                Forgot password?
+              </Link>
+            </div>
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full rounded-lg bg-primary p-3 text-white font-semibold hover:bg-primary-dark transition disabled:opacity-50">
+              {loading ? 'Signing in…' : 'Sign in'}
+            </button>
+          </form>
+
+          <div className="my-6 flex items-center gap-4">
+            <div className="flex-1 border-t border-border" />
+            <span className="text-text-muted text-sm">or</span>
+            <div className="flex-1 border-t border-border" />
           </div>
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full rounded-lg bg-primary p-3 text-white font-semibold hover:bg-primary-dark transition disabled:opacity-50">
-            {loading ? 'Signing in…' : 'Sign in'}
-          </button>
-        </form>
 
-        <div className="my-6 flex items-center gap-4">
-          <div className="flex-1 border-t border-border" />
-          <span className="text-text-muted text-sm">or</span>
-          <div className="flex-1 border-t border-border" />
+          <div className="space-y-3">
+            <button
+              onClick={() => handleOAuth('google')}
+              className="flex w-full items-center justify-center gap-2 rounded-lg border border-border p-3 text-white hover:bg-background-tertiary transition">
+              <SiGoogle size={20} />
+              Continue with Google
+            </button>
+            <button
+              onClick={() => handleOAuth('github')}
+              className="flex w-full items-center justify-center gap-2 rounded-lg border border-border p-3 text-white hover:bg-background-tertiary transition">
+              <SiGithub size={20} />
+              Continue with GitHub
+            </button>
+          </div>
+
+          <p className="mt-6 text-center text-text-muted text-sm">
+            Don&apos;t have an account?{' '}
+            <Link
+              href="/signup"
+              className="text-primary hover:text-primary-light underline underline-offset-2 transition">
+              Sign Up
+            </Link>
+          </p>
         </div>
-
-        <div className="space-y-3">
-          <button
-            onClick={() => handleOAuth('google')}
-            className="flex w-full items-center justify-center gap-2 rounded-lg border border-border p-3 text-white hover:bg-background-tertiary transition">
-            <SiGoogle size={20} />
-            Continue with Google
-          </button>
-          <button
-            onClick={() => handleOAuth('github')}
-            className="flex w-full items-center justify-center gap-2 rounded-lg border border-border p-3 text-white hover:bg-background-tertiary transition">
-            <SiGithub size={20} />
-            Continue with GitHub
-          </button>
-        </div>
-
-        <p className="mt-6 text-center text-text-muted text-sm">
-          Don&apos;t have an account?{' '}
-          <Link
-            href="/signup"
-            className="text-primary hover:text-primary-light underline underline-offset-2 transition">
-            Sign Up
-          </Link>
-        </p>
       </div>
     </div>
   );
