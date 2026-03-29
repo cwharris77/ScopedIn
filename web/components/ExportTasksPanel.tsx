@@ -154,16 +154,19 @@ export function ExportTasksPanel() {
           What to Include
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          {EXPORT_FIELD_GROUP_ORDER.map((key) => {
+          {EXPORT_FIELD_GROUP_ORDER.map((key, index) => {
             const group = EXPORT_FIELD_GROUPS[key];
             const isSelected = selectedGroups.has(key);
+            const isLastOdd =
+              index === EXPORT_FIELD_GROUP_ORDER.length - 1 &&
+              EXPORT_FIELD_GROUP_ORDER.length % 2 === 1;
             return (
               <button
                 key={key}
                 type="button"
                 onClick={() => toggleGroup(key)}
                 aria-pressed={isSelected}
-                className={`flex items-start gap-3 rounded-lg border px-3 py-3 text-left transition cursor-pointer ${
+                className={`flex items-start gap-3 rounded-lg border px-3 py-3 text-left transition cursor-pointer ${isLastOdd ? 'sm:col-span-2' : ''} ${
                   isSelected
                     ? 'border-primary bg-primary/10'
                     : 'border-border bg-background hover:border-primary/40'
