@@ -272,23 +272,33 @@ export default function AboutPage() {
       {/* How It Works */}
       <section className="mx-auto max-w-3xl px-6 py-8">
         <h2 className="mb-8 text-center text-2xl font-semibold text-text-primary">How It Works</h2>
-        <div className="flex flex-col gap-0 md:flex-row">
-          {STEPS.map((step, i) => (
-            <div key={step.number} className="flex flex-1 flex-col md:items-center md:text-center">
-              <div className="flex items-start gap-4 md:flex-col md:items-center md:gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded border border-primary bg-primary/10 font-mono text-sm font-bold text-primary">
-                  {step.number}
-                </div>
-                {/* Connector line between steps */}
-                {i < STEPS.length - 1 && (
-                  <div className="mt-5 hidden h-px flex-1 bg-border md:block" aria-hidden />
-                )}
-                <div className="md:hidden">
-                  <h3 className="mb-1 font-semibold text-text-primary">{step.title}</h3>
-                  <p className="text-sm leading-relaxed">{step.description}</p>
-                </div>
+        {/* Desktop: number row */}
+        <div className="mb-6 hidden md:grid md:grid-cols-3">
+          {STEPS.map((step) => (
+            <div key={step.number} className="flex justify-center">
+              <div className="flex h-10 w-10 items-center justify-center rounded border border-primary bg-primary/10 font-mono text-sm font-bold text-primary">
+                {step.number}
               </div>
-              <div className="mt-3 hidden md:block">
+            </div>
+          ))}
+        </div>
+        {/* Desktop: text row */}
+        <div className="mb-8 hidden md:grid md:grid-cols-3">
+          {STEPS.map((step) => (
+            <div key={step.number} className="px-4 text-center">
+              <h3 className="mb-1 font-semibold text-text-primary">{step.title}</h3>
+              <p className="text-sm leading-relaxed">{step.description}</p>
+            </div>
+          ))}
+        </div>
+        {/* Mobile: vertical list */}
+        <div className="flex flex-col gap-6 md:hidden">
+          {STEPS.map((step) => (
+            <div key={step.number} className="flex items-start gap-4">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded border border-primary bg-primary/10 font-mono text-sm font-bold text-primary">
+                {step.number}
+              </div>
+              <div>
                 <h3 className="mb-1 font-semibold text-text-primary">{step.title}</h3>
                 <p className="text-sm leading-relaxed">{step.description}</p>
               </div>
@@ -331,6 +341,8 @@ export default function AboutPage() {
           {' '}We&apos;re looking for beta testers —{' '}
           <a
             href="mailto:support@scopedin.app?subject=Android%20Beta%20Testing"
+            target="_blank"
+            rel="noopener noreferrer"
             className="text-primary underline underline-offset-2 hover:text-primary-light transition-colors">
             email us to join
           </a>

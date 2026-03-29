@@ -63,6 +63,8 @@ export default function MobilePage() {
             </p>
             <a
               href="mailto:support@scopedin.app?subject=Android%20Beta%20Testing"
+              target="_blank"
+              rel="noopener noreferrer"
               className="mt-4 inline-flex min-h-11 items-center rounded bg-primary px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-primary-light">
               Email us to join the beta
             </a>
@@ -77,9 +79,19 @@ export default function MobilePage() {
               <span className="text-xs text-text-muted">Coming soon</span>
             </div>
             <h2 className="mb-2 text-lg font-semibold text-text-primary">Coming soon</h2>
-            <p className="text-sm leading-relaxed">
+            <p className="mb-4 text-sm leading-relaxed">
               iOS is on the roadmap. We&apos;re focused on getting the Android release right first,
               then bringing the same experience to iPhone and iPad.
+            </p>
+            <a
+              href="mailto:support@scopedin.app?subject=iOS%20Beta%20Interest"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-11 items-center rounded border border-border px-5 py-2 text-sm font-semibold text-text-secondary transition-colors hover:border-primary hover:text-primary">
+              Register interest
+            </a>
+            <p className="mt-3 text-xs text-text-muted">
+              iOS isn&apos;t live yet — we&apos;ll add you to the beta list when it launches.
             </p>
           </div>
 
