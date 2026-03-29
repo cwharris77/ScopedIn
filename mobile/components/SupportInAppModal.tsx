@@ -3,7 +3,7 @@ import { getMobileSupportSubmissionUrl } from '@/lib/supportSubmission';
 import { SUPPORT_EMAIL } from '@shared/constants/support';
 import { contactSubmissionBodySchema } from '@shared/validation/contactSubmission';
 import { Ionicons } from '@expo/vector-icons';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -46,14 +46,6 @@ export function SupportInAppModal({
 
   const title = variant === 'support' ? 'Contact support' : 'Send feedback';
   const hasAccountEmail = Boolean(accountEmail?.trim());
-
-  useEffect(() => {
-    if (visible) {
-      setMessage('');
-      setEmail('');
-      setFieldError(null);
-    }
-  }, [visible]);
 
   const resetAndClose = useCallback(() => {
     setMessage('');
