@@ -3,7 +3,15 @@ import { supabase } from '@/lib/supabase-client';
 import { useAuth } from '@/contexts/AuthContext';
 import { useProfile } from '@shared/hooks/useProfile';
 import { getTierLimits } from '@shared/utils/tierGating';
-import { formatTasksAsCsv, formatTasksAsJson } from '@shared/utils/exportTasks';
+import {
+  formatTasksAsCsv,
+  formatTasksAsJson,
+  EXPORT_FIELD_GROUPS,
+  EXPORT_FIELD_GROUP_ORDER,
+  DEFAULT_FIELD_GROUPS,
+  getFieldsFromGroups,
+  type ExportFieldGroupKey,
+} from '@shared/utils/exportTasks';
 import type { EnrichedTask } from '@shared/utils/fetchTasksForExport';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
@@ -51,6 +59,9 @@ export function ExportTasksPanel() {
   const [endDate, setEndDate] = useState(() => new Date());
   const [pickerTarget, setPickerTarget] = useState<PickerTarget>(null);
   const [tempDate, setTempDate] = useState<Date>(new Date());
+  const [selectedGroups, setSelectedGroups] = useState<Set<ExportFieldGroupKey>>(
+    new Set(DEFAULT_FIELD_GROUPS),
+  );
   const [loadingFormat, setLoadingFormat] = useState<'csv' | 'json' | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -77,8 +88,20 @@ export function ExportTasksPanel() {
     if (resolved) setTempDate(resolved);
   };
 
+  function toggleGroup(key: ExportFieldGroupKey) {
+    setSelectedGroups((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) {
+        next.delete(key);
+      } else {
+        next.add(key);
+      }
+      return next;
+    });
+  }
+
   async function handleExport(format: 'csv' | 'json') {
-    if (!userId) return;
+    if (!userId || selectedGroups.size === 0) return;
     setError(null);
     setLoadingFormat(format);
 
@@ -93,7 +116,11 @@ export function ExportTasksPanel() {
       });
       if (fnError) throw fnError;
       const tasks = (data as { tasks: EnrichedTask[] }).tasks;
-      const content = format === 'csv' ? formatTasksAsCsv(tasks) : formatTasksAsJson(tasks);
+      const activeFields = getFieldsFromGroups(Array.from(selectedGroups));
+      const content =
+        format === 'csv'
+          ? formatTasksAsCsv(tasks, activeFields)
+          : formatTasksAsJson(tasks, activeFields);
       const filename = `scopedin-export-${toDateStr(new Date())}.${format}`;
       const path = (FileSystem.cacheDirectory ?? '') + filename;
 
@@ -116,9 +143,16 @@ export function ExportTasksPanel() {
     }
   }
 
+  const canExport = selectedGroups.size > 0;
+
   return (
     <View style={styles.card}>
       <Text style={styles.heading}>Export Your Data</Text>
+      <Text style={styles.description}>
+        Download your tasks as a file you can open in Excel, import into other apps, or keep as a
+        backup.
+      </Text>
+
       {isLimited ? (
         <View style={styles.limitedRow}>
           <Text style={styles.limitedText}>Free plan: last 30 days only. </Text>
@@ -132,9 +166,10 @@ export function ExportTasksPanel() {
         </View>
       ) : null}
 
+      {/* Date range */}
       <View style={styles.dateRow}>
         <View style={styles.dateGroup}>
-          <Text style={styles.dateLabel}>From</Text>
+          <Text style={styles.sectionLabel}>FROM</Text>
           <Pressable
             onPress={() => openPicker('start')}
             style={styles.dateButton}
@@ -144,7 +179,7 @@ export function ExportTasksPanel() {
           </Pressable>
         </View>
         <View style={styles.dateGroup}>
-          <Text style={styles.dateLabel}>To</Text>
+          <Text style={styles.sectionLabel}>TO</Text>
           <Pressable
             onPress={() => openPicker('end')}
             style={styles.dateButton}
@@ -155,6 +190,7 @@ export function ExportTasksPanel() {
         </View>
       </View>
 
+      {/* Date picker modal */}
       <Modal
         visible={pickerTarget !== null}
         transparent
@@ -194,13 +230,45 @@ export function ExportTasksPanel() {
         </Pressable>
       </Modal>
 
+      {/* Field groups */}
+      <Text style={[styles.sectionLabel, { marginBottom: 8 }]}>WHAT TO INCLUDE</Text>
+      <View style={styles.groupsContainer}>
+        {EXPORT_FIELD_GROUP_ORDER.map((key) => {
+          const group = EXPORT_FIELD_GROUPS[key];
+          const isSelected = selectedGroups.has(key);
+          return (
+            <Pressable
+              key={key}
+              onPress={() => toggleGroup(key)}
+              style={[styles.groupRow, isSelected && styles.groupRowSelected]}
+              accessibilityRole="checkbox"
+              accessibilityState={{ checked: isSelected }}
+              accessibilityLabel={`${group.label}: ${group.description}`}>
+              <View style={[styles.checkbox, isSelected && styles.checkboxSelected]}>
+                {isSelected && <Text style={styles.checkmark}>✓</Text>}
+              </View>
+              <View style={styles.groupTextContainer}>
+                <Text style={[styles.groupLabel, isSelected && styles.groupLabelSelected]}>
+                  {group.label}
+                </Text>
+                <Text style={styles.groupDescription}>{group.description}</Text>
+              </View>
+            </Pressable>
+          );
+        })}
+      </View>
+      {!canExport && (
+        <Text style={styles.validationError}>Select at least one group to export.</Text>
+      )}
+
       {error ? <Text style={styles.error}>{error}</Text> : null}
 
+      {/* Export buttons */}
       <View style={styles.buttonRow}>
         <Pressable
           onPress={() => handleExport('csv')}
-          disabled={loadingFormat !== null}
-          style={[styles.button, loadingFormat !== null && styles.buttonDisabled]}
+          disabled={loadingFormat !== null || !canExport}
+          style={[styles.button, (loadingFormat !== null || !canExport) && styles.buttonDisabled]}
           accessibilityRole="button"
           accessibilityLabel="Export CSV">
           {loadingFormat === 'csv' ? (
@@ -211,8 +279,8 @@ export function ExportTasksPanel() {
         </Pressable>
         <Pressable
           onPress={() => handleExport('json')}
-          disabled={loadingFormat !== null}
-          style={[styles.button, loadingFormat !== null && styles.buttonDisabled]}
+          disabled={loadingFormat !== null || !canExport}
+          style={[styles.button, (loadingFormat !== null || !canExport) && styles.buttonDisabled]}
           accessibilityRole="button"
           accessibilityLabel="Export JSON">
           {loadingFormat === 'json' ? (
@@ -241,12 +309,31 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '700',
     color: Colors.text,
-    marginBottom: 12,
+    marginBottom: 6,
+  },
+  description: {
+    fontSize: 13,
+    color: Colors.textMuted,
+    lineHeight: 18,
+    marginBottom: 16,
+  },
+  sectionLabel: {
+    fontSize: 11,
+    color: Colors.textMuted,
+    fontWeight: '600',
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
   },
   limitedRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    marginBottom: 12,
+    marginBottom: 16,
+    backgroundColor: Colors.background,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
   },
   limitedText: {
     fontSize: 12,
@@ -260,18 +347,11 @@ const styles = StyleSheet.create({
   dateRow: {
     flexDirection: 'row',
     gap: 12,
-    marginBottom: 16,
+    marginBottom: 20,
   },
   dateGroup: {
     flex: 1,
-  },
-  dateLabel: {
-    fontSize: 11,
-    color: Colors.textMuted,
-    fontWeight: '600',
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
-    marginBottom: 6,
+    gap: 6,
   },
   dateButton: {
     backgroundColor: Colors.background,
@@ -287,14 +367,77 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: Colors.text,
   },
+  groupsContainer: {
+    gap: 8,
+    marginBottom: 8,
+  },
+  groupRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    backgroundColor: Colors.background,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    paddingHorizontal: 12,
+    paddingVertical: 12,
+    minHeight: 56,
+  },
+  groupRowSelected: {
+    borderColor: Colors.primary,
+    backgroundColor: 'rgba(8,127,140,0.08)',
+  },
+  checkbox: {
+    width: 20,
+    height: 20,
+    borderRadius: 4,
+    borderWidth: 2,
+    borderColor: Colors.border,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: 0,
+  },
+  checkboxSelected: {
+    borderColor: Colors.primary,
+    backgroundColor: Colors.primary,
+  },
+  checkmark: {
+    fontSize: 12,
+    color: Colors.white,
+    fontWeight: '700',
+    lineHeight: 14,
+  },
+  groupTextContainer: {
+    flex: 1,
+  },
+  groupLabel: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: Colors.textSecondary,
+    marginBottom: 2,
+  },
+  groupLabelSelected: {
+    color: Colors.text,
+  },
+  groupDescription: {
+    fontSize: 12,
+    color: Colors.textMuted,
+  },
+  validationError: {
+    fontSize: 12,
+    color: Colors.danger,
+    marginBottom: 12,
+  },
   error: {
     fontSize: 12,
     color: Colors.danger,
+    marginTop: 4,
     marginBottom: 12,
   },
   buttonRow: {
     flexDirection: 'row',
     gap: 12,
+    marginTop: 16,
   },
   button: {
     flex: 1,
