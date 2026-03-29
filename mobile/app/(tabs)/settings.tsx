@@ -1,4 +1,4 @@
-import { ExportTasksPanel } from '@/components/ExportTasksPanel';
+import { CollapsibleExportPanel } from '@/components/CollapsibleExportPanel';
 import { SupportInAppModal } from '@/components/SupportInAppModal';
 import { Colors } from '@/constants/colors';
 import { PAGE_BOTTOM_PADDING } from '@/constants/layout';
@@ -12,7 +12,8 @@ import {
   triggerMorningTest,
   triggerOverrunTest,
 } from '@/notifications/testNotifications';
-import { formatMorningTime, MORNING_REMINDER_TIMES } from '@/notifications/morningReminder';
+import { formatMorningTime } from '@/notifications/morningReminder';
+import DateTimePicker from '@react-native-community/datetimepicker';
 import { posthog } from '@/lib/posthog';
 import { POSTHOG_EVENTS } from '@shared/constants/posthog';
 import { getSupportMailtoUrl, SUPPORT_EMAIL } from '@shared/constants/support';
@@ -55,17 +56,17 @@ export default function SettingsTab() {
   } = useNotificationsEnabled();
   const [deleting, setDeleting] = useState(false);
   const [supportModal, setSupportModal] = useState<'support' | 'feedback' | null>(null);
+  const [showTimePicker, setShowTimePicker] = useState(false);
 
-  const handleMorningTimePicker = useCallback(() => {
-    const buttons = MORNING_REMINDER_TIMES.map(({ label, hour, minute }) => ({
-      text: label,
-      onPress: () => setMorningTime(hour, minute),
-    }));
-    Alert.alert('Reminder time', 'When should we remind you to start your day?', [
-      ...buttons,
-      { text: 'Cancel', style: 'cancel' as const },
-    ]);
-  }, [setMorningTime]);
+  const handleTimePickerChange = useCallback(
+    (_event: unknown, selectedDate?: Date) => {
+      setShowTimePicker(false);
+      if (selectedDate) {
+        setMorningTime(selectedDate.getHours(), selectedDate.getMinutes());
+      }
+    },
+    [setMorningTime]
+  );
 
   const handleNotificationToggle = useCallback(
     (setter: (v: boolean) => Promise<void> | void) => (value: boolean) => {
@@ -276,7 +277,7 @@ export default function SettingsTab() {
                 <View style={styles.divider} />
                 <Pressable
                   style={styles.row}
-                  onPress={handleMorningTimePicker}
+                  onPress={() => setShowTimePicker(true)}
                   accessibilityRole="button"
                   accessibilityLabel={`Reminder time: ${formatMorningTime(morningHour, morningMinute)}. Tap to change.`}>
                   <Ionicons name="time-outline" size={20} color={Colors.textMuted} />
@@ -285,6 +286,15 @@ export default function SettingsTab() {
                   </Text>
                   <Ionicons name="chevron-forward" size={16} color={Colors.textMuted} />
                 </Pressable>
+                {showTimePicker && (
+                  <DateTimePicker
+                    value={new Date(2000, 0, 1, morningHour, morningMinute)}
+                    mode="time"
+                    is24Hour={false}
+                    display="spinner"
+                    onChange={handleTimePickerChange}
+                  />
+                )}
               </>
             )}
           </View>
@@ -404,7 +414,7 @@ export default function SettingsTab() {
             </Pressable>
           </View>
           <View style={styles.exportBelowActions}>
-            <ExportTasksPanel />
+            <CollapsibleExportPanel />
           </View>
         </View>
 

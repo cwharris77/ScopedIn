@@ -44,7 +44,7 @@ function resolveDate(d: DateType): Date | undefined {
 
 type PickerTarget = 'start' | 'end' | null;
 
-export function ExportTasksPanel() {
+export function ExportTasksPanel({ showHeader = true }: { showHeader?: boolean }) {
   const { session } = useAuth();
   const { tier } = useProfile();
   const router = useRouter();
@@ -147,11 +147,15 @@ export function ExportTasksPanel() {
 
   return (
     <View style={styles.card}>
-      <Text style={styles.heading}>Export Your Data</Text>
-      <Text style={styles.description}>
-        Download your tasks as a file you can open in Excel, import into other apps, or keep as a
-        backup.
-      </Text>
+      {showHeader && (
+        <>
+          <Text style={styles.heading}>Export Your Data</Text>
+          <Text style={styles.description}>
+            Download your tasks as a file you can open in Excel, import into other apps, or keep as
+            a backup.
+          </Text>
+        </>
+      )}
 
       {isLimited ? (
         <View style={styles.limitedRow}>

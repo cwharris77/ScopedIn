@@ -7,7 +7,7 @@ import { POSTHOG_EVENTS } from '@shared/constants/posthog';
 import posthog from 'posthog-js';
 import { useState } from 'react';
 import { useProfile } from '@shared/hooks/useProfile';
-import { ExportTasksPanel } from '@/components/ExportTasksPanel';
+import { CollapsibleExportPanel } from '@/components/CollapsibleExportPanel';
 import { getSupportMailtoUrl, SUPPORT_EMAIL } from '@shared/constants/support';
 import { LogOut, Mail, MessageSquare } from 'lucide-react';
 import Link from 'next/link';
@@ -178,7 +178,7 @@ export default function SettingsContent() {
           </button>
         </div>
         <div className="mt-3">
-          <ExportTasksPanel />
+          <CollapsibleExportPanel />
         </div>
       </div>
 

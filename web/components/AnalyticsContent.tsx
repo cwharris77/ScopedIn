@@ -7,7 +7,7 @@ import dynamic from 'next/dynamic';
 import { useMemo } from 'react';
 import { AiInsights } from './AiInsights';
 import { CollapsibleAllTimeStats } from './CollapsibleAllTimeStats';
-import { ExportTasksPanel } from '@/components/ExportTasksPanel';
+import { CollapsibleExportPanel } from '@/components/CollapsibleExportPanel';
 import { GoalCards } from './GoalCards';
 import { MilestoneCallouts } from './MilestoneCallouts';
 import { WeeklyDigestCard } from './WeeklyDigestCard';
@@ -91,7 +91,7 @@ export default function AnalyticsContent() {
       <PerformanceChart tasks={recentCompletedTasks} />
       <AdvancedAnalyticsDashboard tasks={completedTasks} />
       <CollapsibleAllTimeStats />
-      <ExportTasksPanel />
+      <CollapsibleExportPanel />
     </div>
   );
 }

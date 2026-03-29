@@ -28,6 +28,7 @@ const expoConfig = {
   plugins: [
     ['expo-router'],
     ['expo-sqlite'],
+    ['@react-native-community/datetimepicker'],
     ['expo-background-task'],
     [
       'expo-notifications',

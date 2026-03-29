@@ -1,6 +1,6 @@
 import { AccuracyTrendChart } from '@/components/AccuracyTrendChart';
 import { AdvancedAnalytics } from '@/app/(tabs)/_analytics/AdvancedAnalytics';
-import { ExportTasksPanel } from '@/components/ExportTasksPanel';
+import { CollapsibleExportPanel } from '@/components/CollapsibleExportPanel';
 import { CollapsibleAllTimeStats } from '@/components/CollapsibleAllTimeStats';
 import { GoalCards } from '@/components/GoalCards';
 import { MilestoneCallouts } from '@/components/MilestoneCallouts';
@@ -405,7 +405,7 @@ export default function AnalyticsScreen() {
 
         <CollapsibleAllTimeStats />
         <View style={styles.sectionRow}>
-          <ExportTasksPanel />
+          <CollapsibleExportPanel />
         </View>
       </ScrollView>
     </SafeAreaView>

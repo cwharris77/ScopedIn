@@ -21,7 +21,7 @@ function toDateInputValue(d: Date): string {
   return d.toISOString().slice(0, 10);
 }
 
-export function ExportTasksPanel() {
+export function ExportTasksPanel({ showHeader = true }: { showHeader?: boolean }) {
   const supabase = createClient();
   const { session } = useAuth();
   const { tier } = useProfile();
@@ -99,11 +99,15 @@ export function ExportTasksPanel() {
 
   return (
     <div className="rounded-xl bg-background-secondary p-6">
-      <h2 className="text-lg font-semibold text-white mb-1">Export Your Data</h2>
-      <p className="text-sm text-text-muted mb-5">
-        Download your tasks as a file you can open in Excel, import into other apps, or keep as a
-        backup.
-      </p>
+      {showHeader && (
+        <>
+          <h2 className="text-lg font-semibold text-white mb-1">Export Your Data</h2>
+          <p className="text-sm text-text-muted mb-5">
+            Download your tasks as a file you can open in Excel, import into other apps, or keep as
+            a backup.
+          </p>
+        </>
+      )}
 
       {isLimited && (
         <p className="text-xs text-text-muted mb-5 bg-background rounded-lg px-3 py-2.5 border border-border">
