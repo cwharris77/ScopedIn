@@ -149,9 +149,13 @@ export default function AboutPage() {
 
       {/* Announcement bar */}
       <div className="border-b border-border bg-background-secondary/50 py-2 text-center text-xs text-text-muted">
-        <span className="font-medium uppercase tracking-widest text-primary">Android</span>
+        <span className="font-medium uppercase tracking-widest text-primary">Mobile</span>
         <span className="mx-2 text-border">·</span>
-        Now available on the Play Store — free to download
+        Android in closed testing · iOS coming soon
+        <span className="mx-2 text-border">·</span>
+        <Link href="/mobile" className="underline underline-offset-2 hover:text-text-primary transition-colors">
+          Learn more
+        </Link>
       </div>
 
       {/* Hero */}
@@ -302,7 +306,7 @@ export default function AboutPage() {
           Stop guessing. Start measuring.
         </h2>
         <p className="mb-8 text-balance">
-          Free to start. No credit card. Works on web and Android.
+          Free to start. No credit card. Web now, Android coming soon.
         </p>
         <div className="flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
           <Link
@@ -319,6 +323,20 @@ export default function AboutPage() {
           </a>
         </div>
       </section>
+
+      {/* Android testers callout */}
+      <div className="border-t border-border bg-background-secondary/30 py-6 text-center">
+        <p className="text-sm text-text-muted">
+          <span className="font-medium text-text-secondary">Want to test the Android app?</span>
+          {' '}We&apos;re looking for beta testers —{' '}
+          <a
+            href="mailto:support@scopedin.app?subject=Android%20Beta%20Testing"
+            className="text-primary underline underline-offset-2 hover:text-primary-light transition-colors">
+            email us to join
+          </a>
+          .
+        </p>
+      </div>
     </div>
   );
 }
