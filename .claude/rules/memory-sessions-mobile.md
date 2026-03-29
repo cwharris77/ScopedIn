@@ -4,6 +4,10 @@ Rolling summary of mobile (Expo/React Native) and Supabase/edge function work. M
 
 ---
 
+## 2026-03-29 — Advanced analytics: Time by Tag (mobile)
+
+- **Parity with web:** `AdvancedAnalytics` now calls `buildTimeEntriesByTag` and renders **`TimeByTagSection`** after **Time by Project** (`TimeDistributionSection`). Shared util already existed; web had `TimeByTagChart`; mobile had only project time distribution.
+
 ## 2026-03-19 — Task form required/optional labeling (mobile)
 
 - **`TASK_FORM_MOBILE`** from `shared/constants/taskFormUi.ts`; `add-task` / `edit-task`: legend, `TITLE *`, `DESCRIPTION (OPTIONAL)`, shared description placeholder; due date labels unchanged behavior, now from constants; a11y labels note required/optional on title/description.

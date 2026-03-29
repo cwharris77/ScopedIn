@@ -153,7 +153,9 @@ export default function AboutPage() {
         <span className="mx-2 text-border">·</span>
         Android in closed testing · iOS coming soon
         <span className="mx-2 text-border">·</span>
-        <Link href="/mobile" className="underline underline-offset-2 hover:text-text-primary transition-colors">
+        <Link
+          href="/mobile"
+          className="underline underline-offset-2 hover:text-text-primary transition-colors">
           Learn more
         </Link>
       </div>
@@ -337,8 +339,8 @@ export default function AboutPage() {
       {/* Android testers callout */}
       <div className="border-t border-border bg-background-secondary/30 py-6 text-center">
         <p className="text-sm text-text-muted">
-          <span className="font-medium text-text-secondary">Want to test the Android app?</span>
-          {' '}We&apos;re looking for beta testers —{' '}
+          <span className="font-medium text-text-secondary">Want to test the Android app?</span>{' '}
+          We&apos;re looking for beta testers —{' '}
           <a
             href="mailto:support@scopedin.app?subject=Android%20Beta%20Testing"
             target="_blank"
