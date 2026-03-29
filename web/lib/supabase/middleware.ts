@@ -61,6 +61,7 @@ export async function updateSession(request: NextRequest) {
     '/auth/recovery/callback',
     '/auth/set-password',
     '/about',
+    '/mobile',
     '/privacy',
     '/terms',
     '/delete-account',
