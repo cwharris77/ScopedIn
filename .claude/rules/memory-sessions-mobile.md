@@ -6,7 +6,7 @@ Rolling summary of mobile (Expo/React Native) and Supabase/edge function work. M
 
 ## 2026-03-29 — Settings: Contact support (mobile)
 
-- **Help** section on **Settings** tab: **Contact support** opens `mailto:` to `support@scopedin.app` with subject `ScopedIn support`; fallback alert shows the address if mail cannot open. Shared `SUPPORT_EMAIL` + `getSupportMailtoUrl` in `shared/constants/support.ts`.
+- **Help** section on **Settings** tab: **Contact support** (`subject: ScopedIn support`) and **Send feedback** (`subject: Feedback`, aligned with web sidebar); shared `openSupportEmail` helper + `getSupportMailtoUrl` / `SUPPORT_EMAIL`.
 
 ## 2026-03-29 — Advanced analytics: Time by Tag (mobile)
 

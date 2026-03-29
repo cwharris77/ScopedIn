@@ -140,8 +140,8 @@ export default function SettingsTab() {
     ]);
   };
 
-  const handleContactSupport = useCallback(async () => {
-    const url = getSupportMailtoUrl({ subject: 'ScopedIn support' });
+  const openSupportEmail = useCallback(async (subject: string, alertTitle: string) => {
+    const url = getSupportMailtoUrl({ subject });
     try {
       const supported = await Linking.canOpenURL(url);
       if (supported) {
@@ -151,8 +151,16 @@ export default function SettingsTab() {
     } catch {
       // Fall through to alert with address
     }
-    Alert.alert('Contact support', `Email us at ${SUPPORT_EMAIL}`);
+    Alert.alert(alertTitle, `Email us at ${SUPPORT_EMAIL}`);
   }, []);
+
+  const handleContactSupport = useCallback(() => {
+    void openSupportEmail('ScopedIn support', 'Contact support');
+  }, [openSupportEmail]);
+
+  const handleSendFeedback = useCallback(() => {
+    void openSupportEmail('Feedback', 'Send feedback');
+  }, [openSupportEmail]);
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
@@ -329,6 +337,17 @@ export default function SettingsTab() {
               accessibilityHint="Opens your email app to message support">
               <Ionicons name="help-circle-outline" size={20} color={Colors.textSecondary} />
               <Text style={styles.rowText}>Contact support</Text>
+              <Ionicons name="chevron-forward" size={16} color={Colors.textMuted} />
+            </Pressable>
+            <View style={styles.divider} />
+            <Pressable
+              style={styles.row}
+              onPress={handleSendFeedback}
+              accessibilityRole="button"
+              accessibilityLabel="Send feedback"
+              accessibilityHint="Opens your email app to send product feedback">
+              <Ionicons name="chatbubble-outline" size={20} color={Colors.textSecondary} />
+              <Text style={styles.rowText}>Send feedback</Text>
               <Ionicons name="chevron-forward" size={16} color={Colors.textMuted} />
             </Pressable>
           </View>
