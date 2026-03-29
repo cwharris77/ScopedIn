@@ -1,4 +1,5 @@
 import { Colors } from '@/constants/colors';
+import { isRevenueCatEnabled } from '@/lib/revenuecat';
 import { Ionicons } from '@expo/vector-icons';
 import { PRO_FEATURES } from '@/constants/proFeatures';
 import { PAYWALL_FEATURE_CONTEXT, type PaywallFeature } from '@shared/constants/paywallContext';
@@ -31,6 +32,7 @@ type Props = {
 };
 
 export function PaywallScreen({ onClose, feature }: Props) {
+  const revenueCatEnabled = isRevenueCatEnabled();
   const ctx = feature ? PAYWALL_FEATURE_CONTEXT[feature] : null;
   const queryClient = useQueryClient();
   const [packages, setPackages] = useState<PurchasesPackage[]>([]);
@@ -40,6 +42,10 @@ export function PaywallScreen({ onClose, feature }: Props) {
   const [restoring, setRestoring] = useState(false);
 
   useMountEffect(() => {
+    if (!revenueCatEnabled) {
+      setLoading(false);
+      return;
+    }
     Purchases.getOfferings()
       .then((offerings) => {
         const pkgs = offerings.current?.availablePackages ?? [];
@@ -73,6 +79,7 @@ export function PaywallScreen({ onClose, feature }: Props) {
   const plans = buildPlans(packages);
 
   const handlePurchase = useCallback(async () => {
+    if (!revenueCatEnabled) return;
     const plan = plans[selectedIndex];
     if (!plan) return;
     setPurchasing(true);
@@ -91,9 +98,10 @@ export function PaywallScreen({ onClose, feature }: Props) {
     } finally {
       setPurchasing(false);
     }
-  }, [plans, selectedIndex, queryClient, onClose]);
+  }, [plans, selectedIndex, queryClient, onClose, revenueCatEnabled]);
 
   const handleRestore = useCallback(async () => {
+    if (!revenueCatEnabled) return;
     setRestoring(true);
     try {
       const info = await Purchases.restorePurchases();
@@ -112,7 +120,7 @@ export function PaywallScreen({ onClose, feature }: Props) {
     } finally {
       setRestoring(false);
     }
-  }, [onClose]);
+  }, [onClose, revenueCatEnabled]);
 
   return (
     <View style={styles.container}>
@@ -145,6 +153,11 @@ export function PaywallScreen({ onClose, feature }: Props) {
 
         {loading ? (
           <ActivityIndicator color={Colors.primary} style={styles.loader} />
+        ) : !revenueCatEnabled ? (
+          <Text style={styles.errorText}>
+            In-app purchases are off in development builds. Use a release build to subscribe, or set
+            EXPO_PUBLIC_REVENUECAT_DEV_ENABLED=true to test the RevenueCat SDK locally.
+          </Text>
         ) : plans.length === 0 ? (
           <Text style={styles.errorText}>
             Unable to load pricing. Please check your connection and try again.
@@ -186,9 +199,12 @@ export function PaywallScreen({ onClose, feature }: Props) {
         )}
 
         <Pressable
-          style={[styles.ctaButton, (purchasing || plans.length === 0) && styles.ctaButtonDisabled]}
+          style={[
+            styles.ctaButton,
+            (purchasing || !revenueCatEnabled || plans.length === 0) && styles.ctaButtonDisabled,
+          ]}
           onPress={handlePurchase}
-          disabled={purchasing || plans.length === 0}>
+          disabled={purchasing || !revenueCatEnabled || plans.length === 0}>
           {purchasing ? (
             <ActivityIndicator color={Colors.white} />
           ) : (
@@ -198,7 +214,10 @@ export function PaywallScreen({ onClose, feature }: Props) {
           )}
         </Pressable>
 
-        <Pressable onPress={handleRestore} disabled={restoring} style={styles.restoreButton}>
+        <Pressable
+          onPress={handleRestore}
+          disabled={restoring || !revenueCatEnabled}
+          style={styles.restoreButton}>
           {restoring ? (
             <ActivityIndicator size="small" color={Colors.textMuted} />
           ) : (
