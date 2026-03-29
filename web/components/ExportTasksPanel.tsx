@@ -4,8 +4,8 @@ import { createClient } from '@/lib/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { useProfile } from '@shared/hooks/useProfile';
 import { getTierLimits } from '@shared/utils/tierGating';
-import { fetchTasksForExport } from '@shared/utils/fetchTasksForExport';
 import { formatTasksAsCsv, formatTasksAsJson } from '@shared/utils/exportTasks';
+import type { EnrichedTask } from '@shared/utils/fetchTasksForExport';
 import { useState } from 'react';
 import Link from 'next/link';
 
@@ -17,38 +17,35 @@ export function ExportTasksPanel() {
   const supabase = createClient();
   const { session } = useAuth();
   const { tier } = useProfile();
-  const canExport = getTierLimits(tier).canExport;
+  const { maxExportDays } = getTierLimits(tier);
   const userId = session?.user?.id;
 
-  const [startDate, setStartDate] = useState(() =>
-    toDateInputValue(new Date(Date.now() - 30 * 24 * 60 * 60 * 1000))
+  const isLimited = maxExportDays !== Infinity;
+  const freeMinStart = toDateInputValue(
+    new Date(Date.now() - (isLimited ? maxExportDays : 30) * 24 * 60 * 60 * 1000)
   );
+
+  const [startDate, setStartDate] = useState(() => freeMinStart);
   const [endDate, setEndDate] = useState(() => toDateInputValue(new Date()));
   const [loadingFormat, setLoadingFormat] = useState<'csv' | 'json' | null>(null);
   const [error, setError] = useState<string | null>(null);
-
-  if (!canExport) {
-    return (
-      <div className="rounded-xl bg-background-secondary p-6">
-        <h2 className="text-lg font-semibold text-white mb-2">Export Your Data</h2>
-        <p className="text-sm text-text-secondary mb-4">Export is a Pro feature.</p>
-        <Link href="/upgrade?feature=export" className="text-sm text-primary hover:underline">
-          Upgrade to Pro →
-        </Link>
-      </div>
-    );
-  }
 
   async function handleExport(format: 'csv' | 'json') {
     if (!userId) return;
     setError(null);
     setLoadingFormat(format);
 
-    const start = startDate <= endDate ? startDate : endDate;
+    const rawStart = startDate <= endDate ? startDate : endDate;
     const end = startDate <= endDate ? endDate : startDate;
+    // Client-side clamp — server enforces independently.
+    const start = isLimited && rawStart < freeMinStart ? freeMinStart : rawStart;
 
     try {
-      const tasks = await fetchTasksForExport(supabase, { userId, startDate: start, endDate: end });
+      const { data, error: fnError } = await supabase.functions.invoke('export-tasks', {
+        body: { startDate: start, endDate: end },
+      });
+      if (fnError) throw fnError;
+      const tasks = (data as { tasks: EnrichedTask[] }).tasks;
       const content = format === 'csv' ? formatTasksAsCsv(tasks) : formatTasksAsJson(tasks);
       const mimeType = format === 'csv' ? 'text/csv' : 'application/json';
       const filename = `scopedin-export-${toDateInputValue(new Date())}.${format}`;
@@ -71,7 +68,15 @@ export function ExportTasksPanel() {
 
   return (
     <div className="rounded-xl bg-background-secondary p-6">
-      <h2 className="text-lg font-semibold text-white mb-4">Export Your Data</h2>
+      <h2 className="text-lg font-semibold text-white mb-2">Export Your Data</h2>
+      {isLimited && (
+        <p className="text-xs text-text-muted mb-4">
+          Free plan: last 30 days only.{' '}
+          <Link href="/upgrade?feature=export" className="text-primary hover:underline">
+            Upgrade for full history →
+          </Link>
+        </p>
+      )}
       <div className="flex flex-col sm:flex-row gap-3 mb-4">
         <div className="flex flex-col gap-1">
           <label htmlFor="export-start-date" className="text-xs text-text-muted">
@@ -81,6 +86,7 @@ export function ExportTasksPanel() {
             id="export-start-date"
             type="date"
             value={startDate}
+            min={isLimited ? freeMinStart : undefined}
             onChange={(e) => setStartDate(e.target.value)}
             className="date-input-on-dark rounded-lg bg-background border border-border px-3 py-2 text-sm text-white focus:outline-none focus:border-primary"
           />

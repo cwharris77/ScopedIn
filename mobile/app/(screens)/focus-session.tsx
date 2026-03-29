@@ -27,7 +27,7 @@ export default function FocusSessionScreen() {
   const { tasks, startTask, pauseTask } = useTasks();
 
   const task = id ? tasks.find((t) => t.id === id) : undefined;
-  const canFocus = getTierLimits(tier).canFocusMode;
+  const allFocusPresets = getTierLimits(tier).allFocusPresets;
 
   const onAnalytics = useCallback((event: string, props: Record<string, unknown>) => {
     posthog.capture(event, props as Parameters<typeof posthog.capture>[1]);
@@ -72,14 +72,6 @@ export default function FocusSessionScreen() {
     void scheduleFocusBoundaryNotification(id, task.name, fireAt, kind);
   }, [id, task?.name, state.phase, state.phaseEndsAt]);
 
-  /* eslint-disable-next-line no-restricted-syntax -- gate deep links: redirect free tier once profile is known */
-  useEffect(() => {
-    if (!id || profileLoading) return;
-    if (!canFocus) {
-      router.replace('/upgrade');
-    }
-  }, [canFocus, id, profileLoading, router]);
-
   const phaseLabel = useMemo(() => {
     if (state.phase === 'idle') return 'Ready';
     if (state.phase === 'work') return 'Focus';
@@ -94,7 +86,7 @@ export default function FocusSessionScreen() {
     router.back();
   }, [endSession, id, router]);
 
-  if (profileLoading || !canFocus) {
+  if (profileLoading) {
     return (
       <SafeAreaView style={styles.safe}>
         <ActivityIndicator size="large" color={Colors.primary} />
@@ -146,15 +138,33 @@ export default function FocusSessionScreen() {
             {FOCUS_PRESET_IDS.map((pid) => {
               const p = pid === state.presetId;
               const label = FOCUS_PRESETS[pid].label;
+              const locked = !allFocusPresets && pid !== 'pomodoro';
               return (
                 <View key={pid} style={styles.presetChipCell}>
                   <Pressable
-                    onPress={() => setPresetId(pid as FocusPresetId)}
-                    style={[styles.presetChip, p && styles.presetChipOn]}>
+                    onPress={() => {
+                      if (locked) {
+                        router.push({
+                          pathname: '/(screens)/upgrade',
+                          params: { feature: 'focus_presets' },
+                        });
+                        return;
+                      }
+                      setPresetId(pid as FocusPresetId);
+                    }}
+                    style={[
+                      styles.presetChip,
+                      p && styles.presetChipOn,
+                      locked && styles.presetChipLocked,
+                    ]}>
                     <Text
-                      style={[styles.presetChipText, p && styles.presetChipTextOn]}
+                      style={[
+                        styles.presetChipText,
+                        p && styles.presetChipTextOn,
+                        locked && styles.presetChipTextLocked,
+                      ]}
                       numberOfLines={2}>
-                      {label}
+                      {locked ? `${label}\n· Pro` : label}
                     </Text>
                   </Pressable>
                 </View>
@@ -317,6 +327,12 @@ const styles = StyleSheet.create({
   },
   presetChipTextOn: {
     color: Colors.primary,
+  },
+  presetChipLocked: {
+    opacity: 0.4,
+  },
+  presetChipTextLocked: {
+    color: Colors.textMuted,
   },
   actions: {
     marginTop: 36,

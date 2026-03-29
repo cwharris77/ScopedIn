@@ -3,7 +3,16 @@
 import { createClient } from '@/lib/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { useIsAdmin } from '@/hooks/useIsAdmin';
-import { BarChart3, FolderOpen, LayoutDashboard, LogOut, MessageSquare, Settings, Shield, X } from 'lucide-react';
+import {
+  BarChart3,
+  FolderOpen,
+  LayoutDashboard,
+  LogOut,
+  MessageSquare,
+  Settings,
+  Shield,
+  X,
+} from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 

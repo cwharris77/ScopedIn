@@ -24,10 +24,8 @@ import { PRIORITY_COLORS_HEX } from '@shared/constants/calendar';
 import { DUE_STATUS_COLORS_HEX } from '@shared/constants/colors';
 import { POSTHOG_EVENTS } from '@shared/constants/posthog';
 import { useMountEffect } from '@shared/hooks/useMountEffect';
-import { useProfile } from '@shared/hooks/useProfile';
 import { useSubtasks } from '@shared/hooks/useSubtasks';
 import { useTaskSessions } from '@shared/hooks/useTaskSessions';
-import { getTierLimits } from '@shared/utils/tierGating';
 import {
   formatDateShort,
   formatDueUrgency,
@@ -83,9 +81,6 @@ export default function ViewTaskScreen() {
   } = useTasks();
   const { getTagsForTask } = useTaskTags();
   const { projects } = useProjects();
-  const { tier } = useProfile();
-  const canFocusMode = getTierLimits(tier).canFocusMode;
-
   const task = tasks.find((t) => t.id === id);
   const isRunning = task?.status === TASK_STATUS.RUNNING;
   const status = task ? (task.status as TaskStatus) || TASK_STATUS.PENDING : null;
@@ -348,29 +343,13 @@ export default function ViewTaskScreen() {
               {!isCompleted ? (
                 <Pressable
                   onPress={() =>
-                    canFocusMode
-                      ? router.push({ pathname: '/focus-session', params: { id: task.id } })
-                      : router.push({
-                          pathname: '/(screens)/upgrade',
-                          params: { feature: 'focus' },
-                        })
+                    router.push({ pathname: '/focus-session', params: { id: task.id } })
                   }
                   style={styles.focusCta}
                   accessibilityRole="button"
-                  accessibilityLabel={
-                    canFocusMode ? 'Open focus mode' : 'Upgrade to use focus mode'
-                  }>
-                  <Ionicons
-                    name="timer-outline"
-                    size={18}
-                    color={canFocusMode ? Colors.primary : Colors.textMuted}
-                  />
-                  <Text style={[styles.focusCtaText, !canFocusMode && styles.focusCtaTextMuted]}>
-                    {canFocusMode ? 'Focus mode' : 'Focus mode · Pro'}
-                  </Text>
-                  {!canFocusMode ? (
-                    <Ionicons name="chevron-forward" size={16} color={Colors.textMuted} />
-                  ) : null}
+                  accessibilityLabel="Open focus mode">
+                  <Ionicons name="timer-outline" size={18} color={Colors.primary} />
+                  <Text style={styles.focusCtaText}>Focus mode</Text>
                 </Pressable>
               ) : null}
             </View>
@@ -682,9 +661,6 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: '700',
     color: Colors.primary,
-  },
-  focusCtaTextMuted: {
-    color: Colors.textSecondary,
   },
   descriptionBlock: {
     backgroundColor: Colors.backgroundTertiary,

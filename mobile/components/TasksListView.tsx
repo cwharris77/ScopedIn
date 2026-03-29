@@ -109,8 +109,8 @@ export function TasksListView({
       <View style={styles.emptyState}>
         <Text style={styles.emptyTitle}>Start with an estimate</Text>
         <Text style={styles.emptySubtitleCentered}>
-          Add a task and guess how long it&apos;ll take. Log the actual time when you finish.
-          That gap is where the insight comes from.
+          Add a task and guess how long it&apos;ll take. Log the actual time when you finish. That
+          gap is where the insight comes from.
         </Text>
         <View style={styles.stepPills}>
           <View style={styles.stepPill}>
