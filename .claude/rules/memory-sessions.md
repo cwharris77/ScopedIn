@@ -13,6 +13,9 @@ Split by platform. Read the relevant file for context.
 ## 2026-03-29 — Support / contact / feedback plan doc
 - Shipped spec: `.claude/docs/plans/infrastructure/completed/2026-03-29-support-contact-feedback.md`; indexed in `plans/INDEX.md`.
 
+## 2026-03-29 — Office hours (/office-hours): capture path A → B
+- Design doc (Builder mode): `~/.gstack/projects/cwharris77-ScopeIt/cwharris-main-design-20260329-180522.md` — build on doc-to-tasks; premises agreed; **Approach A** now, toward **B**; pipeline contract + Milestone 1 scaffolding for next implementation plan.
+
 ## 2026-03-25 — Onboarding walkthrough shelved
 - Marked **not pursuing**: `.claude/docs/plans/ux/2026-03-14-onboarding-design.md`, `2026-03-14-onboarding-plan.md`; index + infra plan reference + `memory-decisions.md` updated.
 
