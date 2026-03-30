@@ -3,8 +3,8 @@ import userEvent from '@testing-library/user-event';
 import { CollapsibleExportPanel } from '@/components/CollapsibleExportPanel';
 
 vi.mock('@/components/ExportTasksPanel', () => ({
-  ExportTasksPanel: ({ showHeader }: { showHeader?: boolean }) => (
-    <div data-testid="export-panel" data-show-header={String(showHeader)} />
+  ExportTasksPanel: ({ embedded }: { embedded?: boolean }) => (
+    <div data-testid="export-panel" data-embedded={String(embedded)} />
   ),
 }));
 
@@ -34,13 +34,13 @@ describe('CollapsibleExportPanel', () => {
     expect(screen.getByRole('button')).toHaveAttribute('aria-expanded', 'true');
   });
 
-  it('ExportTasksPanel is mounted with showHeader=false', async () => {
+  it('ExportTasksPanel is mounted with embedded=true', async () => {
     const user = userEvent.setup();
     render(<CollapsibleExportPanel />);
 
     await user.click(screen.getByRole('button', { name: /export your data/i }));
 
-    expect(screen.getByTestId('export-panel')).toHaveAttribute('data-show-header', 'false');
+    expect(screen.getByTestId('export-panel')).toHaveAttribute('data-embedded', 'true');
   });
 
   it('clicking again collapses and unmounts ExportTasksPanel', async () => {

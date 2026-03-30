@@ -44,7 +44,7 @@ function resolveDate(d: DateType): Date | undefined {
 
 type PickerTarget = 'start' | 'end' | null;
 
-export function ExportTasksPanel({ showHeader = true }: { showHeader?: boolean }) {
+export function ExportTasksPanel({ embedded = false }: { embedded?: boolean }) {
   const { session } = useAuth();
   const { tier } = useProfile();
   const router = useRouter();
@@ -146,8 +146,8 @@ export function ExportTasksPanel({ showHeader = true }: { showHeader?: boolean }
   const canExport = selectedGroups.size > 0;
 
   return (
-    <View style={showHeader ? styles.card : styles.embeddedCard}>
-      {showHeader && (
+    <View style={embedded ? styles.embeddedCard : styles.card}>
+      {!embedded && (
         <>
           <Text style={styles.heading}>Export Your Data</Text>
           <Text style={styles.description}>

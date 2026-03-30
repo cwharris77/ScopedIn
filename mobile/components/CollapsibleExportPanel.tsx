@@ -27,9 +27,10 @@ export function CollapsibleExportPanel() {
           />
         </View>
       </Pressable>
+      {/* Lazy mount: ExportTasksPanel state (date range, field groups) resets on collapse — intentional. */}
       {expanded && (
         <View style={styles.body}>
-          <ExportTasksPanel showHeader={false} />
+          <ExportTasksPanel embedded />
         </View>
       )}
     </View>

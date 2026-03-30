@@ -1,10 +1,10 @@
 jest.mock('@/components/ExportTasksPanel', () => ({
-  ExportTasksPanel: ({ showHeader }: { showHeader?: boolean }) =>
+  ExportTasksPanel: ({ embedded }: { embedded?: boolean }) =>
     require('@testing-library/react-native').render === undefined
       ? null
       : require('react').createElement('View', {
           testID: 'export-panel',
-          accessibilityLabel: `show-header:${showHeader}`,
+          accessibilityLabel: `embedded:${embedded}`,
         }),
 }));
 
@@ -37,14 +37,12 @@ describe('CollapsibleExportPanel', () => {
     expect(screen.getByTestId('export-panel')).toBeTruthy();
   });
 
-  it('ExportTasksPanel is mounted with showHeader=false', () => {
+  it('ExportTasksPanel is mounted with embedded=true', () => {
     render(<CollapsibleExportPanel />);
 
     fireEvent.press(screen.getByRole('button', { name: 'Export your data' }));
 
-    expect(screen.getByTestId('export-panel').props.accessibilityLabel).toBe(
-      'show-header:false'
-    );
+    expect(screen.getByTestId('export-panel').props.accessibilityLabel).toBe('embedded:true');
   });
 
   it('pressing again collapses and unmounts ExportTasksPanel', () => {

@@ -26,9 +26,10 @@ export function CollapsibleExportPanel() {
           <ChevronDown size={18} className="text-text-muted shrink-0" />
         )}
       </button>
+      {/* Lazy mount: ExportTasksPanel state (date range, field groups) resets on collapse — intentional. */}
       {expanded && (
         <div className="border-t border-border">
-          <ExportTasksPanel showHeader={false} />
+          <ExportTasksPanel embedded />
         </div>
       )}
     </div>

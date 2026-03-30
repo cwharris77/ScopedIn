@@ -21,7 +21,7 @@ function toDateInputValue(d: Date): string {
   return d.toISOString().slice(0, 10);
 }
 
-export function ExportTasksPanel({ showHeader = true }: { showHeader?: boolean }) {
+export function ExportTasksPanel({ embedded = false }: { embedded?: boolean }) {
   const supabase = createClient();
   const { session } = useAuth();
   const { tier } = useProfile();
@@ -98,8 +98,8 @@ export function ExportTasksPanel({ showHeader = true }: { showHeader?: boolean }
   const canExport = groupCount > 0;
 
   return (
-    <div className={showHeader ? 'rounded-xl bg-background-secondary p-6' : 'p-6'}>
-      {showHeader && (
+    <div className={embedded ? 'p-6' : 'rounded-xl bg-background-secondary p-6'}>
+      {!embedded && (
         <>
           <h2 className="text-lg font-semibold text-white mb-1">Export Your Data</h2>
           <p className="text-sm text-text-muted mb-5">
