@@ -205,7 +205,6 @@ export default function AddTaskScreen() {
         <Text style={styles.headerTitle}>New Task</Text>
         <View style={styles.headerSpacer} />
       </View>
-
       {/* Content - ScrollView only; native keyboard handling works on full screens */}
       <View style={styles.container}>
         <ScrollView

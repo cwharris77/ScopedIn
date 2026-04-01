@@ -119,7 +119,6 @@ export function TaskFormFields({
           </div>
         </div>
       </div>
-
       {/* Priority */}
       <div className="flex w-full flex-col">
         <label className="text-text-secondary mb-2 block text-sm">Priority</label>
@@ -139,7 +138,6 @@ export function TaskFormFields({
           ))}
         </div>
       </div>
-
       {/* Duration */}
       <div id={estimatedDurationSectionId}>
         <label className="text-text-secondary mb-2 block text-sm">Estimated Duration</label>
@@ -216,7 +214,6 @@ export function TaskFormFields({
         </div>
         {durationError && <p className="text-danger mt-2 text-sm">{durationError}</p>}
       </div>
-
       {/* Elapsed Time (edit mode only) */}
       {showElapsedTime && (
         <div>

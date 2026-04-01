@@ -157,7 +157,6 @@ export function RecurrenceChipGroup({
           Weekdays
         </button>
       </div>
-
       {/* N input — shown inline below when Every N days is active */}
       {everyNActive && !blocked && (
         <div className="flex items-center gap-2 pl-1">
