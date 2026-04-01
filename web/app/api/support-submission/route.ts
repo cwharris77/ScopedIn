@@ -3,6 +3,7 @@ import type { Database } from '@shared/types';
 import { contactSubmissionBodySchema } from '@shared/validation/contactSubmission';
 import { createClient } from '@supabase/supabase-js';
 import { NextResponse } from 'next/server';
+import { Resend } from 'resend';
 
 async function getUserFromRequest(request: Request) {
   const supabase = await createServerClient();
@@ -82,6 +83,24 @@ export async function POST(request: Request) {
       { error: 'Could not save your message. Try again later.' },
       { status: 500 }
     );
+  }
+
+  // Fire-and-forget email notification — non-fatal if it fails
+  const resendKey = process.env.RESEND_API_KEY;
+  const notifyEmail = process.env.SUPPORT_NOTIFY_EMAIL;
+  if (resendKey && notifyEmail) {
+    const resend = new Resend(resendKey);
+    const subject =
+      kind === 'feedback' ? 'New feedback — ScopedIn' : 'New support request — ScopedIn';
+    resend.emails
+      .send({
+        from: 'ScopedIn <notifications@scopedin.app>',
+        to: notifyEmail,
+        reply_to: email,
+        subject,
+        text: `From: ${email}\n\n${message}`,
+      })
+      .catch((err: unknown) => console.error('resend notification failed', err));
   }
 
   return NextResponse.json({ ok: true });
