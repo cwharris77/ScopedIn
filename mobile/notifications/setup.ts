@@ -83,7 +83,6 @@ export function addNotificationResponseListener(): () => void {
     if (actionIdentifier === 'PAUSE') {
       await supabase.rpc('pause_task', {
         p_task_id: data.taskId,
-        p_user_id: userId,
       });
       const { getWidgetNextTaskState } = await import('@/widgets/widgetState');
       const { requestWidgetUpdate } = await import('react-native-android-widget');

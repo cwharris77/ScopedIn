@@ -210,7 +210,6 @@ export function useTasks() {
 
       const { data, error } = await supabase.rpc('pause_task', {
         p_task_id: id,
-        p_user_id: userId,
       });
 
       if (error) {
@@ -245,7 +244,6 @@ export function useTasks() {
 
       const { data, error } = await supabase.rpc('start_task', {
         p_task_id: id,
-        p_user_id: userId,
       });
 
       if (error) {
@@ -315,7 +313,6 @@ export function useTasks() {
 
       const { data, error } = await supabase.rpc('complete_task', {
         p_task_id: id,
-        p_user_id: userId,
         p_completion_notes: completionNotes ?? undefined,
       });
 
