@@ -8,7 +8,14 @@ Split by platform. Read the relevant file for context.
 ---
 
 ## Current branch
-`doc-to-tasks` — document ingestion → task creation (AI Pro, web)
+`cwharris77/fix-rpc-auth-bypass` — security fix: IDOR in SECURITY DEFINER RPCs
+
+## 2026-04-14 — Security: RPC auth bypass fix
+- **IDOR vulnerability:** `start_task`, `pause_task`, `complete_task` RPCs were SECURITY DEFINER but accepted client-controlled `p_user_id` instead of using `auth.uid()`. Any authenticated user could mutate another user's tasks if they knew the victim's UUID + task UUID.
+- **Migration `20260414000001_fix_rpc_auth_bypass.sql`:** Drops old function signatures, recreates with `auth.uid()` internally. No `p_user_id` param on task RPCs. Credit RPCs (`consume_ai_credit_and_save`, `refresh_ai_credits_if_expired`) had `EXECUTE` revoked from `authenticated` — only service role can call them now.
+- **Client updates:** `shared/hooks/useTasks.tsx` (3 callsites), `mobile/notifications/setup.ts` (1 callsite) — removed `p_user_id` from RPC args.
+- **Types:** `supabase/database.types.ts` updated to match new signatures.
+- **Tests:** 5 test assertions in `useTasks.test.tsx` updated; all 471 shared tests pass.
 
 ## 2026-03-29 — Support / contact / feedback plan doc
 - Shipped spec: `.claude/docs/plans/infrastructure/completed/2026-03-29-support-contact-feedback.md`; indexed in `plans/INDEX.md`.

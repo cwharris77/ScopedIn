@@ -353,7 +353,6 @@ describe('useTasks', () => {
 
       expect(supabase._rpc).toHaveBeenCalledWith('start_task', {
         p_task_id: 'pending-task',
-        p_user_id: 'test-user-id',
       });
     });
 
@@ -428,7 +427,6 @@ describe('useTasks', () => {
 
       expect(supabase._rpc).toHaveBeenCalledWith('pause_task', {
         p_task_id: 'running-task',
-        p_user_id: 'test-user-id',
       });
     });
 
@@ -497,7 +495,6 @@ describe('useTasks', () => {
 
       expect(supabase._rpc).toHaveBeenCalledWith('complete_task', {
         p_task_id: 'running-task',
-        p_user_id: 'test-user-id',
         p_completion_notes: 'Test notes',
       });
     });
@@ -536,7 +533,6 @@ describe('useTasks', () => {
 
       expect(supabase._rpc).toHaveBeenCalledWith('complete_task', {
         p_task_id: 'paused-task',
-        p_user_id: 'test-user-id',
         p_completion_notes: undefined,
       });
     });
@@ -567,7 +563,6 @@ describe('useTasks', () => {
 
       expect(supabase._rpc).toHaveBeenCalledWith('complete_task', {
         p_task_id: 'task-1',
-        p_user_id: 'test-user-id',
         p_completion_notes: undefined,
       });
     });

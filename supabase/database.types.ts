@@ -589,7 +589,6 @@ export type Database = {
         Args: {
           p_completion_notes?: string
           p_task_id: string
-          p_user_id: string
         }
         Returns: {
           actual_seconds: number | null
@@ -633,7 +632,7 @@ export type Database = {
       get_admin_metrics: { Args: never; Returns: Json }
       get_task_view: { Args: { p_task_id: string }; Returns: Json }
       pause_task: {
-        Args: { p_task_id: string; p_user_id: string }
+        Args: { p_task_id: string }
         Returns: {
           actual_seconds: number | null
           completed_at: string | null
@@ -671,7 +670,7 @@ export type Database = {
         Returns: Json
       }
       start_task: {
-        Args: { p_task_id: string; p_user_id: string }
+        Args: { p_task_id: string }
         Returns: {
           actual_seconds: number | null
           completed_at: string | null
