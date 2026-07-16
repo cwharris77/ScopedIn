@@ -65,7 +65,6 @@ export async function updateSession(request: NextRequest) {
     '/privacy',
     '/terms',
     '/delete-account',
-    '/manage-subscription',
     '/demo-start',
     /** Mobile app POSTs here with Bearer token (no web cookies). Route validates JWT. */
     '/api/support-submission',
