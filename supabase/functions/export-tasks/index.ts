@@ -4,16 +4,6 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import { extractBearerToken, isAnonKeyToken, isAnonymousUser } from '../_shared/auth.ts';
 import { getCorsHeaders } from '../_shared/cors.ts';
 
-/** Mirror of shared/utils/tierGating.ts — Deno cannot import from npm workspace. */
-const MAX_EXPORT_DAYS: Record<string, number> = {
-  free: 30,
-  pro: Infinity,
-};
-
-function getMaxExportDays(tier: string): number {
-  return MAX_EXPORT_DAYS[tier] ?? MAX_EXPORT_DAYS.free;
-}
-
 const PAGE_SIZE = 1000;
 
 Deno.serve(async (req) => {
@@ -60,29 +50,10 @@ Deno.serve(async (req) => {
       });
     }
 
-    // Server-side tier lookup — source of truth for enforcement.
-    const { data: profile } = await supabase
-      .from('user_profiles')
-      .select('tier')
-      .eq('id', user.id)
-      .single();
-
-    const maxExportDays = getMaxExportDays(profile?.tier ?? 'free');
-
     // Parse request body.
     const body: { startDate?: string; endDate?: string } = await req.json();
-    const requestedStart = body.startDate ?? '';
+    const startDate = body.startDate ?? '';
     const requestedEnd = body.endDate ?? new Date().toISOString().slice(0, 10);
-
-    // Clamp startDate server-side — client values cannot be trusted.
-    let startDate = requestedStart;
-    if (maxExportDays !== Infinity) {
-      const minDate = new Date(Date.now() - maxExportDays * 24 * 60 * 60 * 1000);
-      const minDateStr = minDate.toISOString().slice(0, 10);
-      if (!startDate || startDate < minDateStr) {
-        startDate = minDateStr;
-      }
-    }
 
     // Paginated query — same logic as shared/utils/fetchTasksForExport.ts.
     const all: unknown[] = [];
