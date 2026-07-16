@@ -3,7 +3,6 @@
 import { GOALS_UI_COPY } from '@shared/constants/goalsUi';
 import { POSTHOG_EVENTS } from '@shared/constants/posthog';
 import { useGoals } from '@shared/hooks/useGoals';
-import { useProfile } from '@shared/hooks/useProfile';
 import { useProjects } from '@shared/hooks/useProjects';
 import { useTags } from '@shared/hooks/useTags';
 import {
@@ -12,10 +11,7 @@ import {
   isDuplicateActiveGoal,
   parseGoalTarget,
 } from '@shared/utils/goals';
-import { getTierLimits } from '@shared/utils/tierGating';
 import posthog from 'posthog-js';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Target, Trophy } from 'lucide-react';
 
@@ -40,15 +36,10 @@ function goalTargetUnit(type: GoalTypePill): string {
 }
 
 export function GoalCards() {
-  const router = useRouter();
   const { goals, loading, getLatestCheckpoint, getStreakForGoal, deactivateGoal, addGoal } =
     useGoals();
   const { projects } = useProjects();
   const { tags } = useTags();
-  const { tier } = useProfile();
-  const tierLimits = getTierLimits(tier);
-  const goalsAtLimit = goals.length >= tierLimits.maxActiveGoals;
-  const isFree = tier !== 'pro';
 
   const [newGoalType, setNewGoalType] = useState<GoalTypePill>('accuracy');
   const [newGoalValue, setNewGoalValue] = useState('85');
@@ -58,8 +49,7 @@ export function GoalCards() {
   const [addingGoal, setAddingGoal] = useState(false);
 
   let addGoalLabel = 'Add';
-  if (goalsAtLimit) addGoalLabel = 'Upgrade';
-  else if (addingGoal) addGoalLabel = '…';
+  if (addingGoal) addGoalLabel = '…';
 
   const scopeProject = scopeMode === 'project' ? scopeProjectId : null;
   const scopeTag = scopeMode === 'tag' ? scopeTagId : null;
@@ -76,14 +66,7 @@ export function GoalCards() {
 
   const addForm = !loading && (
     <div className="mt-3 pt-3 border-t border-border space-y-2">
-      {goalsAtLimit ? (
-        <Link
-          href="/upgrade?feature=goals"
-          className="inline-flex text-xs font-semibold text-primary hover:underline">
-          Unlock more goals on Pro →
-        </Link>
-      ) : (
-        <div className="space-y-2">
+      <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-2">
             <div className="flex gap-1 shrink-0 flex-wrap">
               <button
@@ -139,10 +122,6 @@ export function GoalCards() {
             <button
               type="button"
               onClick={async () => {
-                if (goalsAtLimit) {
-                  router.push('/upgrade?feature=goals');
-                  return;
-                }
                 const val = parseTarget();
                 if (val == null || scopeIncomplete || duplicateGoal) return;
                 setAddingGoal(true);
@@ -213,7 +192,6 @@ export function GoalCards() {
             )}
           </div>
         </div>
-      )}
     </div>
   );
 
@@ -237,14 +215,6 @@ export function GoalCards() {
         </div>
         <p className="text-xs text-text-muted leading-relaxed mb-2">{GOALS_UI_COPY.introShort}</p>
         <p className="text-xs text-text-secondary mb-2">{GOALS_UI_COPY.emptyHint}</p>
-        {isFree && (
-          <div className="rounded-lg border border-border/80 bg-background/50 px-2.5 py-2 mb-2">
-            <p className="text-[11px] font-medium text-white">{GOALS_UI_COPY.freeLimitTitle}</p>
-            <p className="text-[11px] text-text-secondary mt-0.5 leading-snug">
-              {GOALS_UI_COPY.freeLimitBody}
-            </p>
-          </div>
-        )}
         {addForm}
       </div>
     );

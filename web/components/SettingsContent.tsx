@@ -6,7 +6,6 @@ import { useRouter } from 'next/navigation';
 import { POSTHOG_EVENTS } from '@shared/constants/posthog';
 import posthog from 'posthog-js';
 import { useState } from 'react';
-import { useProfile } from '@shared/hooks/useProfile';
 import { CollapsibleExportPanel } from '@/components/CollapsibleExportPanel';
 import { getSupportMailtoUrl, SUPPORT_EMAIL } from '@shared/constants/support';
 import { LogOut, Mail, MessageSquare } from 'lucide-react';
@@ -15,7 +14,6 @@ import Link from 'next/link';
 export default function SettingsContent() {
   const supabase = createClient();
   const { session } = useAuth();
-  const { tier } = useProfile();
   const router = useRouter();
   const email = session?.user?.email ?? '';
   const [deleting, setDeleting] = useState(false);
@@ -68,40 +66,12 @@ export default function SettingsContent() {
     <div className="space-y-8">
       <h1 className="pageheader">Settings</h1>
 
-      {tier === 'free' && (
-        <a
-          href="/upgrade"
-          className="flex items-center justify-between rounded-xl border border-primary/30 bg-primary/10 px-4 py-3.5 hover:bg-primary/15 transition-colors">
-          <div className="flex items-center gap-3">
-            <span className="text-primary text-lg">★</span>
-            <div>
-              <p className="text-sm font-semibold text-white">Upgrade to Pro</p>
-              <p className="text-xs text-text-secondary">Analytics, export, themes & more</p>
-            </div>
-          </div>
-          <span className="text-text-muted text-sm">→</span>
-        </a>
-      )}
-
       <div className="rounded-xl bg-background-secondary p-6">
         <h2 className="text-lg font-semibold text-white mb-4">Account</h2>
         <div className="flex items-center gap-3 text-text-secondary">
           <span className="text-sm">Email:</span>
           <span className="text-sm text-white">{email}</span>
         </div>
-        <a
-          href="/upgrade"
-          className="flex items-center gap-2 text-sm text-text-secondary hover:text-white transition">
-          Manage subscription
-          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
-            />
-          </svg>
-        </a>
       </div>
 
       <div className="rounded-xl bg-background-secondary p-6">

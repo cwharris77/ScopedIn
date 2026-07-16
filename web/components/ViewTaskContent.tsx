@@ -16,8 +16,6 @@ import {
 } from '@shared/utils';
 import { ArrowLeft, Calendar, Check, Pause, Pencil, Play, RotateCcw, Timer } from 'lucide-react';
 import Link from 'next/link';
-import { useProfile } from '@shared/hooks/useProfile';
-import { getTierLimits } from '@shared/utils/tierGating';
 import { useParams, useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { getCompletionFeedback } from '@shared/utils/completionFeedback';
@@ -72,8 +70,6 @@ export default function ViewTaskContent() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
   const [focusOpen, setFocusOpen] = useState(false);
-  const { tier } = useProfile();
-  const { allFocusPresets } = getTierLimits(tier);
 
   const {
     task,
@@ -482,7 +478,6 @@ export default function ViewTaskContent() {
         onClose={() => setFocusOpen(false)}
         startTask={startTask}
         pauseTask={pauseTask}
-        allFocusPresets={allFocusPresets}
       />
     </div>
   );
