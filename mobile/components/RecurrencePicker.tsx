@@ -124,9 +124,7 @@ export function RecurrencePicker({
           onPress={selectEveryN}
           disabled={blocked}
           accessibilityState={{ disabled: blocked }}>
-          <Text style={[styles.chipText, everyNActive && styles.chipTextActive]}>
-            Every N days
-          </Text>
+          <Text style={[styles.chipText, everyNActive && styles.chipTextActive]}>Every N days</Text>
         </Pressable>
         {/* Weekdays (Mon–Fri) */}
         <Pressable

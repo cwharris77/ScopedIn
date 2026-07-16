@@ -29,14 +29,7 @@ type Props = {
 /**
  * In-page focus / Pomodoro panel. Same timing model as mobile; no separate route in v1.
  */
-export function FocusModePanel({
-  taskId,
-  taskName,
-  isOpen,
-  onClose,
-  startTask,
-  pauseTask,
-}: Props) {
+export function FocusModePanel({ taskId, taskName, isOpen, onClose, startTask, pauseTask }: Props) {
   const onAnalytics = useCallback((event: string, props: Record<string, unknown>) => {
     posthog.capture(event, props);
   }, []);

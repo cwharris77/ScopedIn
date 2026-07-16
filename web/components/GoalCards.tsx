@@ -67,131 +67,131 @@ export function GoalCards() {
   const addForm = !loading && (
     <div className="mt-3 pt-3 border-t border-border space-y-2">
       <div className="space-y-2">
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="flex gap-1 shrink-0 flex-wrap">
-              <button
-                type="button"
-                onClick={() => {
-                  setNewGoalType('accuracy');
-                  setNewGoalValue('85');
-                }}
-                className={`rounded-md px-2 py-1 text-[11px] font-medium border ${
-                  newGoalType === 'accuracy'
-                    ? 'bg-primary/25 border-primary text-primary'
-                    : 'border-border text-text-secondary hover:text-white'
-                }`}>
-                Accuracy
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setNewGoalType('cadence');
-                  setNewGoalValue('5');
-                }}
-                className={`rounded-md px-2 py-1 text-[11px] font-medium border ${
-                  newGoalType === 'cadence'
-                    ? 'bg-primary/25 border-primary text-primary'
-                    : 'border-border text-text-secondary hover:text-white'
-                }`}>
-                Tasks/wk
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setNewGoalType('hours');
-                  setNewGoalValue('10');
-                }}
-                className={`rounded-md px-2 py-1 text-[11px] font-medium border ${
-                  newGoalType === 'hours'
-                    ? 'bg-primary/25 border-primary text-primary'
-                    : 'border-border text-text-secondary hover:text-white'
-                }`}>
-                Hours/wk
-              </button>
-            </div>
-            <input
-              type="number"
-              min={newGoalType === 'hours' ? 0.5 : 1}
-              max={goalInputMax(newGoalType)}
-              step={newGoalType === 'hours' ? '0.5' : '1'}
-              value={newGoalValue}
-              onChange={(e) => setNewGoalValue(e.target.value)}
-              placeholder={goalPlaceholder(newGoalType)}
-              className="w-16 shrink-0 rounded-md bg-background border border-border px-2 py-1.5 text-sm text-white placeholder:text-text-muted"
-            />
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex gap-1 shrink-0 flex-wrap">
             <button
               type="button"
-              onClick={async () => {
-                const val = parseTarget();
-                if (val == null || scopeIncomplete || duplicateGoal) return;
-                setAddingGoal(true);
-                try {
-                  const { error } = await addGoal({
-                    type: newGoalType,
-                    target_value: val,
-                    target_unit: goalTargetUnit(newGoalType),
-                    project_id: scopeProject,
-                    tag_id: scopeTag,
-                  });
-                  if (!error) {
-                    posthog.capture(POSTHOG_EVENTS.GOAL_ADDED, {
-                      goal_type: newGoalType,
-                      target_value: val,
-                      scope: scopeMode,
-                    });
-                  }
-                } finally {
-                  setAddingGoal(false);
-                }
+              onClick={() => {
+                setNewGoalType('accuracy');
+                setNewGoalValue('85');
               }}
-              disabled={addingGoal || duplicateGoal || scopeIncomplete}
-              className="rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-white hover:bg-primary/90 disabled:opacity-50">
-              {addGoalLabel}
+              className={`rounded-md px-2 py-1 text-[11px] font-medium border ${
+                newGoalType === 'accuracy'
+                  ? 'bg-primary/25 border-primary text-primary'
+                  : 'border-border text-text-secondary hover:text-white'
+              }`}>
+              Accuracy
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setNewGoalType('cadence');
+                setNewGoalValue('5');
+              }}
+              className={`rounded-md px-2 py-1 text-[11px] font-medium border ${
+                newGoalType === 'cadence'
+                  ? 'bg-primary/25 border-primary text-primary'
+                  : 'border-border text-text-secondary hover:text-white'
+              }`}>
+              Tasks/wk
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setNewGoalType('hours');
+                setNewGoalValue('10');
+              }}
+              className={`rounded-md px-2 py-1 text-[11px] font-medium border ${
+                newGoalType === 'hours'
+                  ? 'bg-primary/25 border-primary text-primary'
+                  : 'border-border text-text-secondary hover:text-white'
+              }`}>
+              Hours/wk
             </button>
           </div>
-          <div className="flex flex-wrap items-center gap-2 text-[11px]">
-            <span className="text-text-muted shrink-0">Scope</span>
-            <select
-              value={scopeMode}
-              onChange={(e) => {
-                const m = e.target.value as 'all' | 'project' | 'tag';
-                setScopeMode(m);
-                setScopeProjectId(null);
-                setScopeTagId(null);
-              }}
-              className="rounded-md bg-background border border-border px-2 py-1 text-text-secondary max-w-[140px]">
-              <option value="all">All tasks</option>
-              <option value="project">One project</option>
-              <option value="tag">One tag</option>
-            </select>
-            {scopeMode === 'project' && (
-              <select
-                value={scopeProjectId ?? ''}
-                onChange={(e) => setScopeProjectId(e.target.value || null)}
-                className="rounded-md bg-background border border-border px-2 py-1 text-text-secondary min-w-0 max-w-[180px]">
-                <option value="">Choose…</option>
-                {projects.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name}
-                  </option>
-                ))}
-              </select>
-            )}
-            {scopeMode === 'tag' && (
-              <select
-                value={scopeTagId ?? ''}
-                onChange={(e) => setScopeTagId(e.target.value || null)}
-                className="rounded-md bg-background border border-border px-2 py-1 text-text-secondary min-w-0 max-w-[180px]">
-                <option value="">Choose…</option>
-                {tags.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.name}
-                  </option>
-                ))}
-              </select>
-            )}
-          </div>
+          <input
+            type="number"
+            min={newGoalType === 'hours' ? 0.5 : 1}
+            max={goalInputMax(newGoalType)}
+            step={newGoalType === 'hours' ? '0.5' : '1'}
+            value={newGoalValue}
+            onChange={(e) => setNewGoalValue(e.target.value)}
+            placeholder={goalPlaceholder(newGoalType)}
+            className="w-16 shrink-0 rounded-md bg-background border border-border px-2 py-1.5 text-sm text-white placeholder:text-text-muted"
+          />
+          <button
+            type="button"
+            onClick={async () => {
+              const val = parseTarget();
+              if (val == null || scopeIncomplete || duplicateGoal) return;
+              setAddingGoal(true);
+              try {
+                const { error } = await addGoal({
+                  type: newGoalType,
+                  target_value: val,
+                  target_unit: goalTargetUnit(newGoalType),
+                  project_id: scopeProject,
+                  tag_id: scopeTag,
+                });
+                if (!error) {
+                  posthog.capture(POSTHOG_EVENTS.GOAL_ADDED, {
+                    goal_type: newGoalType,
+                    target_value: val,
+                    scope: scopeMode,
+                  });
+                }
+              } finally {
+                setAddingGoal(false);
+              }
+            }}
+            disabled={addingGoal || duplicateGoal || scopeIncomplete}
+            className="rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-white hover:bg-primary/90 disabled:opacity-50">
+            {addGoalLabel}
+          </button>
         </div>
+        <div className="flex flex-wrap items-center gap-2 text-[11px]">
+          <span className="text-text-muted shrink-0">Scope</span>
+          <select
+            value={scopeMode}
+            onChange={(e) => {
+              const m = e.target.value as 'all' | 'project' | 'tag';
+              setScopeMode(m);
+              setScopeProjectId(null);
+              setScopeTagId(null);
+            }}
+            className="rounded-md bg-background border border-border px-2 py-1 text-text-secondary max-w-[140px]">
+            <option value="all">All tasks</option>
+            <option value="project">One project</option>
+            <option value="tag">One tag</option>
+          </select>
+          {scopeMode === 'project' && (
+            <select
+              value={scopeProjectId ?? ''}
+              onChange={(e) => setScopeProjectId(e.target.value || null)}
+              className="rounded-md bg-background border border-border px-2 py-1 text-text-secondary min-w-0 max-w-[180px]">
+              <option value="">Choose…</option>
+              {projects.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                </option>
+              ))}
+            </select>
+          )}
+          {scopeMode === 'tag' && (
+            <select
+              value={scopeTagId ?? ''}
+              onChange={(e) => setScopeTagId(e.target.value || null)}
+              className="rounded-md bg-background border border-border px-2 py-1 text-text-secondary min-w-0 max-w-[180px]">
+              <option value="">Choose…</option>
+              {tags.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.name}
+                </option>
+              ))}
+            </select>
+          )}
+        </div>
+      </div>
     </div>
   );
 

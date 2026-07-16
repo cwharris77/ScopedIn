@@ -146,108 +146,107 @@ export function GoalCards() {
       <View style={styles.addSection}>
         <>
           <View style={styles.addRow}>
-              <View style={styles.typePills}>
-                <Pressable
-                  style={[styles.pill, newGoalType === 'accuracy' && styles.pillActive]}
-                  onPress={() => {
-                    setNewGoalType('accuracy');
-                    setNewGoalValue('85');
-                  }}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: newGoalType === 'accuracy' }}>
-                  <Text
-                    style={[styles.pillText, newGoalType === 'accuracy' && styles.pillTextActive]}>
-                    Accuracy
-                  </Text>
-                </Pressable>
-                <Pressable
-                  style={[styles.pill, newGoalType === 'cadence' && styles.pillActive]}
-                  onPress={() => {
-                    setNewGoalType('cadence');
-                    setNewGoalValue('5');
-                  }}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: newGoalType === 'cadence' }}>
-                  <Text
-                    style={[styles.pillText, newGoalType === 'cadence' && styles.pillTextActive]}>
-                    Tasks/wk
-                  </Text>
-                </Pressable>
-                <Pressable
-                  style={[styles.pill, newGoalType === 'hours' && styles.pillActive]}
-                  onPress={() => {
-                    setNewGoalType('hours');
-                    setNewGoalValue('10');
-                  }}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: newGoalType === 'hours' }}>
-                  <Text style={[styles.pillText, newGoalType === 'hours' && styles.pillTextActive]}>
-                    Hours/wk
-                  </Text>
-                </Pressable>
-              </View>
-              <TextInput
-                value={newGoalValue}
-                onChangeText={setNewGoalValue}
-                keyboardType={newGoalType === 'hours' ? 'decimal-pad' : 'number-pad'}
-                placeholder={
-                  newGoalType === 'accuracy' ? '85' : newGoalType === 'cadence' ? '5' : '10'
-                }
-                placeholderTextColor={Colors.textMuted}
-                style={styles.addInput}
-                accessibilityLabel="Goal target value"
-              />
+            <View style={styles.typePills}>
               <Pressable
-                style={[
-                  styles.addBtn,
-                  (addingGoal || duplicateGoal || scopeIncomplete) && styles.addBtnDisabled,
-                ]}
-                onPress={async () => {
-                  const val = parseTarget();
-                  if (val == null || scopeIncomplete || duplicateGoal) return;
-                  setAddingGoal(true);
-                  try {
-                    const unit =
-                      newGoalType === 'accuracy'
-                        ? 'percent'
-                        : newGoalType === 'cadence'
-                          ? 'tasks_per_week'
-                          : 'hours_per_week';
-                    const { error } = await addGoal({
-                      type: newGoalType,
-                      target_value: val,
-                      target_unit: unit,
-                      project_id: scopeProject,
-                      tag_id: scopeTag,
-                    });
-                    if (!error) {
-                      posthog.capture(POSTHOG_EVENTS.GOAL_ADDED, {
-                        goal_type: newGoalType,
-                        target_value: val,
-                        scope: scopeMode,
-                      });
-                    }
-                  } finally {
-                    setAddingGoal(false);
-                  }
+                style={[styles.pill, newGoalType === 'accuracy' && styles.pillActive]}
+                onPress={() => {
+                  setNewGoalType('accuracy');
+                  setNewGoalValue('85');
                 }}
-                disabled={addingGoal || duplicateGoal || scopeIncomplete}
                 accessibilityRole="button"
-                accessibilityLabel="Add goal">
-                <Text style={styles.addBtnText}>{addGoalLabel}</Text>
+                accessibilityState={{ selected: newGoalType === 'accuracy' }}>
+                <Text
+                  style={[styles.pillText, newGoalType === 'accuracy' && styles.pillTextActive]}>
+                  Accuracy
+                </Text>
+              </Pressable>
+              <Pressable
+                style={[styles.pill, newGoalType === 'cadence' && styles.pillActive]}
+                onPress={() => {
+                  setNewGoalType('cadence');
+                  setNewGoalValue('5');
+                }}
+                accessibilityRole="button"
+                accessibilityState={{ selected: newGoalType === 'cadence' }}>
+                <Text style={[styles.pillText, newGoalType === 'cadence' && styles.pillTextActive]}>
+                  Tasks/wk
+                </Text>
+              </Pressable>
+              <Pressable
+                style={[styles.pill, newGoalType === 'hours' && styles.pillActive]}
+                onPress={() => {
+                  setNewGoalType('hours');
+                  setNewGoalValue('10');
+                }}
+                accessibilityRole="button"
+                accessibilityState={{ selected: newGoalType === 'hours' }}>
+                <Text style={[styles.pillText, newGoalType === 'hours' && styles.pillTextActive]}>
+                  Hours/wk
+                </Text>
               </Pressable>
             </View>
+            <TextInput
+              value={newGoalValue}
+              onChangeText={setNewGoalValue}
+              keyboardType={newGoalType === 'hours' ? 'decimal-pad' : 'number-pad'}
+              placeholder={
+                newGoalType === 'accuracy' ? '85' : newGoalType === 'cadence' ? '5' : '10'
+              }
+              placeholderTextColor={Colors.textMuted}
+              style={styles.addInput}
+              accessibilityLabel="Goal target value"
+            />
             <Pressable
-              style={styles.scopeTrigger}
-              onPress={() => setScopeModalOpen(true)}
+              style={[
+                styles.addBtn,
+                (addingGoal || duplicateGoal || scopeIncomplete) && styles.addBtnDisabled,
+              ]}
+              onPress={async () => {
+                const val = parseTarget();
+                if (val == null || scopeIncomplete || duplicateGoal) return;
+                setAddingGoal(true);
+                try {
+                  const unit =
+                    newGoalType === 'accuracy'
+                      ? 'percent'
+                      : newGoalType === 'cadence'
+                        ? 'tasks_per_week'
+                        : 'hours_per_week';
+                  const { error } = await addGoal({
+                    type: newGoalType,
+                    target_value: val,
+                    target_unit: unit,
+                    project_id: scopeProject,
+                    tag_id: scopeTag,
+                  });
+                  if (!error) {
+                    posthog.capture(POSTHOG_EVENTS.GOAL_ADDED, {
+                      goal_type: newGoalType,
+                      target_value: val,
+                      scope: scopeMode,
+                    });
+                  }
+                } finally {
+                  setAddingGoal(false);
+                }
+              }}
+              disabled={addingGoal || duplicateGoal || scopeIncomplete}
               accessibilityRole="button"
-              accessibilityLabel={`Goal scope: ${scopeLabel}`}>
-              <Text style={styles.scopeTriggerLabel}>Scope</Text>
-              <Text style={styles.scopeTriggerValue} numberOfLines={1}>
-                {scopeLabel}
-              </Text>
-              <Ionicons name="chevron-forward" size={16} color={Colors.textMuted} />
+              accessibilityLabel="Add goal">
+              <Text style={styles.addBtnText}>{addGoalLabel}</Text>
             </Pressable>
+          </View>
+          <Pressable
+            style={styles.scopeTrigger}
+            onPress={() => setScopeModalOpen(true)}
+            accessibilityRole="button"
+            accessibilityLabel={`Goal scope: ${scopeLabel}`}>
+            <Text style={styles.scopeTriggerLabel}>Scope</Text>
+            <Text style={styles.scopeTriggerValue} numberOfLines={1}>
+              {scopeLabel}
+            </Text>
+            <Ionicons name="chevron-forward" size={16} color={Colors.textMuted} />
+          </Pressable>
           {renderScopeModal()}
         </>
       </View>
