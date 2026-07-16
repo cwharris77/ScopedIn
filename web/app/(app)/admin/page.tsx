@@ -13,8 +13,6 @@ type AdminMetrics = {
   completedTaskCount: number;
   newUsers7d: number;
   newUsers30d: number;
-  tierFree: number;
-  tierPro: number;
   completedTasks7d: number;
   completedTasks30d: number;
   activeUsers7d: number;
@@ -166,8 +164,8 @@ export default function AdminDashboardPage() {
             <>
               <StatCard label="New Users (7d)" value={m!.newUsers7d} />
               <StatCard label="New Users (30d)" value={m!.newUsers30d} />
-              <StatCard label="Free Tier" value={m!.tierFree} />
-              <StatCard label="Pro Tier" value={m!.tierPro} />
+              <StatCard label="Active Users (30d)" value={m!.activeUsers30d} />
+              <StatCard label="Completed Tasks (30d)" value={m!.completedTasks30d} />
             </>
           )}
         </div>

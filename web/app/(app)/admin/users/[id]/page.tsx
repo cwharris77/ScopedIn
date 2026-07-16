@@ -7,7 +7,6 @@ import { ArrowLeft } from 'lucide-react';
 type AdminUser = {
   id: string;
   email: string | null;
-  tier: string;
   created_at: string;
   task_count: number;
   project_count: number;
@@ -36,7 +35,7 @@ export default function UserShowPage() {
             type="button"
             onClick={() => edit('admin_users', user.id)}
             className="rounded-lg bg-[--color-primary] px-4 py-2 text-sm font-medium text-white hover:opacity-90">
-            Edit Tier
+            Edit
           </button>
         )}
       </div>
@@ -56,20 +55,6 @@ export default function UserShowPage() {
         <div className="divide-y divide-[--color-border] rounded-xl border border-[--color-border] bg-[--color-background-secondary]">
           {[
             { label: 'Email', value: user.email ?? '—' },
-            {
-              label: 'Tier',
-              value: (
-                <span
-                  className={[
-                    'inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium',
-                    user.tier === 'pro'
-                      ? 'bg-[--color-primary]/20 text-[--color-primary]'
-                      : 'bg-[--color-border] text-[--color-text-muted]',
-                  ].join(' ')}>
-                  {user.tier ?? 'free'}
-                </span>
-              ),
-            },
             {
               label: 'Joined',
               value: new Date(user.created_at).toLocaleDateString('en-US', {

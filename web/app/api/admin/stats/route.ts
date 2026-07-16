@@ -44,8 +44,6 @@ export async function GET() {
       completedTaskCount: 0,
       newUsers7d: 0,
       newUsers30d: 0,
-      tierFree: 0,
-      tierPro: 0,
       completedTasks7d: 0,
       completedTasks30d: 0,
       activeUsers7d: 0,
