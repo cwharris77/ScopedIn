@@ -68,10 +68,9 @@ Use `SECURITY DEFINER` RPCs for any operation that touches multiple tables or re
 | Function | Purpose | `verify_jwt` |
 |----------|---------|--------------|
 | `analyze-tasks` | AI insights (deterministic + optional Groq narration) | `true` |
-| `extract-tasks` | Document → task extraction via Groq (Pro only) | `true` |
+| `extract-tasks` | Document → task extraction via Groq | `true` |
 | `suggest-task` | AI task suggestion | `true` |
 | `delete-account` | Hard delete user data | `true` |
-| `revenuecat-webhook` | Subscription event handler | `false` |
 
 ## Seeds
 
