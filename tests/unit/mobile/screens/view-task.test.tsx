@@ -40,10 +40,6 @@ jest.mock('@shared/hooks/useSubtasks', () => ({
   useSubtasks: jest.fn(() => ({ subtasks: [], loading: false, addSubtask: jest.fn(), toggleSubtask: jest.fn(), deleteSubtask: jest.fn() })),
 }));
 
-jest.mock('@shared/hooks/useProfile', () => ({
-  useProfile: () => ({ tier: 'pro', profile: null, loading: false }),
-}));
-
 const mockUseTasks = require('@/contexts/TasksContext').useTasks as jest.Mock;
 const mockUseTaskSessions = require('@shared/hooks/useTaskSessions').useTaskSessions as jest.Mock;
 const mockUseRouter = useRouter as jest.Mock;

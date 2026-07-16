@@ -19,9 +19,6 @@ jest.mock('@/contexts/AuthContext', () => ({
 jest.mock('@/hooks/useNotificationsEnabled', () => ({
   useNotificationsEnabled: jest.fn(),
 }));
-jest.mock('@shared/hooks/useProfile', () => ({
-  useProfile: () => ({ tier: 'pro', loading: false }),
-}));
 jest.mock('@/lib/posthog', () => ({ posthog: { capture: jest.fn() } }));
 jest.mock('@shared/constants/posthog', () => ({ POSTHOG_EVENTS: {} }));
 jest.mock('@shared/constants/support', () => ({
