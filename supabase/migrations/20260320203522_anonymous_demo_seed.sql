@@ -156,14 +156,6 @@ BEGIN
     IF NOT EXISTS (SELECT 1 FROM public.tasks WHERE user_id = NEW.id) THEN
       PERFORM public.seed_demo_tasks(NEW.id);
     END IF;
-
-    -- Give anon demo users Pro access so they can explore all features.
-    -- Use INSERT ... ON CONFLICT because trigger fire order is alphabetical:
-    -- on_anon_user_created < on_auth_user_created_profile, so the profile row
-    -- may not exist yet when this runs.
-    INSERT INTO public.user_profiles (id, tier)
-    VALUES (NEW.id, 'pro')
-    ON CONFLICT (id) DO UPDATE SET tier = 'pro';
   END IF;
   RETURN NEW;
 END;
