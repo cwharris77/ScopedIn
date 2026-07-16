@@ -19,7 +19,6 @@ import {
 } from '@/constants/tasks';
 import { TASK_FORM_MOBILE, TASK_FORM_WEB } from '@shared/constants';
 import { useMountEffect } from '@shared/hooks/useMountEffect';
-import { useProfile } from '@shared/hooks/useProfile';
 import {
   editTaskFormSchema,
   formStringsToEstimatedMinutes,
@@ -121,8 +120,6 @@ function EditTaskForm({
   const [priority, setPriority] = useState<TaskPriorityName>(
     (TaskPriorityValueName[task.priority as TaskPriorityValue] || 'medium') as TaskPriorityName
   );
-
-  const { tier } = useProfile();
 
   const { control, handleSubmit, formState, watch, setValue, getValues } =
     useForm<EditTaskFormValues>({
@@ -396,11 +393,7 @@ function EditTaskForm({
                 onPatternChange={(p) =>
                   setValue('recurrence_pattern', p as RecurrencePattern | null)
                 }
-                tier={tier}
                 dueDateReady={dueDateReady}
-                onUpgradePress={() =>
-                  router.push({ pathname: '/(screens)/upgrade', params: { feature: 'recurrence' } })
-                }
               />
             </View>
 

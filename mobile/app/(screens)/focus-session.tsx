@@ -1,5 +1,5 @@
 /**
- * Full-screen focus / Pomodoro session for a single task (Pro).
+ * Full-screen focus / Pomodoro session for a single task.
  */
 
 import { Colors } from '@/constants/colors';
@@ -12,22 +12,18 @@ import { useTasks } from '@/contexts/TasksContext';
 import { posthog } from '@/lib/posthog';
 import { FOCUS_PRESETS, FOCUS_PRESET_IDS, type FocusPresetId } from '@shared/constants/focusTimer';
 import { useFocusTimer } from '@shared/hooks/useFocusTimer';
-import { useProfile } from '@shared/hooks/useProfile';
-import { getTierLimits } from '@shared/utils/tierGating';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function FocusSessionScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { tier, loading: profileLoading } = useProfile();
   const { tasks, startTask, pauseTask } = useTasks();
 
   const task = id ? tasks.find((t) => t.id === id) : undefined;
-  const allFocusPresets = getTierLimits(tier).allFocusPresets;
 
   const onAnalytics = useCallback((event: string, props: Record<string, unknown>) => {
     posthog.capture(event, props as Parameters<typeof posthog.capture>[1]);
@@ -86,14 +82,6 @@ export default function FocusSessionScreen() {
     router.back();
   }, [endSession, id, router]);
 
-  if (profileLoading) {
-    return (
-      <SafeAreaView style={styles.safe}>
-        <ActivityIndicator size="large" color={Colors.primary} />
-      </SafeAreaView>
-    );
-  }
-
   if (!id || !task) {
     return (
       <SafeAreaView style={styles.safe}>
@@ -138,33 +126,15 @@ export default function FocusSessionScreen() {
             {FOCUS_PRESET_IDS.map((pid) => {
               const p = pid === state.presetId;
               const label = FOCUS_PRESETS[pid].label;
-              const locked = !allFocusPresets && pid !== 'pomodoro';
               return (
                 <View key={pid} style={styles.presetChipCell}>
                   <Pressable
-                    onPress={() => {
-                      if (locked) {
-                        router.push({
-                          pathname: '/(screens)/upgrade',
-                          params: { feature: 'focus_presets' },
-                        });
-                        return;
-                      }
-                      setPresetId(pid as FocusPresetId);
-                    }}
-                    style={[
-                      styles.presetChip,
-                      p && styles.presetChipOn,
-                      locked && styles.presetChipLocked,
-                    ]}>
+                    onPress={() => setPresetId(pid as FocusPresetId)}
+                    style={[styles.presetChip, p && styles.presetChipOn]}>
                     <Text
-                      style={[
-                        styles.presetChipText,
-                        p && styles.presetChipTextOn,
-                        locked && styles.presetChipTextLocked,
-                      ]}
+                      style={[styles.presetChipText, p && styles.presetChipTextOn]}
                       numberOfLines={2}>
-                      {locked ? `${label}\n· Pro` : label}
+                      {label}
                     </Text>
                   </Pressable>
                 </View>
@@ -327,12 +297,6 @@ const styles = StyleSheet.create({
   },
   presetChipTextOn: {
     color: Colors.primary,
-  },
-  presetChipLocked: {
-    opacity: 0.4,
-  },
-  presetChipTextLocked: {
-    color: Colors.textMuted,
   },
   actions: {
     marginTop: 36,

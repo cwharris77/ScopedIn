@@ -5,31 +5,23 @@ import { posthog } from '@/lib/posthog';
 import { POSTHOG_EVENTS } from '@shared/constants/posthog';
 import { GOALS_UI_COPY } from '@shared/constants/goalsUi';
 import { useGoals } from '@shared/hooks/useGoals';
-import { useProfile } from '@shared/hooks/useProfile';
 import {
   formatCheckpointActualSuffix,
   formatGoalHeading,
   isDuplicateActiveGoal,
   parseGoalTarget,
 } from '@shared/utils/goals';
-import { getTierLimits } from '@shared/utils/tierGating';
 import { Ionicons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
 import React, { useMemo, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 type GoalTypePill = 'accuracy' | 'cadence' | 'hours';
 
 export function GoalCards() {
-  const router = useRouter();
   const { goals, loading, getLatestCheckpoint, getStreakForGoal, deactivateGoal, addGoal } =
     useGoals();
   const { projects } = useProjects();
   const { tags } = useTags();
-  const { tier } = useProfile();
-  const tierLimits = getTierLimits(tier);
-  const goalsAtLimit = goals.length >= tierLimits.maxActiveGoals;
-  const isFree = tier !== 'pro';
 
   const [newGoalType, setNewGoalType] = useState<GoalTypePill>('accuracy');
   const [newGoalValue, setNewGoalValue] = useState('85');
@@ -46,8 +38,7 @@ export function GoalCards() {
   const duplicateGoal = isDuplicateActiveGoal(goals, newGoalType, scopeProject, scopeTag);
 
   let addGoalLabel = 'Add';
-  if (goalsAtLimit) addGoalLabel = 'Upgrade';
-  else if (addingGoal) addGoalLabel = '…';
+  if (addingGoal) addGoalLabel = '…';
 
   const scopeLabel = useMemo(() => {
     if (scopeMode === 'all') return 'All tasks';
@@ -153,18 +144,8 @@ export function GoalCards() {
     if (loading) return null;
     return (
       <View style={styles.addSection}>
-        {goalsAtLimit ? (
-          <Pressable
-            onPress={() =>
-              router.push({ pathname: '/(screens)/upgrade', params: { feature: 'goals' } })
-            }
-            accessibilityRole="button"
-            accessibilityLabel="Upgrade for more goals">
-            <Text style={styles.upgradeLink}>Unlock more goals on Pro →</Text>
-          </Pressable>
-        ) : (
-          <>
-            <View style={styles.addRow}>
+        <>
+          <View style={styles.addRow}>
               <View style={styles.typePills}>
                 <Pressable
                   style={[styles.pill, newGoalType === 'accuracy' && styles.pillActive]}
@@ -222,10 +203,6 @@ export function GoalCards() {
                   (addingGoal || duplicateGoal || scopeIncomplete) && styles.addBtnDisabled,
                 ]}
                 onPress={async () => {
-                  if (goalsAtLimit) {
-                    router.push({ pathname: '/(screens)/upgrade', params: { feature: 'goals' } });
-                    return;
-                  }
                   const val = parseTarget();
                   if (val == null || scopeIncomplete || duplicateGoal) return;
                   setAddingGoal(true);
@@ -256,7 +233,7 @@ export function GoalCards() {
                 }}
                 disabled={addingGoal || duplicateGoal || scopeIncomplete}
                 accessibilityRole="button"
-                accessibilityLabel={goalsAtLimit ? 'Upgrade' : 'Add goal'}>
+                accessibilityLabel="Add goal">
                 <Text style={styles.addBtnText}>{addGoalLabel}</Text>
               </Pressable>
             </View>
@@ -271,9 +248,8 @@ export function GoalCards() {
               </Text>
               <Ionicons name="chevron-forward" size={16} color={Colors.textMuted} />
             </Pressable>
-            {renderScopeModal()}
-          </>
-        )}
+          {renderScopeModal()}
+        </>
       </View>
     );
   };
@@ -299,12 +275,6 @@ export function GoalCards() {
         </View>
         <Text style={styles.hint}>{GOALS_UI_COPY.introShort}</Text>
         <Text style={styles.emptyHint}>{GOALS_UI_COPY.emptyHint}</Text>
-        {isFree && (
-          <View style={styles.limitBox}>
-            <Text style={styles.limitTitle}>{GOALS_UI_COPY.freeLimitTitle}</Text>
-            <Text style={styles.limitBody}>{GOALS_UI_COPY.freeLimitBody}</Text>
-          </View>
-        )}
         {renderAddRow()}
       </View>
     );
@@ -410,25 +380,6 @@ const styles = StyleSheet.create({
     marginBottom: 8,
     lineHeight: 17,
   },
-  limitBox: {
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    backgroundColor: Colors.backgroundSecondary,
-    padding: 10,
-    marginBottom: 10,
-  },
-  limitTitle: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: Colors.text,
-  },
-  limitBody: {
-    fontSize: 11,
-    color: Colors.textSecondary,
-    marginTop: 4,
-    lineHeight: 15,
-  },
   goalsScroll: {
     maxHeight: 180,
     marginBottom: 4,
@@ -487,11 +438,6 @@ const styles = StyleSheet.create({
     borderTopColor: Colors.border,
     paddingTop: 10,
     gap: 8,
-  },
-  upgradeLink: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: Colors.primary,
   },
   addRow: {
     flexDirection: 'row',

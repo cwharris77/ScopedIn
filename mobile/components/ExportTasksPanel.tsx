@@ -1,8 +1,6 @@
 import { Colors } from '@/constants/colors';
 import { supabase } from '@/lib/supabase-client';
 import { useAuth } from '@/contexts/AuthContext';
-import { useProfile } from '@shared/hooks/useProfile';
-import { getTierLimits } from '@shared/utils/tierGating';
 import {
   formatTasksAsCsv,
   formatTasksAsJson,
@@ -16,7 +14,6 @@ import type { EnrichedTask } from '@shared/utils/fetchTasksForExport';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
 import { useState } from 'react';
-import { useRouter } from 'expo-router';
 import DateTimePicker, { useDefaultStyles } from 'react-native-ui-datepicker';
 import type { DateType } from 'react-native-ui-datepicker';
 import {
@@ -44,18 +41,18 @@ function resolveDate(d: DateType): Date | undefined {
 
 type PickerTarget = 'start' | 'end' | null;
 
+const DEFAULT_EXPORT_LOOKBACK_DAYS = 30;
+
 export function ExportTasksPanel({ embedded = false }: { embedded?: boolean }) {
   const { session } = useAuth();
-  const { tier } = useProfile();
-  const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { maxExportDays } = getTierLimits(tier);
   const userId = session?.user?.id;
 
-  const isLimited = maxExportDays !== Infinity;
-  const freeMinDate = new Date(Date.now() - (isLimited ? maxExportDays : 30) * 24 * 60 * 60 * 1000);
+  const defaultStartDate = new Date(
+    Date.now() - DEFAULT_EXPORT_LOOKBACK_DAYS * 24 * 60 * 60 * 1000
+  );
 
-  const [startDate, setStartDate] = useState(() => freeMinDate);
+  const [startDate, setStartDate] = useState(() => defaultStartDate);
   const [endDate, setEndDate] = useState(() => new Date());
   const [pickerTarget, setPickerTarget] = useState<PickerTarget>(null);
   const [tempDate, setTempDate] = useState<Date>(new Date());
@@ -105,10 +102,8 @@ export function ExportTasksPanel({ embedded = false }: { embedded?: boolean }) {
     setError(null);
     setLoadingFormat(format);
 
-    const rawStart = startDate <= endDate ? startDate : endDate;
+    const start = startDate <= endDate ? startDate : endDate;
     const end = startDate <= endDate ? endDate : startDate;
-    // Client-side clamp — server enforces independently.
-    const start = isLimited && rawStart < freeMinDate ? freeMinDate : rawStart;
 
     try {
       const { data, error: fnError } = await supabase.functions.invoke('export-tasks', {
@@ -157,19 +152,6 @@ export function ExportTasksPanel({ embedded = false }: { embedded?: boolean }) {
         </>
       )}
 
-      {isLimited ? (
-        <View style={styles.limitedRow}>
-          <Text style={styles.limitedText}>Free plan: last 30 days only. </Text>
-          <Pressable
-            onPress={() =>
-              router.push({ pathname: '/(screens)/upgrade', params: { feature: 'export' } })
-            }
-            accessibilityRole="button">
-            <Text style={styles.upgradeLink}>Upgrade for full history →</Text>
-          </Pressable>
-        </View>
-      ) : null}
-
       {/* Date range */}
       <View style={styles.dateRow}>
         <View style={styles.dateGroup}>
@@ -209,7 +191,6 @@ export function ExportTasksPanel({ embedded = false }: { embedded?: boolean }) {
               <DateTimePicker
                 mode="single"
                 date={tempDate}
-                minDate={isLimited && pickerTarget === 'start' ? freeMinDate : undefined}
                 onChange={handlePickerChange}
                 styles={pickerStyles}
               />
@@ -330,26 +311,6 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     textTransform: 'uppercase',
     letterSpacing: 0.5,
-  },
-  limitedRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    marginBottom: 16,
-    backgroundColor: Colors.background,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-  },
-  limitedText: {
-    fontSize: 12,
-    color: Colors.textMuted,
-  },
-  upgradeLink: {
-    fontSize: 12,
-    color: Colors.primary,
-    fontWeight: '600',
   },
   dateRow: {
     flexDirection: 'row',
