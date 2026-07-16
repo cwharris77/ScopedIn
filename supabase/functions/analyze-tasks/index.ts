@@ -99,34 +99,6 @@ Deno.serve(async (req) => {
       );
     }
 
-    // Fetch user tier
-    const { data: profile, error: profileError } = await supabase
-      .from("user_profiles")
-      .select("tier")
-      .eq("id", user.id)
-      .maybeSingle();
-
-    if (profileError) {
-      console.error(
-        "[analyze-tasks] Failed to fetch user tier:",
-        profileError.message,
-        profileError,
-      );
-      return new Response(
-        JSON.stringify({
-          error: "Failed to load profile",
-          detail: profileError.message,
-        }),
-        {
-          status: 500,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        },
-      );
-    }
-    const tier = profile?.tier ?? "free";
-    // tier is read for potential future use (e.g. higher limits for pro)
-    void tier;
-
     // Count completed tasks for this user
     const { count: completedCount, error: countError } = await supabase
       .from("tasks")

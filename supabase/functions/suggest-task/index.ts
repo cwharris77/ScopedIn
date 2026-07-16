@@ -82,18 +82,9 @@ Deno.serve(async (req) => {
       );
     }
 
-    // Fetch user tier
-    const { data: profile } = await supabase
-      .from('user_profiles')
-      .select('tier')
-      .eq('id', user.id)
-      .maybeSingle();
-    const tier = profile?.tier ?? 'free';
-
     // Atomic rate limit check + insert
     const { data: limitData, error: limitError } = await supabase.rpc(
       'check_suggestion_rate_limit',
-      { p_tier: tier },
     );
 
     if (limitError) {
