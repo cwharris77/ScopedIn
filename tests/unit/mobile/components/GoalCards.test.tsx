@@ -2,14 +2,8 @@ import { render, screen } from '@testing-library/react-native';
 import { fireEvent } from '@testing-library/react-native';
 import { GoalCards } from '@/components/GoalCards';
 import { useGoals } from '@shared/hooks/useGoals';
-import { useProfile } from '@shared/hooks/useProfile';
 
 const mockUseGoals = useGoals as jest.MockedFunction<typeof useGoals>;
-const mockUseProfile = useProfile as jest.MockedFunction<typeof useProfile>;
-
-jest.mock('@shared/hooks/useProfile', () => ({
-  useProfile: jest.fn(),
-}));
 
 const mockGoal = {
   id: 'goal-1',
@@ -41,7 +35,6 @@ describe('GoalCards', () => {
 
   beforeEach(() => {
     mockUseGoals.mockClear();
-    mockUseProfile.mockReturnValue({ tier: 'free', profile: null, loading: false });
     mockGetLatestCheckpoint.mockReturnValue(mockCheckpoint);
     mockGetStreakForGoal.mockReturnValue(0);
     mockUseGoals.mockReturnValue({

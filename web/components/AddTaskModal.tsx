@@ -3,7 +3,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { TASK_FORM_WEB, TaskPriority } from '@shared/constants';
 import { useMountEffect } from '@shared/hooks/useMountEffect';
-import { useProfile } from '@shared/hooks/useProfile';
 import { useSuggestTask } from '@shared/hooks/useSuggestTask';
 import type { MinimalSupabaseClient, SuggestTaskResponse } from '@shared/services/llm/service';
 import { Project, Tag, TaskInsert } from '@shared/types';
@@ -68,8 +67,6 @@ export function AddTaskModal({
         recurrence_pattern: null,
       },
     });
-
-  const { tier } = useProfile();
 
   const handleSuggestion = useCallback(
     (s: SuggestTaskResponse) => {
@@ -377,7 +374,6 @@ export function AddTaskModal({
           {/* Repeats */}
           <div>
             <RecurrenceChipGroup
-              tier={tier}
               interval={recurrenceInterval ?? null}
               pattern={recurrencePattern ?? null}
               dueDateReady={dueDateReady}

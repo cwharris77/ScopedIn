@@ -5,12 +5,10 @@ import { DocIngestionModal } from '@/components/DocIngestionModal';
 import { TasksCalendarView } from '@/components/TasksCalendarView';
 import { TasksListView } from '@/components/TasksListView';
 import { useCalendarColorMode } from '@shared/hooks/useCalendarColorMode';
-import { useProfile } from '@shared/hooks/useProfile';
 import { TASK_STATUS, type SortOption, type TaskPriorityName } from '@shared/constants';
 import { filterTasksByPriority } from '@shared/utils/taskFilters';
 import { filterTasksBySearchQuery } from '@shared/utils/taskSearch';
 import { sortTasksByOption } from '@shared/utils/taskSort';
-import { getTierLimits } from '@shared/utils/tierGating';
 import { useProjects } from '@shared/hooks/useProjects';
 import { useTags } from '@shared/hooks/useTags';
 import { useTasks } from '@shared/hooks/useTasks';
@@ -67,8 +65,6 @@ export function TasksPageContent() {
   const [addModalKey, setAddModalKey] = useState(0);
   const [showImportModal, setShowImportModal] = useState(false);
   const [showAddDropdown, setShowAddDropdown] = useState(false);
-  const { tier } = useProfile();
-  const limits = getTierLimits(tier);
   const router = useRouter();
 
   const loading = tasksLoading || tagsLoading || taskTagsLoading;
@@ -279,53 +275,41 @@ export function TasksPageContent() {
               <List size={18} />
             </button>
           </div>
-          {limits.canDocumentIngestion ? (
-            <div className="relative">
-              <div className="flex">
-                <button
-                  onClick={() => {
-                    setAddModalKey((k) => k + 1);
-                    setShowAddModal(true);
-                  }}
-                  className="hover:bg-primary-light flex items-center gap-2 rounded-l-lg bg-primary px-4 py-2 text-sm font-semibold text-white transition">
-                  <Plus size={18} />
-                  Add Task
-                </button>
-                <button
-                  onClick={() => setShowAddDropdown((v) => !v)}
-                  aria-label="More actions"
-                  className="hover:bg-primary-light flex items-center rounded-r-lg border-l border-white/20 bg-primary px-2 py-2 text-white transition">
-                  <ChevronDown size={15} />
-                </button>
-              </div>
-              {showAddDropdown && (
-                <>
-                  <div className="fixed inset-0 z-10" onClick={() => setShowAddDropdown(false)} />
-                  <div className="absolute right-0 top-full z-20 mt-1 w-44 rounded-lg border border-border bg-background-secondary py-1 shadow-lg">
-                    <button
-                      onClick={() => {
-                        setShowImportModal(true);
-                        setShowAddDropdown(false);
-                      }}
-                      className="text-text-muted hover:text-text hover:bg-background flex w-full items-center gap-2 px-3 py-2 text-sm transition">
-                      <FileText size={14} />
-                      Import from file
-                    </button>
-                  </div>
-                </>
-              )}
+          <div className="relative">
+            <div className="flex">
+              <button
+                onClick={() => {
+                  setAddModalKey((k) => k + 1);
+                  setShowAddModal(true);
+                }}
+                className="hover:bg-primary-light flex items-center gap-2 rounded-l-lg bg-primary px-4 py-2 text-sm font-semibold text-white transition">
+                <Plus size={18} />
+                Add Task
+              </button>
+              <button
+                onClick={() => setShowAddDropdown((v) => !v)}
+                aria-label="More actions"
+                className="hover:bg-primary-light flex items-center rounded-r-lg border-l border-white/20 bg-primary px-2 py-2 text-white transition">
+                <ChevronDown size={15} />
+              </button>
             </div>
-          ) : (
-            <button
-              onClick={() => {
-                setAddModalKey((k) => k + 1);
-                setShowAddModal(true);
-              }}
-              className="hover:bg-primary-light flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white transition">
-              <Plus size={18} />
-              Add Task
-            </button>
-          )}
+            {showAddDropdown && (
+              <>
+                <div className="fixed inset-0 z-10" onClick={() => setShowAddDropdown(false)} />
+                <div className="absolute right-0 top-full z-20 mt-1 w-44 rounded-lg border border-border bg-background-secondary py-1 shadow-lg">
+                  <button
+                    onClick={() => {
+                      setShowImportModal(true);
+                      setShowAddDropdown(false);
+                    }}
+                    className="text-text-muted hover:text-text hover:bg-background flex w-full items-center gap-2 px-3 py-2 text-sm transition">
+                    <FileText size={14} />
+                    Import from file
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
         </div>
       </div>
 

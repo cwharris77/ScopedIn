@@ -10,7 +10,7 @@ Cross-platform code used by both `mobile/` and `web/`. **No platform-specific co
 | `utils/` | Pure functions — transforms, sorting, filtering, formatting |
 | `validation/` | Zod schemas for task forms |
 | `types/` | TypeScript types (`supabase.ts` is auto-generated — don't edit) |
-| `constants/` | Shared enums, copy strings, tier limits |
+| `constants/` | Shared enums, copy strings |
 | `services/` | External service integrations (LLM, calendar) |
 
 ## Hooks Own the Data Layer
@@ -25,14 +25,13 @@ All Supabase queries live in `shared/hooks/`. Standard shape:
 ## Key Hooks
 
 - `useTasks` — tasks CRUD + timer start/pause/complete
-- `useProfile` — user profile + tier
+- `useProfile` — user profile
 - `useGoals` / `useTags` / `useProjects` / `useSubtasks` / `useTaskTags`
 - `useFocusTimer` — shared Pomodoro/focus phase state machine
 - `useMountEffect` — **only** escape hatch for useEffect; never call `useEffect` directly
 
 ## Key Utils
 
-- `tierGating.ts` → `getTierLimits(tier)` — feature gates; `canFocusMode`, `canDocumentIngestion`, etc.
 - `aiPatterns.ts` — mirrors Deno edge function outlier/pattern logic; **keep in sync** with `supabase/functions/analyze-tasks/` manually (Deno can't import npm workspace)
 - `recurrence.ts` — next-due-date computation for recurring tasks
 - `time.ts` — duration formatting, elapsed seconds

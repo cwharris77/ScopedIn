@@ -18,7 +18,6 @@ import {
   type RecurrencePattern,
 } from '@shared/validation/taskForm';
 import { useMountEffect } from '@shared/hooks/useMountEffect';
-import { useProfile } from '@shared/hooks/useProfile';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft } from 'lucide-react';
 import { useParams, useRouter } from 'next/navigation';
@@ -49,8 +48,6 @@ function EditTaskForm({ task, tagIds, projects, hookTags }: EditTaskFormProps) {
 
   const elapsed = getElapsedSeconds(task);
   const { hours: ah, minutes: am, seconds: as_ } = secondsToHoursMinsSecs(elapsed);
-
-  const { tier } = useProfile();
 
   const { register, control, handleSubmit, formState, setValue, getValues } =
     useForm<EditTaskFormValues>({
@@ -306,7 +303,6 @@ function EditTaskForm({ task, tagIds, projects, hookTags }: EditTaskFormProps) {
 
         <div>
           <RecurrenceChipGroup
-            tier={tier}
             interval={recurrenceInterval ?? null}
             pattern={recurrencePattern ?? null}
             dueDateReady={dueDateReady}

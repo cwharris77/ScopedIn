@@ -22,7 +22,6 @@ import type { ReactNode } from 'react';
 import { Animated, Platform, StyleSheet } from 'react-native';
 import Toast from 'react-native-toast-message';
 // @logtail/browser uses fetch transport; compatible with RN (unlike Node which uses http)
-import { initRevenueCat } from '@/lib/revenuecat';
 import { Logtail } from '@logtail/browser';
 import * as Sentry from '@sentry/react-native';
 import { useMountEffect } from '@shared/hooks/useMountEffect';
@@ -54,8 +53,6 @@ logger.addErrorReporter((error, context) => {
   Sentry.captureException(error, { extra: context });
   logtail?.error(error.message, { ...context, stack: error.stack });
 });
-
-initRevenueCat();
 
 SplashScreen.setOptions({
   fade: true,

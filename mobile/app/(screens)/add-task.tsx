@@ -21,7 +21,6 @@ import { Ionicons } from '@expo/vector-icons';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { TASK_FORM_MOBILE, TASK_FORM_WEB } from '@shared/constants';
 import { POSTHOG_EVENTS } from '@shared/constants/posthog';
-import { useProfile } from '@shared/hooks/useProfile';
 import { useSuggestTask } from '@shared/hooks/useSuggestTask';
 import type { SuggestTaskResponse } from '@shared/services/llm/service';
 import type { TaskFormErrorKey } from '@shared/utils/taskFormErrors';
@@ -55,7 +54,6 @@ export default function AddTaskScreen() {
   const router = useRouter();
   const { due_date } = useLocalSearchParams<{ due_date?: string }>();
   const { addTask } = useTasks();
-  const { tier } = useProfile();
   const { setTaskTags } = useTaskTags();
   const { projects } = useProjects();
   const { tags } = useTags();
@@ -455,11 +453,7 @@ export default function AddTaskScreen() {
               onChange={(v) => setValue('recurrence_interval', v)}
               pattern={recurrencePattern ?? null}
               onPatternChange={(p) => setValue('recurrence_pattern', p as RecurrencePattern | null)}
-              tier={tier}
               dueDateReady={dueDateReady}
-              onUpgradePress={() =>
-                router.push({ pathname: '/(screens)/upgrade', params: { feature: 'recurrence' } })
-              }
             />
           </View>
 

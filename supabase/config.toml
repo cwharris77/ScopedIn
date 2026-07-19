@@ -94,6 +94,3 @@ verify_jwt = true
 
 [functions.export-tasks]
 verify_jwt = true
-
-[functions.revenuecat-webhook]
-verify_jwt = false

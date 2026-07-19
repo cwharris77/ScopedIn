@@ -3,7 +3,6 @@ import { SupportInAppModal } from '@/components/SupportInAppModal';
 import { Colors } from '@/constants/colors';
 import { PAGE_BOTTOM_PADDING } from '@/constants/layout';
 import { useAuth } from '@/contexts/AuthContext';
-import { useRouter } from 'expo-router';
 import { useNotificationsEnabled } from '@/hooks/useNotificationsEnabled';
 import {
   TEST_DELAY_SECONDS,
@@ -18,7 +17,6 @@ import { posthog } from '@/lib/posthog';
 import { POSTHOG_EVENTS } from '@shared/constants/posthog';
 import { getSupportMailtoUrl, SUPPORT_EMAIL } from '@shared/constants/support';
 import { getSupabaseUrl, supabase } from '@/lib/supabase-client';
-import { useProfile } from '@shared/hooks/useProfile';
 import { Ionicons } from '@expo/vector-icons';
 import * as Linking from 'expo-linking';
 import { useCallback, useState } from 'react';
@@ -37,8 +35,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function SettingsTab() {
   const { session, signOut } = useAuth();
-  const router = useRouter();
-  const { tier, loading: profileLoading } = useProfile();
   const {
     overrun: overrunEnabled,
     dueDate: dueDateEnabled,
@@ -183,19 +179,6 @@ export default function SettingsTab() {
       </View>
 
       <ScrollView style={styles.content} contentContainerStyle={styles.scrollContent}>
-        {!profileLoading && tier === 'free' ? (
-          <Pressable style={styles.upgradeCard} onPress={() => router.push('/(screens)/upgrade')}>
-            <View style={styles.upgradeCardLeft}>
-              <Ionicons name="star" size={20} color={Colors.primary} />
-              <View>
-                <Text style={styles.upgradeTitle}>Upgrade to Pro</Text>
-                <Text style={styles.upgradeSubtitle}>Analytics, export, themes & more</Text>
-              </View>
-            </View>
-            <Ionicons name="chevron-forward" size={18} color={Colors.textMuted} />
-          </Pressable>
-        ) : null}
-
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Notifications</Text>
           <View style={styles.card}>
@@ -474,33 +457,6 @@ const styles = StyleSheet.create({
   scrollContent: {
     padding: 16,
     paddingBottom: PAGE_BOTTOM_PADDING,
-  },
-  upgradeCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: Colors.primary + '18',
-    borderWidth: 1,
-    borderColor: Colors.primary + '44',
-    borderRadius: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    marginBottom: 20,
-  },
-  upgradeCardLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-  },
-  upgradeTitle: {
-    color: Colors.text,
-    fontSize: 15,
-    fontWeight: '700',
-  },
-  upgradeSubtitle: {
-    color: Colors.textSecondary,
-    fontSize: 12,
-    marginTop: 1,
   },
   section: {
     marginBottom: 24,

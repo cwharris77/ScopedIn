@@ -12,7 +12,6 @@ export default function ScreensLayout() {
       <Stack.Screen name="edit-task" options={{ title: 'Edit Task' }} />
       <Stack.Screen name="view-task" options={{ title: 'Task' }} />
       <Stack.Screen name="focus-session" options={{ title: 'Focus' }} />
-      <Stack.Screen name="upgrade" options={{ title: 'Upgrade to Pro', presentation: 'modal' }} />
     </Stack>
   );
 }

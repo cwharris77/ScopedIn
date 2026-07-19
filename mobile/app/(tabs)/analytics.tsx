@@ -17,8 +17,6 @@ import {
   getAllTimeStats,
   shouldShowAIInsightsUnlock,
 } from '@shared/utils';
-import { useProfile } from '@shared/hooks/useProfile';
-import { getTierLimits } from '@shared/utils/tierGating';
 import { Ionicons } from '@expo/vector-icons';
 import { AI_INSIGHTS_TASK_MIN } from '@shared/constants';
 import {
@@ -28,7 +26,6 @@ import {
   fetchLatestTaskAnalysis,
 } from '@shared/services/llm/service';
 import React, { useCallback, useMemo, useState } from 'react';
-import { useRouter } from 'expo-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Toast from 'react-native-toast-message';
 import {
@@ -88,9 +85,6 @@ export default function AnalyticsScreen() {
   const queryClient = useQueryClient();
   const { loading: tasksLoading } = useTasks();
   const completedTasks = useCompletedTasks();
-  const { tier } = useProfile();
-  const canAdvancedAnalytics = getTierLimits(tier).canAdvancedAnalytics;
-  const router = useRouter();
   const [refreshing, setRefreshing] = useState(false);
 
   const tasksNeeded = Math.max(0, AI_INSIGHTS_TASK_MIN - completedTasks.length);
@@ -382,26 +376,7 @@ export default function AnalyticsScreen() {
           </View>
         </View>
 
-        {/* Advanced Analytics (Pro) */}
-        {canAdvancedAnalytics ? (
-          <AdvancedAnalytics tasks={completedTasks} />
-        ) : (
-          <View style={styles.proUpsellCard}>
-            <Ionicons name="analytics" size={24} color={Colors.primary} />
-            <Text style={styles.proUpsellTitle}>Advanced Analytics</Text>
-            <Text style={styles.proUpsellText}>
-              Per-project accuracy, tag patterns, and time distribution.
-            </Text>
-            <Pressable
-              onPress={() =>
-                router.push({ pathname: '/(screens)/upgrade', params: { feature: 'analytics' } })
-              }
-              accessibilityRole="button"
-              accessibilityLabel="Upgrade to Pro">
-              <Text style={styles.proUpsellLink}>Upgrade to Pro →</Text>
-            </Pressable>
-          </View>
-        )}
+        <AdvancedAnalytics tasks={completedTasks} />
 
         <CollapsibleAllTimeStats />
         <View style={styles.sectionRow}>
@@ -730,33 +705,5 @@ const styles = StyleSheet.create({
     color: Colors.textMuted,
     textAlign: 'center',
     lineHeight: 22,
-  },
-  proUpsellCard: {
-    backgroundColor: Colors.backgroundCard,
-    marginHorizontal: 16,
-    borderRadius: 24,
-    padding: 20,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    marginBottom: 16,
-    alignItems: 'center',
-    gap: 8,
-  },
-  proUpsellTitle: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: Colors.text,
-  },
-  proUpsellText: {
-    fontSize: 13,
-    color: Colors.textSecondary,
-    textAlign: 'center',
-    lineHeight: 20,
-  },
-  proUpsellLink: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: Colors.primary,
-    marginTop: 4,
   },
 });

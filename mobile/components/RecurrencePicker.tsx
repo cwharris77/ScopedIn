@@ -21,15 +21,12 @@ const WEEKDAYS: RecurrencePattern & { type: 'weekdays' } = {
 };
 
 type Props = {
-  /** Simple interval value (free + Pro). */
+  /** Simple interval value. */
   value: RecurrenceInterval | null;
   onChange: (value: RecurrenceInterval | null) => void;
-  /** Advanced pattern value (Pro only). */
+  /** Advanced pattern value. */
   pattern: RecurrencePattern | null;
   onPatternChange: (pattern: RecurrencePattern | null) => void;
-  tier?: string;
-  /** Called when a free user taps a Pro option — navigate to upgrade. */
-  onUpgradePress?: () => void;
   /** When false, repeat options are disabled until a due date is set */
   dueDateReady?: boolean;
 };
@@ -39,11 +36,8 @@ export function RecurrencePicker({
   onChange,
   pattern,
   onPatternChange,
-  tier,
-  onUpgradePress,
   dueDateReady = true,
 }: Props) {
-  const isPro = tier === 'pro';
   const blocked = !dueDateReady;
 
   // Which advanced chip is active?
@@ -58,20 +52,12 @@ export function RecurrencePicker({
 
   function selectEveryN() {
     if (blocked) return;
-    if (!isPro) {
-      onUpgradePress?.();
-      return;
-    }
     onChange(null);
     onPatternChange({ type: 'every_n_days', n: 3 });
   }
 
   function selectWeekdays() {
     if (blocked) return;
-    if (!isPro) {
-      onUpgradePress?.();
-      return;
-    }
     onChange(null);
     onPatternChange(WEEKDAYS);
   }
@@ -134,45 +120,19 @@ export function RecurrencePicker({
         ))}
         {/* Every N Days */}
         <Pressable
-          style={[
-            styles.chip,
-            everyNActive && styles.chipActive,
-            !isPro && styles.chipLocked,
-            blocked && styles.chipBlocked,
-          ]}
+          style={[styles.chip, everyNActive && styles.chipActive, blocked && styles.chipBlocked]}
           onPress={selectEveryN}
           disabled={blocked}
           accessibilityState={{ disabled: blocked }}>
-          <Text
-            style={[
-              styles.chipText,
-              everyNActive && styles.chipTextActive,
-              !isPro && styles.chipTextLocked,
-            ]}>
-            Every N days
-          </Text>
-          {!isPro && <Text style={styles.proBadge}> ✦</Text>}
+          <Text style={[styles.chipText, everyNActive && styles.chipTextActive]}>Every N days</Text>
         </Pressable>
         {/* Weekdays (Mon–Fri) */}
         <Pressable
-          style={[
-            styles.chip,
-            weekdaysActive && styles.chipActive,
-            !isPro && styles.chipLocked,
-            blocked && styles.chipBlocked,
-          ]}
+          style={[styles.chip, weekdaysActive && styles.chipActive, blocked && styles.chipBlocked]}
           onPress={selectWeekdays}
           disabled={blocked}
           accessibilityState={{ disabled: blocked }}>
-          <Text
-            style={[
-              styles.chipText,
-              weekdaysActive && styles.chipTextActive,
-              !isPro && styles.chipTextLocked,
-            ]}>
-            Weekdays
-          </Text>
-          {!isPro && <Text style={styles.proBadge}> ✦</Text>}
+          <Text style={[styles.chipText, weekdaysActive && styles.chipTextActive]}>Weekdays</Text>
         </Pressable>
       </View>
 
@@ -230,12 +190,9 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.backgroundSecondary,
   },
   chipActive: { borderColor: Colors.primary, backgroundColor: Colors.primary + '22' },
-  chipLocked: { opacity: 0.55 },
   chipBlocked: { opacity: 0.45 },
   chipText: { fontSize: 13, color: Colors.textMuted },
   chipTextActive: { color: Colors.primary, fontWeight: '600' },
-  chipTextLocked: { color: Colors.textMuted },
-  proBadge: { fontSize: 11, color: Colors.primary },
   nInputRow: {
     flexDirection: 'row',
     alignItems: 'center',

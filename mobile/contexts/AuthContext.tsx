@@ -1,6 +1,5 @@
 import { getEmailRedirectUrl, getRedirectUrl, supabase } from '@/lib/supabase-client';
 import { posthog } from '@/lib/posthog';
-import { identifyRevenueCatUser, logoutRevenueCat } from '@/lib/revenuecat';
 import { POSTHOG_EVENTS } from '@shared/constants/posthog';
 import { logger } from '@shared/utils';
 import NetInfo from '@react-native-community/netinfo';
@@ -72,8 +71,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           setSession(null);
         } else {
           setSession(session);
-          if (session?.user.id && !session.user.is_anonymous)
-            identifyRevenueCatUser(session.user.id);
         }
         setLoading(false);
       })
@@ -93,11 +90,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setIsPasswordRecovery(true);
       }
       setSession(session);
-      if (session?.user.id && !session.user.is_anonymous) {
-        identifyRevenueCatUser(session.user.id);
-      } else if (event === 'SIGNED_OUT') {
-        logoutRevenueCat();
-      }
     });
 
     return () => {

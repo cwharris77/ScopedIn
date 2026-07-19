@@ -2,8 +2,6 @@
 
 import { createClient } from '@/lib/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
-import { useProfile } from '@shared/hooks/useProfile';
-import { getTierLimits } from '@shared/utils/tierGating';
 import {
   formatTasksAsCsv,
   formatTasksAsJson,
@@ -15,7 +13,8 @@ import {
 } from '@shared/utils/exportTasks';
 import type { EnrichedTask } from '@shared/utils/fetchTasksForExport';
 import { useState } from 'react';
-import Link from 'next/link';
+
+const DEFAULT_EXPORT_LOOKBACK_DAYS = 30;
 
 function toDateInputValue(d: Date): string {
   return d.toISOString().slice(0, 10);
@@ -24,16 +23,13 @@ function toDateInputValue(d: Date): string {
 export function ExportTasksPanel({ embedded = false }: { embedded?: boolean }) {
   const supabase = createClient();
   const { session } = useAuth();
-  const { tier } = useProfile();
-  const { maxExportDays } = getTierLimits(tier);
   const userId = session?.user?.id;
 
-  const isLimited = maxExportDays !== Infinity;
-  const freeMinStart = toDateInputValue(
-    new Date(Date.now() - (isLimited ? maxExportDays : 30) * 24 * 60 * 60 * 1000)
+  const defaultStartDate = toDateInputValue(
+    new Date(Date.now() - DEFAULT_EXPORT_LOOKBACK_DAYS * 24 * 60 * 60 * 1000)
   );
 
-  const [startDate, setStartDate] = useState(() => freeMinStart);
+  const [startDate, setStartDate] = useState(() => defaultStartDate);
   const [endDate, setEndDate] = useState(() => toDateInputValue(new Date()));
   const [selectedGroups, setSelectedGroups] = useState<Set<ExportFieldGroupKey>>(
     new Set(DEFAULT_FIELD_GROUPS)
@@ -59,10 +55,8 @@ export function ExportTasksPanel({ embedded = false }: { embedded?: boolean }) {
     setError(null);
     setLoading(true);
 
-    const rawStart = startDate <= endDate ? startDate : endDate;
+    const start = startDate <= endDate ? startDate : endDate;
     const end = startDate <= endDate ? endDate : startDate;
-    // Client-side clamp — server enforces independently.
-    const start = isLimited && rawStart < freeMinStart ? freeMinStart : rawStart;
 
     try {
       const { data, error: fnError } = await supabase.functions.invoke('export-tasks', {
@@ -109,15 +103,6 @@ export function ExportTasksPanel({ embedded = false }: { embedded?: boolean }) {
         </>
       )}
 
-      {isLimited && (
-        <p className="text-xs text-text-muted mb-5 bg-background rounded-lg px-3 py-2.5 border border-border">
-          Free plan: limited to the last 30 days.{' '}
-          <Link href="/upgrade?feature=export" className="text-primary hover:underline">
-            Upgrade for full history →
-          </Link>
-        </p>
-      )}
-
       {/* Date range */}
       <div className="mb-6">
         <p className="text-xs font-semibold text-text-muted uppercase tracking-wide mb-2">
@@ -132,7 +117,6 @@ export function ExportTasksPanel({ embedded = false }: { embedded?: boolean }) {
               id="export-start-date"
               type="date"
               value={startDate}
-              min={isLimited ? freeMinStart : undefined}
               onChange={(e) => setStartDate(e.target.value)}
               className="date-input-on-dark rounded-lg bg-background border border-border px-3 py-2 text-sm text-white focus:outline-none focus:border-primary"
             />

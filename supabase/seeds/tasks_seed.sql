@@ -53,7 +53,7 @@ INSERT INTO public.tasks (id, name, description, priority, status, estimated_min
 
 ON CONFLICT (id) DO NOTHING;
 
--- ========== Cooper (cwharris365@gmail.com — indie dev, free tier, screenshot-ready) ==========
+-- ========== Cooper (cwharris365@gmail.com — indie dev, screenshot-ready) ==========
 -- Story: building ScopedIn on evenings/weekends alongside a day job.
 -- Pattern: coding tasks run 40-60% over estimate; writing/ops tasks are spot-on.
 -- Accuracy trend: started ~63%, now trending toward ~78%.

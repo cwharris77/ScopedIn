@@ -56,21 +56,6 @@ Deno.serve(async (req) => {
       );
     }
 
-    // Pro-only feature
-    const { data: profile } = await supabase
-      .from('user_profiles')
-      .select('tier')
-      .eq('id', user.id)
-      .maybeSingle();
-    const tier = profile?.tier ?? 'free';
-
-    if (tier !== 'pro') {
-      return new Response(
-        JSON.stringify({ error_type: 'UPGRADE_REQUIRED', error: 'Document ingestion is a Pro feature.' }),
-        { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
-      );
-    }
-
     // Parse request body
     let body: Record<string, unknown> = {};
     try {

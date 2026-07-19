@@ -540,28 +540,16 @@ export type Database = {
         Row: {
           created_at: string
           id: string
-          revenuecat_app_user_id: string | null
-          subscription_expires_at: string | null
-          subscription_provider: string | null
-          tier: string
           updated_at: string
         }
         Insert: {
           created_at?: string
           id: string
-          revenuecat_app_user_id?: string | null
-          subscription_expires_at?: string | null
-          subscription_provider?: string | null
-          tier?: string
           updated_at?: string
         }
         Update: {
           created_at?: string
           id?: string
-          revenuecat_app_user_id?: string | null
-          subscription_expires_at?: string | null
-          subscription_provider?: string | null
-          tier?: string
           updated_at?: string
         }
         Relationships: []
@@ -575,14 +563,13 @@ export type Database = {
           id: string | null
           project_count: number | null
           task_count: number | null
-          tier: string | null
         }
         Relationships: []
       }
     }
     Functions: {
       check_suggestion_rate_limit: {
-        Args: { p_limit?: number; p_tier: string }
+        Args: Record<PropertyKey, never>
         Returns: Json
       }
       complete_task: {
@@ -624,7 +611,6 @@ export type Database = {
           p_completed_count: number
           p_goals_snapshot?: Json
           p_milestones_hit?: Json
-          p_tier: string
           p_user_id: string
         }
         Returns: Json
@@ -666,7 +652,7 @@ export type Database = {
         Returns: undefined
       }
       refresh_ai_credits_if_expired: {
-        Args: { p_tier?: string; p_user_id: string }
+        Args: { p_user_id: string }
         Returns: Json
       }
       start_task: {

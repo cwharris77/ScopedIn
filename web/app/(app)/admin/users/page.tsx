@@ -6,7 +6,6 @@ import { useState } from 'react';
 type AdminUser = {
   id: string;
   email: string | null;
-  tier: string;
   created_at: string;
   task_count: number;
   project_count: number;
@@ -14,7 +13,6 @@ type AdminUser = {
 
 export default function UsersPage() {
   const [search, setSearch] = useState('');
-  const [tierFilter, setTierFilter] = useState('');
   const [page, setPage] = useState(1);
   const PAGE_SIZE = 20;
 
@@ -22,9 +20,6 @@ export default function UsersPage() {
     resource: 'admin_users',
     pagination: { currentPage: page, pageSize: PAGE_SIZE },
     sorters: [{ field: 'created_at', order: 'desc' }],
-    filters: [
-      ...(tierFilter ? [{ field: 'tier', operator: 'eq' as const, value: tierFilter }] : []),
-    ],
   });
 
   const { show, edit } = useNavigation();
@@ -59,17 +54,6 @@ export default function UsersPage() {
           }}
           className="rounded-lg border border-[--color-border] bg-[--color-background-secondary] px-3 py-2 text-sm text-[--color-text] placeholder:text-[--color-text-muted] focus:outline-none focus:ring-2 focus:ring-[--color-primary]"
         />
-        <select
-          value={tierFilter}
-          onChange={(e) => {
-            setTierFilter(e.target.value);
-            setPage(1);
-          }}
-          className="rounded-lg border border-[--color-border] bg-[--color-background-secondary] px-3 py-2 text-sm text-[--color-text] focus:outline-none focus:ring-2 focus:ring-[--color-primary]">
-          <option value="">All tiers</option>
-          <option value="free">Free</option>
-          <option value="pro">Pro</option>
-        </select>
       </div>
 
       {/* Table */}
@@ -79,9 +63,6 @@ export default function UsersPage() {
             <tr className="border-b border-[--color-border] bg-[--color-background-secondary]">
               <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-[--color-text-muted]">
                 Email
-              </th>
-              <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-[--color-text-muted]">
-                Tier
               </th>
               <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-[--color-text-muted]">
                 Tasks
@@ -99,7 +80,7 @@ export default function UsersPage() {
             {isLoading &&
               Array.from({ length: 5 }).map((_, i) => (
                 <tr key={i} className="border-b border-[--color-border]">
-                  {Array.from({ length: 6 }).map((_, j) => (
+                  {Array.from({ length: 5 }).map((_, j) => (
                     <td key={j} className="px-4 py-3">
                       <div className="h-4 w-24 animate-pulse rounded bg-[--color-border]" />
                     </td>
@@ -112,17 +93,6 @@ export default function UsersPage() {
                   key={user.id}
                   className="border-b border-[--color-border] transition-colors hover:bg-[--color-background-secondary]">
                   <td className="px-4 py-3 text-[--color-text]">{user.email ?? '—'}</td>
-                  <td className="px-4 py-3">
-                    <span
-                      className={[
-                        'inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium',
-                        user.tier === 'pro'
-                          ? 'bg-[--color-primary]/20 text-[--color-primary]'
-                          : 'bg-[--color-border] text-[--color-text-muted]',
-                      ].join(' ')}>
-                      {user.tier ?? 'free'}
-                    </span>
-                  </td>
                   <td className="px-4 py-3 tabular-nums text-[--color-text-muted]">
                     {user.task_count}
                   </td>
@@ -152,7 +122,7 @@ export default function UsersPage() {
               ))}
             {!isLoading && filtered.length === 0 && (
               <tr>
-                <td colSpan={6} className="px-4 py-8 text-center text-sm text-[--color-text-muted]">
+                <td colSpan={5} className="px-4 py-8 text-center text-sm text-[--color-text-muted]">
                   No users found
                 </td>
               </tr>

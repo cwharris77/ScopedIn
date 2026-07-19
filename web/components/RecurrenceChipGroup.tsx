@@ -19,7 +19,6 @@ const INTERVAL_LABELS: Record<RecurrenceInterval, string> = {
 };
 
 interface Props {
-  tier: string | undefined;
   interval: RecurrenceInterval | null;
   pattern: RecurrencePattern | null;
   onIntervalChange: (v: RecurrenceInterval | null) => void;
@@ -31,7 +30,6 @@ interface Props {
 }
 
 export function RecurrenceChipGroup({
-  tier,
   interval,
   pattern,
   onIntervalChange,
@@ -39,7 +37,6 @@ export function RecurrenceChipGroup({
   labelClassName = 'text-text-secondary text-sm font-medium',
   dueDateReady = true,
 }: Props) {
-  const isPro = tier === 'pro';
   const blocked = !dueDateReady;
   const [everyNInput, setEveryNInput] = useState(() =>
     pattern?.type === 'every_n_days' ? String(pattern.n) : '3'
@@ -56,7 +53,7 @@ export function RecurrenceChipGroup({
   }
 
   function handleEveryNClick() {
-    if (blocked || !isPro) return;
+    if (blocked) return;
     if (everyNActive) {
       onIntervalChange(null);
       onPatternChange(null);
@@ -68,7 +65,7 @@ export function RecurrenceChipGroup({
   }
 
   function handleWeekdaysClick() {
-    if (blocked || !isPro) return;
+    if (blocked) return;
     onIntervalChange(null);
     onPatternChange(weekdaysActive ? null : WEEKDAYS);
   }
@@ -90,12 +87,6 @@ export function RecurrenceChipGroup({
     ` hover:border-text-muted hover:text-white cursor-pointer` +
     ` disabled:hover:border-border disabled:hover:text-text-muted`;
   const active = `${base} border-primary bg-primary/15 text-primary cursor-pointer`;
-  const locked = `${base} border-border bg-background-secondary text-text-muted opacity-50 cursor-default`;
-
-  function proChipClass(isActive: boolean) {
-    if (!isPro) return locked;
-    return isActive ? active : inactive;
-  }
 
   return (
     <div className="space-y-2">
@@ -140,20 +131,16 @@ export function RecurrenceChipGroup({
         <button
           type="button"
           disabled={blocked}
-          onClick={isPro ? handleEveryNClick : undefined}
-          title={isPro ? undefined : 'Upgrade to Pro'}
-          className={proChipClass(everyNActive)}>
-          {!isPro && <span className="text-[10px] text-primary">✦</span>}
+          onClick={handleEveryNClick}
+          className={everyNActive ? active : inactive}>
           Every N days
         </button>
 
         <button
           type="button"
           disabled={blocked}
-          onClick={isPro ? handleWeekdaysClick : undefined}
-          title={isPro ? undefined : 'Upgrade to Pro'}
-          className={proChipClass(weekdaysActive)}>
-          {!isPro && <span className="text-[10px] text-primary">✦</span>}
+          onClick={handleWeekdaysClick}
+          className={weekdaysActive ? active : inactive}>
           Weekdays
         </button>
       </div>

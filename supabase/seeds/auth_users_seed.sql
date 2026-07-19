@@ -24,7 +24,7 @@ ON CONFLICT (id) DO UPDATE SET
   encrypted_password = EXCLUDED.encrypted_password,
   updated_at = NOW();
 
--- Cooper (cwharris365@gmail.com — free tier, realistic indie-dev data for screenshots)
+-- Cooper (cwharris365@gmail.com — realistic indie-dev data for screenshots)
 INSERT INTO auth.users (
   id, instance_id, aud, role, email, encrypted_password,
   email_confirmed_at, created_at, updated_at,
