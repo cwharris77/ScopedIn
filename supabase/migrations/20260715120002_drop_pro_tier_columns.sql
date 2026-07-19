@@ -9,6 +9,10 @@ BEGIN;
 -- there's nothing left for it to protect.
 DROP POLICY IF EXISTS "Users cannot modify subscription fields" ON public.user_profiles;
 
+-- admin_users view depends on user_profiles.tier — must be dropped before the column,
+-- and recreated (not CREATE OR REPLACE, which can't remove a column from a view).
+DROP VIEW IF EXISTS admin_users;
+
 ALTER TABLE public.user_profiles
   DROP COLUMN IF EXISTS tier,
   DROP COLUMN IF EXISTS subscription_provider,
@@ -31,8 +35,8 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public;
 
--- admin_users view: drop the tier column.
-CREATE OR REPLACE VIEW admin_users AS
+-- admin_users view: recreated without the tier column.
+CREATE VIEW admin_users AS
 SELECT
   p.id,
   u.email,
