@@ -100,11 +100,18 @@ describe('useTasks', () => {
       expect(supabase.from).toHaveBeenCalledWith('tasks');
       expect(supabase._chain.eq).toHaveBeenCalledWith('user_id', 'test-user-id');
       expect(supabase._chain.or).toHaveBeenCalled();
-      expect(supabase._chain.order).toHaveBeenCalledWith('created_at', { ascending: false });
+      expect(supabase._chain.order).toHaveBeenCalledWith('created_at', {
+        ascending: false,
+      });
     });
 
     it('sets error when fetch fails', async () => {
-      const mockError = { message: 'Database error', code: '500', details: '', hint: '' };
+      const mockError = {
+        message: 'Database error',
+        code: '500',
+        details: '',
+        hint: '',
+      };
       supabase._chain.then = function (onFulfilled: any) {
         return Promise.resolve({ data: null, error: mockError }).then(onFulfilled);
       };
@@ -136,6 +143,75 @@ describe('useTasks', () => {
 
       // Restore session
       mockAuthContext.session = { user: { id: 'test-user-id' } } as any;
+    });
+  });
+
+  describe('loadOlderCompleted', () => {
+    it('fetches all completed tasks and merges them without duplicates', async () => {
+      const initialTasks = [
+        mockTask({ id: 'task-1', name: 'Recent', status: TASK_STATUS.PENDING }),
+      ];
+      supabase._chain.then = function (onFulfilled: any) {
+        return Promise.resolve({ data: initialTasks, error: null }).then(onFulfilled);
+      };
+
+      const { result } = renderHook(() => useTasks(), {
+        wrapper: createQueryWrapper(),
+      });
+
+      await waitFor(() => {
+        expect(result.current.loading).toBe(false);
+      });
+
+      expect(result.current.olderCompletedLoaded).toBe(false);
+
+      const olderCompleted = [
+        mockTask({ id: 'task-1', name: 'Recent', status: TASK_STATUS.PENDING }),
+        mockTask({
+          id: 'task-2',
+          name: 'Old completed',
+          status: TASK_STATUS.COMPLETED,
+        }),
+      ];
+      supabase._chain.then = function (onFulfilled: any) {
+        return Promise.resolve({ data: olderCompleted, error: null }).then(onFulfilled);
+      };
+
+      await act(async () => {
+        await result.current.loadOlderCompleted();
+      });
+
+      expect(supabase._chain.eq).toHaveBeenCalledWith('status', TASK_STATUS.COMPLETED);
+      expect(result.current.olderCompletedLoaded).toBe(true);
+      expect(result.current.tasks.map((t) => t.id)).toEqual(['task-1', 'task-2']);
+    });
+
+    it('returns an error and leaves olderCompletedLoaded false when the fetch fails', async () => {
+      const { result } = renderHook(() => useTasks(), {
+        wrapper: createQueryWrapper(),
+      });
+
+      await waitFor(() => {
+        expect(result.current.loading).toBe(false);
+      });
+
+      const mockError = {
+        message: 'Database error',
+        code: '500',
+        details: '',
+        hint: '',
+      };
+      supabase._chain.then = function (onFulfilled: any) {
+        return Promise.resolve({ data: null, error: mockError }).then(onFulfilled);
+      };
+
+      let response: { error: unknown } | undefined;
+      await act(async () => {
+        response = await result.current.loadOlderCompleted();
+      });
+
+      expect(response?.error).toEqual(mockError);
+      expect(result.current.olderCompletedLoaded).toBe(false);
     });
   });
 
@@ -191,8 +267,16 @@ describe('useTasks', () => {
     });
 
     it('handles insert error', async () => {
-      const mockError = { message: 'Insert failed', code: '500', details: '', hint: '' };
-      supabase._chain.single.mockResolvedValue({ data: null, error: mockError });
+      const mockError = {
+        message: 'Insert failed',
+        code: '500',
+        details: '',
+        hint: '',
+      };
+      supabase._chain.single.mockResolvedValue({
+        data: null,
+        error: mockError,
+      });
 
       const { result } = renderHook(() => useTasks(), {
         wrapper: createQueryWrapper(),
@@ -220,7 +304,10 @@ describe('useTasks', () => {
       supabase._chain.then = function (onFulfilled: any) {
         return Promise.resolve({ data: [existingTask], error: null }).then(onFulfilled);
       };
-      supabase._chain.single.mockResolvedValue({ data: updatedTask, error: null });
+      supabase._chain.single.mockResolvedValue({
+        data: updatedTask,
+        error: null,
+      });
 
       const { result } = renderHook(() => useTasks(), {
         wrapper: createQueryWrapper(),
@@ -240,8 +327,16 @@ describe('useTasks', () => {
     });
 
     it('handles update error', async () => {
-      const mockError = { message: 'Update failed', code: '500', details: '', hint: '' };
-      supabase._chain.single.mockResolvedValue({ data: null, error: mockError });
+      const mockError = {
+        message: 'Update failed',
+        code: '500',
+        details: '',
+        hint: '',
+      };
+      supabase._chain.single.mockResolvedValue({
+        data: null,
+        error: mockError,
+      });
 
       const { result } = renderHook(() => useTasks(), {
         wrapper: createQueryWrapper(),
@@ -251,7 +346,9 @@ describe('useTasks', () => {
         expect(result.current.loading).toBe(false);
       });
 
-      const response = await result.current.updateTask('task-1', { name: 'New Name' });
+      const response = await result.current.updateTask('task-1', {
+        name: 'New Name',
+      });
 
       expect(response.error).toEqual(mockError);
     });
@@ -289,7 +386,12 @@ describe('useTasks', () => {
     });
 
     it('handles delete error', async () => {
-      const mockError = { message: 'Delete failed', code: '500', details: '', hint: '' };
+      const mockError = {
+        message: 'Delete failed',
+        code: '500',
+        details: '',
+        hint: '',
+      };
       supabase._chain.then = function (onFulfilled: any) {
         return Promise.resolve({ data: null, error: mockError }).then(onFulfilled);
       };
@@ -315,12 +417,16 @@ describe('useTasks', () => {
         status: TASK_STATUS.RUNNING,
         started_at: new Date().toISOString(),
       });
-      const pendingTask = mockTask({ id: 'pending-task', status: TASK_STATUS.PENDING });
+      const pendingTask = mockTask({
+        id: 'pending-task',
+        status: TASK_STATUS.PENDING,
+      });
 
       supabase._chain.then = function (onFulfilled: any) {
-        return Promise.resolve({ data: [runningTask, pendingTask], error: null }).then(
-          onFulfilled
-        );
+        return Promise.resolve({
+          data: [runningTask, pendingTask],
+          error: null,
+        }).then(onFulfilled);
       };
 
       const startedPendingTask = {
@@ -373,7 +479,12 @@ describe('useTasks', () => {
     });
 
     it('handles RPC error and refetches tasks', async () => {
-      const mockError = { message: 'RPC failed', code: '500', details: '', hint: '' };
+      const mockError = {
+        message: 'RPC failed',
+        code: '500',
+        details: '',
+        hint: '',
+      };
       supabase._rpc.mockResolvedValue({ data: null, error: mockError });
 
       const { result } = renderHook(() => useTasks(), {
@@ -558,7 +669,9 @@ describe('useTasks', () => {
       });
 
       await act(async () => {
-        await result.current.completeTask('task-1', { completion_notes: '   ' });
+        await result.current.completeTask('task-1', {
+          completion_notes: '   ',
+        });
       });
 
       expect(supabase._rpc).toHaveBeenCalledWith('complete_task', {
@@ -588,7 +701,10 @@ describe('useTasks', () => {
         completion_notes: null,
       };
 
-      supabase._chain.single.mockResolvedValue({ data: reopenedTask, error: null });
+      supabase._chain.single.mockResolvedValue({
+        data: reopenedTask,
+        error: null,
+      });
 
       const { result } = renderHook(() => useTasks(), {
         wrapper: createQueryWrapper(),
@@ -628,7 +744,10 @@ describe('useTasks', () => {
     });
 
     it('returns error when task is not completed', async () => {
-      const pausedTask = mockTask({ id: 'paused-task', status: TASK_STATUS.PAUSED });
+      const pausedTask = mockTask({
+        id: 'paused-task',
+        status: TASK_STATUS.PAUSED,
+      });
 
       supabase._chain.then = function (onFulfilled: any) {
         return Promise.resolve({ data: [pausedTask], error: null }).then(onFulfilled);
@@ -651,7 +770,10 @@ describe('useTasks', () => {
   describe('getTask', () => {
     it('fetches a single task by id', async () => {
       const task = mockTask({ id: 'task-1', name: 'Single Task' });
-      supabase._chain.maybeSingle.mockResolvedValue({ data: task, error: null });
+      supabase._chain.maybeSingle.mockResolvedValue({
+        data: task,
+        error: null,
+      });
 
       const { result } = renderHook(() => useTasks(), {
         wrapper: createQueryWrapper(),
@@ -668,8 +790,16 @@ describe('useTasks', () => {
     });
 
     it('returns error when fetch fails', async () => {
-      const mockError = { message: 'Fetch failed', code: '500', details: '', hint: '' };
-      supabase._chain.maybeSingle.mockResolvedValue({ data: null, error: mockError });
+      const mockError = {
+        message: 'Fetch failed',
+        code: '500',
+        details: '',
+        hint: '',
+      };
+      supabase._chain.maybeSingle.mockResolvedValue({
+        data: null,
+        error: mockError,
+      });
 
       const { result } = renderHook(() => useTasks(), {
         wrapper: createQueryWrapper(),
@@ -740,7 +870,10 @@ describe('useTasks', () => {
       };
 
       const fetchedTask = mockTask({ id: 'fetched-task' });
-      supabase._chain.maybeSingle.mockResolvedValue({ data: fetchedTask, error: null });
+      supabase._chain.maybeSingle.mockResolvedValue({
+        data: fetchedTask,
+        error: null,
+      });
 
       const { result } = renderHook(() => useTasks(), {
         wrapper: createQueryWrapper(),

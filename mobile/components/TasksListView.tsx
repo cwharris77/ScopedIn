@@ -10,10 +10,15 @@ import { PAGE_BOTTOM_PADDING } from '@/constants/layout';
 import { SortOption, type TaskPriorityName } from '@/constants/tasks';
 import type { Project, Tag, Task } from '@shared/types';
 import { Ionicons } from '@expo/vector-icons';
-import React, { useCallback, useMemo } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 
-type ListItem = { type: 'task'; task: Task } | { type: 'section'; title: string; count: number };
+const COMPLETED_TASKS_WINDOW_LABEL = '90 days';
+
+type ListItem =
+  | { type: 'task'; task: Task }
+  | { type: 'section'; title: string; count: number }
+  | { type: 'loadOlder' };
 
 type GetTagsForTask = (taskId: string) => Tag[];
 
@@ -21,6 +26,8 @@ interface TasksListViewProps {
   activeTasks: Task[];
   completedTasks: Task[];
   allTasksCount: number;
+  onLoadOlderCompleted?: () => Promise<void>;
+  olderCompletedLoaded?: boolean;
   tags: Tag[];
   projects: Project[];
   getTagsForTask: GetTagsForTask;
@@ -54,6 +61,8 @@ export function TasksListView({
   activeTasks,
   completedTasks,
   allTasksCount,
+  onLoadOlderCompleted,
+  olderCompletedLoaded = false,
   tags,
   projects,
   getTagsForTask,
@@ -139,10 +148,33 @@ export function TasksListView({
     </View>
   );
 
+  const [isLoadingOlder, setIsLoadingOlder] = useState(false);
+
+  const handleLoadOlderCompleted = useCallback(async () => {
+    if (!onLoadOlderCompleted) return;
+    setIsLoadingOlder(true);
+    await onLoadOlderCompleted();
+    setIsLoadingOlder(false);
+  }, [onLoadOlderCompleted]);
+
   const renderItem = useCallback(
     ({ item }: { item: ListItem }) => {
       if (item.type === 'section') {
         return renderSectionHeader(item.title, item.count);
+      }
+      if (item.type === 'loadOlder') {
+        return (
+          <Pressable
+            onPress={handleLoadOlderCompleted}
+            disabled={isLoadingOlder}
+            style={styles.loadOlderRow}>
+            <Text style={styles.loadOlderText}>
+              {isLoadingOlder
+                ? 'Loading…'
+                : `Show completed tasks older than ${COMPLETED_TASKS_WINDOW_LABEL}`}
+            </Text>
+          </Pressable>
+        );
       }
       return (
         <TaskCard
@@ -157,7 +189,17 @@ export function TasksListView({
         />
       );
     },
-    [projectMap, getTagsForTask, onStart, onPause, onComplete, onReopen, onDelete]
+    [
+      projectMap,
+      getTagsForTask,
+      onStart,
+      onPause,
+      onComplete,
+      onReopen,
+      onDelete,
+      handleLoadOlderCompleted,
+      isLoadingOlder,
+    ]
   );
 
   const ItemSeparator = useCallback(
@@ -172,12 +214,15 @@ export function TasksListView({
       items.push({ type: 'section', title: 'Active', count: activeTasks.length });
       activeTasks.forEach((task) => items.push({ type: 'task', task }));
     }
-    if (completedTasks.length > 0) {
+    if (completedTasks.length > 0 || !olderCompletedLoaded) {
       items.push({ type: 'section', title: 'Completed', count: completedTasks.length });
       completedTasks.forEach((task) => items.push({ type: 'task', task }));
+      if (!olderCompletedLoaded && onLoadOlderCompleted) {
+        items.push({ type: 'loadOlder' });
+      }
     }
     return items;
-  }, [activeTasks, completedTasks]);
+  }, [activeTasks, completedTasks, olderCompletedLoaded, onLoadOlderCompleted]);
 
   const listHeaderContent = (
     <>
@@ -222,7 +267,11 @@ export function TasksListView({
         data={listData}
         contentInsetAdjustmentBehavior="automatic"
         renderItem={renderItem}
-        keyExtractor={(item) => (item.type === 'section' ? `section-${item.title}` : item.task.id)}
+        keyExtractor={(item) => {
+          if (item.type === 'section') return `section-${item.title}`;
+          if (item.type === 'loadOlder') return 'load-older-completed';
+          return item.task.id;
+        }}
         ListHeaderComponent={listHeaderContent}
         contentContainerStyle={styles.listContent}
         ItemSeparatorComponent={ItemSeparator}
@@ -320,6 +369,15 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: Colors.primary,
     marginTop: 12,
+  },
+  loadOlderRow: {
+    paddingHorizontal: 20,
+    paddingVertical: 12,
+  },
+  loadOlderText: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: Colors.primary,
   },
   stepPills: {
     flexDirection: 'row',

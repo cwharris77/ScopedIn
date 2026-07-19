@@ -1,6 +1,11 @@
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/lib/supabase';
-import { type Task, type TaskInsert, type MinimalPostgrestError, normalizePostgrestError } from '@shared/types';
+import {
+  type Task,
+  type TaskInsert,
+  type MinimalPostgrestError,
+  normalizePostgrestError,
+} from '@shared/types';
 import { TASK_STATUS } from '@shared/constants/tasks';
 import { calculateNextDueDate, calculateNextDueDateFromPattern } from '@shared/utils/recurrence';
 import {
@@ -9,16 +14,19 @@ import {
   parseRecurrencePattern,
 } from '@shared/validation/taskForm';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 
 const TASKS_QUERY_KEY = ['tasks'] as const;
+const COMPLETED_TASKS_CUTOFF_DAYS = 90;
 
 function tasksQueryKey(userId: string | undefined) {
   return [...TASKS_QUERY_KEY, userId] as const;
 }
 
 async function fetchTasks(userId: string) {
-  const cutoff = new Date(Date.now() - 90 * 24 * 60 * 60 * 1000).toISOString();
+  const cutoff = new Date(
+    Date.now() - COMPLETED_TASKS_CUTOFF_DAYS * 24 * 60 * 60 * 1000
+  ).toISOString();
   const { data, error } = await supabase
     .from('tasks')
     .select('*')
@@ -63,6 +71,28 @@ export function useTasks() {
 
   const error = queryError ? normalizePostgrestError(queryError) : null;
 
+  const [olderCompletedLoaded, setOlderCompletedLoaded] = useState(false);
+
+  const loadOlderCompleted = useCallback(async () => {
+    if (!userId) return { error: 'No user' };
+    const { data, error } = await supabase
+      .from('tasks')
+      .select('*')
+      .eq('user_id', userId)
+      .eq('status', TASK_STATUS.COMPLETED)
+      .order('completed_at', { ascending: false });
+
+    if (error) return { error };
+
+    queryClient.setQueryData<Task[]>(key, (old) => {
+      const existingIds = new Set((old ?? []).map((t) => t.id));
+      const older = ((data ?? []) as Task[]).filter((t) => !existingIds.has(t.id));
+      return [...(old ?? []), ...older];
+    });
+    setOlderCompletedLoaded(true);
+    return { error: null };
+  }, [userId, key, queryClient]);
+
   const invalidateTasks = useCallback(() => {
     void queryClient.invalidateQueries({ queryKey: TASKS_QUERY_KEY });
   }, [queryClient]);
@@ -70,11 +100,7 @@ export function useTasks() {
   const getTask = useCallback(
     async (id: string) => {
       if (!userId) return { data: undefined, error: undefined };
-      const { data, error } = await supabase
-        .from('tasks')
-        .select()
-        .eq('id', id)
-        .maybeSingle();
+      const { data, error } = await supabase.from('tasks').select().eq('id', id).maybeSingle();
       if (error) return { error };
       return { data };
     },
@@ -114,9 +140,7 @@ export function useTasks() {
       return data as Task;
     },
     onSuccess: (newTask) => {
-      queryClient.setQueryData<Task[]>(key, (old) =>
-        old ? [newTask, ...old] : [newTask]
-      );
+      queryClient.setQueryData<Task[]>(key, (old) => (old ? [newTask, ...old] : [newTask]));
     },
   });
 
@@ -261,8 +285,7 @@ export function useTasks() {
           const merged = old.map((t) => {
             const updated = rowMap.get(t.id);
             if (!updated) return t;
-            if (t.id === id && updated.started_at)
-              return { ...updated, started_at: now };
+            if (t.id === id && updated.started_at) return { ...updated, started_at: now };
             return updated;
           });
           if (startedRow && !hasTask) {
@@ -331,7 +354,9 @@ export function useTasks() {
       const recurrence = task.recurrence_interval as RecurrenceInterval | null;
       if (!error && (pattern || recurrence)) {
         const nextDueDate = pattern
-          ? (task.due_date ? calculateNextDueDateFromPattern(task.due_date, pattern) : null)
+          ? task.due_date
+            ? calculateNextDueDateFromPattern(task.due_date, pattern)
+            : null
           : recurrence && task.due_date
             ? calculateNextDueDate(task.due_date, recurrence)
             : null;
@@ -422,5 +447,7 @@ export function useTasks() {
     completeTask,
     markTaskInProgress,
     refetch,
+    loadOlderCompleted,
+    olderCompletedLoaded,
   };
 }

@@ -42,6 +42,8 @@ export function TasksPageContent() {
     completeTask,
     markTaskInProgress,
     deleteTask,
+    loadOlderCompleted,
+    olderCompletedLoaded,
   } = useTasks();
 
   const { projects } = useProjects();
@@ -347,6 +349,8 @@ export function TasksPageContent() {
           onComplete={handleCompleteTask}
           onReopen={markTaskInProgress}
           onDelete={handleDeleteTask}
+          onLoadOlderCompleted={loadOlderCompleted}
+          olderCompletedLoaded={olderCompletedLoaded}
         />
       )}
 
