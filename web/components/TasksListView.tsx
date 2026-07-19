@@ -4,10 +4,15 @@ import { FilterBar } from '@/components/FilterBar';
 import { TaskCard } from '@/components/TaskCard';
 import type { SortOption, TaskPriorityName } from '@shared/constants';
 import type { Project, Tag, Task } from '@shared/types';
+import { useState } from 'react';
+
+const COMPLETED_TASKS_WINDOW_LABEL = '90 days';
 
 interface TasksListViewProps {
   activeTasks: Task[];
   completedTasks: Task[];
+  onLoadOlderCompleted?: () => Promise<unknown>;
+  olderCompletedLoaded?: boolean;
   tags: Tag[];
   projects: Project[];
   tagsByTaskId: Map<string, Tag[]>;
@@ -36,6 +41,8 @@ interface TasksListViewProps {
 export function TasksListView({
   activeTasks,
   completedTasks,
+  onLoadOlderCompleted,
+  olderCompletedLoaded = false,
   tags,
   projects,
   tagsByTaskId,
@@ -57,6 +64,15 @@ export function TasksListView({
   onReopen,
   onDelete,
 }: TasksListViewProps) {
+  const [isLoadingOlder, setIsLoadingOlder] = useState(false);
+
+  const handleLoadOlderCompleted = async () => {
+    if (!onLoadOlderCompleted) return;
+    setIsLoadingOlder(true);
+    await onLoadOlderCompleted();
+    setIsLoadingOlder(false);
+  };
+
   const noFiltersActive =
     selectedTagIds.size === 0 &&
     selectedProjectIds.size === 0 &&
@@ -132,26 +148,43 @@ export function TasksListView({
       </section>
 
       {/* Completed Tasks */}
-      {completedTasks.length > 0 && (
+      {(completedTasks.length > 0 || !olderCompletedLoaded) && (
         <section className="mt-8">
           <h2 className="text-text-muted mb-3 text-sm font-semibold uppercase tracking-wider">
             Completed ({completedTasks.length})
           </h2>
-          <div className="space-y-4">
-            {completedTasks.map((task) => (
-              <TaskCard
-                key={task.id}
-                task={task}
-                project={task.project_id ? (projectMap.get(task.project_id) ?? null) : null}
-                tags={tagsByTaskId.get(task.id)}
-                onStart={onStart}
-                onPause={onPause}
-                onComplete={onComplete}
-                onReopen={onReopen}
-                onDelete={onDelete}
-              />
-            ))}
-          </div>
+          {completedTasks.length === 0 ? (
+            <p className="bg-background-secondary text-text-muted rounded-xl p-6 text-center text-sm">
+              No completed tasks in the last {COMPLETED_TASKS_WINDOW_LABEL}.
+            </p>
+          ) : (
+            <div className="space-y-4">
+              {completedTasks.map((task) => (
+                <TaskCard
+                  key={task.id}
+                  task={task}
+                  project={task.project_id ? (projectMap.get(task.project_id) ?? null) : null}
+                  tags={tagsByTaskId.get(task.id)}
+                  onStart={onStart}
+                  onPause={onPause}
+                  onComplete={onComplete}
+                  onReopen={onReopen}
+                  onDelete={onDelete}
+                />
+              ))}
+            </div>
+          )}
+          {!olderCompletedLoaded && onLoadOlderCompleted && (
+            <button
+              type="button"
+              onClick={handleLoadOlderCompleted}
+              disabled={isLoadingOlder}
+              className="text-primary mt-3 text-sm font-medium hover:underline disabled:opacity-50">
+              {isLoadingOlder
+                ? 'Loading…'
+                : `Show completed tasks older than ${COMPLETED_TASKS_WINDOW_LABEL}`}
+            </button>
+          )}
         </section>
       )}
     </>

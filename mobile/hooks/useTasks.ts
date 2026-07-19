@@ -22,6 +22,22 @@ function now(): string {
   return new Date().toISOString();
 }
 
+function parseTaskRow(r: Task): Task {
+  let pattern = null;
+  if (r.recurrence_pattern) {
+    try {
+      const raw =
+        typeof r.recurrence_pattern === 'string'
+          ? JSON.parse(r.recurrence_pattern)
+          : r.recurrence_pattern;
+      pattern = parseRecurrencePattern(raw);
+    } catch {
+      pattern = null;
+    }
+  }
+  return { ...r, recurrence_pattern: pattern };
+}
+
 export function useTasks(options?: UseTasksOptions) {
   const { session } = useAuth();
   const onTasksChange = options?.onTasksChange;
@@ -59,22 +75,7 @@ export function useTasks(options?: UseTasksOptions) {
        ORDER BY created_at DESC`,
           [session.user.id, cutoff]
         );
-        const parsed = rows.map((r) => {
-          let pattern = null;
-          if (r.recurrence_pattern) {
-            try {
-              const raw =
-                typeof r.recurrence_pattern === 'string'
-                  ? JSON.parse(r.recurrence_pattern)
-                  : r.recurrence_pattern;
-              pattern = parseRecurrencePattern(raw);
-            } catch {
-              pattern = null;
-            }
-          }
-          return { ...r, recurrence_pattern: pattern };
-        });
-        setTasksWithNotify(parsed as Task[]);
+        setTasksWithNotify(rows.map(parseTaskRow));
       } finally {
         if (!silent) {
           setLoading(false);
@@ -83,6 +84,24 @@ export function useTasks(options?: UseTasksOptions) {
     },
     [session?.user.id, setTasksWithNotify]
   );
+
+  const [olderCompletedLoaded, setOlderCompletedLoaded] = useState(false);
+
+  const loadOlderCompleted = useCallback(async () => {
+    if (!session?.user.id) return;
+    const db = await getDb();
+    const rows = await db.getAllAsync<Task>(
+      `SELECT * FROM tasks WHERE user_id = ? AND status = 'completed' ORDER BY completed_at DESC`,
+      [session.user.id]
+    );
+    const parsed = rows.map(parseTaskRow);
+    setTasksWithNotify((prev) => {
+      const existingIds = new Set(prev.map((t) => t.id));
+      const older = parsed.filter((t) => !existingIds.has(t.id));
+      return [...prev, ...older];
+    });
+    setOlderCompletedLoaded(true);
+  }, [session?.user.id, setTasksWithNotify]);
 
   useMountEffect(() => {
     loadFromDb();
@@ -355,5 +374,7 @@ export function useTasks(options?: UseTasksOptions) {
     completeTask,
     markTaskInProgress,
     refetch: loadFromDb,
+    loadOlderCompleted,
+    olderCompletedLoaded,
   };
 }

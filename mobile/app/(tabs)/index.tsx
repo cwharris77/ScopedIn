@@ -22,8 +22,17 @@ import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function HomeScreen() {
-  const { tasks, refetch, startTask, pauseTask, completeTask, markTaskInProgress, deleteTask } =
-    useTasks();
+  const {
+    tasks,
+    refetch,
+    startTask,
+    pauseTask,
+    completeTask,
+    markTaskInProgress,
+    deleteTask,
+    loadOlderCompleted,
+    olderCompletedLoaded,
+  } = useTasks();
   const { isConnected } = useNetworkState();
   const isOffline = isConnected === false;
   const { projects } = useProjects();
@@ -190,6 +199,8 @@ export default function HomeScreen() {
             activeTasks={activeTasks}
             completedTasks={completedTasks}
             allTasksCount={tasks.length}
+            onLoadOlderCompleted={loadOlderCompleted}
+            olderCompletedLoaded={olderCompletedLoaded}
             tags={tags}
             projects={projects}
             getTagsForTask={getTagsForTask}
