@@ -69,12 +69,14 @@ export async function updateSession(request: NextRequest) {
     /** Mobile app POSTs here with Bearer token (no web cookies). Route validates JWT. */
     '/api/support-submission',
     '/.well-known', // assetlinks.json, apple-app-site-association (required for app link verification)
+    '/robots.txt',
   ];
   const isPublic = publicPaths.some((p) => request.nextUrl.pathname.startsWith(p));
 
   // On the demo domain, all unauthenticated requests go to /demo-start
-  // (except the paths needed to complete the sign-in flow itself).
-  const demoDomainPassthrough = ['/demo-start', '/auth/'];
+  // (except the paths needed to complete the sign-in flow itself, and robots.txt so
+  // crawlers can read the demo host's disallow-all instead of starting demo sessions).
+  const demoDomainPassthrough = ['/demo-start', '/auth/', '/robots.txt'];
   const isDemoDomainPassthrough = demoDomainPassthrough.some((p) =>
     request.nextUrl.pathname.startsWith(p)
   );

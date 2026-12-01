@@ -55,6 +55,7 @@ export function TaskCard({
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             <Link
               href={`/tasks/${task.id}`}
+              prefetch={false}
               className={`w-full break-words font-semibold transition hover:text-primary min-w-0 md:w-auto ${
                 isCompleted ? 'text-text-muted line-through hover:text-primary' : 'text-white'
               }`}>
@@ -116,6 +117,7 @@ export function TaskCard({
           <div className="flex w-full shrink-0 items-center justify-start gap-1 md:w-auto md:justify-end">
             <Link
               href={`/tasks/${task.id}/edit`}
+              prefetch={false}
               title="Edit task"
               aria-label={`Edit task: ${task.name}`}
               className="text-text-muted hover:text-primary flex items-center gap-1 rounded-md px-2 py-1 text-xs transition hover:bg-white/5">
