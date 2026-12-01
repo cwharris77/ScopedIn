@@ -156,6 +156,22 @@ describe("updateSession", () => {
     expect(result.type).toBe("next");
   });
 
+  it("serves /robots.txt on demo domain instead of redirecting crawlers to /demo-start", async () => {
+    mockGetUser.mockResolvedValue({ data: { user: null } });
+
+    const result: any = await updateSession(mockRequest("/robots.txt", "demo.scopein.app"));
+    expect(mockRedirect).not.toHaveBeenCalled();
+    expect(result.type).toBe("next");
+  });
+
+  it("serves /robots.txt to unauthenticated visitors on the main domain", async () => {
+    mockGetUser.mockResolvedValue({ data: { user: null } });
+
+    const result: any = await updateSession(mockRequest("/robots.txt"));
+    expect(mockRedirect).not.toHaveBeenCalled();
+    expect(result.type).toBe("next");
+  });
+
   it("passes authenticated user through on demo domain", async () => {
     mockGetUser.mockResolvedValue({ data: { user: { id: "user-1", is_anonymous: true } } });
 

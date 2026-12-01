@@ -144,6 +144,7 @@ export default function ViewTaskContent() {
         </button>
         <Link
           href={`/tasks/${id}/edit`}
+          prefetch={false}
           className="flex items-center gap-2 rounded-lg bg-background-secondary px-4 py-2 text-sm font-semibold text-white transition hover:bg-background-tertiary">
           <Pencil size={14} />
           Edit
@@ -402,7 +403,11 @@ export default function ViewTaskContent() {
                   const isLast = index === siblingTasks.length - 1;
                   const linkClass = `flex items-center justify-between gap-3 px-4 py-3 transition hover:bg-background-tertiary ${!isLast ? 'border-b border-border' : ''}`;
                   return (
-                    <Link key={sibling.id} href={`/tasks/${sibling.id}`} className={linkClass}>
+                    <Link
+                      key={sibling.id}
+                      href={`/tasks/${sibling.id}`}
+                      prefetch={false}
+                      className={linkClass}>
                       <span className="text-text-secondary text-sm font-semibold flex-1 truncate">
                         {sibling.name}
                       </span>
